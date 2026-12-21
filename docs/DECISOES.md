@@ -222,3 +222,15 @@ O botão "Autorizar" entra na Fase 6, junto com a cópia da vaga e das respostas
 | Empresas acompanhadas pelo botão vão para `dados/empresas-acompanhadas.json`, fora do Git; `empresas.json` fica só com a lista conferida | Gravar tudo no `empresas.json` | O repositório é público, e a lista do botão mostra onde a pessoa se candidatou. |
 | Empresa nas duas listas aparece uma vez, com os dados da lista conferida, e o botão não grava de novo | Mostrar as duas versões | A lista conferida tem cidade, sistema e link checados; a do botão é tirada da vaga. |
 | O arquivo de `dados/` pode não existir: vale como lista vazia, e o primeiro clique cria a pasta | Exigir o arquivo | Quem clona o projeto começa sem ele. A lista conferida continua obrigatória, porque faz parte do projeto. |
+
+## Fase 10: design system
+
+| Escolha | Alternativa | Motivo |
+| --- | --- | --- |
+| Direção "Papel": fundo creme, terracota como destaque, Fraunces nos títulos e Source Sans 3 no texto, com o anel de nota da direção "Sinal" | "Grafite" (neutra, de ferramenta) ou "Sinal" (painel de dados) | Escolhida entre três prévias nos dois temas. Dá ao radar uma cara própria, sem perder a leitura de ferramenta. |
+| Fontes dos pacotes `@fontsource-variable`, com `@font-face` próprio que aponta só para o arquivo latino de peso variável | Google Fonts por link, ou o CSS completo do pacote | Nada é pedido à internet. Um arquivo variável cobre todos os pesos, e são 65 KB nas duas fontes. O CSS do pacote traria os arquivos de cirílico, grego e vietnamita para o build. |
+| Cada cor é um token com nome de uso (fundo, superfície, texto, destaque, sucesso, alerta, perigo, info, e a versão "suave" de cada estado), com claro e escuro no mesmo lugar por `light-dark()` | Dois blocos de variáveis, um dentro de `@media (prefers-color-scheme: dark)` | Um token, um lugar. `light-dark()` segue o `color-scheme` do elemento, então `data-tema="escuro"` força um trecho da página, o que a tela Design System precisa para mostrar os dois temas lado a lado. |
+| `--color-*: initial` no `@theme` tira a paleta padrão do Tailwind | Só combinar de não usar `blue-500` | Uma cor fixa nem vira classe: `bg-blue-500` não gera CSS. O build é conferido para cada classe de cor usada existir. |
+| Escala de texto de razão 1,2 a partir de 16 px, raios com nome (`campo`, `cartao`, `pilula`), duas sombras (`cartao`, `elevada`) e três durações | Valores soltos em cada tela | A mesma medida em todo lugar, e uma mudança de estilo é feita num arquivo só. |
+| Contraste conferido por script para cada par de texto e fundo nos dois temas (pior caso 5,61:1) e para borda de campo e anel da nota (3:1) | Conferir só na tela pronta | As cores são escolhidas antes de entrar no código; o roteiro das 11 telas confirma no fim. |
+| "Reduzir movimento" do sistema zera animações e transições numa regra global | Tratar em cada componente | Nenhum componente novo esquece a regra. |
