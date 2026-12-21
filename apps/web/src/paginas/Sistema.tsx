@@ -1,11 +1,12 @@
 import { useQuery } from '@tanstack/react-query';
 import { buscarSaude } from '../api/saude';
 
-export function Inicio() {
+export function Sistema() {
   const saude = useQuery({ queryKey: ['saude'], queryFn: buscarSaude });
 
   return (
     <>
+      <title>Estado do sistema - Radar de Vagas</title>
       <h1 className="text-2xl font-semibold">Estado do sistema</h1>
       <div aria-live="polite" className="mt-4 rounded border border-borda bg-superficie p-4">
         {saude.isPending && <p>Verificando a API e o banco...</p>}

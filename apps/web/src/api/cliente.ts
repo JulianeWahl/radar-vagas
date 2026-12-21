@@ -10,15 +10,24 @@ export class ErroDaApi extends Error {
   }
 }
 
-export async function enviar<T>(caminho: string, corpo: unknown, esquema: z.ZodType<T>): Promise<T> {
+type Metodo = 'GET' | 'POST' | 'PATCH';
+
+export async function chamar<T>(
+  metodo: Metodo,
+  caminho: string,
+  esquema: z.ZodType<T>,
+  corpo: unknown = {},
+): Promise<T> {
   let resposta: Response;
   let dados: unknown;
   try {
     resposta = await fetch(caminho, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(corpo),
-      signal: AbortSignal.timeout(20_000),
+      method: metodo,
+      ...(metodo !== 'GET' && {
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(corpo),
+      }),
+      signal: AbortSignal.timeout(60_000),
     });
     dados = await resposta.json();
   } catch (causa) {

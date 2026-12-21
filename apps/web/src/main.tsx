@@ -5,8 +5,10 @@ import { BrowserRouter, Route, Routes } from 'react-router';
 import { Layout } from './componentes/Layout';
 import './estilos/index.css';
 import { AdicionarVaga } from './paginas/AdicionarVaga';
-import { Inicio } from './paginas/Inicio';
+import { EditarVaga } from './paginas/EditarVaga';
+import { Fila } from './paginas/Fila';
 import { NaoEncontrada } from './paginas/NaoEncontrada';
+import { Sistema } from './paginas/Sistema';
 
 const raiz = document.getElementById('raiz');
 if (!raiz) throw new Error('O elemento #raiz não existe no index.html.');
@@ -19,8 +21,10 @@ createRoot(raiz).render(
       <BrowserRouter>
         <Routes>
           <Route element={<Layout />}>
-            <Route index element={<Inicio />} />
+            <Route index element={<Fila />} />
             <Route path="adicionar" element={<AdicionarVaga />} />
+            <Route path="vagas/:id/editar" element={<EditarVaga />} />
+            <Route path="sistema" element={<Sistema />} />
             <Route path="*" element={<NaoEncontrada />} />
           </Route>
         </Routes>

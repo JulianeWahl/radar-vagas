@@ -1,5 +1,11 @@
 import { NavLink, Link, Outlet } from 'react-router';
 
+const PAGINAS = [
+  { para: '/', nome: 'Fila' },
+  { para: '/adicionar', nome: 'Adicionar vaga' },
+  { para: '/sistema', nome: 'Sistema' },
+];
+
 export function Layout() {
   return (
     <>
@@ -14,13 +20,17 @@ export function Layout() {
           <Link to="/" className="text-lg font-semibold">
             Radar de Vagas
           </Link>
-          <nav aria-label="Principal">
-            <NavLink
-              to="/adicionar"
-              className="text-destaque underline-offset-4 hover:underline aria-[current=page]:underline"
-            >
-              Adicionar vaga
-            </NavLink>
+          <nav aria-label="Principal" className="flex flex-wrap gap-x-5">
+            {PAGINAS.map(({ para, nome }) => (
+              <NavLink
+                key={para}
+                to={para}
+                end
+                className="text-destaque underline-offset-4 hover:underline aria-[current=page]:underline"
+              >
+                {nome}
+              </NavLink>
+            ))}
           </nav>
         </div>
       </header>
