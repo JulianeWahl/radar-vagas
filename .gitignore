@@ -15,3 +15,6 @@ dados/
 
 # Cliente do Prisma, recriado no npm install
 apps/api/src/gerado/
+
+# Arquivo temporário enquanto a API grava a lista de empresas
+empresas.json.gravando

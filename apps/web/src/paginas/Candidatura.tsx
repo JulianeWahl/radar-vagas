@@ -6,6 +6,7 @@ import { linkDoCurriculo } from '../api/perfil';
 import { Andamento } from '../componentes/candidatura/Andamento';
 import { Anotacoes } from '../componentes/candidatura/Anotacoes';
 import { AvisoDeCobranca, Etiqueta } from '../componentes/candidatura/Etiqueta';
+import { AcompanharEmpresa } from '../componentes/AcompanharEmpresa';
 import { LinhaDoTempo } from '../componentes/candidatura/LinhaDoTempo';
 import { RespostasEnviadas } from '../componentes/candidatura/RespostasEnviadas';
 import { mensagemDoErro } from '../componentes/estilos';
@@ -44,6 +45,7 @@ export function Candidatura() {
             </div>
             <Etiqueta status={candidatura.status} />
           </div>
+          <AcompanharEmpresa vagaId={candidatura.vagaId} empresa={candidatura.empresa} />
           {candidatura.cobrar && <AvisoDeCobranca dias={candidatura.diasSemNovidade} />}
 
           <Andamento candidatura={candidatura} aoMudar={atualizar} />

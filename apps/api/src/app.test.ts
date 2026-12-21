@@ -54,7 +54,7 @@ async function chamar(
     perfil: { ler: naoUsar, salvar: naoUsar },
     respostas: { preparar: naoUsar, salvar: naoUsar },
     curriculos: curriculosFalsos,
-    empresas: () => Promise.resolve([]),
+    empresas: { listar: () => Promise.resolve([]), acompanhar: naoUsar },
     candidaturas: candidaturasFalsas,
     ...dependencias,
   }).listen(0, '127.0.0.1');
@@ -184,5 +184,22 @@ describe('envio de currículo', () => {
     const curriculos = { ...curriculosFalsos, enviar };
     await chamar('/api/curriculos?nome=a.pdf&idioma=pt', arquivo, { curriculos }, '%PDF-1');
     expect(enviar).toHaveBeenCalledWith({ nome: 'a.pdf', idioma: 'pt' }, Buffer.from('%PDF-1'));
+  });
+});
+
+describe('acompanhar empresa', () => {
+  const json = { 'content-type': 'application/json' };
+  const empresa = { cidade: 'Joinville', empresa: 'Acme Fictícia', ondePublica: 'Gupy' };
+
+  it.each([
+    [true, 201],
+    [false, 200],
+  ])('nova=%s responde %s', async (nova, status) => {
+    const empresas = { listar: () => Promise.resolve([]), acompanhar: () => Promise.resolve({ empresa, nova }) };
+    expect((await chamar('/api/empresas/acompanhar', json, { empresas }, JSON.stringify({ vagaId: 7 }))).status).toBe(status);
+  });
+
+  it.each(['{}', '{"vagaId":"7"}', '{"vagaId":7,"empresa":"x"}'])('recusa o corpo %s', async (corpo) => {
+    expect((await chamar('/api/empresas/acompanhar', json, {}, corpo)).status).toBe(400);
   });
 });

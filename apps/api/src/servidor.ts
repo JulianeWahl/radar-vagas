@@ -11,7 +11,8 @@ import { criarRepositorioColetas } from './modulos/coletas/repositorio';
 import { criarServicoColetas } from './modulos/coletas/servico';
 import { criarRepositorioCurriculos } from './modulos/curriculos/repositorio';
 import { criarServicoCurriculos } from './modulos/curriculos/servico';
-import { criarLerEmpresas } from './modulos/empresas/arquivo';
+import { criarArquivoEmpresas } from './modulos/empresas/arquivo';
+import { criarServicoEmpresas } from './modulos/empresas/servico';
 import { criarRepositorioPerfil } from './modulos/perfil/repositorio';
 import { criarServicoPerfil } from './modulos/perfil/servico';
 import { criarRepositorioRespostas } from './modulos/respostas/repositorio';
@@ -30,6 +31,11 @@ const curriculos = criarServicoCurriculos(
   resolve(import.meta.dirname, '../../../dados/curriculos'),
 );
 const respostas = criarServicoRespostas(criarRepositorioRespostas(prisma), vagas, perfis, curriculos);
+const candidaturas = criarServicoCandidaturas(criarRepositorioCandidaturas(prisma), vagas, respostas, curriculos);
+const listasDeEmpresas = {
+  curada: criarArquivoEmpresas(resolve(import.meta.dirname, '../../../empresas.json')),
+  acompanhadas: criarArquivoEmpresas(resolve(import.meta.dirname, '../../../dados/empresas-acompanhadas.json'), { opcional: true }),
+};
 
 const app = criarApp({
   verificarBanco: () => prisma.$queryRaw`SELECT 1`,
@@ -38,8 +44,8 @@ const app = criarApp({
   perfil: criarServicoPerfil(perfis, avaliar),
   respostas,
   curriculos,
-  candidaturas: criarServicoCandidaturas(criarRepositorioCandidaturas(prisma), vagas, respostas, curriculos),
-  empresas: criarLerEmpresas(resolve(import.meta.dirname, '../../../empresas.json')),
+  candidaturas,
+  empresas: criarServicoEmpresas(listasDeEmpresas, vagas, candidaturas),
 }, config.portaSite);
 
 app.listen(config.porta, '127.0.0.1', (erro) => {

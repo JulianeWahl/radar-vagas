@@ -8,8 +8,8 @@ import { rotaColetas } from './modulos/coletas/rota';
 import type { ServicoColetas } from './modulos/coletas/servico';
 import { rotaCurriculos } from './modulos/curriculos/rota';
 import type { ServicoCurriculos } from './modulos/curriculos/servico';
-import type { LerEmpresas } from './modulos/empresas/arquivo';
 import { rotaEmpresas } from './modulos/empresas/rota';
+import type { ServicoEmpresas } from './modulos/empresas/servico';
 import { rotaPerfil } from './modulos/perfil/rota';
 import type { ServicoPerfil } from './modulos/perfil/servico';
 import { rotaRespostas } from './modulos/respostas/rota';
@@ -25,7 +25,7 @@ export type Dependencias = {
   perfil: ServicoPerfil;
   respostas: ServicoRespostas;
   curriculos: ServicoCurriculos;
-  empresas: LerEmpresas;
+  empresas: ServicoEmpresas;
   candidaturas: ServicoCandidaturas;
 };
 
