@@ -12,7 +12,9 @@ const avaliar = criarAvaliarVagas(prisma, perfis);
 const perfil: Perfil = {
   nome: 'Ana Demo',
   anosExperiencia: null,
-  habilidades: [{ nome: 'React', sinonimos: [], principal: true }],
+  cursoConcluido: false,
+  cidadesProximas: [],
+  habilidades: [{ nome: 'React', sinonimos: [], grupo: 'principal', foco: false }],
   idiomas: [{ nome: 'Inglês', nivel: 'basico' }],
 };
 

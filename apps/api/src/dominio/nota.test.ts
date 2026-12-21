@@ -1,7 +1,7 @@
 import type { Perfil } from '@radar/contratos';
 import { describe, expect, it } from 'vitest';
 import { detectarNiveis } from './classificacao';
-import { anosPedidos, lerVisto, pedeAvancado, separarFrases } from './leitura';
+import { anosPedidos, lerPais, lerSalario, lerVisto, pedeAvancado, separarFrases } from './leitura';
 import { avaliarVaga, type VagaParaNota } from './nota';
 import { PESOS } from './pesos';
 import { detectarTecnologias } from './tecnologias';
@@ -9,10 +9,14 @@ import { detectarTecnologias } from './tecnologias';
 const ana: Perfil = {
   nome: 'Ana Demo',
   anosExperiencia: 1,
+  cursoConcluido: true,
+  cidadesProximas: ['Recife'],
   habilidades: [
-    { nome: 'React', sinonimos: [], principal: true },
-    { nome: 'Node.js', sinonimos: [], principal: true },
-    { nome: 'Git', sinonimos: [], principal: false },
+    { nome: 'React', sinonimos: [], grupo: 'principal', foco: true },
+    { nome: 'Node.js', sinonimos: [], grupo: 'principal', foco: false },
+    { nome: 'Git', sinonimos: [], grupo: 'complementar', foco: false },
+    { nome: 'Python', sinonimos: [], grupo: 'complementar', foco: false },
+    { nome: 'Java', sinonimos: [], grupo: 'basica', foco: false },
   ],
   idiomas: [{ nome: 'Inglês', nivel: 'intermediario' }],
 };
@@ -36,9 +40,10 @@ describe('nota', () => {
       { texto: 'Nível júnior', pontos: 30 },
       { texto: 'Pede React e Node.js, você tem', pontos: 16 },
       { texto: 'Cita Git, que você conhece', pontos: 2 },
+      { texto: 'Centrada em React, seu foco', pontos: 10 },
       { texto: 'Remoto e aceita o Brasil', pontos: 10 },
     ]);
-    expect(nota).toBe(88);
+    expect(nota).toBe(98);
   });
 
   it('é sempre a soma dos motivos, entre 0 e 100', () => {
@@ -158,7 +163,72 @@ describe('tecnologias', () => {
   });
 
   it('desconta quando o centro da vaga está fora do perfil', () => {
-    expect(pontos({ titulo: 'Dev Java', descricao: 'Usamos Java e Git.' }, 'Centrada em Java')).toBe(-25);
+    expect(pontos({ titulo: 'Dev PHP', descricao: 'Usamos PHP e Git.' }, 'Centrada em PHP')).toBe(-25);
     expect(pontos({ titulo: 'Dev React e Angular' }, 'Também pede Angular')).toBe(-6);
   });
+});
+
+describe('centro da vaga', () => {
+  it.each([
+    ['Dev React', 'Centrada em React, seu foco', 10],
+    ['Dev Node.js', 'Centrada em Node.js, que você domina', 0],
+    ['Dev Python', 'Centrada em Python, complementar', -10],
+    ['Dev Java', 'Centrada em Java, básica', -20],
+    ['Dev Python / React', 'Centrada em React, seu foco', 10],
+  ])('%s', (titulo, texto, esperado) => expect(pontos({ titulo }, texto)).toBe(esperado));
+
+  it('sem título nem etiquetas, usa a mais citada na descrição', () => {
+    expect(pontos({ descricao: 'Usamos Java. Nosso time de Java usa React às vezes.' }, 'Centrada em Java')).toBe(-20);
+  });
+});
+
+describe('estágio e curso', () => {
+  const descricao = 'Requisitos\n- Graduação em andamento em Computação.';
+  it('desconta estágio que exige matrícula de quem já concluiu', () => {
+    expect(pontos({ niveis: ['estagio'], descricao }, 'matrícula')).toBe(-40);
+    expect(pontos({ niveis: ['estagio'], descricao }, 'matrícula', { ...ana, cursoConcluido: false })).toBeUndefined();
+  });
+  it('no júnior só avisa', () => {
+    const { motivos, avisos } = avaliar({ niveis: ['junior'], descricao: '- Cursando graduação em TI.' });
+    expect(motivos.some((m) => m.texto.includes('matrícula'))).toBe(false);
+    expect(avisos).toEqual(['Cita curso em andamento: confira se aceita formados']);
+  });
+});
+
+describe('avisos não mudam a nota', () => {
+  it.each([
+    [{ titulo: 'Dev, People with Disabilities' }, ['Vaga afirmativa para pessoas com deficiência']],
+    [{ descricao: 'Only candidates who self-identify as female will be evaluated.' }, ['Vaga afirmativa para mulheres']],
+    [{ descricao: 'Vagas abertas para pessoas com deficiência.' }, []],
+    [{ modelo: 'presencial' as const, local: 'São Paulo' }, ['Exige mudança e não informa o salário']],
+    [{ modelo: 'hibrido' as const, local: 'São Paulo', descricao: 'Salário: R$ 4.000 a R$ 5.500' }, ['Exige mudança. Salário: R$ 4.000 a R$ 5.500']],
+    [{ modelo: 'hibrido' as const }, ['Pode exigir mudança e não informa o salário']],
+    [{ modelo: 'presencial' as const, local: 'Recife' }, []],
+    [{ modelo: 'remoto' as const, local: 'São Paulo' }, []],
+  ])('%o', (vaga, esperado) => {
+    const { nota, avisos } = avaliar(vaga);
+    expect(avisos).toEqual(esperado);
+    expect(nota).toBe(avaliar({ ...vaga, titulo: 'Desenvolvedor', local: null, descricao: 'Vaga para trabalhar com a equipe.' }).nota);
+  });
+});
+
+describe('lerSalario', () => {
+  it.each([
+    ['Faixa salarial\n\nR$ 3.500,00 - R$ 4.200,00 por mês', 'R$ 3.500,00 - R$ 4.200,00 por mês'],
+    ['- $5,000 to $8,000 USD a month in Latin America', '$5,000 to $8,000 USD a month'],
+    ['Bolsa auxílio de R$ 1.500', 'R$ 1.500'],
+    ['Vale refeição de R$ 800 por mês', null],
+    ['Captamos R$ 30 milhões em investimento', null],
+    ['Salário a combinar', null],
+    ['PicPay flexível de aproximadamente R$ 800', null],
+    ['Piloto de 7 dias (US$ 1.000)\nPJ: US$ 3.000–5.000/mês', 'US$ 3.000–5.000/mês'],
+    ['We raised a $12M Series A', null],
+  ])('%s', (texto, esperado) => expect(lerSalario(texto)).toBe(esperado));
+});
+
+it('lerPais usa o local e, sem ele, o idioma', () => {
+  expect(lerPais({ local: 'Cidade do México, México', descricao: '' })).toBe('México');
+  expect(lerPais({ local: null, descricao: 'Vaga para trabalhar com a equipe de produto' })).toBe('Brasil');
+  expect(lerPais({ local: 'Joinville/SC', descricao: 'You will work with the team' })).toBe('Brasil');
+  expect(lerPais({ local: null, descricao: 'You will work with the team' })).toBeNull();
 });
