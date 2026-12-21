@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest';
-import { tempoDesde } from './rotulos';
+import { faixaDaNota, tempoDesde } from './rotulos';
 
 it.each([
   [new Date(2026, 11, 21, 8), 'hoje'],
@@ -7,4 +7,15 @@ it.each([
   [new Date(2026, 11, 9), 'há 12 dias'],
 ])('tempoDesde %s', (data, esperado) => {
   expect(tempoDesde(data.toISOString(), new Date(2026, 11, 21, 0, 5))).toBe(esperado);
+});
+
+it.each([
+  [100, 'alta', 'ótima'],
+  [80, 'alta', 'ótima'],
+  [79, 'media', 'boa'],
+  [60, 'media', 'boa'],
+  [59, 'baixa', 'baixa'],
+  [0, 'baixa', 'baixa'],
+])('faixaDaNota %i', (nota, faixa, nome) => {
+  expect(faixaDaNota(nota)).toEqual({ faixa, nome });
 });
