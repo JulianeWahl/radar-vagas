@@ -9,7 +9,7 @@ export default defineConfig(({ mode }) => {
     plugins: [react(), tailwindcss()],
     server: {
       host: '127.0.0.1',
-      port: 5173,
+      port: Number(env.PORTA_SITE ?? '5173'),
       strictPort: true,
       proxy: { '/api': api, '/saude': api },
     },

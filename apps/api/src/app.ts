@@ -29,10 +29,10 @@ export type Dependencias = {
   candidaturas: ServicoCandidaturas;
 };
 
-export function criarApp(servicos: Dependencias): Express {
+export function criarApp(servicos: Dependencias, portaSite = 5173): Express {
   const app = express();
   app.disable('x-powered-by');
-  app.use(exigirOrigemLocal);
+  app.use(exigirOrigemLocal(portaSite));
   // Antes de exigirJson: esta rota recebe arquivo e confere o tipo sozinha.
   app.use('/api/curriculos', rotaCurriculos(servicos.curriculos));
   app.use(exigirJson);
