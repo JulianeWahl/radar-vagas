@@ -1,0 +1,17 @@
+node_modules/
+dist/
+coverage/
+*.log
+
+# Segredos
+.env
+.env.*
+!.env.example
+
+# Dados pessoais: currículos e perfil real nunca entram no Git
+dados/
+*.pdf
+*.docx
+
+# Cliente do Prisma, recriado no npm install
+apps/api/src/gerado/
