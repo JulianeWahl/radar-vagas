@@ -44,6 +44,11 @@ app.listen(config.porta, '127.0.0.1', (erro) => {
   console.log(`API em http://127.0.0.1:${config.porta}`);
 });
 
+// A nota depende da idade da vaga, então muda com o passar dos dias, mesmo sem coleta.
+setInterval(() => {
+  avaliar().catch((erro: unknown) => registrarErro('Não foi possível recalcular as notas', erro));
+}, 60 * 60 * 1000);
+
 // Os pesos podem ter mudado desde a última vez que a API subiu.
 try {
   if ((await avaliar()) === null) console.log('Ainda não há perfil, então as vagas ficam sem nota. Preencha a tela Perfil.');

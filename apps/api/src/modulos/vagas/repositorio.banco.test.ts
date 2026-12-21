@@ -58,6 +58,16 @@ describe('gravarColetadas', () => {
     expect(await prisma.vaga.count()).toBe(2);
   });
 
+  it('não grava vaga nova com mais de 90 dias, mas continua atualizando a que já existe', async () => {
+    const velha = { ...vaga, idExterno: 'velha', publicadaEm: diasAtras(100) };
+    const resumo = await repositorio.gravarColetadas('a', busca([vaga, velha, { ...velha, idExterno: 'sem-data', publicadaEm: null }]));
+    expect(resumo.novas).toBe(2);
+    expect((await prisma.vaga.findMany({ orderBy: { id: 'asc' } })).map((v) => v.idExterno)).toEqual(['1', 'sem-data']);
+    await prisma.vaga.updateMany({ data: { publicadaEm: diasAtras(100) } });
+    const antiga = { ...vaga, publicadaEm: diasAtras(100), descricao: 'Texto novo' };
+    expect(await repositorio.gravarColetadas('a', busca([antiga]))).toMatchObject({ atualizadas: 1 });
+  });
+
   it('marca como encerrada só a que sumiu daquela fonte, e desmarca se voltar', async () => {
     const encerradas = async () =>
       (await prisma.vaga.findMany({ where: { encerradaEm: { not: null } } })).map((v) => v.fonte + v.idExterno);
@@ -67,6 +77,9 @@ describe('gravarColetadas', () => {
     await prisma.vaga.create({ data: { ...vaga, fonte: 'manual' } });
 
     await repositorio.gravarColetadas('a', busca([vaga], false));
+    expect(await encerradas()).toEqual([]);
+    // Resposta vazia parece falha da fonte, não o fim de todas as vagas.
+    await repositorio.gravarColetadas('a', busca([]));
     expect(await encerradas()).toEqual([]);
     await repositorio.gravarColetadas('a', busca([vaga]));
     expect(await encerradas()).toEqual(['a2']);
@@ -81,7 +94,7 @@ it('criar devolve null quando a restrição única recusa a vaga', async () => {
 });
 
 describe('listar', () => {
-  const filtro = { lista: 'fila', pagina: 1 } as const;
+  const filtro = { lista: 'fila', dias: null, pagina: 1 } as const;
   const ids = async (extra: object = {}) =>
     (await repositorio.listar({ ...filtro, ...extra })).itens.map((v) => v.idExterno);
 
@@ -128,7 +141,7 @@ describe('listar com grupos e datas', () => {
   const criar = (idExterno: string, dados: object) =>
     prisma.vaga.create({ data: { ...vaga, fonte: 'a', idExterno, grupo: idExterno, ...dados } });
   const listar = async (extra: object = {}) =>
-    (await repositorio.listar({ lista: 'fila', pagina: 1, ...extra })).itens.map((v) => [v.idExterno, v.maisNoGrupo]);
+    (await repositorio.listar({ lista: 'fila', dias: null, pagina: 1, ...extra })).itens.map((v) => [v.idExterno, v.maisNoGrupo]);
 
   it('mostra a maior nota de cada empresa e abre o grupo inteiro', async () => {
     await criar('x-50', { grupo: 'x', nota: 50 });
@@ -143,7 +156,7 @@ describe('listar com grupos e datas', () => {
   it('divide em páginas por empresa, não por vaga', async () => {
     for (let i = 0; i < 21; i++) await criar(`g${i}`, { nota: 50 });
     for (let i = 0; i < 21; i++) await criar(`x${i}`, { grupo: 'x', nota: 90 });
-    const pagina = await repositorio.listar({ lista: 'fila', pagina: 2 });
+    const pagina = await repositorio.listar({ lista: 'fila', dias: null, pagina: 2 });
     expect(pagina).toMatchObject({ total: 42, paginas: 2 });
     expect(pagina.itens).toHaveLength(2);
   });
@@ -157,6 +170,16 @@ describe('listar com grupos e datas', () => {
     expect(await ids()).toEqual(['recente', 'antiga', 'meio', 'encerrada']);
     expect(await ids({ dias: 7 })).toEqual(['recente', 'encerrada']);
     expect(await ids({ dias: 15 })).toEqual(['recente', 'meio', 'encerrada']);
+  });
+
+  it('esconde as mais antigas que o filtro, menos as coladas, e conta quantas ficaram de fora', async () => {
+    await criar('nova', { nota: 50, data: diasAtras(10) });
+    await criar('velha', { nota: 90, data: diasAtras(95) });
+    await prisma.vaga.create({ data: { ...vaga, fonte: 'manual', idExterno: 'colada', grupo: 'c', data: diasAtras(200) } });
+    const pagina = await repositorio.listar({ lista: 'fila', dias: 90, pagina: 1 });
+    expect(pagina.itens.map((v) => v.idExterno)).toEqual(['nova', 'colada']);
+    expect(pagina).toMatchObject({ total: 2, antigas: 1, totais: { fila: 2 } });
+    expect(await listar()).toHaveLength(3);
   });
 });
 

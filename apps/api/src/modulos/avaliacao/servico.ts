@@ -1,4 +1,5 @@
 import { esquemaAvaliacao } from '@radar/contratos';
+import { diasDesde } from '../../dominio/idade';
 import { lerPais, lerSalario } from '../../dominio/leitura';
 import { avaliarVaga } from '../../dominio/nota';
 import { relacionarVagas } from '../../dominio/repetidas';
@@ -14,10 +15,21 @@ export function criarAvaliarVagas(prisma: PrismaClient, perfis: Pick<Repositorio
     const perfil = await perfis.ler();
     const vagas = await prisma.vaga.findMany();
     const relacoes = relacionarVagas(vagas);
+    const hoje = new Date();
 
     const mudancas = vagas.flatMap((vaga) => {
       const nova = {
-        ...(perfil && avaliarVaga({ ...vaga, colada: vaga.fonte === FONTE_MANUAL }, perfil)),
+        ...(perfil && avaliarVaga(
+            {
+              ...vaga,
+              colada: vaga.fonte === FONTE_MANUAL,
+              idade:
+                vaga.fonte === FONTE_MANUAL
+                  ? null
+                  : { dias: diasDesde(vaga.data, hoje), publicada: vaga.publicadaEm !== null },
+            },
+            perfil,
+          )),
         ...relacoes.get(vaga.id),
         salario: lerSalario(vaga.descricao),
         pais: lerPais(vaga),

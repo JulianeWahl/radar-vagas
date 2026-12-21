@@ -25,6 +25,8 @@ export type VagaParaNota = {
   resumida: boolean;
   /** Vaga colada pela usuária nunca é descartada: ela já escolheu olhar. */
   colada: boolean;
+  /** Null na vaga colada: a data dela é o dia em que foi colada, não a publicação. */
+  idade: { dias: number; publicada: boolean } | null;
 };
 
 const INICIAIS: Nivel[] = ['estagio', 'trainee', 'junior', 'inicial'];
@@ -50,6 +52,7 @@ export function avaliarVaga(vaga: VagaParaNota, perfil: Perfil, pesos: Pesos = P
     ...avaliarLugar(vaga, frases, pesos),
     ...avaliarExperiencia(frases, perfil, pesos),
     ...avaliarIdiomas(frases, perfil, pesos),
+    ...avaliarIdade(vaga, pesos),
   ];
   const soma = motivos.reduce((total, m) => total + m.pontos, 0);
   return { nota: Math.min(100, Math.max(0, soma)), motivos, avisos: listarAvisos(vaga, frases, perfil), descarte: null };
@@ -227,6 +230,16 @@ function avaliarIdiomas(frases: Frase[], perfil: Perfil, pesos: Pesos): Motivo[]
     if (exigido === 'opcional') return [{ texto: `${nome} avançado é um diferencial`, pontos: 0 }];
     return [{ texto: `Pede ${nome} avançado`, pontos }];
   });
+}
+
+function avaliarIdade({ idade }: VagaParaNota, pesos: Pesos): Motivo[] {
+  if (!idade) return [];
+  const { dias, publicada } = idade;
+  const quando = dias === 0 ? 'hoje' : dias === 1 ? 'ontem' : `há ${dias} dias`;
+  const texto = `${publicada ? 'Publicada' : 'No radar desde'} ${quando}`.replace('desde há', 'há');
+  const { ate7Dias, ate30Dias, acima60Dias } = pesos.idade;
+  const pontos = dias <= 7 ? ate7Dias : dias <= 30 ? ate30Dias : dias > 60 ? acima60Dias : 0;
+  return [{ texto, pontos }];
 }
 
 function limitar(quantidade: number, { cada, maximo }: { cada: number; maximo: number }): number {

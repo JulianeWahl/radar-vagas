@@ -68,6 +68,9 @@ export const esquemaPulo = z.object({
 export const esquemaLista = z.enum(['fila', 'puladas', 'descartadas']);
 export type Lista = z.infer<typeof esquemaLista>;
 
+/** A fila mostra só as vagas desta idade, em dias, até a usuária pedir todas. */
+export const IDADE_PADRAO = 90;
+
 /** Valor do filtro de país para vagas em que ele não foi identificado. */
 export const PAIS_NAO_INFORMADO = 'nao_informado';
 
@@ -77,8 +80,11 @@ export const esquemaFiltroVagas = z.object({
   modelo: esquemaModelo.optional(),
   pais: z.string().min(1).max(60).optional(),
   fonte: z.string().min(1).max(60).optional(),
-  /** Publicadas nos últimos N dias. */
-  dias: z.enum(['7', '15']).transform(Number).optional(),
+  /** Publicadas nos últimos N dias. Sem data de publicação, vale a entrada no radar. Null mostra todas. */
+  dias: z
+    .enum(['7', '15', '30', '90', 'todas'])
+    .default('90')
+    .transform((dias) => (dias === 'todas' ? null : Number(dias))),
   /** Mostra todas as vagas de um grupo, sem agrupar nem paginar. */
   grupo: z.string().min(1).max(250).optional(),
   pagina: z.coerce.number().int().min(1).max(10_000).default(1),
@@ -96,9 +102,11 @@ export const esquemaListaVagas = z.object({
   itens: z.array(esquemaVagaResumo),
   /** Quantas passam nos filtros. */
   total: z.number().int(),
+  /** Quantas passariam nos outros filtros, mas são mais antigas que o filtro de data. */
+  antigas: z.number().int(),
   pagina: z.number().int(),
   paginas: z.number().int(),
-  /** Quantas há em cada lista, sem filtros. */
+  /** Quantas há em cada lista, só com o filtro de data. */
   totais: z.object({ fila: z.number().int(), puladas: z.number().int(), descartadas: z.number().int() }),
   /** Valores que existem no banco, para montar os filtros. */
   opcoes: z.object({ fontes: z.array(z.string()), paises: z.array(z.string()) }),

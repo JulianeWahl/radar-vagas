@@ -22,7 +22,7 @@ const ana = esquemaPerfil.parse({
 });
 
 function avaliar(vaga: Partial<VagaParaNota>, perfil = ana) {
-  const padrao = { descricao: 'Vaga para trabalhar com a equipe.', local: null, modelo: null, niveis: [], tags: [], resumida: false };
+  const padrao = { descricao: 'Vaga para trabalhar com a equipe.', local: null, modelo: null, niveis: [], tags: [], resumida: false, idade: null };
   return avaliarVaga({ titulo: 'Desenvolvedor', colada: false, ...padrao, ...vaga }, perfil);
 }
 const pontos = (vaga: Partial<VagaParaNota>, texto: string, perfil = ana) =>
@@ -234,6 +234,24 @@ describe('estágio e curso', () => {
     const { motivos, avisos } = avaliar({ niveis: ['junior'], descricao: '- Cursando graduação em TI.' });
     expect(motivos.some((m) => m.texto.includes('matrícula'))).toBe(false);
     expect(avisos).toEqual(['Cita curso em andamento: confira se aceita formados']);
+  });
+});
+
+describe('idade da vaga', () => {
+  it.each([
+    [0, true, 'Publicada hoje', 5],
+    [7, true, 'Publicada há 7 dias', 5],
+    [8, true, 'Publicada há 8 dias', 2],
+    [30, false, 'No radar há 30 dias', 2],
+    [45, true, 'Publicada há 45 dias', 0],
+    [60, true, 'Publicada há 60 dias', 0],
+    [75, true, 'Publicada há 75 dias', -10],
+  ])('%i dias', (dias, publicada, texto, esperado) => {
+    expect(avaliar({ idade: { dias, publicada } }).motivos.at(-1)).toEqual({ texto, pontos: esperado });
+  });
+
+  it('não conta na vaga colada', () => {
+    expect(avaliar({ idade: null }).motivos.some((m) => /Publicada|No radar/.test(m.texto))).toBe(false);
   });
 });
 
