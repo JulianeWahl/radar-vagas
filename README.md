@@ -62,6 +62,7 @@ O `npm run demo` cria a Ana Demo, 11 vagas, um currículo e 3 candidaturas, tudo
 | `crie o arquivo .env a partir do .env.example` | Faça o passo 1. |
 | `port is already allocated`, `Port 5173 is already in use` ou `Não foi possível abrir a porta 3333` | Outro programa usa a porta. No `.env`, troque `PORTA_BANCO` (e a porta no `DATABASE_URL`), `PORTA_API` ou `PORTA_SITE`. |
 | `Cannot connect to the Docker daemon` | Abra o Docker Desktop e espere ele ficar pronto. |
+| `npm warn install-scripts` no `npm install` | Pode ignorar. O npm não roda scripts de dependências sem aprovação, e o projeto não precisa deles. |
 | `Este banco já tem dados` | O `npm run demo` só roda num banco vazio. Seus dados continuam lá. |
 
 ## Comandos
