@@ -43,13 +43,14 @@ export function avaliarVaga(vaga: VagaParaNota, perfil: Perfil, pesos: Pesos = P
 
   const frases = separarFrases(vaga.descricao);
   const motivos = [
+    { texto: 'Ponto de partida', pontos: pesos.pontoDePartida },
     ...avaliarNivel(vaga, frases, perfil, pesos),
     ...avaliarTecnologias(vaga, perfil, pesos),
     ...avaliarLugar(vaga, frases, pesos),
     ...avaliarExperiencia(frases, perfil, pesos),
     ...avaliarIdiomas(frases, perfil, pesos),
   ];
-  const soma = motivos.reduce((total, m) => total + m.pontos, pesos.pontoDePartida);
+  const soma = motivos.reduce((total, m) => total + m.pontos, 0);
   return { nota: Math.min(100, Math.max(0, soma)), motivos, avisos: listarAvisos(vaga, frases, perfil), descarte: null };
 }
 

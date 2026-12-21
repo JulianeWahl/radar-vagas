@@ -37,6 +37,7 @@ describe('nota', () => {
       descricao: 'Vaga para trabalhar com React, Node.js e Git.',
     });
     expect(motivos).toEqual([
+      { texto: 'Ponto de partida', pontos: 30 },
       { texto: 'Nível júnior', pontos: 30 },
       { texto: 'Pede React e Node.js, você tem', pontos: 16 },
       { texto: 'Cita Git, que você conhece', pontos: 2 },
@@ -48,7 +49,7 @@ describe('nota', () => {
 
   it('é sempre a soma dos motivos, entre 0 e 100', () => {
     const ruim = avaliar({ titulo: 'Dev Java', niveis: ['senior'], descricao: 'Pede 9 anos de experiência e inglês fluente.' });
-    const soma = ruim.motivos.reduce((t, m) => t + m.pontos, PESOS.pontoDePartida);
+    const soma = ruim.motivos.reduce((t, m) => t + m.pontos, 0);
     expect(soma).toBeLessThan(0);
     expect(ruim.nota).toBe(0);
   });
