@@ -4,7 +4,12 @@ import { lerConfig } from './config';
 describe('lerConfig', () => {
   it('usa a porta 3333 quando ela não é informada', () => {
     const url = 'postgresql://ana:segredo@127.0.0.1:5432/demo';
-    expect(lerConfig({ DATABASE_URL: url })).toEqual({ urlBanco: url, porta: 3333 });
+    expect(lerConfig({ DATABASE_URL: url })).toEqual({ urlBanco: url, porta: 3333, portaSite: 5173 });
+  });
+
+  it('aceita outras portas para a API e o site', () => {
+    const url = 'postgresql://ana:segredo@127.0.0.1:5433/demo';
+    expect(lerConfig({ DATABASE_URL: url, PORTA_API: '3400', PORTA_SITE: '5180' })).toMatchObject({ porta: 3400, portaSite: 5180 });
   });
 
   it('diz qual variável falta', () => {

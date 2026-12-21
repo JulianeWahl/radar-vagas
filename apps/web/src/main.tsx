@@ -1,42 +1,41 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { StrictMode } from 'react';
+import { StrictMode, type ComponentType } from 'react';
 import { createRoot } from 'react-dom/client';
 import { createBrowserRouter, createRoutesFromElements, Route } from 'react-router';
 import { RouterProvider } from 'react-router/dom';
 import { Layout } from './componentes/Layout';
 import './estilos/index.css';
-import { AdicionarVaga } from './paginas/AdicionarVaga';
-import { Candidatura } from './paginas/Candidatura';
-import { Candidaturas } from './paginas/Candidaturas';
-import { Detalhe } from './paginas/Detalhe';
-import { EditarVaga } from './paginas/EditarVaga';
-import { Empresas } from './paginas/Empresas';
-import { Fila } from './paginas/Fila';
-import { NaoEncontrada } from './paginas/NaoEncontrada';
-import { Perfil } from './paginas/Perfil';
-import { QuemRespondeu } from './paginas/QuemRespondeu';
-import { Sistema } from './paginas/Sistema';
 
 const raiz = document.getElementById('raiz');
 if (!raiz) throw new Error('O elemento #raiz não existe no index.html.');
 
 const cliente = new QueryClient({ defaultOptions: { queries: { retry: 1 } } });
 
+// Cada tela vira um arquivo à parte, baixado só quando é aberta: o carregamento inicial fica menor.
+function tela(carregar: () => Promise<ComponentType>) {
+  return async () => ({ Component: await carregar() });
+}
+
+// Aparece só na primeira visita, enquanto o arquivo da tela baixa.
+function AbrindoTela() {
+  return <p className="p-4">Carregando...</p>;
+}
+
 // Este roteador permite avisar antes de sair de um formulário com mudanças.
 const rotas = createBrowserRouter(
   createRoutesFromElements(
-    <Route element={<Layout />}>
-      <Route index element={<Fila />} />
-      <Route path="adicionar" element={<AdicionarVaga />} />
-      <Route path="candidaturas" element={<Candidaturas />} />
-      <Route path="candidaturas/:id" element={<Candidatura />} />
-      <Route path="empresas" element={<Empresas />} />
-      <Route path="perfil" element={<Perfil />} />
-      <Route path="quem-respondeu" element={<QuemRespondeu />} />
-      <Route path="vagas/:id" element={<Detalhe />} />
-      <Route path="vagas/:id/editar" element={<EditarVaga />} />
-      <Route path="sistema" element={<Sistema />} />
-      <Route path="*" element={<NaoEncontrada />} />
+    <Route element={<Layout />} HydrateFallback={AbrindoTela}>
+      <Route index lazy={tela(() => import('./paginas/Fila').then((m) => m.Fila))} />
+      <Route path="adicionar" lazy={tela(() => import('./paginas/AdicionarVaga').then((m) => m.AdicionarVaga))} />
+      <Route path="candidaturas" lazy={tela(() => import('./paginas/Candidaturas').then((m) => m.Candidaturas))} />
+      <Route path="candidaturas/:id" lazy={tela(() => import('./paginas/Candidatura').then((m) => m.Candidatura))} />
+      <Route path="empresas" lazy={tela(() => import('./paginas/Empresas').then((m) => m.Empresas))} />
+      <Route path="perfil" lazy={tela(() => import('./paginas/Perfil').then((m) => m.Perfil))} />
+      <Route path="quem-respondeu" lazy={tela(() => import('./paginas/QuemRespondeu').then((m) => m.QuemRespondeu))} />
+      <Route path="vagas/:id" lazy={tela(() => import('./paginas/Detalhe').then((m) => m.Detalhe))} />
+      <Route path="vagas/:id/editar" lazy={tela(() => import('./paginas/EditarVaga').then((m) => m.EditarVaga))} />
+      <Route path="sistema" lazy={tela(() => import('./paginas/Sistema').then((m) => m.Sistema))} />
+      <Route path="*" lazy={tela(() => import('./paginas/NaoEncontrada').then((m) => m.NaoEncontrada))} />
     </Route>,
   ),
 );

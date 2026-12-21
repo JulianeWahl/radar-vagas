@@ -40,7 +40,7 @@ const app = criarApp({
   curriculos,
   candidaturas: criarServicoCandidaturas(criarRepositorioCandidaturas(prisma), vagas, respostas, curriculos),
   empresas: criarLerEmpresas(resolve(import.meta.dirname, '../../../empresas.json')),
-});
+}, config.portaSite);
 
 app.listen(config.porta, '127.0.0.1', (erro) => {
   if (erro) {

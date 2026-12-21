@@ -1,70 +1,130 @@
 # Radar de Vagas
 
-Sistema pessoal que reúne vagas júnior de desenvolvimento, dá uma nota para cada uma, prepara as respostas da candidatura e guarda o histórico. Nada é enviado sem autorização.
+[![CI](https://github.com/JulianeWahl/radar-vagas/actions/workflows/ci.yml/badge.svg)](https://github.com/JulianeWahl/radar-vagas/actions/workflows/ci.yml)
 
-Em construção. Pronto até agora: a base, a coleta de vagas em repositórios do GitHub, a nota de 0 a 100 com motivos, a fila de vagas, a tela "Adicionar vaga", o perfil e as respostas prontas para cada vaga.
+Sistema pessoal que reúne vagas júnior de desenvolvimento, dá uma nota para cada uma, prepara as respostas da candidatura e guarda o histórico. **O sistema prepara, a pessoa autoriza: nada é enviado sem o clique dela.**
+
+Roda só no seu computador. Feito com React, TypeScript, Express, PostgreSQL e Prisma.
+
+![Fila de vagas com a nota de cada uma e os motivos](docs/imagens/fila.png)
+
+*As imagens usam dados fictícios, os mesmos do `npm run demo`.*
+
+## O que ele faz
+
+| | |
+| --- | --- |
+| **Fila de vagas** | Busca vagas em repositórios do GitHub, ou você cola uma vaga, e mostra da maior nota para a menor. Cada nota diz de onde veio cada ponto. |
+| **Respostas prontas** | Monta apresentação, motivo e experiência a partir do seu perfil, em português ou inglês. O que falta aparece como "Você precisa preencher", nunca inventado. |
+| **Candidaturas** | Ao autorizar, guarda uma cópia da vaga, das respostas e do currículo usado. Linha do tempo de status e aviso para cobrar depois de 7 dias sem novidade. |
+| **Quem me respondeu?** | Você cola a mensagem da empresa e ele acha a candidatura, com o motivo. Na dúvida, mostra até 3 e deixa você escolher. Avisa se a mensagem parece golpe. |
+
+![Página de uma vaga: nota com motivos, descrição e respostas](docs/imagens/vaga.png)
+
+| Candidatura com linha do tempo | Quem me respondeu, com alerta de golpe |
+| --- | --- |
+| ![Respostas enviadas, currículo e linha do tempo](docs/imagens/candidatura.png) | ![Mensagem que pede taxa pelo Pix gera alerta de golpe](docs/imagens/quem-respondeu.png) |
+
+<img src="docs/imagens/celular-escuro.png" alt="Fila no celular, com tema escuro" width="240" align="right">
+
+Funciona com teclado, a partir de 360 px de largura e nos temas claro e escuro, que seguem o do sistema.
+
+<br clear="right">
 
 ## Como rodar
 
 Você precisa do [Node.js 24](https://nodejs.org) (24.11 ou mais novo) e do [Docker Desktop](https://www.docker.com/products/docker-desktop/) aberto.
 
 1. Copie `.env.example` para `.env` e troque a senha nas duas linhas em que ela aparece.
-2. Instale e suba tudo:
+2. Instale e preencha com os dados de demonstração:
 
    ```
    npm install
+   npm run demo
+   ```
+
+3. Suba a API e o site:
+
+   ```
    npm run dev
    ```
 
-3. Abra <http://127.0.0.1:5173>.
+4. Abra <http://127.0.0.1:5173>.
 
 `Ctrl+C` encerra a API e o site. O banco continua no Docker; para pará-lo, use `npm run banco:parar`.
+
+O `npm run demo` cria a Ana Demo, 11 vagas, um currículo e 3 candidaturas, tudo fictício. Ele só roda num banco vazio, para não misturar com dados seus. Para usar o sistema de verdade, pule esse passo e preencha a tela **Perfil**.
+
+### Se algo der errado
+
+| Mensagem | O que fazer |
+| --- | --- |
+| `crie o arquivo .env a partir do .env.example` | Faça o passo 1. |
+| `port is already allocated`, `Port 5173 is already in use` ou `Não foi possível abrir a porta 3333` | Outro programa usa a porta. No `.env`, troque `PORTA_BANCO` (e a porta no `DATABASE_URL`), `PORTA_API` ou `PORTA_SITE`. |
+| `Cannot connect to the Docker daemon` | Abra o Docker Desktop e espere ele ficar pronto. |
+| `npm warn install-scripts` no `npm install` | Pode ignorar. O npm não roda scripts de dependências sem aprovação, e o projeto não precisa deles. |
+| `Este banco já tem dados` | O `npm run demo` só roda num banco vazio. Seus dados continuam lá. |
 
 ## Comandos
 
 | Comando | O que faz |
 | --- | --- |
 | `npm run dev` | Sobe o banco, aplica as migrações e inicia API e site |
+| `npm run demo` | Preenche um banco vazio com dados fictícios |
 | `npm run lint` | Procura problemas no código |
 | `npm run typecheck` | Confere os tipos |
 | `npm test` | Roda os testes, sem precisar do banco |
 | `npm run test:banco` | Testa a gravação em um banco separado (`radar_vagas_teste`) |
 | `npm run migracao -w @radar/api` | Cria uma migração depois de mudar o `schema.prisma` |
 
-## Coletar vagas
+O [CI](.github/workflows/ci.yml) roda lint, tipos, os dois grupos de testes e o build do site a cada push.
 
-Na tela inicial, clique em "Buscar vagas novas". As fontes são issues abertas de quatro repositórios: frontendbr/vagas, backend-br/vagas, pydevbr/vagas e velrino/jobs. Só o GitHub é consultado, nunca o site da vaga.
+## Como usar
 
-Se uma fonte falhar, as outras continuam, e a tela mostra qual falhou.
+### Coletar vagas
 
-## Perfil e nota
+Na tela inicial, clique em "Buscar vagas novas". As fontes são issues abertas de quatro repositórios: frontendbr/vagas, backend-br/vagas, pydevbr/vagas e velrino/jobs. Só o GitHub é consultado, nunca o site da vaga. Vagas do LinkedIn, da Gupy e de outros sites entram pela tela **Adicionar vaga**, colando o texto.
 
-A nota compara a vaga com o seu perfil. Para testar com dados fictícios:
+Se uma fonte falhar, as outras continuam, e a tela mostra qual falhou. Se uma coleta trouxer menos da metade das vagas da anterior, nenhuma vaga é marcada como encerrada, e a tela avisa "Coleta suspeita".
 
-```
-npm run perfil:demo
-```
+### Perfil e nota
 
-Para usar o seu, preencha a tela "Perfil". Ele fica só no banco local. Os currículos enviados ali são copiados para `dados/curriculos/`, que não entra no Git.
+A nota compara a vaga com o seu perfil, preenchido na tela **Perfil**. Ele fica só no banco local. Os currículos enviados ali são copiados para `dados/curriculos/`, que não entra no Git.
 
 Os pesos ficam em `apps/api/src/dominio/pesos.ts`. As notas são recalculadas quando a API reinicia, depois de cada coleta e ao salvar o perfil.
 
-## Respostas
+### Respostas
 
-Abra uma vaga pela fila para ver a descrição, o currículo sugerido e as respostas, em português ou inglês. Elas usam só o que está no perfil: o que falta aparece como "Você precisa preencher". O que você editar vale só para aquela vaga.
+Abra uma vaga pela fila para ver a descrição, o currículo sugerido e as respostas, em português ou inglês. Elas usam só o que está no perfil. O que você editar vale só para aquela vaga.
 
-## Candidaturas
+### Candidaturas
 
-No fim das respostas, escolha o currículo e clique em **Autorizar candidatura**. Nada é enviado: o radar guarda uma cópia da vaga, das respostas e de qual currículo você usou, e abre a página da candidatura, com um botão para copiar cada resposta. Depois de enviar pelo site da empresa, clique em **Marcar como enviada**.
+No fim das respostas, escolha o currículo e clique em **Autorizar candidatura**. Nada é enviado: o radar guarda as cópias e abre a página da candidatura, com um botão para copiar cada resposta. Depois de enviar pelo site da empresa, clique em **Marcar como enviada**.
 
 Cada mudança de status entra na linha do tempo com a data. Quando uma candidatura enviada, respondida, em teste ou em entrevista passa 7 dias sem novidade, a lista avisa que é hora de cobrar. Registrar a cobrança recomeça a contagem.
 
-## Quem me respondeu?
+### Quem me respondeu?
 
 Cole a mensagem que chegou, ou só o nome da empresa. O radar compara a empresa, o domínio do e-mail, o link, o cargo e as datas com as suas candidaturas e mostra até 3, com o motivo de cada uma. Só abre as respostas sozinho quando uma se destaca. Se a mensagem pedir dinheiro, dados bancários ou foto de documento, aparece um alerta de golpe. O texto colado não é guardado.
 
-## Empresas para acompanhar
+### Empresas para acompanhar
 
 A tela **Empresas** lista as páginas de carreiras que não entram na coleta. Para mudar a lista, edite `empresas.json` na raiz do projeto: a tela mostra o item e o campo se algo estiver errado.
+
+## Segurança e privacidade
+
+- A API ouve só em `127.0.0.1` e recusa pedidos vindos de outros sites ou de outros endereços, o que barra DNS rebinding.
+- Perfil, currículos e candidaturas ficam no banco e na pasta `dados/` do seu computador. Nada disso entra no Git.
+- Toda entrada é validada com Zod. Descrições de vaga viram texto puro no servidor, e só links `http` e `https` são aceitos.
+- Não há raspagem de sites nem login automático: as fontes são APIs públicas do GitHub.
+
+## Estrutura
+
+```
+apps/api         API em Express. dominio/ tem as regras puras (nota, respostas, localizador), sem banco nem HTTP
+apps/web         Site em React
+packages/contratos  Esquemas Zod usados pela API e pelo site
+docs/DECISOES.md    Cada escolha técnica, a alternativa e o motivo
+```
 
 As escolhas técnicas estão em [docs/DECISOES.md](docs/DECISOES.md).

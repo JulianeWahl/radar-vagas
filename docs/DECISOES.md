@@ -153,7 +153,7 @@ O botão "Autorizar" entra na Fase 6, junto com a cópia da vaga e das respostas
 | --- | --- | --- |
 | Anúncio em idioma que não é português nem inglês: −20, com o motivo "Anúncio em [idioma]" | Descartar | A vaga continua visível, mas cai na fila. Quem tem o idioma em nível avançado não perde pontos. |
 | Detectar o idioma contando palavras que só existem nele, sem biblioteca | Biblioteca de detecção | Sete idiomas bastam, e a regra cabe em uma tabela que dá para explicar. Abaixo de 5 palavras, o texto é curto demais e nada muda. |
-| Português contra inglês continua decidido por "de", "para", "com" | Usar só as palavras exclusivas | Anúncios curtos em português, como os da Strider, ficavam sem idioma. |
+| Português contra inglês continua decidido por "de", "para", "com" | Usar só as palavras exclusivas | Anúncios curtos em português ficavam sem idioma. |
 | Anúncio em alemão que já pede alemão avançado perde pontos uma vez só | Somar as duas regras | É o mesmo motivo contado duas vezes. |
 | Resumo do velrino não conta para o idioma | Contar | O velrino resume em inglês até vaga escrita em outro idioma. |
 | `empresas.json` na raiz, lido a cada pedido e validado com Zod | Tabela no banco | Ela edita no editor e a mudança vale sem reiniciar. Um erro no arquivo diz o item e o campo. |
@@ -193,3 +193,15 @@ O botão "Autorizar" entra na Fase 6, junto com a cópia da vaga e das respostas
 | Nome digitado: igual vale a empresa; só o começo vale parte dela | Achar o nome em qualquer lugar | "Acme Pagamentos" não deve casar com "Acme Tecnologia" só por conter "Acme". |
 | Alerta de golpe por expressões de pedido, e não por palavras soltas | Alertar em "pagamento" ou "RG" | "Salário pago dia 5" e "o RH explica a documentação" são normais. O teste confere que não alertam. |
 | O texto colado não é gravado nem vai para o log, e não entra no endereço da página | Guardar o histórico de buscas | A mensagem tem dados de outras pessoas, como o nome e o e-mail da recrutadora. |
+
+## Fase 8: portfólio
+
+| Escolha | Alternativa | Motivo |
+| --- | --- | --- |
+| Branch `main` criada da `fase-1-base`, com um merge `--no-ff` por fase, na ordem em que foram feitas (1, 2A, 3, 4, 2B, 5, 5B, 6, 7) | Rebase ou squash numa linha só | Cada fase fica visível como um bloco no histórico, e os commits pequenos continuam lá. |
+| `npm run demo` usa os mesmos serviços da API e só roda em banco vazio | Um arquivo SQL com os dados | As candidaturas de exemplo passam pelas mesmas regras das reais, e um banco com dados de verdade nunca é misturado. |
+| Portas do banco e do site configuráveis no `.env` | Portas fixas | Quem já tem PostgreSQL na 5432 ou outro site na 5173 consegue rodar sem mexer no código. |
+| Telas carregadas sob demanda com o `lazy` do React Router | Um arquivo só para o site inteiro | O arquivo inicial caiu de mais de 500 kB para 348 kB; cada tela baixa só quando é aberta. |
+| CI com o mesmo `docker compose` e o `.env.example` do README | Banco como `services:` do GitHub Actions | O CI testa exatamente o caminho que outra pessoa vai seguir. |
+| Revisão de acessibilidade com um roteiro próprio no navegador: nomes, rótulos, títulos, contraste calculado, foco visível e rolagem lateral, nos dois temas | Biblioteca como axe-core | Seria uma dependência nova. O roteiro cobre as regras do projeto; o leitor de tela continua sendo teste manual. |
+| Não aplicar `npm audit fix --force` | Aplicar | Os 4 alertas vêm da linha de comando do Prisma (mysql2 e effect), não da API. Não usamos MySQL, e a outra falha só aparece lendo o nosso próprio arquivo de configuração. O "conserto" voltaria para o Prisma 6. Revisar quando sair o Prisma 8 estável. |

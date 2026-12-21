@@ -95,12 +95,10 @@ export function Candidatura() {
                   pode ter mudado depois.
                 </p>
                 <dl className="mt-2 grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-sm">
+                  <dt className="text-texto-suave">Modelo</dt>
+                  <dd>{candidatura.vaga.modelo ? NOME_DO_MODELO[candidatura.vaga.modelo] : 'Não informado'}</dd>
                   <dt className="text-texto-suave">Local</dt>
-                  <dd>
-                    {[candidatura.vaga.modelo && NOME_DO_MODELO[candidatura.vaga.modelo], candidatura.vaga.local]
-                      .filter(Boolean)
-                      .join(', ') || 'Não informado'}
-                  </dd>
+                  <dd>{candidatura.vaga.local ?? 'Não informado'}</dd>
                   <dt className="text-texto-suave">Salário</dt>
                   <dd>{candidatura.vaga.salario ?? 'Não informado'}</dd>
                   <dt className="text-texto-suave">Nota</dt>
