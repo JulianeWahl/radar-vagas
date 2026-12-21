@@ -32,7 +32,10 @@ const curriculos = criarServicoCurriculos(
 );
 const respostas = criarServicoRespostas(criarRepositorioRespostas(prisma), vagas, perfis, curriculos);
 const candidaturas = criarServicoCandidaturas(criarRepositorioCandidaturas(prisma), vagas, respostas, curriculos);
-const arquivoEmpresas = criarArquivoEmpresas(resolve(import.meta.dirname, '../../../empresas.json'));
+const listasDeEmpresas = {
+  curada: criarArquivoEmpresas(resolve(import.meta.dirname, '../../../empresas.json')),
+  acompanhadas: criarArquivoEmpresas(resolve(import.meta.dirname, '../../../dados/empresas-acompanhadas.json'), { opcional: true }),
+};
 
 const app = criarApp({
   verificarBanco: () => prisma.$queryRaw`SELECT 1`,
@@ -42,7 +45,7 @@ const app = criarApp({
   respostas,
   curriculos,
   candidaturas,
-  empresas: criarServicoEmpresas(arquivoEmpresas, vagas, candidaturas),
+  empresas: criarServicoEmpresas(listasDeEmpresas, vagas, candidaturas),
 }, config.portaSite);
 
 app.listen(config.porta, '127.0.0.1', (erro) => {

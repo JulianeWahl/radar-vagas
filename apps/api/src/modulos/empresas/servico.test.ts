@@ -1,7 +1,10 @@
 import type { Empresa, ListaCandidaturas, ResumoCandidatura, Vaga } from '@radar/contratos';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import type { ArquivoEmpresas } from './arquivo';
 import { criarServicoEmpresas, empresaDaVaga, ondePublicaPeloLink } from './servico';
+
+const vazia = (): ArquivoEmpresas => ({ ler: () => Promise.resolve([]), acrescentar: () => Promise.reject(new Error('não usar')) });
+const semCandidaturas = { listar: () => Promise.resolve({ itens: [], totais: {}, paraCobrar: 0 } as unknown as ListaCandidaturas) };
 
 const vaga = {
   id: 7,
@@ -67,12 +70,46 @@ describe('listar com candidaturas', () => {
       candidatura('Outra', '2026-12-15T12:00:00.000Z'),
       candidatura(null, '2026-12-16T12:00:00.000Z'),
     ];
-    const servico = criarServicoEmpresas(arquivo, { detalhar: () => Promise.resolve(vaga) }, {
+    const servico = criarServicoEmpresas({ curada: arquivo, acompanhadas: vazia() }, { detalhar: () => Promise.resolve(vaga) }, {
       listar: () => Promise.resolve({ itens, totais: {}, paraCobrar: 0 } as unknown as ListaCandidaturas),
     });
     expect((await servico.listar()).map((e) => [e.empresa, e.candidaturas, e.ultimaCandidatura])).toEqual([
       ['Acme Fictícia', 2, '2026-12-10T12:00:00.000Z'],
       ['Beta Exemplo', 0, null],
     ]);
+  });
+});
+
+describe('lista curada e lista acompanhada pelo botão', () => {
+  const curada: Empresa[] = [{ cidade: 'Joinville', empresa: 'Acme Fictícia', ondePublica: 'Gupy', link: 'https://acme.gupy.io/' }];
+  const acompanhadas = (lista: Empresa[]) => {
+    const acrescentar = vi.fn<ArquivoEmpresas['acrescentar']>((empresa) => Promise.resolve({ empresa, nova: true }));
+    return { ler: () => Promise.resolve(lista), acrescentar };
+  };
+
+  it('mostra as duas, a curada primeiro, e a empresa repetida só uma vez, com os dados da curada', async () => {
+    const minhas = acompanhadas([
+      { cidade: 'Outra', empresa: 'ACME FICTICIA', ondePublica: 'A conferir' },
+      { cidade: 'Recife, PE', empresa: 'Beta Exemplo', ondePublica: 'A conferir' },
+    ]);
+    const servico = criarServicoEmpresas({ curada: { ler: () => Promise.resolve(curada) }, acompanhadas: minhas }, { detalhar: () => Promise.resolve(vaga) }, semCandidaturas);
+    expect((await servico.listar()).map((e) => [e.empresa, e.ondePublica])).toEqual([
+      ['Acme Fictícia', 'Gupy'],
+      ['Beta Exemplo', 'A conferir'],
+    ]);
+  });
+
+  it('empresa da lista curada não é gravada de novo em dados/', async () => {
+    const minhas = acompanhadas([]);
+    const servico = criarServicoEmpresas({ curada: { ler: () => Promise.resolve(curada) }, acompanhadas: minhas }, { detalhar: () => Promise.resolve({ ...vaga, empresa: 'acme ficticia' }) }, semCandidaturas);
+    expect(await servico.acompanhar(7)).toEqual({ empresa: curada[0], nova: false });
+    expect(minhas.acrescentar).not.toHaveBeenCalled();
+  });
+
+  it('empresa nova vai para a lista acompanhada', async () => {
+    const minhas = acompanhadas([]);
+    const servico = criarServicoEmpresas({ curada: { ler: () => Promise.resolve([]) }, acompanhadas: minhas }, { detalhar: () => Promise.resolve(vaga) }, semCandidaturas);
+    expect((await servico.acompanhar(7)).nova).toBe(true);
+    expect(minhas.acrescentar).toHaveBeenCalledWith(expect.objectContaining({ empresa: 'Acme Fictícia' }));
   });
 });

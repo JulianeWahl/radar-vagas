@@ -25,8 +25,9 @@ export function Empresas() {
       <title>Empresas para acompanhar - Radar de Vagas</title>
       <h1 className="text-2xl font-semibold">Empresas para acompanhar</h1>
       <p className="mt-2 text-texto-suave">
-        Estas empresas não entram na coleta: abra a página de carreiras de cada uma. Para mudar a lista, edite o arquivo{' '}
-        <code>empresas.json</code> na raiz do projeto.
+        Estas empresas não entram na coleta: abra a página de carreiras de cada uma. A lista vem de dois arquivos: <code>empresas.json</code>,
+        na raiz do projeto, e <code>dados/empresas-acompanhadas.json</code>, onde entram as que você acompanha pelo botão da vaga. O
+        segundo fica fora do Git.
       </p>
       <div aria-live="polite" className="mt-4">
         {empresas.isPending && <p>Carregando as empresas...</p>}
@@ -58,7 +59,7 @@ export function Empresas() {
                       Página de carreiras<span className="sr-only"> da {empresa.empresa} (nova aba)</span>
                     </a>
                   ) : (
-                    <p className="mt-2 text-sm text-texto-suave">Sem link de carreiras. Acrescente no empresas.json.</p>
+                    <p className="mt-2 text-sm text-texto-suave">Sem link de carreiras ainda.</p>
                   )}
                 </li>
               ))}

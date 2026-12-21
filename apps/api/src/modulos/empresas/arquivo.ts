@@ -1,4 +1,5 @@
-import { readFile, rename, writeFile } from 'node:fs/promises';
+import { mkdir, readFile, rename, writeFile } from 'node:fs/promises';
+import { basename, dirname } from 'node:path';
 import { chaveDaEmpresa, esquemaEmpresas, type Empresa } from '@radar/contratos';
 import { ErroApi } from '../../infra/erros';
 
@@ -19,20 +20,26 @@ export function formatarEmpresas(lista: Empresa[]): string {
   return `[\n${linhas.join(',\n')}\n]\n`;
 }
 
-export function criarArquivoEmpresas(caminho: string): ArquivoEmpresas {
+/**
+ * opcional: o arquivo pode ainda não existir, e aí a lista está vazia. Vale para a lista em dados/,
+ * criada no primeiro clique em "Acompanhar esta empresa".
+ */
+export function criarArquivoEmpresas(caminho: string, { opcional = false } = {}): ArquivoEmpresas {
+  const nome = basename(caminho);
   async function ler(): Promise<Empresa[]> {
     let conteudo: unknown;
     try {
       conteudo = JSON.parse(await readFile(caminho, 'utf8'));
     } catch (erro) {
+      if (opcional && erro instanceof Error && 'code' in erro && erro.code === 'ENOENT') return [];
       const motivo = erro instanceof SyntaxError ? 'não é um JSON válido' : 'não pôde ser lido';
-      throw new ErroApi(500, 'EMPRESAS_INVALIDAS', `O arquivo empresas.json ${motivo}.`);
+      throw new ErroApi(500, 'EMPRESAS_INVALIDAS', `O arquivo ${nome} ${motivo}.`);
     }
     const lido = esquemaEmpresas.safeParse(conteudo);
     if (!lido.success) {
       const [problema] = lido.error.issues;
       const onde = problema ? `${problema.path.map((p) => (typeof p === 'number' ? p + 1 : String(p))).join(', campo ')}` : '';
-      throw new ErroApi(500, 'EMPRESAS_INVALIDAS', `O arquivo empresas.json tem um erro no item ${onde}: ${problema?.message ?? ''}`);
+      throw new ErroApi(500, 'EMPRESAS_INVALIDAS', `O arquivo ${nome} tem um erro no item ${onde}: ${problema?.message ?? ''}`);
     }
     return lido.data;
   }
@@ -46,6 +53,7 @@ export function criarArquivoEmpresas(caminho: string): ArquivoEmpresas {
     if (existente) return { empresa: existente, nova: false };
     // Grava num arquivo ao lado e troca de nome: se a gravação falhar no meio, a lista antiga continua inteira.
     const temporario = `${caminho}.gravando`;
+    await mkdir(dirname(caminho), { recursive: true });
     await writeFile(temporario, formatarEmpresas([...lista, nova]));
     await rename(temporario, caminho);
     return { empresa: nova, nova: true };

@@ -57,14 +57,31 @@ export function empresaDaVaga(vaga: Vaga): Empresa {
   };
 }
 
+/**
+ * curada: empresas.json, versionado. acompanhadas: dados/empresas-acompanhadas.json, fora do Git,
+ * porque mostra onde a pessoa se candidatou. O botão só grava na segunda.
+ */
+export type ListasDeEmpresas = { curada: Pick<ArquivoEmpresas, 'ler'>; acompanhadas: ArquivoEmpresas };
+
+/** A curada primeiro. Empresa que está nas duas aparece uma vez, com os dados da curada. */
+function juntar(curada: Empresa[], acompanhadas: Empresa[]): Empresa[] {
+  const naCurada = new Set(curada.map((e) => chaveDaEmpresa(e.empresa)));
+  return [...curada, ...acompanhadas.filter((e) => !naCurada.has(chaveDaEmpresa(e.empresa)))];
+}
+
 export function criarServicoEmpresas(
-  arquivo: ArquivoEmpresas,
+  { curada, acompanhadas }: ListasDeEmpresas,
   vagas: Pick<ServicoVagas, 'detalhar'>,
   candidaturas: Pick<ServicoCandidaturas, 'listar'>,
 ): ServicoEmpresas {
   return {
     async listar() {
-      const [empresas, { itens }] = await Promise.all([arquivo.ler(), candidaturas.listar({ cobrar: false })]);
+      const [listaCurada, listaAcompanhadas, { itens }] = await Promise.all([
+        curada.ler(),
+        acompanhadas.ler(),
+        candidaturas.listar({ cobrar: false }),
+      ]);
+      const empresas = juntar(listaCurada, listaAcompanhadas);
       const porEmpresa = new Map<string, { total: number; ultima: string }>();
       for (const candidatura of itens) {
         if (!candidatura.empresa) continue;
@@ -83,7 +100,9 @@ export function criarServicoEmpresas(
     },
 
     async acompanhar(vagaId) {
-      return arquivo.acrescentar(empresaDaVaga(await vagas.detalhar(vagaId)));
+      const nova = empresaDaVaga(await vagas.detalhar(vagaId));
+      const jaCurada = (await curada.ler()).find((e) => chaveDaEmpresa(e.empresa) === chaveDaEmpresa(nova.empresa));
+      return jaCurada ? { empresa: jaCurada, nova: false } : acompanhadas.acrescentar(nova);
     },
   };
 }

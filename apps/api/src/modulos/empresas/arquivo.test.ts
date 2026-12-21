@@ -76,3 +76,28 @@ describe('acrescentar empresa', () => {
     expect((await arquivo.acrescentar(empresa)).nova).toBe(true);
   });
 });
+
+describe('lista opcional, em dados/', () => {
+  it('arquivo que ainda não existe é lista vazia, e o primeiro acréscimo cria a pasta', async () => {
+    const pasta = await mkdtemp(join(tmpdir(), 'empresas-'));
+    const caminho = join(pasta, 'dados', 'empresas-acompanhadas.json');
+    const arquivo = criarArquivoEmpresas(caminho, { opcional: true });
+    expect(await arquivo.ler()).toEqual([]);
+    expect((await arquivo.acrescentar(empresa)).nova).toBe(true);
+    expect(await arquivo.ler()).toEqual([empresa]);
+  });
+
+  it('a lista curada continua exigindo o arquivo, e o erro diz o nome dele', async () => {
+    const pasta = await mkdtemp(join(tmpdir(), 'empresas-'));
+    const erro: unknown = await criarArquivoEmpresas(join(pasta, 'empresas.json')).ler().catch((e: unknown) => e);
+    expect(erro instanceof Error && erro.message).toBe('O arquivo empresas.json não pôde ser lido.');
+  });
+
+  it('o erro de um arquivo com problema diz qual arquivo é', async () => {
+    const { caminho } = await arquivoCom('[{');
+    const outro = join(caminho, '..', 'empresas-acompanhadas.json');
+    await writeFile(outro, '[{');
+    const erro: unknown = await criarArquivoEmpresas(outro, { opcional: true }).ler().catch((e: unknown) => e);
+    expect(erro instanceof Error && erro.message).toContain('empresas-acompanhadas.json não é um JSON válido');
+  });
+});
