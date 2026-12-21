@@ -63,3 +63,14 @@ A Fase 2B ficou para depois da Fase 4, a pedido da usuária.
 | Experiência não informada não tira pontos | Estimar | O sistema nunca inventa dados da usuária. |
 
 As tabelas com os usos de cada habilidade entram na Fase 5, quando as respostas precisarem delas.
+
+### Ajustes depois de conferir as 43 vagas
+
+| Escolha | Alternativa | Motivo |
+| --- | --- | --- |
+| Habilidades em três grupos: principal, complementar e básica | Principal ou não | Vaga centrada em Java não deve valer tanto quanto uma centrada em React. |
+| `foco` marca as tecnologias com que a usuária quer trabalhar | Lista fixa no código | É preferência pessoal, então fica no perfil. |
+| O centro da vaga vem do título, depois das etiquetas, depois da tecnologia mais citada | Tudo que aparece no texto | Quase todo anúncio cita muitas tecnologias. |
+| Avisos separados dos motivos | Motivos com zero ponto | Mudança, vaga afirmativa e curso em andamento pedem uma decisão da usuária, não pontos. |
+| Salário é o trecho copiado do anúncio | Converter para número | Moeda, período e faixa variam. Converter seria adivinhar. |
+| Sem local, um anúncio em português conta como Brasil | Deixar vazio | Vale para as fontes atuais. Revisar se entrar uma fonte de Portugal. |
