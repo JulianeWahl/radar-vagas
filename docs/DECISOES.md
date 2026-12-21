@@ -44,3 +44,33 @@
 | Amostras com vagas reais, sem autor e com contatos trocados | Resposta completa | O repositório pode virar público. |
 
 Os campos de país, idioma e "aceita Brasil" entram quando a nota precisar deles (Fase 3).
+
+## Fase 3: nota
+
+A Fase 2B ficou para depois da Fase 4, a pedido da usuária.
+
+| Escolha | Alternativa | Motivo |
+| --- | --- | --- |
+| Regras e pesos escritos à mão | Modelo de IA | Cada ponto tem um motivo legível, e o resultado é sempre o mesmo. |
+| A nota é a soma dos motivos mais um ponto de partida, limitada de 0 a 100 | Média ponderada | Dá para conferir a conta olhando os motivos. |
+| Nota gravada no banco e recalculada quando algo muda | Calcular a cada consulta | A fila ordena e filtra no próprio banco. |
+| Vaga descartada fica no banco com o motivo e sem nota | Não gravar | Permite contar e achar erro do filtro. |
+| Vaga colada nunca é descartada | Mesma regra para todas | A usuária já escolheu olhar aquela vaga. |
+| Com vários níveis, vale o mais baixo | Somar todos | "Júnior/Pleno" aceita júnior. |
+| Visto e idioma lidos por frase | Procurar palavras no texto todo | "Visa sponsorship is not available" contém as mesmas palavras de uma oferta. |
+| CTO, head, diretor, founding e cofundador também são descartados | Só a lista original | São cargos do mesmo tipo de gerente e lead. |
+| Perfil importado de `dados/perfil.json` | Esperar a tela da Fase 5 | A nota já precisa do perfil. A pasta está fora do Git. |
+| Experiência não informada não tira pontos | Estimar | O sistema nunca inventa dados da usuária. |
+
+As tabelas com os usos de cada habilidade entram na Fase 5, quando as respostas precisarem delas.
+
+### Ajustes depois de conferir as 43 vagas
+
+| Escolha | Alternativa | Motivo |
+| --- | --- | --- |
+| Habilidades em três grupos: principal, complementar e básica | Principal ou não | Vaga centrada em Java não deve valer tanto quanto uma centrada em React. |
+| `foco` marca as tecnologias com que a usuária quer trabalhar | Lista fixa no código | É preferência pessoal, então fica no perfil. |
+| O centro da vaga vem do título, depois das etiquetas, depois da tecnologia mais citada | Tudo que aparece no texto | Quase todo anúncio cita muitas tecnologias. |
+| Avisos separados dos motivos | Motivos com zero ponto | Mudança, vaga afirmativa e curso em andamento pedem uma decisão da usuária, não pontos. |
+| Salário é o trecho copiado do anúncio | Converter para número | Moeda, período e faixa variam. Converter seria adivinhar. |
+| Sem local, um anúncio em português conta como Brasil | Deixar vazio | Vale para as fontes atuais. Revisar se entrar uma fonte de Portugal. |

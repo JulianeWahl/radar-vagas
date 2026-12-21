@@ -4,6 +4,7 @@ const NIVEIS: [Nivel, RegExp][] = [
   ['estagio', /\b(est[aá]gio|estagi[aá]ri[oa]|intern|internship)\b/i],
   ['trainee', /\btrainee\b/i],
   ['junior', /\b(j[uú]nior|jr)\b/i],
+  ['inicial', /\b(early[ -]career|entry[ -]level|(new )?grad(uate)?s?)\b/i],
   ['pleno', /\bpleno\b/i],
   ['senior', /\b(s[eê]nior|sr)\b/i],
   ['especialista', /\b(especialista|specialist)\b/i],

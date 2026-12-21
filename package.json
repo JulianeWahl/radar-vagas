@@ -14,6 +14,8 @@
     "banco": "docker compose up -d --wait",
     "banco:parar": "docker compose stop",
     "dev": "npm run banco && npm run gerar -w @radar/api && npm run migrar -w @radar/api && concurrently -k -n api,site -c blue,green \"npm run dev -w @radar/api\" \"npm run dev -w @radar/web\"",
+    "perfil": "npm run perfil -w @radar/api",
+    "perfil:demo": "npm run perfil -w @radar/api -- --demo",
     "lint": "eslint . --max-warnings 0",
     "typecheck": "tsc -p . && npm run typecheck --workspaces",
     "test": "vitest run --project unidade",

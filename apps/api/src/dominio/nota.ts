@@ -1,0 +1,234 @@
+import type { Avaliacao, Modelo, Motivo, Nivel, NivelIdioma, Perfil } from '@radar/contratos';
+import {
+  aceitaBrasil,
+  anosPedidos,
+  ficaNoExterior,
+  lerGrupoAfirmativo,
+  lerSalario,
+  lerVisto,
+  pedeAvancado,
+  pedeMatricula,
+  semLinks,
+  separarFrases,
+  type Frase,
+} from './leitura';
+import { PESOS, type Pesos } from './pesos';
+import { citaTermo, detectarTecnologias, maisCitadas } from './tecnologias';
+
+export type VagaParaNota = {
+  titulo: string;
+  descricao: string;
+  local: string | null;
+  modelo: Modelo | null;
+  niveis: Nivel[];
+  tags: string[];
+  /** Vaga colada pela usuária nunca é descartada: ela já escolheu olhar. */
+  colada: boolean;
+};
+
+const INICIAIS: Nivel[] = ['estagio', 'trainee', 'junior', 'inicial'];
+const NOME_DO_NIVEL: Record<Nivel, string> = {
+  estagio: 'estágio',
+  trainee: 'trainee',
+  junior: 'júnior',
+  inicial: 'inicial (early career, entry level ou graduate)',
+  pleno: 'pleno',
+  senior: 'sênior',
+  especialista: 'especialista',
+};
+
+export function avaliarVaga(vaga: VagaParaNota, perfil: Perfil, pesos: Pesos = PESOS): Avaliacao {
+  const descarte = vaga.colada ? null : motivoDeDescarte(vaga);
+  if (descarte) return { nota: null, motivos: [], avisos: [], descarte };
+
+  const frases = separarFrases(vaga.descricao);
+  const motivos = [
+    ...avaliarNivel(vaga, frases, perfil, pesos),
+    ...avaliarTecnologias(vaga, perfil, pesos),
+    ...avaliarLugar(vaga, frases, pesos),
+    ...avaliarExperiencia(frases, perfil, pesos),
+    ...avaliarIdiomas(frases, perfil, pesos),
+  ];
+  const soma = motivos.reduce((total, m) => total + m.pontos, pesos.pontoDePartida);
+  return { nota: Math.min(100, Math.max(0, soma)), motivos, avisos: listarAvisos(vaga, frases, perfil), descarte: null };
+}
+
+function listarAvisos(vaga: VagaParaNota, frases: Frase[], perfil: Perfil): string[] {
+  const avisos: string[] = [];
+  const grupo = lerGrupoAfirmativo(vaga.titulo, frases);
+  if (grupo) avisos.push(`Vaga afirmativa para ${grupo}`);
+  if (!vaga.niveis.includes('estagio') && pedeMatricula(frases)) avisos.push('Cita curso em andamento: confira se aceita formados');
+
+  const local = vaga.local?.toLowerCase();
+  const perto = perfil.cidadesProximas.some((cidade) => local?.includes(cidade.toLowerCase()));
+  if (vaga.modelo !== 'remoto' && (vaga.modelo || local) && !perto) {
+    const salario = lerSalario(vaga.descricao);
+    const mudanca = vaga.modelo && local ? 'Exige mudança' : 'Pode exigir mudança';
+    avisos.push(salario ? `${mudanca}. Salário: ${salario}` : `${mudanca} e não informa o salário`);
+  }
+  return avisos;
+}
+
+const CARGO_ALTO =
+  /\b(s[eê]nior|sr|especialista|specialist|lead(?! generation)|l[ií]der|staff|principal|gerente|manager|arquitet[oa]|architect|head|cto|diretora?|director|founding|co-?founder|cofundadora?)\b/i;
+const DESENVOLVIMENTO =
+  /\b(dev\b|desenvolv|develop|programad|programmer|software|engineer|engenh|entwickl|front|back|full|web|mobile|ios|android)/i;
+const OUTRA_AREA =
+  /business develop|\b(sales|vendas|comercial|marketing|recruit|suporte|support|customer (service|success)|civil|mec[aâ]nic|mechanical|el[eé]tric|electrical)/i;
+
+function motivoDeDescarte({ titulo, niveis }: VagaParaNota): string | null {
+  // "Júnior/Pleno/Sênior" continua valendo.
+  const cargo = CARGO_ALTO.exec(titulo)?.[0];
+  if (cargo && !niveis.some((n) => INICIAIS.includes(n))) return `Título de cargo alto: "${cargo}"`;
+
+  const ehDev = DESENVOLVIMENTO.test(titulo) || detectarTecnologias(titulo).length > 0;
+  return !ehDev || OUTRA_AREA.test(titulo) ? 'Fora de desenvolvimento' : null;
+}
+
+// Com vários níveis, vale o mais baixo: "Júnior/Pleno" aceita júnior.
+function avaliarNivel({ niveis }: VagaParaNota, frases: Frase[], perfil: Perfil, pesos: Pesos): Motivo[] {
+  const inicial = INICIAIS.find((n) => niveis.includes(n));
+  if (inicial) {
+    const motivos = [{ texto: `Nível ${NOME_DO_NIVEL[inicial]}`, pontos: pesos.nivelInicial }];
+    if (inicial === 'estagio' && perfil.cursoConcluido && pedeMatricula(frases)) {
+      motivos.push({ texto: 'Exige matrícula, e você já concluiu o curso', pontos: pesos.estagioExigeMatricula });
+    }
+    return motivos;
+  }
+  if (niveis.includes('pleno')) return [{ texto: 'Pede nível pleno', pontos: pesos.nivelPleno }];
+  const alto = niveis[0];
+  if (alto) return [{ texto: `Marcada como ${NOME_DO_NIVEL[alto]}`, pontos: pesos.nivelSenior }];
+  return [{ texto: 'Nível não informado', pontos: pesos.nivelNaoInformado }];
+}
+
+type Habilidade = Perfil['habilidades'][number];
+type Centro = keyof Pesos['centradaEm'];
+
+const EXPLICACAO: Record<Centro, string> = {
+  foco: 'seu foco',
+  principal: 'que você domina',
+  complementar: 'complementar no seu perfil',
+  basica: 'básica no seu perfil',
+  desconhecida: 'fora do seu perfil',
+};
+
+function avaliarTecnologias(vaga: VagaParaNota, perfil: Perfil, pesos: Pesos): Motivo[] {
+  const etiquetas = vaga.tags.join(', ');
+  const descricao = semLinks(vaga.descricao);
+  const tudo = `${vaga.titulo}\n${etiquetas}\n${descricao}`;
+  const citadas = detectarTecnologias(tudo);
+  const doCatalogo = new Map<string, Habilidade>();
+  const pedidas: Habilidade[] = [];
+
+  for (const habilidade of perfil.habilidades) {
+    const nomes = [habilidade.nome, ...habilidade.sinonimos];
+    const tecnologias = nomes.flatMap(detectarTecnologias);
+    tecnologias.forEach((t) => doCatalogo.set(t, habilidade));
+    const pedida =
+      tecnologias.length > 0 ? tecnologias.some((t) => citadas.includes(t)) : nomes.some((n) => citaTermo(tudo, n));
+    if (pedida) pedidas.push(habilidade);
+  }
+
+  const doGrupo = (grupo: Habilidade['grupo']) => pedidas.filter((h) => h.grupo === grupo).map((h) => h.nome);
+  const principais = doGrupo('principal');
+  const complementares = doGrupo('complementar');
+  const motivos: Motivo[] = [];
+  if (principais.length > 0) {
+    motivos.push({
+      texto: `Pede ${listar(principais)}, você tem`,
+      pontos: limitar(principais.length, pesos.tecnologiaPrincipal),
+    });
+  }
+  if (complementares.length > 0) {
+    motivos.push({
+      texto: `Cita ${listar(complementares)}, que você conhece`,
+      pontos: limitar(complementares.length, pesos.tecnologiaComplementar),
+    });
+  }
+
+  // O centro da vaga é o que está no título; sem isso, nas etiquetas; sem isso, o mais citado na descrição.
+  const noTitulo = detectarTecnologias(vaga.titulo);
+  const centrais =
+    [noTitulo, detectarTecnologias(etiquetas), maisCitadas(descricao)].find((t) => t.length > 0) ?? [];
+  const classificar = (tecnologia: string): Centro => {
+    const habilidade = doCatalogo.get(tecnologia);
+    if (!habilidade) return 'desconhecida';
+    return habilidade.foco ? 'foco' : habilidade.grupo;
+  };
+
+  // Com várias no centro, vale a melhor para o perfil: "Python / TypeScript" conta como TypeScript.
+  const ordem: Centro[] = ['foco', 'principal', 'complementar', 'basica', 'desconhecida'];
+  const melhor = ordem.find((centro) => centrais.some((t) => classificar(t) === centro));
+  if (melhor) {
+    const nomes = centrais.filter((t) => classificar(t) === melhor);
+    motivos.push({ texto: `Centrada em ${listar(nomes)}, ${EXPLICACAO[melhor]}`, pontos: pesos.centradaEm[melhor] });
+  }
+  const faltam = noTitulo.filter((t) => classificar(t) === 'desconhecida');
+  if (faltam.length > 0 && melhor !== 'desconhecida') {
+    motivos.push({
+      texto: `Também pede ${listar(faltam)}, fora do seu perfil`,
+      pontos: pesos.outraTecnologiaDesconhecidaNoTitulo,
+    });
+  }
+  return motivos;
+}
+
+function avaliarLugar(vaga: VagaParaNota, frases: Frase[], pesos: Pesos): Motivo[] {
+  if (vaga.modelo === 'remoto') {
+    const aceita = aceitaBrasil(vaga, frases);
+    if (aceita === 'sim') return [{ texto: 'Remoto e aceita o Brasil', pontos: pesos.remotoAceitaBrasil }];
+    if (aceita === 'nao') return [{ texto: 'Remoto restrito a outro país', pontos: pesos.remotoRestrito }];
+    return [{ texto: 'Remoto, mas confirme se aceita o Brasil', pontos: 0 }];
+  }
+
+  const onde = vaga.local ? ` em ${vaga.local}` : '';
+  const modelo = { hibrido: 'Híbrido', presencial: 'Presencial' };
+  const motivos = [{ texto: vaga.modelo ? `${modelo[vaga.modelo]}${onde}` : `Modelo não informado${onde}`, pontos: 0 }];
+  if (ficaNoExterior(vaga.local)) {
+    if (aceitaBrasil({ ...vaga, local: null }, frases) === 'nao') {
+      motivos.push({ texto: 'Só aceita quem é do país', pontos: pesos.vistoRecusado });
+    } else {
+      const visto = lerVisto(frases);
+      if (visto === 'recusa') motivos.push({ texto: 'Não oferece visto', pontos: pesos.vistoRecusado });
+      if (visto === 'nao_informado') motivos.push({ texto: 'Visto não informado', pontos: pesos.vistoNaoInformado });
+      if (visto === 'oferece') motivos.push({ texto: 'Oferece visto', pontos: 0 });
+    }
+  }
+  return motivos;
+}
+
+function avaliarExperiencia(frases: Frase[], perfil: Perfil, pesos: Pesos): Motivo[] {
+  const pedidos = anosPedidos(frases);
+  if (pedidos === null) return [];
+  const texto = `Pede ${pedidos} ${pedidos === 1 ? 'ano' : 'anos'} de experiência`;
+  if (perfil.anosExperiencia === null) return [{ texto: `${texto}; a sua não está no perfil`, pontos: 0 }];
+  const acima = pedidos - perfil.anosExperiencia;
+  if (acima <= 0) return [{ texto: `${texto}, você tem`, pontos: 0 }];
+  return [{ texto, pontos: limitar(acima, pesos.anosAcima) }];
+}
+
+const ALTOS: NivelIdioma[] = ['avancado', 'fluente', 'nativo'];
+
+function avaliarIdiomas(frases: Frase[], perfil: Perfil, pesos: Pesos): Motivo[] {
+  const regras = [
+    { chave: 'ingles', nome: 'inglês', pontos: pesos.inglesAvancado },
+    { chave: 'alemao', nome: 'alemão', pontos: pesos.alemaoAvancado },
+  ] as const;
+  return regras.flatMap(({ chave, nome, pontos }) => {
+    const exigido = pedeAvancado(frases, chave);
+    if (exigido === 'nao') return [];
+    const nivel = perfil.idiomas.find((i) => i.nome.toLowerCase() === nome)?.nivel;
+    if (nivel && ALTOS.includes(nivel)) return [{ texto: `Pede ${nome} avançado, você tem`, pontos: 0 }];
+    if (exigido === 'opcional') return [{ texto: `${nome} avançado é um diferencial`, pontos: 0 }];
+    return [{ texto: `Pede ${nome} avançado`, pontos }];
+  });
+}
+
+function limitar(quantidade: number, { cada, maximo }: { cada: number; maximo: number }): number {
+  const total = quantidade * cada;
+  return maximo < 0 ? Math.max(total, maximo) : Math.min(total, maximo);
+}
+
+function listar(nomes: string[]): string {
+  return new Intl.ListFormat('pt-BR').format(nomes);
+}

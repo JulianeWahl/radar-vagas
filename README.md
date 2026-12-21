@@ -2,7 +2,7 @@
 
 Sistema pessoal que reúne vagas júnior de desenvolvimento, dá uma nota para cada uma, prepara as respostas da candidatura e guarda o histórico. Nada é enviado sem autorização.
 
-Em construção. Pronto até agora: a base, a coleta dos repositórios frontendbr/vagas e backend-br/vagas e a tela "Adicionar vaga".
+Em construção. Pronto até agora: a base, a coleta dos repositórios frontendbr/vagas e backend-br/vagas a tela "Adicionar vaga" e a nota de 0 a 100 com motivos.
 
 ## Como rodar
 
@@ -38,5 +38,17 @@ A tela da fila ainda não existe. Por enquanto, com o sistema rodando, use o Pow
 ```powershell
 (Invoke-RestMethod http://127.0.0.1:3333/api/coletas -Method Post -ContentType application/json -Body '{}').coletas
 ```
+
+## Perfil e nota
+
+A nota compara a vaga com o seu perfil. Para testar com dados fictícios:
+
+```
+npm run perfil:demo
+```
+
+Para usar o seu, copie `apps/api/perfil-demo.json` para `dados/perfil.json`, edite e rode `npm run perfil`. A pasta `dados/` não entra no Git.
+
+Os pesos ficam em `apps/api/src/dominio/pesos.ts`. As notas são recalculadas quando a API reinicia, depois de cada coleta e ao importar o perfil.
 
 As escolhas técnicas estão em [docs/DECISOES.md](docs/DECISOES.md).

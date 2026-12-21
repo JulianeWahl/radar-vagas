@@ -3,6 +3,7 @@ import type { FonteDeVagas } from '../../fontes/fonte';
 import { ErroApi } from '../../infra/erros';
 import { ErroFonte } from '../../infra/http';
 import { registrarErro } from '../../infra/logs';
+import type { AvaliarVagas } from '../avaliacao/servico';
 import type { RepositorioVagas } from '../vagas/repositorio';
 import type { NovaColeta, RepositorioColetas } from './repositorio';
 
@@ -15,6 +16,7 @@ export function criarServicoColetas(
   fontes: FonteDeVagas[],
   vagas: Pick<RepositorioVagas, 'gravarColetadas'>,
   coletas: RepositorioColetas,
+  avaliar: AvaliarVagas,
 ): ServicoColetas {
   // Trata o próprio erro: uma fonte fora do ar não derruba as outras.
   async function coletarFonte(fonte: FonteDeVagas): Promise<NovaColeta> {
@@ -39,6 +41,7 @@ export function criarServicoColetas(
       const escolhidas = ids ? fontes.filter((f) => ids.includes(f.id)) : fontes;
       const resultados = await Promise.all(escolhidas.map(coletarFonte));
       await coletas.registrar(resultados);
+      await avaliar();
       return resultados.map(paraContrato);
     },
     ultimas: async () => (await coletas.ultimas()).map(paraContrato),

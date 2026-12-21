@@ -11,6 +11,7 @@ enum Nivel {
   estagio
   trainee
   junior
+  inicial
   pleno
   senior
   especialista
@@ -46,8 +47,18 @@ model Vaga {
   criadaEm    DateTime  @default(now()) @db.Timestamptz(3)
   situacao    Situacao  @default(nova)
 
+  nota     Int?
+  // [{ texto, pontos }]
+  motivos  Json     @default("[]")
+  avisos   String[]
+  descarte String?
+  // Lidos do texto do anúncio.
+  salario  String?
+  pais     String?
+
   @@unique([fonte, idExterno])
   @@index([url])
+  @@index([nota])
 }
 
 enum ResultadoColeta {
@@ -67,4 +78,51 @@ model Coleta {
   erro        String?
 
   @@index([fonte, iniciadaEm])
+}
+
+enum NivelIdioma {
+  basico
+  intermediario
+  avancado
+  fluente
+  nativo
+}
+
+enum GrupoHabilidade {
+  principal
+  complementar
+  basica
+}
+
+model Perfil {
+  id              Int          @id
+  nome            String
+  anosExperiencia Int?
+  cursoConcluido  Boolean      @default(false)
+  cidadesProximas String[]
+  habilidades     Habilidade[]
+  idiomas         Idioma[]
+}
+
+model Habilidade {
+  id        Int      @id @default(autoincrement())
+  nome      String
+  sinonimos String[]
+  grupo     GrupoHabilidade
+  // Tecnologia com que a usuária quer trabalhar.
+  foco      Boolean  @default(false)
+  perfilId  Int
+  perfil    Perfil   @relation(fields: [perfilId], references: [id], onDelete: Cascade)
+
+  @@unique([perfilId, nome])
+}
+
+model Idioma {
+  id       Int         @id @default(autoincrement())
+  nome     String
+  nivel    NivelIdioma
+  perfilId Int
+  perfil   Perfil      @relation(fields: [perfilId], references: [id], onDelete: Cascade)
+
+  @@unique([perfilId, nome])
 }
