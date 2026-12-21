@@ -86,3 +86,9 @@ As tabelas com os usos de cada habilidade entram na Fase 5, quando as respostas 
 | Só vaga colada pode ser editada | Editar qualquer uma | A próxima coleta desfaria a edição de uma vaga coletada. |
 | O foco vai para o resumo depois de pular ou trocar de página | Deixar onde estava | O cartão some da tela, e quem usa teclado ficaria perdido. |
 | O ponto de partida aparece entre os motivos | Só na documentação | A soma dos motivos precisa bater com a nota. |
+
+## Fase 2B: novas fontes
+
+| Escolha | Alternativa | Motivo |
+| --- | --- | --- |
+| Não usar a Adzuna | Integrar com chave no `.env` | Em 21/12/2026 a usuária viu que o plano gratuito libera só 25 consultas de teste e depois exige cartão. Além disso, a API devolve só um trecho da descrição. |
