@@ -40,6 +40,12 @@ function termo(padrao: string, opcoes = 'iu'): RegExp {
   return new RegExp(`(?<![\\p{L}\\p{N}])(?:${padrao})(?![\\p{L}\\p{N}#]|\\+\\+)`, opcoes);
 }
 
+const LINGUAGENS = new Set([
+  'TypeScript', 'JavaScript', 'Java', 'Kotlin', 'Python', 'C#', 'C++', 'PHP', 'Ruby', 'Go', 'Rust', 'Swift', 'Scala', 'Elixir',
+]);
+
+export const citaLinguagem = (texto: string): boolean => detectarTecnologias(texto).some((t) => LINGUAGENS.has(t));
+
 export function detectarTecnologias(texto: string): string[] {
   return CATALOGO.filter(([, padrao]) => padrao.test(texto)).map(([nome]) => nome);
 }

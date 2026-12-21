@@ -187,6 +187,19 @@ describe('tecnologias', () => {
   });
 });
 
+describe('Analista de Sistemas júnior', () => {
+  it.each([
+    ['Analista de Sistemas Júnior', 'Usamos Python e SQL.', null],
+    ['Analista Jr De Sistemas Corporativos', 'Usamos C# e SQL Server.', null],
+    ['ANALISTA SISTEMAS JR', 'Usamos SQL e Windows Server.', 'Fora de desenvolvimento'],
+    ['Analista de Sistemas Pleno', 'Usamos Python.', 'Fora de desenvolvimento'],
+    ['Analista de Sistemas Júnior - Suporte', 'Usamos Python.', 'Fora de desenvolvimento'],
+    ['Analista de Testes Júnior', 'Usamos Python.', 'Fora de desenvolvimento'],
+  ])('%s: %s', (titulo, descricao, esperado) => {
+    expect(avaliar({ titulo, descricao, niveis: detectarNiveis(titulo) }).descarte).toBe(esperado);
+  });
+});
+
 describe('centro da vaga', () => {
   it.each([
     ['Dev React', 'Centrada em React, seu foco', 10],
