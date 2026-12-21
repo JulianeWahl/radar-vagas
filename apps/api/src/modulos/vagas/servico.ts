@@ -1,17 +1,18 @@
-import type { NovaVaga, Vaga as VagaContrato } from '@radar/contratos';
+import { esquemaAvaliacao, type NovaVaga, type Vaga as VagaContrato } from '@radar/contratos';
 import { detectarModelo, detectarNiveis } from '../../dominio/classificacao';
 import { normalizarLink } from '../../dominio/link';
 import { limparTexto } from '../../dominio/texto';
 import type { Vaga } from '../../gerado/prisma/client';
 import { ErroApi } from '../../infra/erros';
+import type { AvaliarVagas } from '../avaliacao/servico';
+import { FONTE_MANUAL } from './fonte-manual';
 import type { RepositorioVagas } from './repositorio';
-
-export const FONTE_MANUAL = 'manual';
 
 export type ServicoVagas = { adicionar(nova: NovaVaga): Promise<VagaContrato> };
 
 export function criarServicoVagas(
   repositorio: Pick<RepositorioVagas, 'buscarPorUrl' | 'criar'>,
+  avaliar: AvaliarVagas,
 ): ServicoVagas {
   return {
     async adicionar(nova) {
@@ -32,7 +33,8 @@ export function criarServicoVagas(
         publicadaEm: null,
       });
       if (!criada) throw vagaRepetida();
-      return paraContrato(criada);
+      await avaliar();
+      return paraContrato((await repositorio.buscarPorUrl(url)) ?? criada);
     },
   };
 }
@@ -56,5 +58,6 @@ function paraContrato(vaga: Vaga): VagaContrato {
     publicadaEm: vaga.publicadaEm?.toISOString() ?? null,
     criadaEm: vaga.criadaEm.toISOString(),
     situacao: vaga.situacao,
+    ...esquemaAvaliacao.parse({ nota: vaga.nota, motivos: vaga.motivos, descarte: vaga.descarte }),
   };
 }

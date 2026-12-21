@@ -1,0 +1,14 @@
+{
+  "nome": "Ana Demo",
+  "anosExperiencia": 1,
+  "habilidades": [
+    { "nome": "React", "principal": true },
+    { "nome": "JavaScript", "principal": true },
+    { "nome": "CSS", "principal": false },
+    { "nome": "Git", "principal": false }
+  ],
+  "idiomas": [
+    { "nome": "Português", "nivel": "nativo" },
+    { "nome": "Inglês", "nivel": "intermediario" }
+  ]
+}
