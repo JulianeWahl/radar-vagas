@@ -172,3 +172,11 @@ O botão "Autorizar" entra na Fase 6, junto com a cópia da vaga e das respostas
 | Mudança de status condicionada ao status atual | Gravar sem conferir | Se a candidatura mudou em outra aba, a API devolve 409 em vez de registrar "de" errado. |
 | Autorizar espera as respostas em gravação terminarem | Autorizar na hora | O clique tira o foco do campo editado, que começa a salvar. Sem esperar, a cópia poderia pegar o texto anterior. |
 | Lista de candidaturas sem paginação | Paginar | São dezenas, não milhares. Fica simples até precisar. |
+
+### Ajuste depois da Fase 6: coleta suspeita
+
+| Escolha | Alternativa | Motivo |
+| --- | --- | --- |
+| Coleta com menos da metade das vagas da anterior não encerra nada e mostra "Coleta suspeita" | Encerrar normalmente | Uma queda brusca parece falha da fonte, não 45 vagas fechando no mesmo dia. |
+| Comparar com a última coleta bem-sucedida, mesmo se ela foi suspeita | Comparar com a última coleta "normal" | A próxima coleta confirma sozinha: se a queda continuar, ela não é mais menos da metade da anterior, e encerra. |
+| Guardar `recebidas` na tabela de coletas | Contar as vagas da fonte no banco | O banco tem vagas antigas e encerradas; o que importa é quanto a fonte devolveu da última vez. |

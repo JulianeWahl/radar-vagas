@@ -1,7 +1,8 @@
 import { afterEach, expect, it, vi } from 'vitest';
-import type { FonteDeVagas } from '../../fontes/fonte';
+import type { FonteDeVagas, VagaColetada } from '../../fontes/fonte';
+import type { RepositorioVagas } from '../vagas/repositorio';
 import { ErroFonte } from '../../infra/http';
-import { criarServicoColetas } from './servico';
+import { avisoDeQueda, criarServicoColetas } from './servico';
 
 const boa: FonteDeVagas = { id: 'boa', buscar: () => Promise.resolve({ vagas: [], completa: true }) };
 const fora: FonteDeVagas = { id: 'fora', buscar: () => Promise.reject(new ErroFonte('5xx', 'Fonte com problemas.')) };
@@ -10,7 +11,12 @@ const vagas = { gravarColetadas: () => Promise.resolve({ novas: 2, atualizadas: 
 
 function criar() {
   const registrar = vi.fn(() => Promise.resolve());
-  const servico = criarServicoColetas([fora, boa], vagas, { registrar, ultimas: () => Promise.resolve([]) }, () => Promise.resolve(0));
+  const servico = criarServicoColetas(
+    [fora, boa],
+    vagas,
+    { registrar, ultimas: () => Promise.resolve([]), recebidasAntes: () => Promise.resolve(null) },
+    () => Promise.resolve(0),
+  );
   return { servico, registrar };
 }
 
@@ -33,4 +39,57 @@ it('coleta só as fontes pedidas', async () => {
 
 it('recusa fonte desconhecida', async () => {
   await expect(criar().servico.coletar(['linkedin'])).rejects.toMatchObject({ status: 400 });
+});
+
+const modelo: VagaColetada = {
+  idExterno: '0',
+  url: 'https://exemplo.com/0',
+  urlCandidatura: null,
+  titulo: 'Dev Júnior',
+  empresa: null,
+  local: null,
+  modelo: null,
+  niveis: [],
+  tags: [],
+  descricao: 'Vaga.',
+  resumida: false,
+  publicadaEm: null,
+};
+
+it.each([
+  [5, 50, true],
+  [24, 50, true],
+  [25, 50, false],
+  [0, 10, true],
+  [3, null, false],
+  [0, 0, false],
+])('%i vagas depois de %s: suspeita = %s', (recebidas, antes, suspeita) => {
+  expect(avisoDeQueda(recebidas, antes) !== null).toBe(suspeita);
+});
+
+it('na coleta suspeita, avisa e não encerra; a próxima, comparada com ela, confirma', async () => {
+  const historico: number[] = [50];
+  const gravar = vi.fn<RepositorioVagas['gravarColetadas']>(() => Promise.resolve({ novas: 0, atualizadas: 0, semMudanca: 0 }));
+  const cinco: FonteDeVagas = {
+    id: 'cinco',
+    buscar: () => Promise.resolve({ vagas: Array.from({ length: 5 }, (_, i) => ({ ...modelo, idExterno: String(i) })), completa: true }),
+  };
+  const coletas = {
+    registrar: (novas: { recebidas: number | null }[]) => {
+      for (const c of novas) if (c.recebidas !== null) historico.push(c.recebidas);
+      return Promise.resolve();
+    },
+    ultimas: () => Promise.resolve([]),
+    recebidasAntes: () => Promise.resolve(historico.at(-1) ?? null),
+  };
+  const servico = criarServicoColetas([cinco], { gravarColetadas: gravar }, coletas, () => Promise.resolve(0));
+
+  const [primeira] = await servico.coletar();
+  expect(primeira?.recebidas).toBe(5);
+  expect(primeira?.aviso).toContain('Coleta suspeita: vieram 5 vagas, contra 50');
+  expect(gravar).toHaveBeenLastCalledWith('cinco', expect.anything(), false);
+
+  const [segunda] = await servico.coletar();
+  expect(segunda).toMatchObject({ aviso: null });
+  expect(gravar).toHaveBeenLastCalledWith('cinco', expect.anything(), true);
 });

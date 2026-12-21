@@ -15,8 +15,9 @@ export function BotaoColetar() {
         cliente.invalidateQueries({ queryKey: ['coletas'] }),
       ]),
   });
-  // Uma falha continua na tela depois de recarregar, até a fonte voltar.
-  const mostradas = coleta.data?.coletas ?? ultimas.data?.coletas.filter((c) => c.resultado === 'falha') ?? [];
+  // Uma falha ou um aviso continua na tela depois de recarregar, até a próxima coleta.
+  const mostradas =
+    coleta.data?.coletas ?? ultimas.data?.coletas.filter((c) => c.resultado === 'falha' || c.aviso !== null) ?? [];
 
   return (
     <div>
@@ -32,7 +33,7 @@ export function BotaoColetar() {
         {coleta.isError && <p className="text-perigo">{mensagemDoErro(coleta.error)}</p>}
         {ultimas.isError && <p className="text-perigo">{mensagemDoErro(ultimas.error)}</p>}
         {mostradas.map((c) => (
-          <p key={c.fonte} className={c.resultado === 'falha' ? 'text-perigo' : 'text-texto-suave'}>
+          <p key={c.fonte} className={c.resultado === 'falha' ? 'text-perigo' : c.aviso ? 'text-aviso' : 'text-texto-suave'}>
             {descrever(c)}
           </p>
         ))}
@@ -41,11 +42,16 @@ export function BotaoColetar() {
   );
 }
 
-function descrever({ fonte, terminadaEm, resultado, erro, novas, atualizadas }: Coleta): string {
+function descrever(coleta: Coleta): string {
+  const { fonte, terminadaEm, resultado, erro, aviso } = coleta;
   const nome = nomeDaFonte(fonte);
   if (resultado === 'falha') {
     return `${nome} falhou em ${formatarData(terminadaEm)}. ${erro ?? 'Erro desconhecido.'} As vagas desta fonte podem estar desatualizadas.`;
   }
+  return aviso ? `${resumir(nome, coleta)} ${aviso}` : resumir(nome, coleta);
+}
+
+function resumir(nome: string, { novas, atualizadas }: Coleta): string {
   if (novas + atualizadas === 0) return `${nome}: nada novo.`;
   return `${nome}: ${novas} ${novas === 1 ? 'nova' : 'novas'}, ${atualizadas} ${atualizadas === 1 ? 'atualizada' : 'atualizadas'}.`;
 }
