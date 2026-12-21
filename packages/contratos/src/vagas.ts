@@ -22,6 +22,8 @@ export const esquemaVaga = z.object({
   publicadaEm: z.iso.datetime().nullable(),
   criadaEm: z.iso.datetime(),
   situacao: esquemaSituacao,
+  salario: z.string().nullable(),
+  pais: z.string().nullable(),
   ...esquemaAvaliacao.shape,
 });
 

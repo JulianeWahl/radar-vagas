@@ -43,6 +43,16 @@ export function detectarTecnologias(texto: string): string[] {
   return CATALOGO.filter(([, padrao]) => padrao.test(texto)).map(([nome]) => nome);
 }
 
+/** As tecnologias mais citadas em um texto. Empate devolve todas. */
+export function maisCitadas(texto: string): string[] {
+  const contagem = CATALOGO.map(([nome, padrao]) => {
+    const todas = new RegExp(padrao.source, `${padrao.flags}g`);
+    return { nome, vezes: texto.match(todas)?.length ?? 0 };
+  });
+  const maximo = Math.max(...contagem.map((c) => c.vezes));
+  return maximo === 0 ? [] : contagem.filter((c) => c.vezes === maximo).map((c) => c.nome);
+}
+
 export function citaTermo(texto: string, nome: string): boolean {
   return termo(nome.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).test(texto);
 }

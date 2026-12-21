@@ -1,5 +1,7 @@
+import { esquemaAvaliacao } from '@radar/contratos';
+import { lerPais, lerSalario } from '../../dominio/leitura';
 import { avaliarVaga } from '../../dominio/nota';
-import type { PrismaClient } from '../../gerado/prisma/client';
+import type { PrismaClient, Vaga } from '../../gerado/prisma/client';
 import type { RepositorioPerfil } from '../perfil/repositorio';
 import { FONTE_MANUAL } from '../vagas/fonte-manual';
 
@@ -13,20 +15,22 @@ export function criarAvaliarVagas(prisma: PrismaClient, perfis: Pick<Repositorio
 
     const vagas = await prisma.vaga.findMany();
     const mudancas = vagas.flatMap((vaga) => {
-      const nova = avaliarVaga({ ...vaga, colada: vaga.fonte === FONTE_MANUAL }, perfil);
-      const atual = { nota: vaga.nota, motivos: vaga.motivos, descarte: vaga.descarte };
-      return iguais(atual, nova) ? [] : [prisma.vaga.update({ where: { id: vaga.id }, data: nova })];
+      const nova = {
+        ...avaliarVaga({ ...vaga, colada: vaga.fonte === FONTE_MANUAL }, perfil),
+        salario: lerSalario(vaga.descricao),
+        pais: lerPais(vaga),
+      };
+      return resumir(vaga) === resumir(nova) ? [] : [prisma.vaga.update({ where: { id: vaga.id }, data: nova })];
     });
     await prisma.$transaction(mudancas);
     return mudancas.length;
   };
 }
 
-type Comparavel = { nota: number | null; motivos: unknown; descarte: string | null };
+type Comparavel = Pick<Vaga, 'nota' | 'motivos' | 'avisos' | 'descarte' | 'salario' | 'pais'>;
 
-// O PostgreSQL reordena as chaves do JSON, então a comparação é campo a campo.
-function iguais(a: Comparavel, b: Comparavel): boolean {
-  const resumir = (motivos: unknown) =>
-    (motivos as { texto: string; pontos: number }[]).map((m) => `${m.pontos} ${m.texto}`).join('\n');
-  return a.nota === b.nota && a.descarte === b.descarte && resumir(a.motivos) === resumir(b.motivos);
+// O PostgreSQL reordena as chaves do JSON, então os motivos são comparados campo a campo.
+function resumir({ nota, motivos, avisos, descarte, salario, pais }: Comparavel): string {
+  const textos = esquemaAvaliacao.shape.motivos.parse(motivos).map((m) => [m.pontos, m.texto]);
+  return JSON.stringify([nota, textos, avisos, descarte, salario, pais]);
 }

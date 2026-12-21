@@ -49,8 +49,12 @@ model Vaga {
 
   nota     Int?
   // [{ texto, pontos }]
-  motivos  Json    @default("[]")
+  motivos  Json     @default("[]")
+  avisos   String[]
   descarte String?
+  // Lidos do texto do anúncio.
+  salario  String?
+  pais     String?
 
   @@unique([fonte, idExterno])
   @@index([url])
@@ -84,10 +88,18 @@ enum NivelIdioma {
   nativo
 }
 
+enum GrupoHabilidade {
+  principal
+  complementar
+  basica
+}
+
 model Perfil {
   id              Int          @id
   nome            String
   anosExperiencia Int?
+  cursoConcluido  Boolean      @default(false)
+  cidadesProximas String[]
   habilidades     Habilidade[]
   idiomas         Idioma[]
 }
@@ -96,7 +108,9 @@ model Habilidade {
   id        Int      @id @default(autoincrement())
   nome      String
   sinonimos String[]
-  principal Boolean  @default(false)
+  grupo     GrupoHabilidade
+  // Tecnologia com que a usuária quer trabalhar.
+  foco      Boolean  @default(false)
   perfilId  Int
   perfil    Perfil   @relation(fields: [perfilId], references: [id], onDelete: Cascade)
 

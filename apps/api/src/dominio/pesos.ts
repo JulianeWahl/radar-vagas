@@ -5,10 +5,12 @@ export const PESOS = {
   nivelInicial: 30,
   nivelPleno: -15,
   nivelSenior: -35,
+  nivelNaoInformado: -10,
+  estagioExigeMatricula: -40,
 
   tecnologiaPrincipal: { cada: 8, maximo: 24 },
-  outraTecnologia: { cada: 2, maximo: 6 },
-  tecnologiaCentralDesconhecida: -25,
+  tecnologiaComplementar: { cada: 2, maximo: 6 },
+  centradaEm: { foco: 10, principal: 0, complementar: -10, basica: -20, desconhecida: -25 },
   outraTecnologiaDesconhecidaNoTitulo: -6,
 
   remotoAceitaBrasil: 10,

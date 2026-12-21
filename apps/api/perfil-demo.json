@@ -1,14 +1,50 @@
 {
   "nome": "Ana Demo",
   "anosExperiencia": 1,
+  "cursoConcluido": true,
+  "cidadesProximas": [
+    "Recife"
+  ],
   "habilidades": [
-    { "nome": "React", "principal": true },
-    { "nome": "JavaScript", "principal": true },
-    { "nome": "CSS", "principal": false },
-    { "nome": "Git", "principal": false }
+    {
+      "nome": "React",
+      "sinonimos": [],
+      "grupo": "principal",
+      "foco": true
+    },
+    {
+      "nome": "JavaScript",
+      "sinonimos": [],
+      "grupo": "principal",
+      "foco": false
+    },
+    {
+      "nome": "CSS",
+      "sinonimos": [],
+      "grupo": "complementar",
+      "foco": false
+    },
+    {
+      "nome": "Git",
+      "sinonimos": [],
+      "grupo": "complementar",
+      "foco": false
+    },
+    {
+      "nome": "PHP",
+      "sinonimos": [],
+      "grupo": "basica",
+      "foco": false
+    }
   ],
   "idiomas": [
-    { "nome": "Português", "nivel": "nativo" },
-    { "nome": "Inglês", "nivel": "intermediario" }
+    {
+      "nome": "Português",
+      "nivel": "nativo"
+    },
+    {
+      "nome": "Inglês",
+      "nivel": "intermediario"
+    }
   ]
 }

@@ -17,20 +17,22 @@ export function criarRepositorioPerfil(prisma: PrismaClient): RepositorioPerfil 
         select: {
           nome: true,
           anosExperiencia: true,
-          habilidades: { select: { nome: true, sinonimos: true, principal: true }, orderBy: { id: 'asc' } },
+          cursoConcluido: true,
+          cidadesProximas: true,
+          habilidades: { select: { nome: true, sinonimos: true, grupo: true, foco: true }, orderBy: { id: 'asc' } },
           idiomas: { select: { nome: true, nivel: true }, orderBy: { id: 'asc' } },
         },
       }),
 
-    async salvar({ nome, anosExperiencia, habilidades, idiomas }) {
+    async salvar({ habilidades, idiomas, ...dados }) {
       const listas = { habilidades: { create: habilidades }, idiomas: { create: idiomas } };
       await prisma.$transaction([
         prisma.habilidade.deleteMany({ where: { perfilId: ID } }),
         prisma.idioma.deleteMany({ where: { perfilId: ID } }),
         prisma.perfil.upsert({
           where: { id: ID },
-          create: { id: ID, nome, anosExperiencia, ...listas },
-          update: { nome, anosExperiencia, ...listas },
+          create: { id: ID, ...dados, ...listas },
+          update: { ...dados, ...listas },
         }),
       ]);
     },

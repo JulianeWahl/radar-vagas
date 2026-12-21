@@ -58,6 +58,8 @@ function paraContrato(vaga: Vaga): VagaContrato {
     publicadaEm: vaga.publicadaEm?.toISOString() ?? null,
     criadaEm: vaga.criadaEm.toISOString(),
     situacao: vaga.situacao,
-    ...esquemaAvaliacao.parse({ nota: vaga.nota, motivos: vaga.motivos, descarte: vaga.descarte }),
+    ...esquemaAvaliacao.parse({ nota: vaga.nota, motivos: vaga.motivos, avisos: vaga.avisos, descarte: vaga.descarte }),
+    salario: vaga.salario,
+    pais: vaga.pais,
   };
 }

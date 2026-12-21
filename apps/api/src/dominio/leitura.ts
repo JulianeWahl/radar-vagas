@@ -68,11 +68,89 @@ export function lerVisto(frases: Frase[]): Visto {
   return sobreVisto.some((f) => negacao.test(f.texto)) ? 'recusa' : 'oferece';
 }
 
-const EXTERIOR =
-  /m[eé]xico|argentina|chile|col[oô]mbia|portugal|lisbo[an]|espanha|spain|madrid|barcelona|german|alemanha|deutschland|berlin|m[uü]nchen|munich|hamburg|frankfurt|k[oö]ln|austria|[aá]ustria|vienna|switzerland|su[ií][cç]a|z[uü]rich|fran[cç]a|france|paris|netherlands|holanda|amsterdam|poland|ireland|irlanda|dublin|united (states|kingdom)|estados unidos|\b(usa|eua|uk)\b|london|londres|canad[aá]|europ/i;
+const PAISES_DO_LOCAL: [string, RegExp][] = [
+  // Também pela sigla do estado: "Joinville/SC".
+  ['Brasil', /bra[sz]il|[/,-]\s?(AC|AL|AP|AM|BA|CE|DF|ES|GO|MA|MT|MS|MG|PA|PB|PR|PE|PI|RJ|RN|RS|RO|RR|SC|SP|SE|TO)\b/],
+  ['México', /m[eé]xico/i],
+  ['Argentina', /argentina|buenos aires/i],
+  ['Chile', /\bchile\b/i],
+  ['Colômbia', /col[oô]mbia|bogot[aá]/i],
+  ['Portugal', /portugal|lisbo[an]/i],
+  ['Espanha', /espanha|spain|madrid|barcelona/i],
+  ['Alemanha', /german|alemanha|deutschland|berlin|m[uü]nchen|munich|hamburg|frankfurt|k[oö]ln|cologne|stuttgart|d[uü]sseldorf|leipzig/i],
+  ['Áustria', /[aá]ustria|vienna|\bwien\b/i],
+  ['Suíça', /switzerland|su[ií][cç]a|z[uü]rich/i],
+  ['França', /fran[cç]|\bparis\b|lyon/i],
+  ['Países Baixos', /netherlands|holanda|amsterdam|den haag|eindhoven/i],
+  ['Polônia', /poland|pol[oô]nia|warsaw/i],
+  ['Irlanda', /\bireland|irlanda|dublin/i],
+  ['Reino Unido', /united kingdom|reino unido|\buk\b|london|londres/i],
+  ['Estados Unidos', /united states|estados unidos|\b(usa|eua)\b/i],
+  ['Canadá', /canad[aá]|toronto|vancouver/i],
+];
+
+export function lerPais(vaga: { local: string | null; descricao: string }): string | null {
+  const doLocal = PAISES_DO_LOCAL.find(([, padrao]) => padrao.test(vaga.local ?? ''))?.[0];
+  return doLocal ?? (emPortugues(vaga.descricao) ? 'Brasil' : null);
+}
 
 export function ficaNoExterior(local: string | null): boolean {
-  return local !== null && EXTERIOR.test(local) && !/bra[sz]il/i.test(local);
+  const pais = PAISES_DO_LOCAL.find(([, padrao]) => padrao.test(local ?? ''))?.[0];
+  return pais !== undefined && pais !== 'Brasil';
+}
+
+const MOEDA = '(?:R\\$|US\\$|USD|EUR|€|\\$)';
+const VALOR = '\\d[\\d.,]*\\d(?:\\s?(?:k|mil)\\b)?|\\d+\\s?(?:k|mil)\\b';
+const FAIXA = new RegExp(
+  `${MOEDA}\\s?(?:${VALOR})(?:\\s?(?:a|e|até|to|-|–)\\s?${MOEDA}?\\s?(?:${VALOR}))?(?:\\s?(?:USD|EUR|€))?(?:\\s?(?:/|por|per|ao|an?)\\s?(?:m[eê]s|month|hora|hour|ano|year))?`,
+  'i',
+);
+const FALA_DE_SALARIO = /sal[aá]ri|remunera|bolsa|faixa|pretens|compensation|salary|\bpay\b|\bpaid\b|\b(m[eê]s|month|hora|hour|year)\b/i;
+const OUTRO_DINHEIRO =
+  /\b(vale|vr|va|vt|refei[cç][aã]o|alimenta[cç][aã]o|seguro|b[oô]nus|plr|equity|aux[ií]lio (?!est[aá]gio)|home office|ajuda de custo|investiment|faturament|concurso|pr[eê]mio)|milh[oõ]|bilh[oõ]|million|billion/i;
+
+/** Copia o trecho do anúncio. Um valor sem contexto de salário é ignorado, para não adivinhar. */
+export function lerSalario(descricao: string): string | null {
+  let secaoDeSalario = false;
+  for (const linha of semLinks(descricao).split('\n')) {
+    const valor = FAIXA.exec(linha)?.[0].trim();
+    const ehTitulo = linha.trim().length <= 40 && !valor;
+    if (ehTitulo && linha.trim()) secaoDeSalario = /sal[aá]ri|remunera|salary|compensation/i.test(linha);
+    if (!valor) continue;
+    const ehBolsa = /bolsa|sal[aá]ri|salary/i.test(linha);
+    if (OUTRO_DINHEIRO.test(linha) && !ehBolsa) continue;
+    if (secaoDeSalario || FALA_DE_SALARIO.test(linha)) return valor;
+  }
+  return null;
+}
+
+export function pedeMatricula(frases: Frase[]): boolean {
+  return frases.some(
+    ({ texto, opcional }) =>
+      !opcional &&
+      /\bcursando\b|(gradua[cç][aã]o|superior|curso) em andamento|matriculad|enrolled (in|at)|estudantes? de\b/i.test(texto),
+  );
+}
+
+const GRUPOS_AFIRMATIVOS: [string, string][] = [
+  ['pessoas com deficiência', 'defici[eê]ncia|\\bpcds?\\b|disabilit'],
+  ['mulheres', 'mulher|\\bwomen\\b|\\bfemale\\b'],
+  ['pessoas negras', 'negr[ao]s|pret[ao]s e pard'],
+  ['pessoas LGBTQIA+', 'lgbt|pessoas trans'],
+  ['pessoas indígenas', 'ind[ií]genas'],
+  ['pessoas com 50 anos ou mais', '\\b50\\+'],
+];
+
+/** "Aberta também para PcD" não conta: só vaga reservada a um grupo. */
+export function lerGrupoAfirmativo(titulo: string, frases: Frase[]): string | null {
+  for (const [grupo, nomes] of GRUPOS_AFIRMATIVOS) {
+    const reservada = new RegExp(
+      `(?:somente|apenas|exclusiv\\w*|afirmativa|\\bonly\\b)[^.]{0,80}(?:${nomes})|(?:${nomes})[^.]{0,30}(?:exclusiv|\\bonly\\b)`,
+      'i',
+    );
+    if (new RegExp(nomes, 'i').test(titulo) || frases.some((f) => reservada.test(f.texto))) return grupo;
+  }
+  return null;
 }
 
 export type AceitaBrasil = 'sim' | 'nao' | 'incerto';
