@@ -11,6 +11,7 @@ import type { RepositorioCurriculos } from './repositorio';
 export type ServicoCurriculos = {
   listar(): Promise<CurriculoContrato[]>;
   maisRecente(idioma: IdiomaTexto): Promise<CurriculoContrato | null>;
+  buscar(id: number): Promise<CurriculoContrato | null>;
   enviar(envio: EnvioCurriculo, conteudo: Buffer): Promise<CurriculoContrato>;
   baixar(id: number): Promise<{ nome: string; conteudo: Buffer }>;
   apagar(id: number): Promise<CurriculoContrato>;
@@ -28,6 +29,11 @@ export function criarServicoCurriculos(repositorio: RepositorioCurriculos, pasta
 
     async maisRecente(idioma) {
       const [curriculo] = await repositorio.listar(idioma);
+      return curriculo ? paraContrato(curriculo) : null;
+    },
+
+    async buscar(id) {
+      const curriculo = await repositorio.buscar(id);
       return curriculo ? paraContrato(curriculo) : null;
     },
 
@@ -73,7 +79,9 @@ export function criarServicoCurriculos(repositorio: RepositorioCurriculos, pasta
 
     async apagar(id) {
       const curriculo = await exigir(id);
-      await repositorio.apagar(id);
+      if (!(await repositorio.apagar(id))) {
+        throw new ErroApi(409, 'CURRICULO_EM_USO', 'Este currículo foi usado em uma candidatura e fica guardado como registro.');
+      }
       await rm(join(pasta, curriculo.arquivo), { force: true });
       return paraContrato(curriculo);
     },

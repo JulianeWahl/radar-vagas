@@ -1,0 +1,33 @@
+import { esquemaAnotacoes, esquemaAutorizacao, esquemaCobranca, esquemaFiltroCandidaturas, esquemaMudancaStatus } from '@radar/contratos';
+import { Router } from 'express';
+import { lerId, validar } from '../../infra/validar';
+import type { ServicoCandidaturas } from './servico';
+
+export function rotaCandidaturas(servico: ServicoCandidaturas): Router {
+  const rota = Router();
+  rota.get('/', async (req, res) => {
+    res.json(await servico.listar(validar(esquemaFiltroCandidaturas, req.query)));
+  });
+  rota.get('/:id', async (req, res) => {
+    res.json(await servico.detalhar(lerId(req)));
+  });
+  rota.patch('/:id', async (req, res) => {
+    res.json(await servico.anotar(lerId(req), validar(esquemaAnotacoes, req.body).anotacoes));
+  });
+  rota.post('/:id/status', async (req, res) => {
+    res.status(201).json(await servico.mudarStatus(lerId(req), validar(esquemaMudancaStatus, req.body)));
+  });
+  rota.post('/:id/cobrancas', async (req, res) => {
+    res.status(201).json(await servico.cobrar(lerId(req), validar(esquemaCobranca, req.body)));
+  });
+  return rota;
+}
+
+/** Fica em /api/vagas: autorizar é uma ação sobre a vaga. */
+export function rotaAutorizar(servico: ServicoCandidaturas): Router {
+  const rota = Router();
+  rota.post('/:id/autorizar', async (req, res) => {
+    res.status(201).json(await servico.autorizar(lerId(req), validar(esquemaAutorizacao, req.body)));
+  });
+  return rota;
+}

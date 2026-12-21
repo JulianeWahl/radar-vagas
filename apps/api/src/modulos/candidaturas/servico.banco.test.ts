@@ -1,0 +1,196 @@
+import { mkdtemp, rm } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { esquemaPerfil } from '@radar/contratos';
+import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
+import { criarPrisma } from '../../infra/prisma';
+import { urlBancoDeTeste } from '../../testes/url-banco';
+import { criarRepositorioCurriculos } from '../curriculos/repositorio';
+import { criarServicoCurriculos } from '../curriculos/servico';
+import { criarRepositorioPerfil } from '../perfil/repositorio';
+import { criarRepositorioRespostas } from '../respostas/repositorio';
+import { criarServicoRespostas } from '../respostas/servico';
+import { criarRepositorioVagas } from '../vagas/repositorio';
+import { criarServicoVagas } from '../vagas/servico';
+import { criarRepositorioCandidaturas } from './repositorio';
+import { criarServicoCandidaturas } from './servico';
+
+const prisma = criarPrisma(urlBancoDeTeste());
+const perfis = criarRepositorioPerfil(prisma);
+const vagas = criarServicoVagas(criarRepositorioVagas(prisma), () => Promise.resolve(0));
+const perfil = esquemaPerfil.parse({
+  nome: 'Ana Demo',
+  anosExperiencia: 1,
+  idiomas: [],
+  apresentacaoPt: 'Sou a Ana.',
+  habilidades: [{ nome: 'React', grupo: 'principal' }],
+  experiencias: [{ tipo: 'projeto_pessoal', nome: 'Loja', descricaoPt: 'Telas.', habilidades: ['React'] }],
+});
+
+// Relógio controlado: o follow-up depende dos dias que passam.
+let agora: Date;
+const dia = (d: number, hora = 10) => new Date(2026, 11, d, hora);
+
+let pasta: string;
+let curriculos: ReturnType<typeof criarServicoCurriculos>;
+let respostas: ReturnType<typeof criarServicoRespostas>;
+let candidaturas: ReturnType<typeof criarServicoCandidaturas>;
+let vagaId: number;
+let curriculoId: number;
+
+beforeAll(async () => {
+  pasta = await mkdtemp(join(tmpdir(), 'radar-candidaturas-'));
+  curriculos = criarServicoCurriculos(criarRepositorioCurriculos(prisma), pasta);
+  respostas = criarServicoRespostas(criarRepositorioRespostas(prisma), vagas, perfis, curriculos);
+  candidaturas = criarServicoCandidaturas(criarRepositorioCandidaturas(prisma), vagas, respostas, curriculos, () => agora);
+});
+beforeEach(async () => {
+  await prisma.candidatura.deleteMany();
+  await prisma.curriculo.deleteMany();
+  await prisma.vaga.deleteMany();
+  await prisma.perfil.deleteMany();
+  await perfis.salvar(perfil);
+  agora = dia(1);
+  vagaId = (await vagas.adicionar({ url: 'https://exemplo.com/1', titulo: 'Dev Júnior', empresa: 'Acme', descricao: 'Vaga com React.' })).id;
+  curriculoId = (await curriculos.enviar({ nome: 'cv.pdf', idioma: 'pt' }, Buffer.from('%PDF-1.7 a'))).id;
+});
+afterAll(async () => {
+  // Outros testes apagam vagas e currículos, que a candidatura trava.
+  await prisma.candidatura.deleteMany();
+  await rm(pasta, { recursive: true, force: true });
+  await prisma.$disconnect();
+});
+
+const autorizar = (id = vagaId) => candidaturas.autorizar(id, { idioma: 'pt', curriculoId });
+
+describe('autorizar', () => {
+  it('grava as cópias, tira a vaga da fila e abre a linha do tempo', async () => {
+    const criada = await autorizar();
+    expect(criada).toMatchObject({
+      cargo: 'Dev Júnior',
+      empresa: 'Acme',
+      status: 'autorizada',
+      enviadaEm: null,
+      curriculo: { id: curriculoId, nome: 'cv.pdf' },
+      vaga: { titulo: 'Dev Júnior', descricao: 'Vaga com React.', url: 'https://exemplo.com/1' },
+      respostas: { idioma: 'pt' },
+      eventos: [{ tipo: 'mudanca_status', deStatus: null, paraStatus: 'autorizada' }],
+    });
+    expect(criada.respostas.respostas.find((r) => r.pergunta === 'apresentacao')?.texto).toBe('Sou a Ana.');
+    expect(await vagas.detalhar(vagaId)).toMatchObject({ situacao: 'autorizada', candidaturaId: criada.id });
+  });
+
+  it('mudar a vaga, o perfil ou a resposta depois não altera o histórico', async () => {
+    const antes = await autorizar();
+    await vagas.editar(vagaId, { titulo: 'Outro título', descricao: 'Texto novo.' });
+    await perfis.salvar({ ...perfil, apresentacaoPt: 'Apresentação nova.' });
+    await respostas.salvar(vagaId, { idioma: 'pt', pergunta: 'apresentacao', texto: 'Editada depois.' });
+    const depois = await candidaturas.detalhar(antes.id);
+    expect(depois.vaga).toEqual(antes.vaga);
+    expect(depois.respostas).toEqual(antes.respostas);
+    expect(depois.cargo).toBe('Dev Júnior');
+  });
+
+  it('recusa autorizar duas vezes, mesmo com dois cliques ao mesmo tempo', async () => {
+    const resultados = await Promise.allSettled([autorizar(), autorizar()]);
+    expect(resultados.filter((r) => r.status === 'fulfilled')).toHaveLength(1);
+    await expect(autorizar()).rejects.toMatchObject({ status: 409, codigo: 'JA_AUTORIZADA' });
+    expect(await prisma.candidatura.count()).toBe(1);
+  });
+
+  it('recusa vaga pulada e currículo que não existe', async () => {
+    const outra = await vagas.adicionar({ url: 'https://exemplo.com/2', titulo: 'Dev', descricao: 'Vaga.' });
+    await expect(candidaturas.autorizar(outra.id, { idioma: 'pt', curriculoId: 999_999 })).rejects.toMatchObject({
+      status: 400,
+      campos: { curriculoId: [expect.any(String)] },
+    });
+    await vagas.pular(outra.id, 'Não quero');
+    await expect(autorizar(outra.id)).rejects.toMatchObject({ status: 409, codigo: 'VAGA_PULADA' });
+  });
+
+  it('o currículo usado não pode ser apagado', async () => {
+    await autorizar();
+    await expect(curriculos.apagar(curriculoId)).rejects.toMatchObject({ status: 409, codigo: 'CURRICULO_EM_USO' });
+    expect(await curriculos.buscar(curriculoId)).not.toBeNull();
+  });
+});
+
+describe('status e follow-up', () => {
+  it('registra cada mudança com data e marca quando foi enviada', async () => {
+    const { id } = await autorizar();
+    agora = dia(2);
+    const enviada = await candidaturas.mudarStatus(id, { status: 'enviada', observacao: 'Pelo site' });
+    expect(enviada).toMatchObject({ status: 'enviada', enviadaEm: dia(2).toISOString() });
+    // Registrada hoje, mas a resposta chegou ontem.
+    agora = dia(5);
+    const respondeu = await candidaturas.mudarStatus(id, { status: 'respondeu', data: '2026-12-04' });
+    expect(respondeu.eventos.map((e) => [e.paraStatus, e.ocorridoEm, e.observacao])).toEqual([
+      ['autorizada', dia(1).toISOString(), null],
+      ['enviada', dia(2).toISOString(), 'Pelo site'],
+      ['respondeu', dia(4, 12).toISOString(), null],
+    ]);
+    expect(respondeu.eventos[2]).toMatchObject({ deStatus: 'enviada' });
+  });
+
+  it('recusa o mesmo status e data no futuro', async () => {
+    const { id } = await autorizar();
+    await expect(candidaturas.mudarStatus(id, { status: 'enviada', data: '2026-12-02' })).rejects.toMatchObject({
+      status: 400,
+      campos: { data: ['A data não pode estar no futuro.'] },
+    });
+    await candidaturas.mudarStatus(id, { status: 'enviada' });
+    await expect(candidaturas.mudarStatus(id, { status: 'enviada' })).rejects.toMatchObject({ codigo: 'MESMO_STATUS' });
+  });
+
+  it('recusa data anterior ao último registro, e no mesmo dia fica depois dele', async () => {
+    agora = dia(3, 15);
+    const { id } = await autorizar();
+    agora = dia(6);
+    await expect(candidaturas.mudarStatus(id, { status: 'enviada', data: '2026-12-02' })).rejects.toMatchObject({
+      campos: { data: ['A data não pode ser anterior ao último registro, de 03/12/2026.'] },
+    });
+    const enviada = await candidaturas.mudarStatus(id, { status: 'enviada', data: '2026-12-03' });
+    expect(enviada.eventos.map((e) => e.paraStatus)).toEqual(['autorizada', 'enviada']);
+    expect(enviada.enviadaEm).toBe(dia(3, 15).toISOString());
+  });
+
+  it('pede cobrança 7 dias depois do último evento, e a cobrança zera a contagem', async () => {
+    const { id } = await autorizar();
+    await candidaturas.mudarStatus(id, { status: 'enviada' });
+    const cobrar = async () => (await candidaturas.detalhar(id)).cobrar;
+
+    agora = dia(7, 23);
+    expect(await cobrar()).toBe(false);
+    agora = dia(8, 0);
+    expect(await candidaturas.listar({ cobrar: true })).toMatchObject({ paraCobrar: 1, itens: [{ id, diasSemNovidade: 7 }] });
+
+    const cobrada = await candidaturas.cobrar(id, { observacao: 'Mandei e-mail' });
+    expect(cobrada).toMatchObject({ status: 'enviada', cobrar: false, diasSemNovidade: 0 });
+    expect(cobrada.eventos.at(-1)).toMatchObject({ tipo: 'cobranca', deStatus: 'enviada', paraStatus: null });
+    expect(await candidaturas.listar({ cobrar: true })).toMatchObject({ paraCobrar: 0, itens: [] });
+  });
+
+  it('não pede cobrança antes de enviar nem depois de oferta ou recusa', async () => {
+    const { id } = await autorizar();
+    agora = dia(20);
+    expect((await candidaturas.detalhar(id)).cobrar).toBe(false);
+    await expect(candidaturas.cobrar(id, {})).rejects.toMatchObject({ status: 409, codigo: 'SEM_COBRANCA' });
+    await candidaturas.mudarStatus(id, { status: 'recusada', data: '2026-12-15' });
+    expect((await candidaturas.detalhar(id)).cobrar).toBe(false);
+  });
+});
+
+it('lista com totais, filtra por status e busca, e guarda anotações', async () => {
+  const { id } = await autorizar();
+  const outra = await vagas.adicionar({ url: 'https://exemplo.com/3', titulo: 'Front-end', empresa: 'Beta', descricao: 'Vaga.' });
+  await autorizar(outra.id);
+  await candidaturas.mudarStatus(id, { status: 'enviada' });
+
+  expect(await candidaturas.listar({ cobrar: false })).toMatchObject({ totais: { autorizada: 1, enviada: 1, oferta: 0 } });
+  expect((await candidaturas.listar({ status: 'enviada', cobrar: false })).itens.map((c) => c.id)).toEqual([id]);
+  expect((await candidaturas.listar({ busca: 'beta', cobrar: false })).itens.map((c) => c.empresa)).toEqual(['Beta']);
+  expect((await candidaturas.listar({ busca: 'front', cobrar: false })).itens).toHaveLength(1);
+
+  expect(await candidaturas.anotar(id, '  Falar com a Maria.  ')).toMatchObject({ anotacoes: 'Falar com a Maria.' });
+  await expect(candidaturas.anotar(999_999, 'x')).rejects.toMatchObject({ status: 404 });
+});

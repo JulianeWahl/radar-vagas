@@ -43,6 +43,7 @@ beforeAll(async () => {
   respostas = criarServicoRespostas(criarRepositorioRespostas(prisma), vagas, perfis, curriculos);
 });
 beforeEach(async () => {
+  await prisma.candidatura.deleteMany();
   await prisma.curriculo.deleteMany();
   await prisma.vaga.deleteMany();
   await prisma.perfil.deleteMany();

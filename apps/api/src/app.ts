@@ -2,6 +2,8 @@ import express, { type Express } from 'express';
 import { rotaNaoEncontrada, tratarErros } from './infra/erros';
 import { exigirJson } from './infra/json';
 import { exigirOrigemLocal } from './infra/origem';
+import { rotaAutorizar, rotaCandidaturas } from './modulos/candidaturas/rota';
+import type { ServicoCandidaturas } from './modulos/candidaturas/servico';
 import { rotaColetas } from './modulos/coletas/rota';
 import type { ServicoColetas } from './modulos/coletas/servico';
 import { rotaCurriculos } from './modulos/curriculos/rota';
@@ -24,6 +26,7 @@ export type Dependencias = {
   respostas: ServicoRespostas;
   curriculos: ServicoCurriculos;
   empresas: LerEmpresas;
+  candidaturas: ServicoCandidaturas;
 };
 
 export function criarApp(servicos: Dependencias): Express {
@@ -37,6 +40,8 @@ export function criarApp(servicos: Dependencias): Express {
   app.use('/saude', rotaSaude(servicos.verificarBanco));
   app.use('/api/vagas', rotaVagas(servicos.vagas));
   app.use('/api/vagas', rotaRespostas(servicos.respostas));
+  app.use('/api/vagas', rotaAutorizar(servicos.candidaturas));
+  app.use('/api/candidaturas', rotaCandidaturas(servicos.candidaturas));
   app.use('/api/perfil', rotaPerfil(servicos.perfil));
   app.use('/api/coletas', rotaColetas(servicos.coletas));
   app.use('/api/empresas', rotaEmpresas(servicos.empresas));

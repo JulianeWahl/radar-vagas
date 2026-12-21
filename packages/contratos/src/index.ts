@@ -1,3 +1,4 @@
+export * from './candidaturas';
 export * from './avaliacao';
 export * from './coletas';
 export * from './curriculos';

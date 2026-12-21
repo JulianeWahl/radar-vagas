@@ -17,9 +17,18 @@ const vagasFalsas: Dependencias['vagas'] = {
 const curriculosFalsos: Dependencias['curriculos'] = {
   listar: naoUsar,
   maisRecente: naoUsar,
+  buscar: naoUsar,
   enviar: naoUsar,
   baixar: naoUsar,
   apagar: naoUsar,
+};
+const candidaturasFalsas: Dependencias['candidaturas'] = {
+  autorizar: naoUsar,
+  listar: naoUsar,
+  detalhar: naoUsar,
+  mudarStatus: naoUsar,
+  cobrar: naoUsar,
+  anotar: naoUsar,
 };
 
 let servidor: Server | undefined;
@@ -45,6 +54,7 @@ async function chamar(
     respostas: { preparar: naoUsar, salvar: naoUsar },
     curriculos: curriculosFalsos,
     empresas: () => Promise.resolve([]),
+    candidaturas: candidaturasFalsas,
     ...dependencias,
   }).listen(0, '127.0.0.1');
   servidor = aberto;

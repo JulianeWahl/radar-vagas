@@ -1,0 +1,200 @@
+import {
+  DIAS_PARA_COBRAR,
+  esquemaCopiaRespostas,
+  esquemaCopiaVaga,
+  esquemaStatus,
+  STATUS_QUE_ESPERAM_RETORNO,
+  type Autorizacao,
+  type Candidatura as CandidaturaContrato,
+  type Cobranca,
+  type CopiaVaga,
+  type FiltroCandidaturas,
+  type ListaCandidaturas,
+  type MudancaStatus,
+  type ResumoCandidatura,
+  type Status,
+  type Vaga,
+} from '@radar/contratos';
+import { diasDesde } from '../../dominio/idade';
+import type { Candidatura } from '../../gerado/prisma/client';
+import { ErroApi } from '../../infra/erros';
+import type { ServicoCurriculos } from '../curriculos/servico';
+import type { ServicoRespostas } from '../respostas/servico';
+import type { ServicoVagas } from '../vagas/servico';
+import type { CandidaturaLida, NovoEvento, RepositorioCandidaturas } from './repositorio';
+
+export type ServicoCandidaturas = {
+  autorizar(vagaId: number, autorizacao: Autorizacao): Promise<CandidaturaContrato>;
+  listar(filtro: FiltroCandidaturas): Promise<ListaCandidaturas>;
+  detalhar(id: number): Promise<CandidaturaContrato>;
+  mudarStatus(id: number, mudanca: MudancaStatus): Promise<CandidaturaContrato>;
+  cobrar(id: number, cobranca: Cobranca): Promise<CandidaturaContrato>;
+  anotar(id: number, anotacoes: string): Promise<CandidaturaContrato>;
+};
+
+const NOME_DO_STATUS: Record<Status, string> = {
+  autorizada: 'autorizada',
+  enviada: 'enviada',
+  respondeu: 'respondeu',
+  teste: 'teste',
+  entrevista: 'entrevista',
+  oferta: 'oferta',
+  recusada: 'recusada',
+};
+
+export function criarServicoCandidaturas(
+  repositorio: RepositorioCandidaturas,
+  vagas: Pick<ServicoVagas, 'detalhar'>,
+  respostas: Pick<ServicoRespostas, 'preparar'>,
+  curriculos: Pick<ServicoCurriculos, 'buscar'>,
+  agora: () => Date = () => new Date(),
+): ServicoCandidaturas {
+  async function exigir(id: number): Promise<CandidaturaLida> {
+    const candidatura = await repositorio.buscar(id);
+    if (!candidatura) throw new ErroApi(404, 'CANDIDATURA_NAO_ENCONTRADA', 'Essa candidatura não existe.');
+    return candidatura;
+  }
+
+  async function detalhar(id: number): Promise<CandidaturaContrato> {
+    return paraContrato(await exigir(id), agora());
+  }
+
+  async function registrar(atual: CandidaturaLida, evento: NovoEvento): Promise<CandidaturaContrato> {
+    if (!(await repositorio.registrarEvento(atual, evento))) {
+      throw new ErroApi(409, 'CANDIDATURA_MUDOU', 'A candidatura mudou enquanto você registrava. Recarregue a página.');
+    }
+    return detalhar(atual.id);
+  }
+
+  return {
+    async autorizar(vagaId, { idioma, curriculoId }) {
+      const vaga = await vagas.detalhar(vagaId);
+      if (vaga.situacao === 'autorizada') {
+        throw new ErroApi(409, 'JA_AUTORIZADA', 'Você já autorizou esta vaga. Veja em Candidaturas.');
+      }
+      if (vaga.situacao === 'pulada') throw new ErroApi(409, 'VAGA_PULADA', 'Devolva a vaga à fila antes de autorizar.');
+      if (!(await curriculos.buscar(curriculoId))) {
+        throw new ErroApi(400, 'DADOS_INVALIDOS', 'Confira os campos indicados.', {
+          curriculoId: ['Esse currículo não existe mais. Escolha outro.'],
+        });
+      }
+      const preparacao = await respostas.preparar(vagaId, idioma);
+      const id = await repositorio.autorizar({
+        vagaId,
+        curriculoId,
+        empresa: vaga.empresa,
+        cargo: vaga.titulo,
+        copiaVaga: copiar(vaga),
+        copiaRespostas: { idioma: preparacao.idioma, respostas: preparacao.respostas },
+        agora: agora(),
+      });
+      if (id === null) throw new ErroApi(409, 'JA_AUTORIZADA', 'Esta vaga saiu da fila enquanto você autorizava. Recarregue a página.');
+      return detalhar(id);
+    },
+
+    async listar(filtro) {
+      const hoje = agora();
+      const { itens, totais, paraCobrar } = await repositorio.listar(filtro, hoje);
+      return {
+        itens: itens.map((c) => resumir(c, hoje)),
+        totais: Object.fromEntries(esquemaStatus.options.map((s) => [s, totais[s] ?? 0])) as Record<Status, number>,
+        paraCobrar,
+      };
+    },
+
+    detalhar,
+
+    async mudarStatus(id, { status, observacao, data }) {
+      const atual = await exigir(id);
+      if (atual.status === status) {
+        throw new ErroApi(409, 'MESMO_STATUS', `A candidatura já está como "${NOME_DO_STATUS[status]}".`);
+      }
+      return registrar(atual, {
+        tipo: 'mudanca_status',
+        deStatus: atual.status,
+        paraStatus: status,
+        observacao: semTexto(observacao),
+        ocorridoEm: quando(data, agora(), atual.ultimoEventoEm),
+      });
+    },
+
+    async cobrar(id, { observacao, data }) {
+      const atual = await exigir(id);
+      if (!STATUS_QUE_ESPERAM_RETORNO.includes(atual.status)) {
+        throw new ErroApi(409, 'SEM_COBRANCA', 'Só dá para cobrar depois de enviar, e antes de uma oferta ou recusa.');
+      }
+      return registrar(atual, {
+        tipo: 'cobranca',
+        deStatus: atual.status,
+        paraStatus: null,
+        observacao: semTexto(observacao),
+        ocorridoEm: quando(data, agora(), atual.ultimoEventoEm),
+      });
+    },
+
+    async anotar(id, anotacoes) {
+      if (!(await repositorio.anotar(id, anotacoes.trim()))) {
+        throw new ErroApi(404, 'CANDIDATURA_NAO_ENCONTRADA', 'Essa candidatura não existe.');
+      }
+      return detalhar(id);
+    },
+  };
+}
+
+/**
+ * Sem data, ou com a de hoje, vale o momento do registro. Um dia anterior vale ao meio-dia, no fuso da máquina.
+ * Nunca antes do último registro: a linha do tempo segue a ordem em que o status mudou.
+ */
+export function quando(data: string | undefined, agora: Date, ultimo: Date): Date {
+  if (!data) return agora;
+  const [ano = 0, mes = 1, dia = 1] = data.split('-').map(Number);
+  const escolhido = new Date(ano, mes - 1, dia, 12);
+  const erro = (mensagem: string) => new ErroApi(400, 'DADOS_INVALIDOS', 'Confira os campos indicados.', { data: [mensagem] });
+  if (escolhido.toDateString() === agora.toDateString()) return agora;
+  if (escolhido > agora) throw erro('A data não pode estar no futuro.');
+  if (escolhido.toDateString() === ultimo.toDateString()) return escolhido > ultimo ? escolhido : ultimo;
+  if (escolhido < ultimo) throw erro(`A data não pode ser anterior ao último registro, de ${ultimo.toLocaleDateString('pt-BR')}.`);
+  return escolhido;
+}
+
+const semTexto = (texto: string | undefined): string | null => (texto === undefined || texto === '' ? null : texto);
+
+function copiar(vaga: Vaga): CopiaVaga {
+  const { fonte, url, urlCandidatura, titulo, empresa, local, modelo, pais, salario, descricao, publicadaEm, nota, motivos } = vaga;
+  return { fonte, url, urlCandidatura, titulo, empresa, local, modelo, pais, salario, descricao, publicadaEm, nota, motivos };
+}
+
+function resumir(c: Candidatura, hoje: Date): ResumoCandidatura {
+  const dias = diasDesde(c.ultimoEventoEm, hoje);
+  return {
+    id: c.id,
+    vagaId: c.vagaId,
+    empresa: c.empresa,
+    cargo: c.cargo,
+    status: c.status,
+    autorizadaEm: c.autorizadaEm.toISOString(),
+    enviadaEm: c.enviadaEm?.toISOString() ?? null,
+    ultimoEventoEm: c.ultimoEventoEm.toISOString(),
+    diasSemNovidade: dias,
+    cobrar: STATUS_QUE_ESPERAM_RETORNO.includes(c.status) && dias >= DIAS_PARA_COBRAR,
+  };
+}
+
+function paraContrato(c: CandidaturaLida, hoje: Date): CandidaturaContrato {
+  return {
+    ...resumir(c, hoje),
+    anotacoes: c.anotacoes,
+    curriculo: c.curriculo,
+    // O formato foi conferido ao gravar. Ler de novo avisa se um dado antigo ficou diferente.
+    vaga: esquemaCopiaVaga.parse(c.copiaVaga),
+    respostas: esquemaCopiaRespostas.parse(c.copiaRespostas),
+    eventos: c.eventos.map((e) => ({
+      id: e.id,
+      tipo: e.tipo,
+      deStatus: e.deStatus,
+      paraStatus: e.paraStatus,
+      observacao: e.observacao,
+      ocorridoEm: e.ocorridoEm.toISOString(),
+    })),
+  };
+}

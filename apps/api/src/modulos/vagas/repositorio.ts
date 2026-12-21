@@ -7,9 +7,13 @@ import { FONTE_MANUAL } from './fonte-manual';
 export type ResumoGravacao = { novas: number; atualizadas: number; semMudanca: number };
 
 const REPETIDA = { select: { titulo: true, fonte: true, url: true, situacao: true } } as const;
+const INCLUIR = { repetidaDe: REPETIDA, candidatura: { select: { id: true } } } as const;
 
 /** A vaga com a que ela parece repetir. */
-export type VagaLida = Vaga & { repetidaDe: Pick<Vaga, 'titulo' | 'fonte' | 'url' | 'situacao'> | null };
+export type VagaLida = Vaga & {
+  repetidaDe: Pick<Vaga, 'titulo' | 'fonte' | 'url' | 'situacao'> | null;
+  candidatura: { id: number } | null;
+};
 
 export type RepositorioVagas = {
   /**
@@ -93,7 +97,7 @@ export function criarRepositorioVagas(prisma: PrismaClient): RepositorioVagas {
       );
     },
 
-    buscarPorId: (id) => prisma.vaga.findUnique({ where: { id }, include: { repetidaDe: REPETIDA } }),
+    buscarPorId: (id) => prisma.vaga.findUnique({ where: { id }, include: INCLUIR }),
 
     editar: (id, dados) => nuloSeRepetida(prisma.vaga.update({ where: { id }, data: dados })),
 
@@ -126,7 +130,7 @@ export function criarRepositorioVagas(prisma: PrismaClient): RepositorioVagas {
         prisma.vaga.findMany({
           where,
           omit: { descricao: true },
-          include: { repetidaDe: REPETIDA },
+          include: INCLUIR,
           orderBy: [
             { encerradaEm: { sort: 'asc', nulls: 'first' } },
             { nota: semNotaNoFim },

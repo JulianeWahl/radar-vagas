@@ -1,0 +1,121 @@
+import { DIAS_PARA_COBRAR, STATUS_QUE_ESPERAM_RETORNO, type CopiaRespostas, type CopiaVaga, type FiltroCandidaturas, type Status } from '@radar/contratos';
+import { inicioDoDia } from '../../dominio/idade';
+import type { Candidatura, EventoCandidatura, Prisma, PrismaClient, TipoEvento } from '../../gerado/prisma/client';
+
+export type CandidaturaLida = Candidatura & {
+  curriculo: { id: number; nome: string; idioma: 'pt' | 'en'; formato: 'pdf' | 'docx' };
+  eventos: EventoCandidatura[];
+};
+
+export type NovaCandidatura = {
+  vagaId: number;
+  curriculoId: number;
+  empresa: string | null;
+  cargo: string;
+  copiaVaga: CopiaVaga;
+  copiaRespostas: CopiaRespostas;
+  agora: Date;
+};
+
+export type NovoEvento = {
+  tipo: TipoEvento;
+  /** O status que a candidatura precisa ter: se mudou no meio do caminho, nada é gravado. */
+  deStatus: Status;
+  paraStatus: Status | null;
+  observacao: string | null;
+  ocorridoEm: Date;
+};
+
+export type RepositorioCandidaturas = {
+  /** Devolve null se a vaga não estava mais na fila. */
+  autorizar(dados: NovaCandidatura): Promise<number | null>;
+  buscar(id: number): Promise<CandidaturaLida | null>;
+  listar(
+    filtro: FiltroCandidaturas,
+    hoje: Date,
+  ): Promise<{ itens: Candidatura[]; totais: Partial<Record<Status, number>>; paraCobrar: number }>;
+  /** Devolve false se o status não era mais o esperado. */
+  registrarEvento(candidatura: Candidatura, evento: NovoEvento): Promise<boolean>;
+  anotar(id: number, anotacoes: string): Promise<boolean>;
+};
+
+const INCLUIR = {
+  curriculo: { select: { id: true, nome: true, idioma: true, formato: true } },
+  eventos: { orderBy: [{ ocorridoEm: 'asc' }, { id: 'asc' }] },
+} satisfies Prisma.CandidaturaInclude;
+
+/** Esperando retorno e sem novidade há 7 dias do calendário ou mais. */
+export const paraCobrar = (hoje: Date): Prisma.CandidaturaWhereInput => ({
+  status: { in: [...STATUS_QUE_ESPERAM_RETORNO] },
+  ultimoEventoEm: { lt: inicioDoDia(DIAS_PARA_COBRAR - 1, hoje) },
+});
+
+export function criarRepositorioCandidaturas(prisma: PrismaClient): RepositorioCandidaturas {
+  return {
+    autorizar: ({ vagaId, curriculoId, empresa, cargo, copiaVaga, copiaRespostas, agora }) =>
+      prisma.$transaction(async (tx) => {
+        // Condicional: dois cliques ao mesmo tempo não criam duas candidaturas.
+        const { count } = await tx.vaga.updateMany({ where: { id: vagaId, situacao: 'nova' }, data: { situacao: 'autorizada' } });
+        if (count !== 1) return null;
+        const criada = await tx.candidatura.create({
+          data: {
+            vagaId,
+            curriculoId,
+            empresa,
+            cargo,
+            copiaVaga,
+            copiaRespostas,
+            autorizadaEm: agora,
+            ultimoEventoEm: agora,
+            eventos: { create: { tipo: 'mudanca_status', paraStatus: 'autorizada', ocorridoEm: agora } },
+          },
+        });
+        return criada.id;
+      }),
+
+    buscar: (id) => prisma.candidatura.findUnique({ where: { id }, include: INCLUIR }),
+
+    async listar({ status, cobrar, busca }, hoje) {
+      const where: Prisma.CandidaturaWhereInput = {
+        AND: [
+          status ? { status } : {},
+          cobrar ? paraCobrar(hoje) : {},
+          busca
+            ? { OR: [{ empresa: { contains: busca, mode: 'insensitive' } }, { cargo: { contains: busca, mode: 'insensitive' } }] }
+            : {},
+        ],
+      };
+      const [itens, grupos, quantasCobrar] = await Promise.all([
+        prisma.candidatura.findMany({ where, orderBy: [{ ultimoEventoEm: 'desc' }, { id: 'desc' }] }),
+        prisma.candidatura.groupBy({ by: ['status'], _count: { _all: true } }),
+        prisma.candidatura.count({ where: paraCobrar(hoje) }),
+      ]);
+      const totais = Object.fromEntries(grupos.map((g) => [g.status, g._count._all]));
+      return { itens, totais, paraCobrar: quantasCobrar };
+    },
+
+    registrarEvento: (candidatura, { tipo, deStatus, paraStatus, observacao, ocorridoEm }) =>
+      prisma.$transaction(async (tx) => {
+        const enviada = paraStatus === 'enviada' && candidatura.enviadaEm === null;
+        const { count } = await tx.candidatura.updateMany({
+          where: { id: candidatura.id, status: deStatus },
+          data: {
+            ...(paraStatus && { status: paraStatus }),
+            ...(enviada && { enviadaEm: ocorridoEm }),
+            // Um evento com data anterior não faz a última novidade voltar no tempo.
+            ultimoEventoEm: ocorridoEm > candidatura.ultimoEventoEm ? ocorridoEm : candidatura.ultimoEventoEm,
+          },
+        });
+        if (count !== 1) return false;
+        await tx.eventoCandidatura.create({
+          data: { candidaturaId: candidatura.id, tipo, deStatus, paraStatus, observacao, ocorridoEm },
+        });
+        return true;
+      }),
+
+    async anotar(id, anotacoes) {
+      const { count } = await prisma.candidatura.updateMany({ where: { id }, data: { anotacoes } });
+      return count === 1;
+    },
+  };
+}

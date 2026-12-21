@@ -26,6 +26,7 @@ const busca = (vagas: VagaColetada[], completa = true) => ({ vagas, completa });
 const diasAtras = (dias: number) => new Date(Date.now() - dias * 86_400_000);
 
 beforeEach(async () => {
+  await prisma.candidatura.deleteMany();
   await prisma.vaga.deleteMany();
 });
 afterAll(() => prisma.$disconnect());

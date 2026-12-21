@@ -19,6 +19,7 @@ const perfil = esquemaPerfil.parse({
 });
 
 beforeEach(async () => {
+  await prisma.candidatura.deleteMany();
   await prisma.vaga.deleteMany();
   await prisma.perfil.deleteMany();
   const comum = { descricao: 'Vaga para trabalhar com React.' };
