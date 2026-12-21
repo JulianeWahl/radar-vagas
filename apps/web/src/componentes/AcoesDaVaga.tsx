@@ -1,7 +1,9 @@
 import type { Vaga } from '@radar/contratos';
 import { useId, useRef, useState, type SyntheticEvent } from 'react';
 import { Link } from 'react-router';
-import { botaoPrincipal, botaoSecundario, entrada } from './estilos';
+import { ExternalLink } from 'lucide-react';
+import { entrada } from './estilos';
+import { Botao, estiloDeBotao } from './ui/Botao';
 
 type Props = {
   vaga: Pick<Vaga, 'id' | 'titulo' | 'url' | 'urlCandidatura' | 'situacao' | 'fonte'>;
@@ -30,41 +32,42 @@ export function AcoesDaVaga({ vaga, ocupada, aoPular, aoDesfazer }: Props) {
 
   return (
     <>
-      <div className="mt-4 flex flex-wrap gap-3">
+      <div className="mt-5 flex flex-wrap gap-2.5">
         {vaga.urlCandidatura && (
-          <a href={vaga.urlCandidatura} target="_blank" rel="noopener noreferrer" className={botaoSecundario}>
+          <a href={vaga.urlCandidatura} target="_blank" rel="noopener noreferrer" className={estiloDeBotao({ variante: 'principal' })}>
+            <ExternalLink aria-hidden="true" className="size-4" />
             Abrir site da vaga<span className="sr-only"> {vaga.titulo} (nova aba)</span>
           </a>
         )}
-        <a href={vaga.url} target="_blank" rel="noopener noreferrer" className={botaoSecundario}>
+        <a
+          href={vaga.url}
+          target="_blank"
+          rel="noopener noreferrer"
+          className={estiloDeBotao({ variante: vaga.urlCandidatura ? 'secundario' : 'principal' })}
+        >
+          {!vaga.urlCandidatura && <ExternalLink aria-hidden="true" className="size-4" />}
           {vaga.urlCandidatura ? 'Ver anúncio' : 'Abrir vaga'}
           <span className="sr-only"> {vaga.titulo} (nova aba)</span>
         </a>
         {vaga.situacao === 'nova' && (
-          <button
-            ref={botaoPular}
-            type="button"
-            aria-expanded={pulando}
-            onClick={() => setPulando(!pulando)}
-            className={botaoSecundario}
-          >
+          <Botao ref={botaoPular} variante="fantasma" aria-expanded={pulando} onClick={() => setPulando(!pulando)}>
             Pular<span className="sr-only"> {vaga.titulo}</span>
-          </button>
+          </Botao>
         )}
         {vaga.situacao === 'pulada' && (
-          <button type="button" aria-disabled={ocupada} onClick={() => !ocupada && aoDesfazer()} className={botaoSecundario}>
+          <Botao aria-disabled={ocupada} onClick={() => !ocupada && aoDesfazer()}>
             Devolver à fila<span className="sr-only"> {vaga.titulo}</span>
-          </button>
+          </Botao>
         )}
         {vaga.fonte === 'manual' && (
-          <Link to={`/vagas/${vaga.id}/editar`} className={botaoSecundario}>
+          <Link to={`/vagas/${vaga.id}/editar`} className={estiloDeBotao({ variante: 'fantasma' })}>
             Editar<span className="sr-only"> {vaga.titulo}</span>
           </Link>
         )}
       </div>
 
       {pulando && vaga.situacao === 'nova' && (
-        <form onSubmit={confirmar} className="mt-4 grid max-w-md gap-3">
+        <form onSubmit={confirmar} className="mt-4 grid max-w-md gap-3 rounded-cartao bg-superficie-suave p-4">
           <div>
             <label htmlFor={`${id}-motivo`} className="font-medium">
               Por que você vai pular?
@@ -85,13 +88,13 @@ export function AcoesDaVaga({ vaga, ocupada, aoPular, aoDesfazer }: Props) {
               ))}
             </datalist>
           </div>
-          <div className="flex gap-3">
-            <button type="submit" aria-disabled={ocupada} className={botaoPrincipal}>
+          <div className="flex gap-2.5">
+            <Botao type="submit" variante="principal" aria-disabled={ocupada}>
               Confirmar
-            </button>
-            <button type="button" onClick={cancelar} className={botaoSecundario}>
+            </Botao>
+            <Botao variante="fantasma" onClick={cancelar}>
               Cancelar
-            </button>
+            </Botao>
           </div>
         </form>
       )}

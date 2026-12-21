@@ -4,7 +4,8 @@ import { useId, useState } from 'react';
 import { Link, useNavigate } from 'react-router';
 import { autorizar } from '../api/candidaturas';
 import { listarCurriculos } from '../api/perfil';
-import { botaoPrincipal, entrada, mensagemDoErro } from './estilos';
+import { entrada, mensagemDoErro } from './estilos';
+import { Botao } from './ui/Botao';
 import { NOME_DO_IDIOMA } from './rotulos';
 
 type Props = { vagaId: number; idioma: IdiomaTexto; sugerido: Curriculo | null; faltam: number };
@@ -35,7 +36,7 @@ export function Autorizar({ vagaId, idioma, sugerido, faltam }: Props) {
 
   const lista = curriculos.data?.curriculos ?? [];
   return (
-    <section aria-labelledby={`${id}-titulo`} className="mt-8 rounded-campo border border-borda bg-superficie p-4">
+    <section aria-labelledby={`${id}-titulo`} className="mt-8 rounded-cartao bg-superficie-suave p-4">
       <h3 id={`${id}-titulo`} className="text-lg font-semibold">
         Autorizar candidatura
       </h3>
@@ -87,9 +88,9 @@ export function Autorizar({ vagaId, idioma, sugerido, faltam }: Props) {
             </p>
           )}
           <div>
-            <button type="submit" aria-disabled={envio.isPending} className={botaoPrincipal}>
+            <Botao type="submit" variante="principal" aria-disabled={envio.isPending}>
               {envio.isPending ? 'Autorizando...' : 'Autorizar candidatura'}
-            </button>
+            </Botao>
           </div>
         </form>
       )}

@@ -3,7 +3,9 @@ import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 import { listarVagas } from '../api/vagas';
 import { CartaoVaga } from './CartaoVaga';
-import { botaoSecundario, mensagemDoErro } from './estilos';
+import { ChevronDown } from 'lucide-react';
+import { mensagemDoErro } from './estilos';
+import { Botao } from './ui/Botao';
 
 type Props = {
   vaga: VagaResumo;
@@ -37,16 +39,12 @@ export function GrupoDeVagas({ vaga, filtros, ocupada, aoDecidir }: Props) {
     <>
       {cartao(vaga)}
       {vaga.maisNoGrupo > 0 && (
-        <div className="mt-2 ml-4 border-l-2 border-borda pl-4">
-          <button
-            type="button"
-            aria-expanded={aberto}
-            onClick={() => setAberto(!aberto)}
-            className={botaoSecundario}
-          >
+        <div className="mt-2 ml-5 border-l-2 border-borda pl-4">
+          <Botao variante="fantasma" tamanho="pequeno" aria-expanded={aberto} onClick={() => setAberto(!aberto)}>
+            <ChevronDown aria-hidden="true" className={`size-4 transition-transform ${aberto ? 'rotate-180' : ''}`} />
             {aberto ? 'Esconder as outras' : `Ver mais ${vaga.maisNoGrupo}`} desta empresa
             {vaga.empresa && <span className="sr-only">, {vaga.empresa}</span>}
-          </button>
+          </Botao>
           <div aria-live="polite">
             {aberto && grupo.isPending && <p className="mt-2">Carregando...</p>}
             {aberto && grupo.isError && <p className="mt-2 text-perigo">{mensagemDoErro(grupo.error)}</p>}

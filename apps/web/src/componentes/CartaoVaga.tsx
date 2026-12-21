@@ -3,6 +3,7 @@ import { useId } from 'react';
 import { Link } from 'react-router';
 import { AcoesDaVaga } from './AcoesDaVaga';
 import { DetalhesDaVaga, EmpresaEData, Nota } from './DetalhesDaVaga';
+import { Cartao } from './ui/Cartao';
 
 type Props = {
   vaga: VagaResumo;
@@ -14,11 +15,14 @@ type Props = {
 export function CartaoVaga({ vaga, ...acoes }: Props) {
   const id = useId();
   return (
-    <article aria-labelledby={id} className="rounded-campo border border-borda bg-superficie p-4">
+    <Cartao como="article" aria-labelledby={id}>
       <div className="flex items-start justify-between gap-4">
         <div className="min-w-0">
-          <h2 id={id} className="text-lg font-semibold wrap-anywhere">
-            <Link to={`/vagas/${vaga.id}`} className="text-destaque underline underline-offset-4">
+          <h2 id={id} className="text-xl font-semibold wrap-anywhere">
+            <Link
+              to={`/vagas/${vaga.id}`}
+              className="underline decoration-borda-forte decoration-1 underline-offset-4 transition-colors hover:text-destaque hover:decoration-destaque"
+            >
               {vaga.titulo}
             </Link>
           </h2>
@@ -28,6 +32,6 @@ export function CartaoVaga({ vaga, ...acoes }: Props) {
       </div>
       <DetalhesDaVaga vaga={vaga} />
       <AcoesDaVaga vaga={vaga} {...acoes} />
-    </article>
+    </Cartao>
   );
 }

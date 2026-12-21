@@ -4,9 +4,11 @@ import { useRef } from 'react';
 import { Link, useSearchParams } from 'react-router';
 import { desfazerPulo, listarVagas, pularVaga } from '../api/vagas';
 import { BotaoColetar } from '../componentes/BotaoColetar';
-import { botaoSecundario, mensagemDoErro } from '../componentes/estilos';
+import { mensagemDoErro } from '../componentes/estilos';
 import { Filtros } from '../componentes/Filtros';
 import { GrupoDeVagas } from '../componentes/GrupoDeVagas';
+import { Botao } from '../componentes/ui/Botao';
+import { CabecalhoPagina } from '../componentes/ui/CabecalhoPagina';
 
 const LISTAS: { lista: Lista; nome: string }[] = [
   { lista: 'fila', nome: 'Para decidir' },
@@ -63,18 +65,15 @@ export function Fila() {
   return (
     <>
       <title>Fila - Radar de Vagas</title>
-      <div className="flex flex-wrap items-start justify-between gap-4">
-        <h1 className="text-2xl font-semibold">Fila de vagas</h1>
-        <BotaoColetar />
-      </div>
+      <CabecalhoPagina titulo="Fila de vagas" acoes={<BotaoColetar />} />
 
-      <nav aria-label="Listas" className="mt-4 flex flex-wrap gap-x-5 gap-y-1 border-b border-borda">
+      <nav aria-label="Listas" className="flex flex-wrap gap-x-6 gap-y-1 border-b border-borda">
         {LISTAS.map((opcao) => (
           <Link
             key={opcao.lista}
             to={opcao.lista === 'fila' ? '/' : `/?lista=${opcao.lista}`}
             aria-current={lista === opcao.lista ? 'page' : undefined}
-            className="border-b-2 border-transparent py-2 text-destaque aria-[current=page]:border-destaque aria-[current=page]:font-semibold"
+            className="-mb-px border-b-2 border-transparent py-2 font-medium text-texto-suave transition-colors hover:text-texto aria-[current=page]:border-destaque aria-[current=page]:text-destaque"
           >
             {opcao.nome}
             {dados && ` (${dados.totais[opcao.lista]})`}
@@ -127,7 +126,7 @@ export function Fila() {
       )}
 
       {dados && dados.itens.length > 0 && (
-        <ul className="mt-4 grid gap-4">
+        <ul className="mt-4 grid gap-5">
           {dados.itens.map((vaga) => (
             <li key={vaga.id}>
               <GrupoDeVagas
@@ -144,17 +143,13 @@ export function Fila() {
       {dados && dados.paginas > 1 && (
         <nav aria-label="Páginas" className="mt-6 flex items-center gap-4">
           {pagina > 1 && (
-            <button type="button" onClick={() => irPara(pagina - 1)} className={botaoSecundario}>
-              Anterior
-            </button>
+            <Botao onClick={() => irPara(pagina - 1)}>Anterior</Botao>
           )}
           <span>
             Página {pagina} de {dados.paginas}
           </span>
           {pagina < dados.paginas && (
-            <button type="button" onClick={() => irPara(pagina + 1)} className={botaoSecundario}>
-              Próxima
-            </button>
+            <Botao onClick={() => irPara(pagina + 1)}>Próxima</Botao>
           )}
         </nav>
       )}

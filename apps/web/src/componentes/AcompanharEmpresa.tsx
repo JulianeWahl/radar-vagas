@@ -2,7 +2,9 @@ import { chaveDaEmpresa } from '@radar/contratos';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Link } from 'react-router';
 import { acompanharEmpresa, listarEmpresas } from '../api/empresas';
-import { botaoSecundario, mensagemDoErro } from './estilos';
+import { Check, Eye } from 'lucide-react';
+import { mensagemDoErro } from './estilos';
+import { Botao } from './ui/Botao';
 
 type Props = { vagaId: number; empresa: string | null };
 
@@ -22,23 +24,24 @@ export function AcompanharEmpresa({ vagaId, empresa }: Props) {
   return (
     <div className="mt-3" aria-live="polite">
       {jaAcompanha ? (
-        <p>
-          <span aria-hidden="true">✓ </span>Já acompanha a {empresa}.{' '}
+        <p className="flex flex-wrap items-center gap-x-1.5">
+          <Check aria-hidden="true" className="size-4 text-sucesso" />
+          Já acompanha a {empresa}.{' '}
           <Link to="/empresas" className="text-destaque underline">
             Ver empresas
           </Link>
         </p>
       ) : (
-        <button
-          type="button"
-          className={botaoSecundario}
+        <Botao
+          variante="fantasma"
           aria-disabled={acompanhar.isPending || lista.isPending}
           onClick={() => {
             if (!acompanhar.isPending && !lista.isPending) acompanhar.mutate();
           }}
         >
+          <Eye aria-hidden="true" className="size-4" />
           {acompanhar.isPending ? 'Guardando...' : 'Acompanhar esta empresa'}
-        </button>
+        </Botao>
       )}
       {acompanhar.isError && <p className="mt-1 text-perigo">{mensagemDoErro(acompanhar.error)}</p>}
       {lista.isError && <p className="mt-1 text-sm text-texto-suave">Não consegui ler a lista de empresas: {mensagemDoErro(lista.error)}</p>}

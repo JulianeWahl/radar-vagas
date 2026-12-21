@@ -1,3 +1,4 @@
+import { Radar } from 'lucide-react';
 import { NavLink, Link, Outlet } from 'react-router';
 
 const PAGINAS = [
@@ -20,17 +21,18 @@ export function Layout() {
         Pular para o conteúdo
       </a>
       <header className="border-b border-borda bg-superficie">
-        <div className="mx-auto flex max-w-5xl flex-wrap items-baseline gap-x-6 gap-y-1 px-4 py-3">
-          <Link to="/" className="text-lg font-semibold">
+        <div className="mx-auto flex max-w-5xl flex-wrap items-center gap-x-6 gap-y-2 px-4 py-3">
+          <Link to="/" className="flex items-center gap-2 font-titulo text-xl font-semibold">
+            <Radar aria-hidden="true" className="size-5 text-destaque" />
             Radar de Vagas
           </Link>
-          <nav aria-label="Principal" className="flex flex-wrap gap-x-5">
+          <nav aria-label="Principal" className="flex flex-wrap gap-x-1 gap-y-1">
             {PAGINAS.map(({ para, nome }) => (
               <NavLink
                 key={para}
                 to={para}
                 end
-                className="text-destaque underline-offset-4 hover:underline aria-[current=page]:underline"
+                className="rounded-pilula px-3 py-1 font-medium text-texto-suave transition-colors hover:bg-superficie-suave hover:text-texto aria-[current=page]:bg-destaque-suave aria-[current=page]:text-destaque"
               >
                 {nome}
               </NavLink>
@@ -38,7 +40,7 @@ export function Layout() {
           </nav>
         </div>
       </header>
-      <main id="conteudo" tabIndex={-1} className="mx-auto max-w-5xl px-4 py-6">
+      <main id="conteudo" tabIndex={-1} className="mx-auto max-w-5xl px-4 py-8">
         <Outlet />
       </main>
     </>
