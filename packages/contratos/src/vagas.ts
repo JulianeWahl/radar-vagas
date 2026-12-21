@@ -1,6 +1,7 @@
 import { z } from 'zod';
+import { esquemaAvaliacao } from './avaliacao';
 
-export const esquemaNivel = z.enum(['estagio', 'trainee', 'junior', 'pleno', 'senior', 'especialista']);
+export const esquemaNivel = z.enum(['estagio', 'trainee', 'junior', 'inicial', 'pleno', 'senior', 'especialista']);
 export const esquemaModelo = z.enum(['remoto', 'hibrido', 'presencial']);
 export const esquemaSituacao = z.enum(['nova', 'pulada', 'autorizada']);
 
@@ -21,6 +22,7 @@ export const esquemaVaga = z.object({
   publicadaEm: z.iso.datetime().nullable(),
   criadaEm: z.iso.datetime(),
   situacao: esquemaSituacao,
+  ...esquemaAvaliacao.shape,
 });
 
 export type Vaga = z.infer<typeof esquemaVaga>;
