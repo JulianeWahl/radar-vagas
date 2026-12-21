@@ -1,0 +1,50 @@
+@import 'tailwindcss';
+
+:root {
+  color-scheme: light dark;
+  --fundo: #f6f7f8;
+  --superficie: #ffffff;
+  --texto: #1b2126;
+  --texto-suave: #4d5963;
+  --borda: #c9d0d6;
+  --destaque: #0b5c7a;
+  --sucesso: #1c6b3c;
+  --perigo: #a52822;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --fundo: #14181b;
+    --superficie: #1d2327;
+    --texto: #e8ecef;
+    --texto-suave: #a9b4bd;
+    --borda: #3b454d;
+    --destaque: #7cc4e0;
+    --sucesso: #7fd19b;
+    --perigo: #f2a09a;
+  }
+}
+
+/* Os componentes usam só estes nomes: bg-superficie, text-texto-suave, border-borda... */
+@theme inline {
+  --color-fundo: var(--fundo);
+  --color-superficie: var(--superficie);
+  --color-texto: var(--texto);
+  --color-texto-suave: var(--texto-suave);
+  --color-borda: var(--borda);
+  --color-destaque: var(--destaque);
+  --color-sucesso: var(--sucesso);
+  --color-perigo: var(--perigo);
+  --font-sans: system-ui, 'Segoe UI', sans-serif;
+}
+
+@layer base {
+  body {
+    @apply bg-fundo text-texto font-sans leading-normal;
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--destaque);
+    outline-offset: 2px;
+  }
+}
