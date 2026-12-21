@@ -205,3 +205,17 @@ O botão "Autorizar" entra na Fase 6, junto com a cópia da vaga e das respostas
 | CI com o mesmo `docker compose` e o `.env.example` do README | Banco como `services:` do GitHub Actions | O CI testa exatamente o caminho que outra pessoa vai seguir. |
 | Revisão de acessibilidade com um roteiro próprio no navegador: nomes, rótulos, títulos, contraste calculado, foco visível e rolagem lateral, nos dois temas | Biblioteca como axe-core | Seria uma dependência nova. O roteiro cobre as regras do projeto; o leitor de tela continua sendo teste manual. |
 | Não aplicar `npm audit fix --force` | Aplicar | Os 4 alertas vêm da linha de comando do Prisma (mysql2 e effect), não da API. Não usamos MySQL, e a outra falha só aparece lendo o nosso próprio arquivo de configuração. O "conserto" voltaria para o Prisma 6. Revisar quando sair o Prisma 8 estável. |
+
+## Mais empresas
+
+| Escolha | Alternativa | Motivo |
+| --- | --- | --- |
+| O botão manda só o `vagaId`, e a API monta a empresa a partir da vaga | O site mandar nome, cidade e link | A API não confia no que a tela manda, e o nome segue a mesma regra nas duas telas. |
+| Mesma empresa = mesmo nome sem acento, sem maiúscula e sem pontuação | Também tirar "Ltda", "S.A." | Tirar sufixos juntaria empresas diferentes. Errar para o lado de duplicar é mais fácil de corrigir à mão. |
+| Página de vagas tirada do link de candidatura só para Gupy, InHire, Greenhouse, Lever e Ashby; fora deles, fica o link da vaga e "A conferir" | Adivinhar a página de carreiras | Nesses sistemas o começo do link é a página da empresa. Nos outros, não dá para saber sem abrir o site. |
+| `link` passou a ser opcional | Exigir link | Sem o link a empresa ainda é útil, e a tela diz que ele falta. |
+| Grava num arquivo temporário e troca de nome; uma gravação espera a outra | Escrever direto no `empresas.json` | Uma falha no meio não corrompe a lista, e dois cliques não gravam um por cima do outro. |
+| Uma empresa por linha no `empresas.json` | JSON com 2 espaços | Cada empresa nova muda uma linha no Git, e o arquivo continua fácil de editar à mão. |
+| Candidaturas por empresa contadas pelo nome guardado na cópia, com a data de envio (ou de autorização, se não enviou) | Pelo `vagaId` | A lista de empresas não guarda vagas; o nome é o que liga as duas. |
+| Tela de erro numa rota sem caminho, em volta das telas | Na rota raiz | Se uma tela não baixar, o menu continua visível para ir a outra. |
+| Empresas novas só com fonte que confirme vaga de desenvolvimento e onde publica | Incluir todas as pedidas | Regra do projeto: não adivinhar. As que ficaram de fora estão na resposta da etapa. |
