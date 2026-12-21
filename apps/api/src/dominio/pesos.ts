@@ -18,6 +18,9 @@ export const PESOS = {
   vistoRecusado: -40,
   vistoNaoInformado: -20,
 
+  // Pela idade do anúncio. Entre 31 e 60 dias, nada muda.
+  idade: { ate7Dias: 5, ate30Dias: 2, acima60Dias: -10 },
+
   anosAcima: { cada: -5, maximo: -25 },
   inglesAvancado: -15,
   alemaoAvancado: -20,

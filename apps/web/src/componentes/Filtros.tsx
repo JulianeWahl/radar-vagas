@@ -1,4 +1,4 @@
-import type { ListaVagas } from '@radar/contratos';
+import { IDADE_PADRAO, type ListaVagas } from '@radar/contratos';
 import { entrada } from './estilos';
 import { NOME_DO_MODELO, nomeDaFonte, nomeDoPais } from './rotulos';
 
@@ -17,9 +17,14 @@ export function Filtros({ parametros, opcoes, comNota, aoMudar }: Props) {
     {
       nome: 'dias',
       rotulo: 'Publicação',
+      // Sem "Qualquer": o padrão já é um filtro, e "Mostrar todas" tira o filtro.
+      padrao: String(IDADE_PADRAO),
       opcoes: [
         ['7', 'Últimos 7 dias'],
         ['15', 'Últimos 15 dias'],
+        ['30', 'Últimos 30 dias'],
+        ['90', 'Últimos 90 dias'],
+        ['todas', 'Mostrar todas'],
       ] as const,
     },
     { nome: 'modelo', rotulo: 'Modelo', opcoes: Object.entries(NOME_DO_MODELO) },
@@ -37,11 +42,14 @@ export function Filtros({ parametros, opcoes, comNota, aoMudar }: Props) {
           </label>
           <select
             id={`filtro-${campo.nome}`}
-            value={parametros.get(campo.nome) ?? ''}
-            onChange={(evento) => aoMudar(campo.nome, evento.target.value)}
+            value={parametros.get(campo.nome) ?? ('padrao' in campo ? campo.padrao : '')}
+            onChange={(evento) => {
+              const valor = evento.target.value;
+              aoMudar(campo.nome, 'padrao' in campo && valor === campo.padrao ? '' : valor);
+            }}
             className={entrada}
           >
-            <option value="">Qualquer</option>
+            {!('padrao' in campo) && <option value="">Qualquer</option>}
             {campo.opcoes.map(([valor, texto]) => (
               <option key={valor} value={valor}>
                 {texto}

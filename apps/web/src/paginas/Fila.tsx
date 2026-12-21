@@ -111,6 +111,14 @@ export function Fila() {
             {dados.total > 0 && lista === 'fila' && ' As possivelmente encerradas ficam no fim.'}
           </p>
         )}
+        {dados && dados.antigas > 0 && (
+          <p>
+            {dados.antigas === 1 ? 'Uma vaga mais antiga está escondida.' : `${dados.antigas} vagas mais antigas estão escondidas.`}{' '}
+            <button type="button" onClick={() => mudar('dias', 'todas')} className="cursor-pointer text-destaque underline">
+              Mostrar todas
+            </button>
+          </p>
+        )}
       </div>
       {filtrando && (
         <Link to={lista === 'fila' ? '/' : `/?lista=${lista}`} className="text-destaque underline">

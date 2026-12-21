@@ -48,7 +48,7 @@ it('grava nota, motivos e descarte sem mexer na situação', async () => {
   await perfis.salvar(perfil);
   expect(await avaliar()).toBe(3);
   expect(await prisma.vaga.findMany({ orderBy: { id: 'asc' } })).toMatchObject([
-    { nota: 68, situacao: 'pulada', descarte: null },
+    { nota: 73, situacao: 'pulada', descarte: null }, // 68 + 5 de vaga publicada hoje
     { nota: null, motivos: [], descarte: 'Título de cargo alto: "Sênior"' },
     { nota: 3, descarte: null },
   ]);

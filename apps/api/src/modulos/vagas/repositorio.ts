@@ -1,6 +1,8 @@
-import { PAIS_NAO_INFORMADO, type FiltroVagas, type Lista } from '@radar/contratos';
+import { IDADE_PADRAO, PAIS_NAO_INFORMADO, type FiltroVagas, type Lista } from '@radar/contratos';
+import { inicioDoDia } from '../../dominio/idade';
 import type { Busca, VagaColetada } from '../../fontes/fonte';
 import { Prisma, type PrismaClient, type Situacao, type Vaga } from '../../gerado/prisma/client';
+import { FONTE_MANUAL } from './fonte-manual';
 
 export type ResumoGravacao = { novas: number; atualizadas: number; semMudanca: number };
 
@@ -10,7 +12,10 @@ const REPETIDA = { select: { titulo: true, fonte: true, url: true, situacao: tru
 export type VagaLida = Vaga & { repetidaDe: Pick<Vaga, 'titulo' | 'fonte' | 'url' | 'situacao'> | null };
 
 export type RepositorioVagas = {
-  /** Marca como encerradas as vagas da fonte que sumiram de uma busca completa. */
+  /**
+   * Marca como encerradas as vagas da fonte que sumiram de uma busca completa e não vazia.
+   * Vaga nova publicada há mais de IDADE_PADRAO dias não é gravada.
+   */
   gravarColetadas(fonte: string, busca: Busca): Promise<ResumoGravacao>;
   buscarPorUrl(url: string): Promise<Vaga | null>;
   /** Devolve null se a vaga já existir. */
@@ -26,6 +31,7 @@ export type RepositorioVagas = {
 export type PaginaDeVagas = {
   itens: (Omit<VagaLida, 'descricao'> & { maisNoGrupo: number })[];
   total: number;
+  antigas: number;
   paginas: number;
   totais: Record<Lista, number>;
   opcoes: { fontes: string[]; paises: string[] };
@@ -49,8 +55,12 @@ export function criarRepositorioVagas(prisma: PrismaClient): RepositorioVagas {
       const porId = new Map(existentes.map((v) => [v.idExterno, v]));
       const resumo: ResumoGravacao = { novas: 0, atualizadas: 0, semMudanca: 0 };
       const vistaEm = new Date();
+      const limite = inicioDoDia(IDADE_PADRAO, vistaEm);
+      const gravaveis = coletadas.filter(
+        (c) => porId.has(c.idExterno) || c.publicadaEm === null || c.publicadaEm >= limite,
+      );
 
-      const gravacoes = coletadas.map((coletada) => {
+      const gravacoes = gravaveis.map((coletada) => {
         const atual = porId.get(coletada.idExterno);
         if (!atual) resumo.novas++;
         else if (mudou(atual, coletada)) resumo.atualizadas++;
@@ -69,7 +79,9 @@ export function criarRepositorioVagas(prisma: PrismaClient): RepositorioVagas {
         where: { fonte, idExterno: { notIn: ids }, encerradaEm: null },
         data: { encerradaEm: vistaEm },
       });
-      await prisma.$transaction([...gravacoes, ...(completa ? [encerrar] : [])]);
+      // Uma resposta vazia parece mais uma falha da fonte do que o fim de todas as vagas.
+      const encerra = completa && coletadas.length > 0;
+      await prisma.$transaction([...gravacoes, ...(encerra ? [encerrar] : [])]);
       return resumo;
     },
 
@@ -95,19 +107,22 @@ export function criarRepositorioVagas(prisma: PrismaClient): RepositorioVagas {
     },
 
     async listar({ lista, notaMin, modelo, pais, fonte, dias, grupo, pagina }) {
-      const where: Prisma.VagaWhereInput = {
+      // Vaga colada não some por idade: a data dela é o dia em que foi colada.
+      const idade: Prisma.VagaWhereInput = dias ? { OR: [{ data: { gte: inicioDoDia(dias) } }, { fonte: FONTE_MANUAL }] } : {};
+      const semIdade: Prisma.VagaWhereInput = {
         ...LISTAS[lista],
         ...(notaMin !== undefined && { nota: { gte: notaMin } }),
         ...(modelo && { modelo }),
         ...(pais && { pais: pais === PAIS_NAO_INFORMADO ? null : pais }),
         ...(fonte && { fonte }),
-        ...(dias && { data: { gte: diasAtras(dias) } }),
         ...(grupo && { grupo }),
       };
+      const where = { AND: [semIdade, idade] };
+      const naLista = (outra: Lista) => ({ AND: [LISTAS[outra], idade] });
       const semNotaNoFim = { sort: 'desc', nulls: 'last' } as const;
       // Só a fila junta as vagas da mesma empresa: mostra a melhor e conta as outras.
       const agrupar = lista === 'fila' && !grupo;
-      const [itens, grupos, total, fila, puladas, descartadas, fontes, paises] = await prisma.$transaction([
+      const [itens, grupos, total, semFiltroDeIdade, fila, puladas, descartadas, fontes, paises] = await prisma.$transaction([
         prisma.vaga.findMany({
           where,
           omit: { descricao: true },
@@ -123,9 +138,10 @@ export function criarRepositorioVagas(prisma: PrismaClient): RepositorioVagas {
         }),
         prisma.vaga.groupBy({ by: ['grupo'], where, orderBy: { grupo: 'asc' }, _count: { _all: true } }),
         prisma.vaga.count({ where }),
-        prisma.vaga.count({ where: LISTAS.fila }),
-        prisma.vaga.count({ where: LISTAS.puladas }),
-        prisma.vaga.count({ where: LISTAS.descartadas }),
+        prisma.vaga.count({ where: semIdade }),
+        prisma.vaga.count({ where: naLista('fila') }),
+        prisma.vaga.count({ where: naLista('puladas') }),
+        prisma.vaga.count({ where: naLista('descartadas') }),
         prisma.vaga.findMany({ distinct: ['fonte'], select: { fonte: true }, orderBy: { fonte: 'asc' } }),
         prisma.vaga.findMany({ distinct: ['pais'], select: { pais: true }, orderBy: { pais: 'asc' } }),
       ]);
@@ -134,19 +150,13 @@ export function criarRepositorioVagas(prisma: PrismaClient): RepositorioVagas {
       return {
         itens: itens.map((v) => ({ ...v, maisNoGrupo: agrupar ? (tamanho.get(v.grupo) ?? 1) - 1 : 0 })),
         total,
+        antigas: semFiltroDeIdade - total,
         paginas: grupo ? 1 : Math.max(1, Math.ceil(linhas / POR_PAGINA)),
         totais: { fila, puladas, descartadas },
         opcoes: { fontes: fontes.map((f) => f.fonte), paises: paises.map((p) => p.pais ?? PAIS_NAO_INFORMADO) },
       };
     },
   };
-}
-
-function diasAtras(dias: number): Date {
-  const dia = new Date();
-  dia.setHours(0, 0, 0, 0);
-  dia.setDate(dia.getDate() - dias);
-  return dia;
 }
 
 async function nuloSeRepetida(gravacao: Promise<Vaga>): Promise<Vaga | null> {

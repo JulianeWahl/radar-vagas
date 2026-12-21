@@ -135,3 +135,14 @@ Os commits antigos ainda têm as amostras com vagas reais. É preciso reescrever
 | Remover `npm run perfil` | Manter a importação de `dados/perfil.json` | Era provisória. Agora apagaria o que foi preenchido na tela. |
 
 O botão "Autorizar" entra na Fase 6, junto com a cópia da vaga e das respostas.
+
+### Ajustes depois da Fase 5: idade das vagas
+
+| Escolha | Alternativa | Motivo |
+| --- | --- | --- |
+| A fila mostra 90 dias por padrão, e "Mostrar todas" tira o filtro | Apagar as antigas | Nada se perde, e a usuária decide quando olhar. |
+| A data é a publicação ou, sem ela, a entrada no radar | Esconder vaga sem data | O campo `data` já guardava isso desde a Fase 2B. |
+| Vaga colada não some e não ganha nem perde pontos pela idade | Tratar como as outras | A data dela é o dia em que foi colada, não a publicação. |
+| Recalcular as notas a cada hora | Calcular a idade em cada consulta | A nota fica no banco para ordenar a fila. Só as vagas que mudaram são regravadas. |
+| As abas contam só as vagas do filtro de data | Contar todas | O número da aba bate com o que aparece. |
+| Fonte que responde sem nenhuma vaga não encerra nada, em todas as fontes | Só no velrino | Uma resposta vazia parece mais uma falha do que o fim de todas as vagas. |
