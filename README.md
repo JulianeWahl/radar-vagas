@@ -59,6 +59,10 @@ No fim das respostas, escolha o currículo e clique em **Autorizar candidatura**
 
 Cada mudança de status entra na linha do tempo com a data. Quando uma candidatura enviada, respondida, em teste ou em entrevista passa 7 dias sem novidade, a lista avisa que é hora de cobrar. Registrar a cobrança recomeça a contagem.
 
+## Quem me respondeu?
+
+Cole a mensagem que chegou, ou só o nome da empresa. O radar compara a empresa, o domínio do e-mail, o link, o cargo e as datas com as suas candidaturas e mostra até 3, com o motivo de cada uma. Só abre as respostas sozinho quando uma se destaca. Se a mensagem pedir dinheiro, dados bancários ou foto de documento, aparece um alerta de golpe. O texto colado não é guardado.
+
 ## Empresas para acompanhar
 
 A tela **Empresas** lista as páginas de carreiras que não entram na coleta. Para mudar a lista, edite `empresas.json` na raiz do projeto: a tela mostra o item e o campo se algo estiver errado.
