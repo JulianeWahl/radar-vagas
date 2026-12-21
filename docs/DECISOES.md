@@ -153,7 +153,7 @@ O botão "Autorizar" entra na Fase 6, junto com a cópia da vaga e das respostas
 | --- | --- | --- |
 | Anúncio em idioma que não é português nem inglês: −20, com o motivo "Anúncio em [idioma]" | Descartar | A vaga continua visível, mas cai na fila. Quem tem o idioma em nível avançado não perde pontos. |
 | Detectar o idioma contando palavras que só existem nele, sem biblioteca | Biblioteca de detecção | Sete idiomas bastam, e a regra cabe em uma tabela que dá para explicar. Abaixo de 5 palavras, o texto é curto demais e nada muda. |
-| Português contra inglês continua decidido por "de", "para", "com" | Usar só as palavras exclusivas | Anúncios curtos em português, como os da Strider, ficavam sem idioma. |
+| Português contra inglês continua decidido por "de", "para", "com" | Usar só as palavras exclusivas | Anúncios curtos em português ficavam sem idioma. |
 | Anúncio em alemão que já pede alemão avançado perde pontos uma vez só | Somar as duas regras | É o mesmo motivo contado duas vezes. |
 | Resumo do velrino não conta para o idioma | Contar | O velrino resume em inglês até vaga escrita em outro idioma. |
 | `empresas.json` na raiz, lido a cada pedido e validado com Zod | Tabela no banco | Ela edita no editor e a mudança vale sem reiniciar. Um erro no arquivo diz o item e o campo. |
