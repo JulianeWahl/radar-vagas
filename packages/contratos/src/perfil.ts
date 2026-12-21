@@ -4,25 +4,126 @@ export const esquemaNivelIdioma = z.enum(['basico', 'intermediario', 'avancado',
 export type NivelIdioma = z.infer<typeof esquemaNivelIdioma>;
 
 export const esquemaGrupoHabilidade = z.enum(['principal', 'complementar', 'basica']);
+export type GrupoHabilidade = z.infer<typeof esquemaGrupoHabilidade>;
 
-export const esquemaPerfil = z.object({
-  nome: z.string().trim().min(1),
-  /** Anos completos. Null quando não informado: o sistema nunca estima. */
-  anosExperiencia: z.number().int().min(0).max(60).nullable(),
-  /** Com o curso concluído, estágio que exige matrícula deixa de servir. */
-  cursoConcluido: z.boolean().default(false),
-  /** Lugares em que uma vaga presencial não exige mudança. */
-  cidadesProximas: z.array(z.string().trim().min(1)).default([]),
-  habilidades: z.array(
-    z.object({
-      nome: z.string().trim().min(1),
-      sinonimos: z.array(z.string().trim().min(1)).default([]),
-      grupo: esquemaGrupoHabilidade,
-      /** Tecnologia com que a usuária quer trabalhar: vaga centrada nela ganha pontos. */
-      foco: z.boolean().default(false),
-    }),
-  ),
-  idiomas: z.array(z.object({ nome: z.string().trim().min(1), nivel: esquemaNivelIdioma })),
+/** Projeto pessoal tem tipo próprio para nunca ser descrito como emprego. */
+export const esquemaTipoExperiencia = z.enum(['emprego', 'projeto_independente', 'projeto_pessoal', 'curso']);
+export type TipoExperiencia = z.infer<typeof esquemaTipoExperiencia>;
+
+/** Idioma das respostas e dos currículos. */
+export const esquemaIdiomaTexto = z.enum(['pt', 'en']);
+export type IdiomaTexto = z.infer<typeof esquemaIdiomaTexto>;
+
+const nomeCurto = z.string().trim().min(1, 'Preencha este campo.').max(100, 'Use até 100 caracteres.');
+
+// Campo vazio vira null: "não informado" tem um valor só.
+const opcional = (maximo: number) =>
+  z
+    .string()
+    .trim()
+    .max(maximo, `Use até ${maximo} caracteres.`)
+    .nullish()
+    .transform((texto) => texto || null);
+
+const linkOpcional = opcional(500).pipe(
+  z.url({ protocol: /^https?$/, error: 'Use o link completo, começando com https://.' }).nullable(),
+);
+const mesOpcional = opcional(7).pipe(
+  z
+    .string()
+    .regex(/^\d{4}-(0[1-9]|1[0-2])$/, 'Use ano e mês, como 2026-10.')
+    .nullable(),
+);
+
+export const esquemaExperiencia = z.object({
+  tipo: esquemaTipoExperiencia,
+  nome: nomeCurto,
+  papelPt: opcional(100),
+  papelEn: opcional(100),
+  inicio: mesOpcional,
+  /** Null com início preenchido quer dizer "até hoje". */
+  fim: mesOpcional,
+  descricaoPt: opcional(1000),
+  descricaoEn: opcional(1000),
+  /** Nomes de habilidades do perfil. */
+  habilidades: z.array(nomeCurto).default([]),
 });
+export type Experiencia = z.infer<typeof esquemaExperiencia>;
+
+export const esquemaPerfil = z
+  .object({
+    nome: nomeCurto,
+    email: opcional(200).pipe(z.email('Confira o e-mail.').nullable()),
+    telefone: opcional(40),
+    cidade: opcional(100),
+    linkedin: linkOpcional,
+    github: linkOpcional,
+    portfolio: linkOpcional,
+
+    /** Anos completos. Null quando não informado: o sistema nunca estima. */
+    anosExperiencia: z
+      .number('Use um número.')
+      .int('Use anos completos.')
+      .min(0, 'Use zero ou mais.')
+      .max(60, 'Confira o número.')
+      .nullable(),
+    /** Com o curso concluído, estágio que exige matrícula deixa de servir. */
+    cursoConcluido: z.boolean().default(false),
+    /** Lugares em que uma vaga presencial não exige mudança. */
+    cidadesProximas: z.array(nomeCurto).default([]),
+
+    apresentacaoPt: opcional(2000),
+    apresentacaoEn: opcional(2000),
+    pretensaoPt: opcional(300),
+    pretensaoEn: opcional(300),
+    disponibilidadePt: opcional(300),
+    disponibilidadeEn: opcional(300),
+    modeloTrabalhoPt: opcional(500),
+    modeloTrabalhoEn: opcional(500),
+
+    habilidades: z
+      .array(
+        z.object({
+          nome: nomeCurto,
+          sinonimos: z.array(nomeCurto).default([]),
+          grupo: esquemaGrupoHabilidade,
+          /** Tecnologia com que a usuária quer trabalhar: vaga centrada nela ganha pontos. */
+          foco: z.boolean().default(false),
+        }),
+      )
+      .max(100, 'Use até 100 habilidades.'),
+    idiomas: z.array(z.object({ nome: nomeCurto, nivel: esquemaNivelIdioma })).max(20, 'Use até 20 idiomas.'),
+    experiencias: z.array(esquemaExperiencia).max(50, 'Use até 50 experiências.').default([]),
+  })
+  .superRefine((perfil, contexto) => {
+    const recusar = (path: (string | number)[], message: string) =>
+      contexto.addIssue({ code: 'custom', path, message });
+
+    for (const lista of ['habilidades', 'idiomas'] as const) {
+      const vistos = new Set<string>();
+      perfil[lista].forEach(({ nome }, i) => {
+        if (vistos.has(nome.toLowerCase())) recusar([lista, i, 'nome'], 'Este nome já está na lista.');
+        vistos.add(nome.toLowerCase());
+      });
+    }
+
+    const nomes = new Set(perfil.habilidades.map((h) => h.nome));
+    perfil.experiencias.forEach(({ inicio, fim, habilidades }, i) => {
+      const fora = habilidades.find((nome) => !nomes.has(nome));
+      if (fora) recusar(['experiencias', i, 'habilidades'], `"${fora}" não está nas suas habilidades.`);
+      if (fim && !inicio) recusar(['experiencias', i, 'inicio'], 'Informe também o início.');
+      if (fim && inicio && fim < inicio) recusar(['experiencias', i, 'fim'], 'O fim vem antes do início.');
+    });
+  });
 
 export type Perfil = z.infer<typeof esquemaPerfil>;
+
+/** Null enquanto ela não preencheu. */
+export const esquemaRespostaPerfil = z.object({ perfil: esquemaPerfil.nullable() });
+
+export const esquemaPerfilSalvo = z.object({
+  perfil: esquemaPerfil,
+  /** Quantas vagas mudaram de nota. */
+  notasMudadas: z.number().int(),
+});
+export type PerfilSalvo = z.infer<typeof esquemaPerfilSalvo>;

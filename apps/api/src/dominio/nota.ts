@@ -13,7 +13,7 @@ import {
   type Frase,
 } from './leitura';
 import { PESOS, type Pesos } from './pesos';
-import { citaTermo, detectarTecnologias, maisCitadas } from './tecnologias';
+import { citaLinguagem, cruzarComPerfil, detectarTecnologias, maisCitadas, textoDaVaga } from './tecnologias';
 
 export type VagaParaNota = {
   titulo: string;
@@ -79,16 +79,27 @@ const DESENVOLVIMENTO =
 const OUTRA_AREA =
   /\b(business develop\w*|sales|vendas|comercial|marketing|recruit\w*|suporte|support|customer (service|success)|civil|mec[aâ]nic\w*|mechanical|el[eé]tric\w*|electrical)\b/i;
 
-function motivoDeDescarte({ titulo, niveis, descricao }: VagaParaNota): string | null {
+const ANALISTA_DE_SISTEMAS = /\banalista\s+(?:(?:j[uú]nior|jr)\.?\s+)?(?:de\s+)?sistemas\b/i;
+
+function motivoDeDescarte(vaga: VagaParaNota): string | null {
+  const { titulo, niveis, descricao } = vaga;
   // "Júnior/Pleno/Sênior" continua valendo.
   const cargo = CARGO_ALTO.exec(titulo)?.[0];
   if (cargo && !niveis.some((n) => INICIAIS.includes(n))) return `Título de cargo alto: "${cargo}"`;
 
   // "Programa Trainee" não diz a área no título, então vale a descrição.
   const ehPrograma = niveis.includes('estagio') || niveis.includes('trainee');
+  // O cargo às vezes é de suporte ou infraestrutura: só fica se o anúncio cita uma linguagem.
+  const ehAnalistaDev =
+    ANALISTA_DE_SISTEMAS.test(titulo) &&
+    niveis.some((n) => INICIAIS.includes(n)) &&
+    citaLinguagem(textoDaVaga(vaga));
   const citaTecnologia = (texto: string) => detectarTecnologias(texto).length > 0;
   const ehDev =
-    DESENVOLVIMENTO.test(titulo) || citaTecnologia(titulo) || (ehPrograma && citaTecnologia(semLinks(descricao)));
+    DESENVOLVIMENTO.test(titulo) ||
+    citaTecnologia(titulo) ||
+    ehAnalistaDev ||
+    (ehPrograma && citaTecnologia(semLinks(descricao)));
   return !ehDev || OUTRA_AREA.test(titulo) ? 'Fora de desenvolvimento' : null;
 }
 
@@ -122,20 +133,7 @@ const EXPLICACAO: Record<Centro, string> = {
 function avaliarTecnologias(vaga: VagaParaNota, perfil: Perfil, pesos: Pesos): Motivo[] {
   const etiquetas = vaga.tags.join(', ');
   const descricao = semLinks(vaga.descricao);
-  const tudo = `${vaga.titulo}\n${etiquetas}\n${descricao}`;
-  const citadas = detectarTecnologias(tudo);
-  const doCatalogo = new Map<string, Habilidade>();
-  const pedidas: Habilidade[] = [];
-
-  for (const habilidade of perfil.habilidades) {
-    const nomes = [habilidade.nome, ...habilidade.sinonimos];
-    const tecnologias = nomes.flatMap(detectarTecnologias);
-    tecnologias.forEach((t) => doCatalogo.set(t, habilidade));
-    const pedida =
-      tecnologias.length > 0 ? tecnologias.some((t) => citadas.includes(t)) : nomes.some((n) => citaTermo(tudo, n));
-    if (pedida) pedidas.push(habilidade);
-  }
-
+  const { pedidas, doCatalogo } = cruzarComPerfil(textoDaVaga(vaga), perfil.habilidades);
   const doGrupo = (grupo: Habilidade['grupo']) => pedidas.filter((h) => h.grupo === grupo).map((h) => h.nome);
   const principais = doGrupo('principal');
   const complementares = doGrupo('complementar');

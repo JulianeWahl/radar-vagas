@@ -1,10 +1,24 @@
 {
   "nome": "Ana Demo",
+  "email": "ana.demo@example.com",
+  "telefone": "(00) 00000-0000",
+  "cidade": "Recife, PE",
+  "linkedin": "https://example.com/linkedin/ana-demo",
+  "github": "https://example.com/github/ana-demo",
+  "portfolio": null,
   "anosExperiencia": 1,
   "cursoConcluido": true,
   "cidadesProximas": [
     "Recife"
   ],
+  "apresentacaoPt": "Sou desenvolvedora front-end com foco em React e em interfaces acessíveis.",
+  "apresentacaoEn": "I am a front-end developer focused on React and accessible interfaces.",
+  "pretensaoPt": null,
+  "pretensaoEn": null,
+  "disponibilidadePt": "Posso começar em 15 dias.",
+  "disponibilidadeEn": null,
+  "modeloTrabalhoPt": "Prefiro remoto e aceito híbrido no Recife.",
+  "modeloTrabalhoEn": "I prefer remote work.",
   "habilidades": [
     {
       "nome": "React",
@@ -45,6 +59,50 @@
     {
       "nome": "Inglês",
       "nivel": "intermediario"
+    }
+  ],
+  "experiencias": [
+    {
+      "tipo": "emprego",
+      "nome": "Loja Fictícia",
+      "papelPt": "Desenvolvedora front-end",
+      "papelEn": "Front-end developer",
+      "inicio": "2025-10",
+      "fim": null,
+      "descricaoPt": "Telas de cadastro e de pedidos.",
+      "descricaoEn": "Sign-up and order screens.",
+      "habilidades": [
+        "React",
+        "JavaScript",
+        "CSS"
+      ]
+    },
+    {
+      "tipo": "projeto_pessoal",
+      "nome": "Agenda Demo",
+      "papelPt": null,
+      "papelEn": null,
+      "inicio": null,
+      "fim": null,
+      "descricaoPt": "Agenda de tarefas com testes automatizados.",
+      "descricaoEn": null,
+      "habilidades": [
+        "React",
+        "Git"
+      ]
+    },
+    {
+      "tipo": "curso",
+      "nome": "Curso Demo de PHP",
+      "papelPt": null,
+      "papelEn": null,
+      "inicio": null,
+      "fim": null,
+      "descricaoPt": "Fundamentos da linguagem.",
+      "descricaoEn": "Language fundamentals.",
+      "habilidades": [
+        "PHP"
+      ]
     }
   ]
 }

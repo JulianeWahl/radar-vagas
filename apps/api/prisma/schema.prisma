@@ -30,32 +30,32 @@ enum Situacao {
 }
 
 model Vaga {
-  id          Int       @id @default(autoincrement())
+  id             Int       @id @default(autoincrement())
   // Texto, e não enum: uma fonte nova não deve exigir migração.
-  fonte       String
-  idExterno   String
+  fonte          String
+  idExterno      String
   // O anúncio na fonte.
-  url         String
+  url            String
   // O site em que a candidatura é feita, quando o anúncio informa.
   urlCandidatura String?
-  titulo      String
-  empresa     String?
-  local       String?
-  modelo      Modelo?
-  niveis      Nivel[]
-  tags        String[]
-  descricao   String
+  titulo         String
+  empresa        String?
+  local          String?
+  modelo         Modelo?
+  niveis         Nivel[]
+  tags           String[]
+  descricao      String
   // A fonte só traz um resumo, então a nota é parcial.
-  resumida    Boolean   @default(false)
-  publicadaEm DateTime? @db.Timestamptz(3)
+  resumida       Boolean   @default(false)
+  publicadaEm    DateTime? @db.Timestamptz(3)
   // Publicação ou, sem ela, entrada no radar. Serve para filtrar e ordenar.
-  data        DateTime  @default(now()) @db.Timestamptz(3)
-  vistaEm     DateTime  @default(now()) @db.Timestamptz(3)
+  data           DateTime  @default(now()) @db.Timestamptz(3)
+  vistaEm        DateTime  @default(now()) @db.Timestamptz(3)
   // Quando deixou de aparecer na fonte.
-  encerradaEm DateTime? @db.Timestamptz(3)
-  criadaEm    DateTime  @default(now()) @db.Timestamptz(3)
-  situacao    Situacao  @default(nova)
-  motivoPulo  String?
+  encerradaEm    DateTime? @db.Timestamptz(3)
+  criadaEm       DateTime  @default(now()) @db.Timestamptz(3)
+  situacao       Situacao  @default(nova)
+  motivoPulo     String?
 
   nota     Int?
   // [{ texto, pontos }]
@@ -71,6 +71,8 @@ model Vaga {
   repetidaDeId Int?
   repetidaDe   Vaga?  @relation("Repeticao", fields: [repetidaDeId], references: [id], onDelete: SetNull)
   repeticoes   Vaga[] @relation("Repeticao")
+
+  respostasEditadas RespostaEditada[]
 
   @@unique([fonte, idExterno])
   @@index([url])
@@ -111,24 +113,44 @@ enum GrupoHabilidade {
 }
 
 model Perfil {
-  id              Int          @id
+  id              Int      @id
   nome            String
   anosExperiencia Int?
-  cursoConcluido  Boolean      @default(false)
+  cursoConcluido  Boolean  @default(false)
   cidadesProximas String[]
-  habilidades     Habilidade[]
-  idiomas         Idioma[]
+
+  email     String?
+  telefone  String?
+  cidade    String?
+  linkedin  String?
+  github    String?
+  portfolio String?
+
+  // Escritos pela usuária nos dois idiomas: o sistema não traduz.
+  apresentacaoPt    String?
+  apresentacaoEn    String?
+  pretensaoPt       String?
+  pretensaoEn       String?
+  disponibilidadePt String?
+  disponibilidadeEn String?
+  modeloTrabalhoPt  String?
+  modeloTrabalhoEn  String?
+
+  habilidades  Habilidade[]
+  idiomas      Idioma[]
+  experiencias Experiencia[]
 }
 
 model Habilidade {
-  id        Int      @id @default(autoincrement())
-  nome      String
-  sinonimos String[]
-  grupo     GrupoHabilidade
+  id           Int             @id @default(autoincrement())
+  nome         String
+  sinonimos    String[]
+  grupo        GrupoHabilidade
   // Tecnologia com que a usuária quer trabalhar.
-  foco      Boolean  @default(false)
-  perfilId  Int
-  perfil    Perfil   @relation(fields: [perfilId], references: [id], onDelete: Cascade)
+  foco         Boolean         @default(false)
+  experiencias Experiencia[]
+  perfilId     Int
+  perfil       Perfil          @relation(fields: [perfilId], references: [id], onDelete: Cascade)
 
   @@unique([perfilId, nome])
 }
@@ -141,4 +163,64 @@ model Idioma {
   perfil   Perfil      @relation(fields: [perfilId], references: [id], onDelete: Cascade)
 
   @@unique([perfilId, nome])
+}
+
+enum TipoExperiencia {
+  emprego
+  projeto_independente
+  projeto_pessoal
+  curso
+}
+
+// Onde a usuária usou as habilidades.
+model Experiencia {
+  id          Int             @id @default(autoincrement())
+  tipo        TipoExperiencia
+  nome        String
+  papelPt     String?
+  papelEn     String?
+  // "2026-10"
+  inicio      String?
+  fim         String?
+  descricaoPt String?
+  descricaoEn String?
+  habilidades Habilidade[]
+  perfilId    Int
+  perfil      Perfil          @relation(fields: [perfilId], references: [id], onDelete: Cascade)
+}
+
+enum IdiomaTexto {
+  pt
+  en
+}
+
+// Só o que a usuária mudou. O resto é gerado do perfil a cada leitura.
+model RespostaEditada {
+  vagaId    Int
+  idioma    IdiomaTexto
+  pergunta  String
+  texto     String
+  editadaEm DateTime    @default(now()) @updatedAt @db.Timestamptz(3)
+  vaga      Vaga        @relation(fields: [vagaId], references: [id], onDelete: Cascade)
+
+  @@id([vagaId, idioma, pergunta])
+}
+
+enum FormatoCurriculo {
+  pdf
+  docx
+}
+
+model Curriculo {
+  id        Int              @id @default(autoincrement())
+  // Nome original, só para mostrar na tela.
+  nome      String
+  idioma    IdiomaTexto
+  formato   FormatoCurriculo
+  // Nome no disco, gerado pelo sistema.
+  arquivo   String           @unique
+  // SHA-256 do conteúdo.
+  hash      String           @unique
+  tamanho   Int
+  enviadoEm DateTime         @default(now()) @db.Timestamptz(3)
 }

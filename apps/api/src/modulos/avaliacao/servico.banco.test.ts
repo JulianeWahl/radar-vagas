@@ -1,4 +1,4 @@
-import type { Perfil } from '@radar/contratos';
+import { esquemaPerfil } from '@radar/contratos';
 import { afterAll, beforeEach, expect, it } from 'vitest';
 import { criarPrisma } from '../../infra/prisma';
 import { urlBancoDeTeste } from '../../testes/url-banco';
@@ -9,14 +9,14 @@ const prisma = criarPrisma(urlBancoDeTeste());
 const perfis = criarRepositorioPerfil(prisma);
 const avaliar = criarAvaliarVagas(prisma, perfis);
 
-const perfil: Perfil = {
+const perfil = esquemaPerfil.parse({
   nome: 'Ana Demo',
   anosExperiencia: null,
   cursoConcluido: false,
   cidadesProximas: [],
   habilidades: [{ nome: 'React', sinonimos: [], grupo: 'principal', foco: false }],
   idiomas: [{ nome: 'Inglês', nivel: 'basico' }],
-};
+});
 
 beforeEach(async () => {
   await prisma.vaga.deleteMany();

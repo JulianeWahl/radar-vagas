@@ -8,7 +8,7 @@
     "gerar": "prisma generate",
     "migrar": "prisma migrate deploy",
     "migracao": "prisma migrate dev",
-    "perfil": "node --import tsx src/scripts/importar-perfil.ts",
+    "perfil:demo": "node --import tsx src/scripts/perfil-demo.ts",
     "typecheck": "tsc -p ."
   },
   "dependencies": {

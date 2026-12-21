@@ -1,0 +1,190 @@
+import { esquemaPerfil, type Perfil } from '@radar/contratos';
+import { useState, type SyntheticEvent } from 'react';
+import { ErroDaApi } from '../../api/cliente';
+import { useAvisoAoSair } from '../avisoDeSaida';
+import { Campo } from '../Campo';
+import { botaoPrincipal, mensagemDoErro } from '../estilos';
+import { Experiencias } from './Experiencias';
+import { Habilidades } from './Habilidades';
+import { Idiomas } from './Idiomas';
+import { NOS_DOIS_IDIOMAS } from './opcoes';
+import { agruparErros, paraPerfil, paraRascunho, PERFIL_VAZIO, type Erros, type Rascunho } from './rascunho';
+
+const CONTATO = [
+  { campo: 'email', rotulo: 'E-mail', tipo: 'email', preenchimento: 'email' },
+  { campo: 'telefone', rotulo: 'Telefone', tipo: 'tel', preenchimento: 'tel' },
+  { campo: 'cidade', rotulo: 'Cidade', tipo: 'text', preenchimento: 'off' },
+  { campo: 'linkedin', rotulo: 'LinkedIn', tipo: 'url', preenchimento: 'off' },
+  { campo: 'github', rotulo: 'GitHub', tipo: 'url', preenchimento: 'off' },
+  { campo: 'portfolio', rotulo: 'Portfólio', tipo: 'url', preenchimento: 'off' },
+] as const;
+
+const TEXTOS = [
+  { campo: 'apresentacao', rotulo: 'Apresentação', linhas: 4 },
+  { campo: 'pretensao', rotulo: 'Pretensão salarial', linhas: 2 },
+  { campo: 'disponibilidade', rotulo: 'Disponibilidade', linhas: 2 },
+  { campo: 'modeloTrabalho', rotulo: 'Modelo de trabalho', linhas: 2 },
+] as const;
+
+type Props = {
+  perfil: Perfil | null;
+  salvando: boolean;
+  erro: Error | null;
+  sucesso: string | null;
+  aoSalvar: (perfil: Perfil, aoFalhar: () => void) => void;
+};
+
+export function FormularioPerfil({ perfil, salvando, erro, sucesso, aoSalvar }: Props) {
+  const [dados, setDados] = useState<Rascunho>(() => paraRascunho(perfil ?? PERFIL_VAZIO));
+  const [mudou, setMudou] = useState(false);
+  const [errosLocais, setErrosLocais] = useState<Erros>({});
+  useAvisoAoSair(mudou || salvando);
+
+  const temErroLocal = Object.keys(errosLocais).length > 0;
+  const erros = temErroLocal ? errosLocais : lerErrosDaApi(erro);
+
+  function mudar(parte: Partial<Rascunho>) {
+    setDados((atual) => ({ ...atual, ...parte }));
+    setMudou(true);
+  }
+
+  function aoEnviar(evento: SyntheticEvent<HTMLFormElement>) {
+    evento.preventDefault();
+    if (salvando) return;
+    const resultado = esquemaPerfil.safeParse(paraPerfil(dados));
+    if (resultado.success) {
+      setErrosLocais({});
+      // Marca antes da resposta: o que ela digitar durante o envio volta a contar como mudança.
+      setMudou(false);
+      aoSalvar(resultado.data, () => setMudou(true));
+      return;
+    }
+    const novos = agruparErros(resultado.error.issues);
+    setErrosLocais(novos);
+    const primeiro = Object.keys(novos)[0];
+    if (primeiro) document.getElementById(primeiro)?.focus();
+  }
+
+  return (
+    <form noValidate onSubmit={aoEnviar} className="mt-6 grid gap-10">
+      <section aria-labelledby="titulo-dados">
+        <h2 id="titulo-dados" className="text-lg font-semibold">
+          Dados e contato
+        </h2>
+        <div className="mt-3 grid gap-4 sm:grid-cols-2">
+          <Campo nome="nome" rotulo="Nome" erro={erros.nome}>
+            {(a) => (
+              <input {...a} required autoComplete="name" value={dados.nome} onChange={(e) => mudar({ nome: e.target.value })} />
+            )}
+          </Campo>
+          {CONTATO.map(({ campo, rotulo, tipo, preenchimento }) => (
+            <Campo key={campo} nome={campo} rotulo={rotulo} erro={erros[campo]}>
+              {(a) => (
+                <input
+                  {...a}
+                  type={tipo}
+                  autoComplete={preenchimento}
+                  value={dados[campo] ?? ''}
+                  onChange={(e) => mudar({ [campo]: e.target.value })}
+                />
+              )}
+            </Campo>
+          ))}
+          <Campo
+            nome="anosExperiencia"
+            rotulo="Anos completos de experiência"
+            ajuda="Em branco, a nota não compara os anos pedidos."
+            erro={erros.anosExperiencia}
+          >
+            {(a) => (
+              <input
+                {...a}
+                type="number"
+                min={0}
+                max={60}
+                value={dados.anosExperiencia ?? ''}
+                onChange={(e) => mudar({ anosExperiencia: e.target.value === '' ? null : Number(e.target.value) })}
+              />
+            )}
+          </Campo>
+          <Campo
+            nome="cidadesProximas"
+            rotulo="Cidades em que você trabalharia sem se mudar"
+            ajuda="Separe por vírgulas."
+            erro={erros.cidadesProximas}
+          >
+            {(a) => (
+              <input {...a} value={dados.cidadesProximas} onChange={(e) => mudar({ cidadesProximas: e.target.value })} />
+            )}
+          </Campo>
+          <label className="flex items-center gap-2 sm:col-span-2">
+            <input
+              type="checkbox"
+              checked={dados.cursoConcluido}
+              onChange={(e) => mudar({ cursoConcluido: e.target.checked })}
+            />
+            Já concluí a graduação
+          </label>
+        </div>
+      </section>
+
+      <section aria-labelledby="titulo-textos">
+        <h2 id="titulo-textos" className="text-lg font-semibold">
+          Textos das respostas
+        </h2>
+        <p className="text-sm text-texto-suave">
+          O radar copia estes textos sem mudar e sem traduzir. O que ficar em branco aparece na vaga como “Você precisa
+          preencher”.
+        </p>
+        <div className="mt-3 grid gap-4 sm:grid-cols-2">
+          {TEXTOS.flatMap(({ campo, rotulo, linhas }) =>
+            NOS_DOIS_IDIOMAS.map(({ sufixo, nome, lang }) => {
+              const chave = `${campo}${sufixo}` as const;
+              return (
+                <Campo key={chave} nome={chave} rotulo={`${rotulo} ${nome}`} erro={erros[chave]}>
+                  {(a) => (
+                    <textarea
+                      {...a}
+                      rows={linhas}
+                      lang={lang}
+                      value={dados[chave] ?? ''}
+                      onChange={(e) => mudar({ [chave]: e.target.value })}
+                    />
+                  )}
+                </Campo>
+              );
+            }),
+          )}
+        </div>
+      </section>
+
+      <Habilidades itens={dados.habilidades} erros={erros} aoMudar={(habilidades) => mudar({ habilidades })} />
+      <Experiencias
+        itens={dados.experiencias}
+        habilidades={dados.habilidades}
+        erros={erros}
+        aoMudar={(experiencias) => mudar({ experiencias })}
+      />
+      <Idiomas itens={dados.idiomas} erros={erros} aoMudar={(idiomas) => mudar({ idiomas })} />
+
+      <div className="sticky bottom-0 -mx-4 flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-borda bg-fundo px-4 py-3">
+        <button type="submit" aria-disabled={salvando} className={botaoPrincipal}>
+          {salvando ? 'Salvando...' : 'Salvar perfil'}
+        </button>
+        <div aria-live="polite">
+          {temErroLocal && <p className="text-perigo">Confira os campos indicados.</p>}
+          {!temErroLocal && erro && <p className="text-perigo">{mensagemDoErro(erro)}</p>}
+          {!temErroLocal && !erro && mudou && <p className="text-aviso">Há mudanças não salvas.</p>}
+          {!temErroLocal && !erro && !mudou && sucesso && <p className="text-sucesso">{sucesso}</p>}
+        </div>
+      </div>
+    </form>
+  );
+}
+
+function lerErrosDaApi(erro: Error | null): Erros {
+  if (!(erro instanceof ErroDaApi)) return {};
+  return agruparErros(
+    Object.entries(erro.campos).flatMap(([campo, [message]]) => (message ? [{ path: [campo], message }] : [])),
+  );
+}

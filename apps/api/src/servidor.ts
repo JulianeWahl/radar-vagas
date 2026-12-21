@@ -1,3 +1,4 @@
+import { resolve } from 'node:path';
 import { criarApp } from './app';
 import { fontes } from './fontes';
 import { carregarConfig } from './infra/config';
@@ -6,19 +7,33 @@ import { criarPrisma } from './infra/prisma';
 import { criarAvaliarVagas } from './modulos/avaliacao/servico';
 import { criarRepositorioColetas } from './modulos/coletas/repositorio';
 import { criarServicoColetas } from './modulos/coletas/servico';
+import { criarRepositorioCurriculos } from './modulos/curriculos/repositorio';
+import { criarServicoCurriculos } from './modulos/curriculos/servico';
 import { criarRepositorioPerfil } from './modulos/perfil/repositorio';
+import { criarServicoPerfil } from './modulos/perfil/servico';
+import { criarRepositorioRespostas } from './modulos/respostas/repositorio';
+import { criarServicoRespostas } from './modulos/respostas/servico';
 import { criarRepositorioVagas } from './modulos/vagas/repositorio';
 import { criarServicoVagas } from './modulos/vagas/servico';
 
 const config = carregarConfig();
 const prisma = criarPrisma(config.urlBanco);
 const repositorioVagas = criarRepositorioVagas(prisma);
-const avaliar = criarAvaliarVagas(prisma, criarRepositorioPerfil(prisma));
+const perfis = criarRepositorioPerfil(prisma);
+const avaliar = criarAvaliarVagas(prisma, perfis);
+const vagas = criarServicoVagas(repositorioVagas, avaliar);
+const curriculos = criarServicoCurriculos(
+  criarRepositorioCurriculos(prisma),
+  resolve(import.meta.dirname, '../../../dados/curriculos'),
+);
 
 const app = criarApp({
   verificarBanco: () => prisma.$queryRaw`SELECT 1`,
-  vagas: criarServicoVagas(repositorioVagas, avaliar),
+  vagas,
   coletas: criarServicoColetas(fontes, repositorioVagas, criarRepositorioColetas(prisma), avaliar),
+  perfil: criarServicoPerfil(perfis, avaliar),
+  respostas: criarServicoRespostas(criarRepositorioRespostas(prisma), vagas, perfis, curriculos),
+  curriculos,
 });
 
 app.listen(config.porta, '127.0.0.1', (erro) => {
@@ -31,7 +46,7 @@ app.listen(config.porta, '127.0.0.1', (erro) => {
 
 // Os pesos podem ter mudado desde a última vez que a API subiu.
 try {
-  if ((await avaliar()) === null) console.log('Ainda não há perfil, então as vagas ficam sem nota. Veja o README.');
+  if ((await avaliar()) === null) console.log('Ainda não há perfil, então as vagas ficam sem nota. Preencha a tela Perfil.');
 } catch (erro) {
   registrarErro('Não foi possível recalcular as notas', erro);
 }

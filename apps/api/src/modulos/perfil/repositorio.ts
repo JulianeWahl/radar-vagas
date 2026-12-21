@@ -3,6 +3,7 @@ import type { PrismaClient } from '../../gerado/prisma/client';
 
 // O sistema tem uma usuária só, então o perfil é sempre a linha 1.
 const ID = 1;
+const SEM_CHAVES = { omit: { id: true, perfilId: true }, orderBy: { id: 'asc' } } as const;
 
 export type RepositorioPerfil = {
   ler(): Promise<Perfil | null>;
@@ -11,29 +12,46 @@ export type RepositorioPerfil = {
 
 export function criarRepositorioPerfil(prisma: PrismaClient): RepositorioPerfil {
   return {
-    ler: () =>
-      prisma.perfil.findUnique({
+    async ler() {
+      const perfil = await prisma.perfil.findUnique({
         where: { id: ID },
-        select: {
-          nome: true,
-          anosExperiencia: true,
-          cursoConcluido: true,
-          cidadesProximas: true,
-          habilidades: { select: { nome: true, sinonimos: true, grupo: true, foco: true }, orderBy: { id: 'asc' } },
-          idiomas: { select: { nome: true, nivel: true }, orderBy: { id: 'asc' } },
+        omit: { id: true },
+        include: {
+          habilidades: SEM_CHAVES,
+          idiomas: SEM_CHAVES,
+          experiencias: { ...SEM_CHAVES, include: { habilidades: { select: { nome: true }, orderBy: { id: 'asc' } } } },
         },
-      }),
+      });
+      return (
+        perfil && {
+          ...perfil,
+          experiencias: perfil.experiencias.map((e) => ({ ...e, habilidades: e.habilidades.map((h) => h.nome) })),
+        }
+      );
+    },
 
-    async salvar({ habilidades, idiomas, ...dados }) {
+    // A tela manda o perfil inteiro, então as listas são regravadas em vez de comparadas item a item.
+    async salvar({ habilidades, idiomas, experiencias, ...dados }) {
+      const doPerfil = { where: { perfilId: ID } };
       const listas = { habilidades: { create: habilidades }, idiomas: { create: idiomas } };
       await prisma.$transaction([
-        prisma.habilidade.deleteMany({ where: { perfilId: ID } }),
-        prisma.idioma.deleteMany({ where: { perfilId: ID } }),
+        prisma.experiencia.deleteMany(doPerfil),
+        prisma.habilidade.deleteMany(doPerfil),
+        prisma.idioma.deleteMany(doPerfil),
         prisma.perfil.upsert({
           where: { id: ID },
           create: { id: ID, ...dados, ...listas },
           update: { ...dados, ...listas },
         }),
+        ...experiencias.map(({ habilidades: nomes, ...experiencia }) =>
+          prisma.experiencia.create({
+            data: {
+              ...experiencia,
+              perfil: { connect: { id: ID } },
+              habilidades: { connect: nomes.map((nome) => ({ perfilId_nome: { perfilId: ID, nome } })) },
+            },
+          }),
+        ),
       ]);
     },
   };

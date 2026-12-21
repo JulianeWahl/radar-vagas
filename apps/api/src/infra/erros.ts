@@ -41,7 +41,7 @@ export const tratarErros: ErrorRequestHandler = (erro: unknown, req, res, next) 
 function traduzirErroDeCorpo(erro: unknown): ErroApi | undefined {
   if (!(erro instanceof Error) || !('type' in erro)) return undefined;
   if (erro.type === 'entity.too.large') {
-    return new ErroApi(413, 'CORPO_GRANDE_DEMAIS', 'O texto enviado é grande demais.');
+    return new ErroApi(413, 'CORPO_GRANDE_DEMAIS', 'O conteúdo enviado é grande demais.');
   }
   if (erro.type === 'entity.parse.failed') {
     return new ErroApi(400, 'JSON_INVALIDO', 'O corpo da requisição não é um JSON válido.');

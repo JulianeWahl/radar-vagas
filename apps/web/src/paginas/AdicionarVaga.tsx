@@ -33,4 +33,4 @@ export function AdicionarVaga() {
 }
 
 const descreverNota = (nota: number | null) =>
-  nota === null ? 'Ela fica sem nota até você importar o perfil.' : `Nota ${nota}.`;
+  nota === null ? 'Ela fica sem nota até você preencher o perfil.' : `Nota ${nota}.`;

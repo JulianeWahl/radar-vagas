@@ -1,4 +1,5 @@
-import type { z } from 'zod';
+import type { Request } from 'express';
+import { z } from 'zod';
 import { ErroApi } from './erros';
 
 export function validar<T>(esquema: z.ZodType<T>, dado: unknown): T {
@@ -12,3 +13,6 @@ export function validar<T>(esquema: z.ZodType<T>, dado: unknown): T {
   }
   throw new ErroApi(400, 'DADOS_INVALIDOS', 'Confira os campos indicados.', campos);
 }
+
+const esquemaId = z.object({ id: z.coerce.number().int().positive().max(2_147_483_647) });
+export const lerId = (req: Request): number => validar(esquemaId, req.params).id;

@@ -1,4 +1,4 @@
-import type { Perfil } from '@radar/contratos';
+import { esquemaPerfil } from '@radar/contratos';
 import { describe, expect, it } from 'vitest';
 import { detectarNiveis } from './classificacao';
 import { anosPedidos, lerPais, lerSalario, lerVisto, pedeAvancado, separarFrases } from './leitura';
@@ -6,7 +6,7 @@ import { avaliarVaga, type VagaParaNota } from './nota';
 import { PESOS } from './pesos';
 import { detectarTecnologias } from './tecnologias';
 
-const ana: Perfil = {
+const ana = esquemaPerfil.parse({
   nome: 'Ana Demo',
   anosExperiencia: 1,
   cursoConcluido: true,
@@ -19,7 +19,7 @@ const ana: Perfil = {
     { nome: 'Java', sinonimos: [], grupo: 'basica', foco: false },
   ],
   idiomas: [{ nome: 'Inglês', nivel: 'intermediario' }],
-};
+});
 
 function avaliar(vaga: Partial<VagaParaNota>, perfil = ana) {
   const padrao = { descricao: 'Vaga para trabalhar com a equipe.', local: null, modelo: null, niveis: [], tags: [], resumida: false };
@@ -184,6 +184,19 @@ describe('tecnologias', () => {
   it('desconta quando o centro da vaga está fora do perfil', () => {
     expect(pontos({ titulo: 'Dev PHP', descricao: 'Usamos PHP e Git.' }, 'Centrada em PHP')).toBe(-25);
     expect(pontos({ titulo: 'Dev React e Angular' }, 'Também pede Angular')).toBe(-6);
+  });
+});
+
+describe('Analista de Sistemas júnior', () => {
+  it.each([
+    ['Analista de Sistemas Júnior', 'Usamos Python e SQL.', null],
+    ['Analista Jr De Sistemas Corporativos', 'Usamos C# e SQL Server.', null],
+    ['ANALISTA SISTEMAS JR', 'Usamos SQL e Windows Server.', 'Fora de desenvolvimento'],
+    ['Analista de Sistemas Pleno', 'Usamos Python.', 'Fora de desenvolvimento'],
+    ['Analista de Sistemas Júnior - Suporte', 'Usamos Python.', 'Fora de desenvolvimento'],
+    ['Analista de Testes Júnior', 'Usamos Python.', 'Fora de desenvolvimento'],
+  ])('%s: %s', (titulo, descricao, esperado) => {
+    expect(avaliar({ titulo, descricao, niveis: detectarNiveis(titulo) }).descarte).toBe(esperado);
   });
 });
 
