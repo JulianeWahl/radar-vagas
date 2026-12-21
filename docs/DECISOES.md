@@ -41,7 +41,7 @@
 | Link normalizado é o id da vaga colada | Link original | O mesmo anúncio chega com parâmetros de rastreio diferentes. |
 | Só aceitar JSON (415 para o resto) | Aceitar formulários | Um formulário de outro site não consegue enviar sem a permissão do navegador. |
 | Testes de gravação em um PostgreSQL separado | Simular o banco | Só o banco real prova a restrição única. |
-| Amostras com vagas reais, sem autor e com contatos trocados | Resposta completa | O repositório pode virar público. |
+| Amostras com vagas reais, sem autor e com contatos trocados | Resposta completa | O repositório pode virar público. Trocadas por fictícias na Fase 2B. |
 
 Os campos de país, idioma e "aceita Brasil" entram quando a nota precisar deles (Fase 3).
 
@@ -92,3 +92,25 @@ As tabelas com os usos de cada habilidade entram na Fase 5, quando as respostas 
 | Escolha | Alternativa | Motivo |
 | --- | --- | --- |
 | Não usar a Adzuna | Integrar com chave no `.env` | Em 21/12/2026 a usuária viu que o plano gratuito libera só 25 consultas de teste e depois exige cartão. Além disso, a API devolve só um trecho da descrição. |
+| `velrino/jobs` lido só pelas etiquetas de engenharia, Brasil e nível inicial | Ler as mais de 2 mil vagas | Quase todas são de outras áreas ou níveis. |
+| Ler apenas o GitHub, nunca o site da vaga | Buscar a descrição completa | O sistema não acessa Gupy nem LinkedIn. A usuária abre o link e se candidata. |
+| Vaga resumida tem "Nota parcial" e um aviso | Tirar pontos | O resumo pode omitir inglês e anos de experiência, mas não diz que são exigidos. |
+| Fonte que responde sem nenhuma vaga reconhecível conta como falha | Aceitar a lista vazia | Etiquetas renomeadas pareceriam "todas as vagas encerraram". |
+| A última falha de cada fonte fica na tela | Mostrar só depois do clique | A usuária precisa saber que as vagas daquela fonte podem estar velhas. |
+| Possível repetida: mesmo link de candidatura, ou mesma empresa e mesmo título | Comparar textos parecidos | É simples de explicar. As duas continuam na lista, porque a regra pode errar. |
+| Comparar só o link que parece de vaga | Comparar todos os links | Vagas diferentes dividem a página da empresa e formulários gerais. |
+| Possivelmente encerrada: sumiu de uma busca completa e sem erro | Apagar a vaga | Uma falha da fonte não pode apagar nada. Se a vaga voltar, a marca sai. |
+| Encerradas ficam no fim da fila | Manter pela nota | Não devem ocupar o topo nem representar a empresa. |
+| Agrupar por empresa no servidor, com `distinct` | Agrupar no navegador | As páginas contam empresas, então um grupo grande não ocupa uma página inteira. |
+| Programa de estágio ou trainee fica se a descrição cita tecnologia | Olhar só o título | "Programa Trainee" não diz a área. |
+| Amostras dos testes são fictícias | Vagas reais sem contatos | O repositório não deve republicar vagas de outros. |
+
+Remotive e Arbeitnow saíram do plano por enquanto, por decisão da usuária: trouxeram quase nada de nível inicial. A Jobicy não entrou: em 21/12/2026 tinha 2 vagas de nível inicial para a América Latina, nenhuma de front-end, back-end ou full stack.
+
+### Limite conhecido
+
+"Possivelmente encerrada" só percebe quando o anúncio sai do repositório. No `velrino/jobs`, há anúncios abertos de vagas que já fecharam no site da empresa.
+
+### Antes de tornar o repositório público
+
+Os commits antigos ainda têm as amostras com vagas reais. É preciso reescrever o histórico ou publicar uma cópia sem ele.
