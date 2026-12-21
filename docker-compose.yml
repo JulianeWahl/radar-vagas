@@ -1,0 +1,19 @@
+services:
+  banco:
+    image: postgres:18-alpine
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:?crie o arquivo .env a partir do .env.example}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?crie o arquivo .env a partir do .env.example}
+      POSTGRES_DB: ${POSTGRES_DB:?crie o arquivo .env a partir do .env.example}
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - dados_banco:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+volumes:
+  dados_banco:
