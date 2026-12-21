@@ -4,6 +4,7 @@ const PAGINAS = [
   { para: '/', nome: 'Fila' },
   { para: '/adicionar', nome: 'Adicionar vaga' },
   { para: '/candidaturas', nome: 'Candidaturas' },
+  { para: '/quem-respondeu', nome: 'Quem me respondeu?' },
   { para: '/empresas', nome: 'Empresas' },
   { para: '/perfil', nome: 'Perfil' },
   { para: '/sistema', nome: 'Sistema' },

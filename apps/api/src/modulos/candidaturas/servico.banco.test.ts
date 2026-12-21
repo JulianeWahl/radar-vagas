@@ -194,3 +194,16 @@ it('lista com totais, filtra por status e busca, e guarda anotações', async ()
   expect(await candidaturas.anotar(id, '  Falar com a Maria.  ')).toMatchObject({ anotacoes: 'Falar com a Maria.' });
   await expect(candidaturas.anotar(999_999, 'x')).rejects.toMatchObject({ status: 404 });
 });
+
+it('quem me respondeu: acha pela empresa guardada na cópia e traz o resumo', async () => {
+  const { id } = await autorizar();
+  const outra = await vagas.adicionar({ url: 'https://beta.com/vaga', titulo: 'Front-end', empresa: 'Beta', descricao: 'Vaga.' });
+  await autorizar(outra.id);
+  // A vaga original mudou de nome, mas o localizador usa o que foi guardado.
+  await vagas.editar(vagaId, { empresa: 'Outro nome' });
+  expect(await candidaturas.localizar('Oi, aqui é da Acme! Sobre a vaga https://exemplo.com/1, podemos conversar?')).toMatchObject({
+    certeza: 'clara',
+    candidatas: [{ candidatura: { id, empresa: 'Acme', status: 'autorizada' }, motivos: ['Cita o link da vaga', 'Cita a empresa Acme'] }],
+    alertas: [],
+  });
+});

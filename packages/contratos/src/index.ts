@@ -8,3 +8,4 @@ export * from './perfil';
 export * from './respostas';
 export * from './saude';
 export * from './vagas';
+export * from './localizador';

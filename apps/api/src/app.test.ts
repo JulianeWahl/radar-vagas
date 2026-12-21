@@ -29,6 +29,7 @@ const candidaturasFalsas: Dependencias['candidaturas'] = {
   mudarStatus: naoUsar,
   cobrar: naoUsar,
   anotar: naoUsar,
+  localizar: naoUsar,
 };
 
 let servidor: Server | undefined;

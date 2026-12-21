@@ -11,11 +11,13 @@ import {
   type FiltroCandidaturas,
   type ListaCandidaturas,
   type MudancaStatus,
+  type ResultadoLocalizador,
   type ResumoCandidatura,
   type Status,
   type Vaga,
 } from '@radar/contratos';
 import { diasDesde } from '../../dominio/idade';
+import { localizar } from '../../dominio/localizador';
 import type { Candidatura } from '../../gerado/prisma/client';
 import { ErroApi } from '../../infra/erros';
 import type { ServicoCurriculos } from '../curriculos/servico';
@@ -30,6 +32,8 @@ export type ServicoCandidaturas = {
   mudarStatus(id: number, mudanca: MudancaStatus): Promise<CandidaturaContrato>;
   cobrar(id: number, cobranca: Cobranca): Promise<CandidaturaContrato>;
   anotar(id: number, anotacoes: string): Promise<CandidaturaContrato>;
+  /** "Quem me respondeu?": até 3 candidaturas parecidas com o texto colado. */
+  localizar(texto: string): Promise<ResultadoLocalizador>;
 };
 
 const NOME_DO_STATUS: Record<Status, string> = {
@@ -132,6 +136,27 @@ export function criarServicoCandidaturas(
       });
     },
 
+    async localizar(texto) {
+      const hoje = agora();
+      const { itens } = await repositorio.listar({ cobrar: false }, hoje);
+      const resultado = localizar(
+        texto,
+        itens.map((c) => {
+          const { url, urlCandidatura } = LINKS.parse(c.copiaVaga);
+          return { ...c, links: urlCandidatura ? [url, urlCandidatura] : [url] };
+        }),
+      );
+      const porId = new Map(itens.map((c) => [c.id, c]));
+      return {
+        certeza: resultado.certeza,
+        alertas: resultado.alertas,
+        candidatas: resultado.candidatas.flatMap(({ id, pontos, motivos }) => {
+          const candidatura = porId.get(id);
+          return candidatura ? [{ candidatura: resumir(candidatura, hoje), pontos, motivos }] : [];
+        }),
+      };
+    },
+
     async anotar(id, anotacoes) {
       if (!(await repositorio.anotar(id, anotacoes.trim()))) {
         throw new ErroApi(404, 'CANDIDATURA_NAO_ENCONTRADA', 'Essa candidatura não existe.');
@@ -156,6 +181,8 @@ export function quando(data: string | undefined, agora: Date, ultimo: Date): Dat
   if (escolhido < ultimo) throw erro(`A data não pode ser anterior ao último registro, de ${ultimo.toLocaleDateString('pt-BR')}.`);
   return escolhido;
 }
+
+const LINKS = esquemaCopiaVaga.pick({ url: true, urlCandidatura: true });
 
 const semTexto = (texto: string | undefined): string | null => (texto === undefined || texto === '' ? null : texto);
 

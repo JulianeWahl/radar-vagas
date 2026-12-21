@@ -1,4 +1,11 @@
-import { esquemaAnotacoes, esquemaAutorizacao, esquemaCobranca, esquemaFiltroCandidaturas, esquemaMudancaStatus } from '@radar/contratos';
+import {
+  esquemaAnotacoes,
+  esquemaAutorizacao,
+  esquemaCobranca,
+  esquemaFiltroCandidaturas,
+  esquemaMudancaStatus,
+  esquemaPedidoLocalizador,
+} from '@radar/contratos';
 import { Router } from 'express';
 import { lerId, validar } from '../../infra/validar';
 import type { ServicoCandidaturas } from './servico';
@@ -19,6 +26,15 @@ export function rotaCandidaturas(servico: ServicoCandidaturas): Router {
   });
   rota.post('/:id/cobrancas', async (req, res) => {
     res.status(201).json(await servico.cobrar(lerId(req), validar(esquemaCobranca, req.body)));
+  });
+  return rota;
+}
+
+/** O texto colado pode ter dados de outras pessoas: não fica gravado nem vai para o log. */
+export function rotaLocalizador(servico: ServicoCandidaturas): Router {
+  const rota = Router();
+  rota.post('/', async (req, res) => {
+    res.json(await servico.localizar(validar(esquemaPedidoLocalizador, req.body).texto));
   });
   return rota;
 }
