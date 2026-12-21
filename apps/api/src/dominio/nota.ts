@@ -72,17 +72,22 @@ function listarAvisos(vaga: VagaParaNota, frases: Frase[], perfil: Perfil): stri
 
 const CARGO_ALTO =
   /\b(s[eê]nior|sr|especialista|specialist|lead(?! generation)|l[ií]der|staff|principal|gerente|manager|arquitet[oa]|architect|head|cto|diretora?|director|founding|co-?founder|cofundadora?)\b/i;
+// Palavras inteiras: "sales" não pode casar com "Salesforce".
 const DESENVOLVIMENTO =
-  /\b(dev\b|desenvolv|develop|programad|programmer|software|engineer|engenh|entwickl|front|back|full|web|mobile|ios|android)/i;
+  /\b(devs?|desenvolv\w*|develop\w*|programad\w*|programmers?|software|engineer\w*|engenh\w*|entwickl\w*|front[ -]?end\w*|back[ -]?end\w*|full[ -]?(stack|cycle)\w*|web|mobile|ios|android)\b/i;
 const OUTRA_AREA =
-  /business develop|\b(sales|vendas|comercial|marketing|recruit|suporte|support|customer (service|success)|civil|mec[aâ]nic|mechanical|el[eé]tric|electrical)/i;
+  /\b(business develop\w*|sales|vendas|comercial|marketing|recruit\w*|suporte|support|customer (service|success)|civil|mec[aâ]nic\w*|mechanical|el[eé]tric\w*|electrical)\b/i;
 
-function motivoDeDescarte({ titulo, niveis }: VagaParaNota): string | null {
+function motivoDeDescarte({ titulo, niveis, descricao }: VagaParaNota): string | null {
   // "Júnior/Pleno/Sênior" continua valendo.
   const cargo = CARGO_ALTO.exec(titulo)?.[0];
   if (cargo && !niveis.some((n) => INICIAIS.includes(n))) return `Título de cargo alto: "${cargo}"`;
 
-  const ehDev = DESENVOLVIMENTO.test(titulo) || detectarTecnologias(titulo).length > 0;
+  // "Programa Trainee" não diz a área no título, então vale a descrição.
+  const ehPrograma = niveis.includes('estagio') || niveis.includes('trainee');
+  const citaTecnologia = (texto: string) => detectarTecnologias(texto).length > 0;
+  const ehDev =
+    DESENVOLVIMENTO.test(titulo) || citaTecnologia(titulo) || (ehPrograma && citaTecnologia(semLinks(descricao)));
   return !ehDev || OUTRA_AREA.test(titulo) ? 'Fora de desenvolvimento' : null;
 }
 

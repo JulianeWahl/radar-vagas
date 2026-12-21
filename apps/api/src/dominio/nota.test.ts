@@ -72,6 +72,22 @@ describe('descarte', () => {
     expect(avaliar({ titulo: 'Dev Júnior/Pleno/Sênior', niveis: ['junior', 'pleno', 'senior'] }).descarte).toBeNull();
   });
 
+  it('compara palavras inteiras', () => {
+    expect(avaliar({ titulo: 'Junior Salesforce Developer' }).descarte).toBeNull();
+    expect(avaliar({ titulo: 'Junior Sales Developer' }).descarte).toBe('Fora de desenvolvimento');
+    expect(avaliar({ titulo: 'Analista de Backoffice' }).descarte).toBe('Fora de desenvolvimento');
+  });
+
+  it.each([
+    ['Programa Trainee', 'Usamos Python no dia a dia.', null],
+    ['Programa de Estágio - TI', 'Noções de React.', null],
+    ['Programa Trainee', 'Rotação entre as áreas da empresa.', 'Fora de desenvolvimento'],
+    ['Estágio em Marketing', 'Site feito em WordPress.', 'Fora de desenvolvimento'],
+    ['Analista de Dados Júnior', 'Usamos Python.', 'Fora de desenvolvimento'],
+  ])('%s que diz "%s"', (titulo, descricao, esperado) => {
+    expect(avaliar({ titulo, descricao, niveis: detectarNiveis(titulo) }).descarte).toBe(esperado);
+  });
+
   it('nunca descarta vaga colada pela usuária', () => {
     expect(avaliar({ titulo: 'Dev Sênior', niveis: ['senior'], colada: true }).nota).not.toBeNull();
   });
@@ -153,6 +169,8 @@ describe('tecnologias', () => {
   it.each([
     ['JavaScript', ['JavaScript']],
     ['React Native', ['React Native']],
+    ['reactjs, ReactJS e React.js', ['React']],
+    ['raciocínio com ReAct', []],
     ['Back-end Engineer. Net (USD)', ['.NET']],
     ['Full-stack Engineer (Net+React)', ['React', '.NET']],
     ['C# e C++', ['C#', 'C++']],
@@ -189,6 +207,16 @@ describe('estágio e curso', () => {
     expect(pontos({ niveis: ['estagio'], descricao }, 'matrícula')).toBe(-40);
     expect(pontos({ niveis: ['estagio'], descricao }, 'matrícula', { ...ana, cursoConcluido: false })).toBeUndefined();
   });
+  it.each([
+    ['Graduação em curso em Computação.', -40],
+    ['Related degree in progress, basic SQL.', -40],
+    ['Currently enrolled in IT or a related degree.', -40],
+    ['Current related degree in its final two years.', -40],
+    ['Related degree in progress or completed.', undefined],
+    ['No specific degree is required.', undefined],
+  ])('lê "%s"', (texto, esperado) => {
+    expect(pontos({ niveis: ['estagio'], descricao: texto }, 'matrícula')).toBe(esperado);
+  });
   it('no júnior só avisa', () => {
     const { motivos, avisos } = avaliar({ niveis: ['junior'], descricao: '- Cursando graduação em TI.' });
     expect(motivos.some((m) => m.texto.includes('matrícula'))).toBe(false);
@@ -198,6 +226,7 @@ describe('estágio e curso', () => {
 
 describe('avisos não mudam a nota', () => {
   it.each([
+    [{ titulo: 'Dev, PWD' }, ['Vaga afirmativa para pessoas com deficiência']],
     [{ titulo: 'Dev, People with Disabilities' }, ['Vaga afirmativa para pessoas com deficiência']],
     [{ descricao: 'Only candidates who self-identify as female will be evaluated.' }, ['Vaga afirmativa para mulheres']],
     [{ descricao: 'Vagas abertas para pessoas com deficiência.' }, []],
@@ -223,6 +252,7 @@ describe('lerSalario', () => {
     ['Salário a combinar', null],
     ['PicPay flexível de aproximadamente R$ 800', null],
     ['Piloto de 7 dias (US$ 1.000)\nPJ: US$ 3.000–5.000/mês', 'US$ 3.000–5.000/mês'],
+    ['Compensation\nBRL 72.50 per hour of services', 'BRL 72.50 per hour'],
     ['We raised a $12M Series A', null],
   ])('%s', (texto, esperado) => expect(lerSalario(texto)).toBe(esperado));
 });

@@ -99,7 +99,7 @@ export function ficaNoExterior(local: string | null): boolean {
   return pais !== undefined && pais !== 'Brasil';
 }
 
-const MOEDA = '(?:R\\$|US\\$|USD|EUR|€|\\$)';
+const MOEDA = '(?:R\\$|BRL|US\\$|USD|EUR|€|\\$)';
 const VALOR = '\\d[\\d.,]*\\d(?:\\s?(?:k|mil)\\b)?|\\d+\\s?(?:k|mil)\\b';
 const FAIXA = new RegExp(
   `${MOEDA}\\s?(?:${VALOR})(?:\\s?(?:a|e|até|to|-|–)\\s?${MOEDA}?\\s?(?:${VALOR}))?(?:\\s?(?:USD|EUR|€))?(?:\\s?(?:/|por|per|ao|an?)\\s?(?:m[eê]s|month|hora|hour|ano|year))?`,
@@ -124,16 +124,18 @@ export function lerSalario(descricao: string): string | null {
   return null;
 }
 
+const MATRICULA =
+  /\bcursando\b|(gradua[cç][aã]o|superior|curso) em (andamento|curso)\b|matriculad|estudantes? de\b/i;
+// "Degree in progress or completed" aceita formados.
+const MATRICULA_EM_INGLES =
+  /\benrol+ed\b|\benrol+ment in\b|\bdegree enrol+ment\b|\bdegree in progress(?! or completed)|\bcurrent [^.]{0,30}(degree|studies)\b|\bundergraduate study\b|\bgraduating in\b/i;
+
 export function pedeMatricula(frases: Frase[]): boolean {
-  return frases.some(
-    ({ texto, opcional }) =>
-      !opcional &&
-      /\bcursando\b|(gradua[cç][aã]o|superior|curso) em andamento|matriculad|enrolled (in|at)|estudantes? de\b/i.test(texto),
-  );
+  return frases.some(({ texto, opcional }) => !opcional && (MATRICULA.test(texto) || MATRICULA_EM_INGLES.test(texto)));
 }
 
 const GRUPOS_AFIRMATIVOS: [string, string][] = [
-  ['pessoas com deficiência', 'defici[eê]ncia|\\bpcds?\\b|disabilit'],
+  ['pessoas com deficiência', 'defici[eê]ncia|\\b(?:pcds?|pwd)\\b|disabilit'],
   ['mulheres', 'mulher|\\bwomen\\b|\\bfemale\\b'],
   ['pessoas negras', 'negr[ao]s|pret[ao]s e pard'],
   ['pessoas LGBTQIA+', 'lgbt|pessoas trans'],
