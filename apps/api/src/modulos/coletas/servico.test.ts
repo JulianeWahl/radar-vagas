@@ -10,7 +10,7 @@ const vagas = { gravarColetadas: () => Promise.resolve({ novas: 2, atualizadas: 
 
 function criar() {
   const registrar = vi.fn(() => Promise.resolve());
-  const servico = criarServicoColetas([fora, boa], vagas, { registrar, ultimas: () => Promise.resolve([]) });
+  const servico = criarServicoColetas([fora, boa], vagas, { registrar, ultimas: () => Promise.resolve([]) }, () => Promise.resolve(0));
   return { servico, registrar };
 }
 

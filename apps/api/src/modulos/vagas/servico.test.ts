@@ -19,13 +19,18 @@ function repositorioFalso() {
         situacao: 'nova' as const,
         vistaEm: new Date(0),
         criadaEm: new Date(0),
+        nota: null,
+        motivos: [],
+        descarte: null,
       }),
     ),
   };
 }
 
+const avaliar = () => Promise.resolve(0);
+
 it('limpa o link e o texto sem perder trechos como List<String>', async () => {
-  const vaga = await criarServicoVagas(repositorioFalso()).adicionar(nova);
+  const vaga = await criarServicoVagas(repositorioFalso(), avaliar).adicionar(nova);
   expect(vaga).toMatchObject({
     fonte: 'manual',
     url: 'https://www.linkedin.com/jobs/view/123',
@@ -38,5 +43,5 @@ it('limpa o link e o texto sem perder trechos como List<String>', async () => {
 
 it('responde 409 quando outra gravação chega primeiro', async () => {
   const repositorio = { ...repositorioFalso(), criar: () => Promise.resolve(null) };
-  await expect(criarServicoVagas(repositorio).adicionar(nova)).rejects.toMatchObject({ status: 409 });
+  await expect(criarServicoVagas(repositorio, avaliar).adicionar(nova)).rejects.toMatchObject({ status: 409 });
 });
