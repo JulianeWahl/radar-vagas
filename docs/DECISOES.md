@@ -114,3 +114,24 @@ Remotive e Arbeitnow saíram do plano por enquanto, por decisão da usuária: tr
 ### Antes de tornar o repositório público
 
 Os commits antigos ainda têm as amostras com vagas reais. É preciso reescrever o histórico ou publicar uma cópia sem ele.
+
+## Fase 5: perfil, respostas e detalhe
+
+| Escolha | Alternativa | Motivo |
+| --- | --- | --- |
+| Analista de Sistemas júnior só entra se o anúncio cita uma linguagem de programação | Aceitar ou descartar todos | O cargo às vezes é de suporte ou infraestrutura. |
+| Gerar a resposta a cada leitura e guardar só o que foi editado | Gravar todos os rascunhos | Completar o perfil atualiza todas as vagas, e a edição nunca é apagada. |
+| Resposta sem dado fica em branco e diz o que falta | Texto genérico | O sistema não inventa. |
+| Textos em português e inglês escritos pela usuária | Traduzir | Traduzir sem IA nem serviço externo daria erro, e o texto sai com o nome dela. |
+| Uma experiência lista as habilidades usadas (muitos para muitos) | Tabela de usos por habilidade, como no plano | A mesma experiência usa várias tecnologias, e a descrição seria repetida em cada uma. |
+| Tipo "projeto independente" separado de emprego e de projeto pessoal | Só os três tipos do plano | Um sistema feito para um cliente não é emprego nem projeto pessoal. |
+| Mostrar as datas e nunca a duração | Calcular meses por tecnologia | Uma tecnologia pode não ter sido usada no período todo. |
+| Com várias tecnologias, "usei uma ou mais delas em" | "Usei em" | A frase curta diria que todas foram usadas em todos os lugares. |
+| Em vaga resumida, o idioma vem do título | Ler a descrição | O `velrino/jobs` resume em inglês até as vagas brasileiras. Dá para trocar na tela. |
+| Salvar a resposta ao sair do campo | Um botão para cada resposta | São até 21 por vaga. A aba avisa antes de fechar com texto não salvo. |
+| Currículo enviado como corpo da requisição | Formulário com `multer` | Dispensa uma biblioteca, e outro site não consegue enviar esse tipo sem permissão do navegador. |
+| Formato lido nos primeiros bytes e nome gerado pelo sistema | Confiar na extensão e no nome enviado | Os dois podem mentir, e um nome como `../../.env` sairia da pasta. |
+| `createBrowserRouter` | `BrowserRouter` | Só ele permite avisar antes de sair do perfil com mudanças. |
+| Remover `npm run perfil` | Manter a importação de `dados/perfil.json` | Era provisória. Agora apagaria o que foi preenchido na tela. |
+
+O botão "Autorizar" entra na Fase 6, junto com a cópia da vaga e das respostas.

@@ -2,7 +2,7 @@
 
 Sistema pessoal que reúne vagas júnior de desenvolvimento, dá uma nota para cada uma, prepara as respostas da candidatura e guarda o histórico. Nada é enviado sem autorização.
 
-Em construção. Pronto até agora: a base, a coleta de vagas em repositórios do GitHub, a nota de 0 a 100 com motivos, a fila de vagas e a tela "Adicionar vaga".
+Em construção. Pronto até agora: a base, a coleta de vagas em repositórios do GitHub, a nota de 0 a 100 com motivos, a fila de vagas, a tela "Adicionar vaga", o perfil e as respostas prontas para cada vaga.
 
 ## Como rodar
 
@@ -45,8 +45,12 @@ A nota compara a vaga com o seu perfil. Para testar com dados fictícios:
 npm run perfil:demo
 ```
 
-Para usar o seu, copie `apps/api/perfil-demo.json` para `dados/perfil.json`, edite e rode `npm run perfil`. A pasta `dados/` não entra no Git.
+Para usar o seu, preencha a tela "Perfil". Ele fica só no banco local. Os currículos enviados ali são copiados para `dados/curriculos/`, que não entra no Git.
 
-Os pesos ficam em `apps/api/src/dominio/pesos.ts`. As notas são recalculadas quando a API reinicia, depois de cada coleta e ao importar o perfil.
+Os pesos ficam em `apps/api/src/dominio/pesos.ts`. As notas são recalculadas quando a API reinicia, depois de cada coleta e ao salvar o perfil.
+
+## Respostas
+
+Abra uma vaga pela fila para ver a descrição, o currículo sugerido e as respostas, em português ou inglês. Elas usam só o que está no perfil: o que falta aparece como "Você precisa preencher". O que você editar vale só para aquela vaga.
 
 As escolhas técnicas estão em [docs/DECISOES.md](docs/DECISOES.md).
