@@ -1,0 +1,57 @@
+import type { z } from 'zod';
+
+export type TipoErroFonte = 'rede' | 'tempo' | 'limite' | '4xx' | '5xx' | 'formato';
+
+export class ErroFonte extends Error {
+  constructor(
+    readonly tipo: TipoErroFonte,
+    mensagem: string,
+    causa?: unknown,
+  ) {
+    super(mensagem, { cause: causa });
+  }
+}
+
+type Opcoes = { cabecalhos?: Record<string, string>; tempoLimiteMs?: number };
+
+export async function buscarJson<T>(url: string, esquema: z.ZodType<T>, opcoes: Opcoes = {}): Promise<T> {
+  let resposta: Response;
+  let texto: string;
+  try {
+    resposta = await fetch(url, {
+      headers: opcoes.cabecalhos ?? {},
+      signal: AbortSignal.timeout(opcoes.tempoLimiteMs ?? 15_000),
+    });
+    texto = await resposta.text();
+  } catch (erro) {
+    if (erro instanceof DOMException && erro.name === 'TimeoutError') {
+      throw new ErroFonte('tempo', 'A fonte demorou demais para responder.', erro);
+    }
+    throw new ErroFonte('rede', 'Não foi possível conectar à fonte. Confira sua internet.', erro);
+  }
+
+  if (!resposta.ok) throw erroDeStatus(resposta);
+
+  let json: unknown;
+  try {
+    json = JSON.parse(texto);
+  } catch (erro) {
+    throw new ErroFonte('formato', 'A fonte não respondeu em JSON.', erro);
+  }
+  const resultado = esquema.safeParse(json);
+  if (!resultado.success) {
+    throw new ErroFonte('formato', 'A fonte mudou o formato dos dados.', resultado.error);
+  }
+  return resultado.data;
+}
+
+function erroDeStatus({ status, headers }: Response): ErroFonte {
+  // O GitHub usa 403 ou 429 quando o limite por hora acaba.
+  if (status === 429 || (status === 403 && headers.get('x-ratelimit-remaining') === '0')) {
+    const volta = Number(headers.get('x-ratelimit-reset'));
+    const quando = volta ? ` Tente depois de ${new Date(volta * 1000).toLocaleTimeString('pt-BR')}.` : '';
+    return new ErroFonte('limite', `O limite de consultas da fonte acabou.${quando}`);
+  }
+  if (status >= 500) return new ErroFonte('5xx', `A fonte está com problemas (status ${status}).`);
+  return new ErroFonte('4xx', `A fonte recusou a consulta (status ${status}).`);
+}

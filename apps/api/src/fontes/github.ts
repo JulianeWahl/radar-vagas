@@ -1,0 +1,84 @@
+import { z } from 'zod';
+import { detectarModelo, detectarNiveis } from '../dominio/classificacao';
+import { htmlParaTexto } from '../dominio/texto';
+import { buscarJson } from '../infra/http';
+import type { FonteDeVagas, VagaColetada } from './fonte';
+
+const POR_PAGINA = 50;
+const MAXIMO_DE_PAGINAS = 10;
+
+const esquemaIssues = z.array(
+  z.object({
+    number: z.number().int(),
+    html_url: z.url({ protocol: /^https$/ }),
+    title: z.string(),
+    // Vem no lugar do Markdown quando se pede o formato "html".
+    body_html: z.string().nullish(),
+    labels: z.array(z.object({ name: z.string() })),
+    created_at: z.iso.datetime(),
+    pull_request: z.unknown().optional(),
+  }),
+);
+
+type Issue = z.infer<typeof esquemaIssues>[number];
+
+export function criarFonteGitHub(id: string, repositorio: string): FonteDeVagas {
+  return {
+    id,
+    async buscar() {
+      const vagas: VagaColetada[] = [];
+      for (let pagina = 1; pagina <= MAXIMO_DE_PAGINAS; pagina++) {
+        const issues = await buscarJson(
+          `https://api.github.com/repos/${repositorio}/issues?state=open&per_page=${POR_PAGINA}&page=${pagina}`,
+          esquemaIssues,
+          { cabecalhos: { Accept: 'application/vnd.github.html+json' } },
+        );
+        vagas.push(...issues.filter(ehVaga).map(converterIssue));
+        if (issues.length < POR_PAGINA) break;
+      }
+      return vagas;
+    },
+  };
+}
+
+function ehVaga(issue: Issue): boolean {
+  const aviso =
+    issue.labels.some((l) => /avisos/i.test(l.name)) ||
+    /\b(leia nossas regras|regras para|rules for)\b/i.test(issue.title);
+  return issue.pull_request === undefined && !aviso;
+}
+
+function converterIssue(issue: Issue): VagaColetada {
+  const tags = issue.labels.map((l) => l.name);
+  return {
+    idExterno: String(issue.number),
+    url: issue.html_url,
+    ...separarTitulo(issue.title),
+    modelo: detectarModelo(issue.title, tags.join(' ')),
+    niveis: detectarNiveis(`${issue.title} ${tags.join(' ')}`),
+    tags,
+    descricao: htmlParaTexto(issue.body_html ?? ''),
+    publicadaEm: new Date(issue.created_at),
+  };
+}
+
+// Padrão dos repositórios: "[Local] Cargo na Empresa".
+export function separarTitulo(original: string): Pick<VagaColetada, 'titulo' | 'empresa' | 'local'> {
+  const partes = /^\s*\[([^\]]*)\]\s*(.+)$/.exec(original);
+  const cargo = (partes?.[2] ?? original).trim();
+  const local = lerLocal(partes?.[1] ?? '');
+
+  // "Cargo - Empresa" fica sem empresa: o traço também separa partes do próprio cargo.
+  const achado = /^(.+)\s(?:na|no)\s+(?!(?:área|area|equipe|time|setor)\s)(\S+(?:\s+\S+){0,3})$/i.exec(cargo);
+  const empresa = achado?.[2]?.replace(/[^\p{L}\p{N}.)]+$/u, '');
+  if (!achado?.[1] || !empresa) return { titulo: cargo, empresa: null, local };
+  return { titulo: achado[1].trim(), empresa, local };
+}
+
+function lerLocal(colchetes: string): string | null {
+  const local = colchetes
+    .replace(/\b(100%\s*)?(remot[oa]|remote|home[ -]?office|h[ií]brid[oa]|presencial|alocad[oa])\b/gi, '')
+    .replace(/^[\s\-–/|,]*(em\s+)?|[\s\-–/|,]+$/gi, '');
+  // Com número não é lugar: "Tempo Determinado/5 meses".
+  return local && !/\d/.test(local) ? local : null;
+}
