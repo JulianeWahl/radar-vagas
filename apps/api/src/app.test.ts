@@ -44,6 +44,7 @@ async function chamar(
     perfil: { ler: naoUsar, salvar: naoUsar },
     respostas: { preparar: naoUsar, salvar: naoUsar },
     curriculos: curriculosFalsos,
+    empresas: () => Promise.resolve([]),
     ...dependencias,
   }).listen(0, '127.0.0.1');
   servidor = aberto;

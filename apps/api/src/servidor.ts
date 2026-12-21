@@ -9,6 +9,7 @@ import { criarRepositorioColetas } from './modulos/coletas/repositorio';
 import { criarServicoColetas } from './modulos/coletas/servico';
 import { criarRepositorioCurriculos } from './modulos/curriculos/repositorio';
 import { criarServicoCurriculos } from './modulos/curriculos/servico';
+import { criarLerEmpresas } from './modulos/empresas/arquivo';
 import { criarRepositorioPerfil } from './modulos/perfil/repositorio';
 import { criarServicoPerfil } from './modulos/perfil/servico';
 import { criarRepositorioRespostas } from './modulos/respostas/repositorio';
@@ -34,6 +35,7 @@ const app = criarApp({
   perfil: criarServicoPerfil(perfis, avaliar),
   respostas: criarServicoRespostas(criarRepositorioRespostas(prisma), vagas, perfis, curriculos),
   curriculos,
+  empresas: criarLerEmpresas(resolve(import.meta.dirname, '../../../empresas.json')),
 });
 
 app.listen(config.porta, '127.0.0.1', (erro) => {
