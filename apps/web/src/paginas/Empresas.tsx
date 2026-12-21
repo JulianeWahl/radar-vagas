@@ -1,13 +1,20 @@
-import type { Empresa } from '@radar/contratos';
+import type { EmpresaNaLista } from '@radar/contratos';
 import { useQuery } from '@tanstack/react-query';
 import { listarEmpresas } from '../api/empresas';
 import { mensagemDoErro } from '../componentes/estilos';
+import { formatarData } from '../componentes/rotulos';
 
 /** Agrupa por cidade, na ordem em que a cidade aparece no arquivo. */
-function porCidade(empresas: Empresa[]): [string, Empresa[]][] {
-  const grupos = new Map<string, Empresa[]>();
+function porCidade(empresas: EmpresaNaLista[]): [string, EmpresaNaLista[]][] {
+  const grupos = new Map<string, EmpresaNaLista[]>();
   for (const empresa of empresas) grupos.set(empresa.cidade, [...(grupos.get(empresa.cidade) ?? []), empresa]);
   return [...grupos];
+}
+
+function resumoDasCandidaturas({ candidaturas, ultimaCandidatura }: EmpresaNaLista): string {
+  if (ultimaCandidatura === null) return 'Nenhuma candidatura ainda.';
+  const quantas = candidaturas === 1 ? '1 candidatura' : `${candidaturas} candidaturas`;
+  return `${quantas}, a última em ${formatarData(ultimaCandidatura)}.`;
 }
 
 export function Empresas() {
@@ -37,15 +44,22 @@ export function Empresas() {
                 <li key={empresa.empresa} className="rounded border border-borda bg-superficie p-4">
                   <p className="font-medium">{empresa.empresa}</p>
                   <p className="text-sm text-texto-suave">Publica em: {empresa.ondePublica}</p>
-                  {empresa.observacao && <p className="mt-1 text-sm">{empresa.observacao}</p>}
-                  <a
-                    href={empresa.link}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="mt-2 inline-block text-destaque underline underline-offset-4"
-                  >
-                    Página de carreiras<span className="sr-only"> da {empresa.empresa} (nova aba)</span>
-                  </a>
+                  <p className="mt-1 text-sm">
+                    {resumoDasCandidaturas(empresa)}
+                  </p>
+                  {empresa.observacao && <p className="mt-1 text-sm text-texto-suave">{empresa.observacao}</p>}
+                  {empresa.link ? (
+                    <a
+                      href={empresa.link}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="mt-2 inline-block text-destaque underline underline-offset-4"
+                    >
+                      Página de carreiras<span className="sr-only"> da {empresa.empresa} (nova aba)</span>
+                    </a>
+                  ) : (
+                    <p className="mt-2 text-sm text-texto-suave">Sem link de carreiras. Acrescente no empresas.json.</p>
+                  )}
                 </li>
               ))}
             </ul>

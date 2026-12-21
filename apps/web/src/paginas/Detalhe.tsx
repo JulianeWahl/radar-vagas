@@ -3,6 +3,7 @@ import { useRef } from 'react';
 import { Link, useParams } from 'react-router';
 import { buscarVaga, desfazerPulo, pularVaga } from '../api/vagas';
 import { AcoesDaVaga } from '../componentes/AcoesDaVaga';
+import { AcompanharEmpresa } from '../componentes/AcompanharEmpresa';
 import { DetalhesDaVaga, EmpresaEData, Nota } from '../componentes/DetalhesDaVaga';
 import { mensagemDoErro } from '../componentes/estilos';
 import { Respostas } from '../componentes/Respostas';
@@ -55,6 +56,7 @@ export function Detalhe() {
             aoPular={(motivo) => decisao.mutate(motivo)}
             aoDesfazer={() => decisao.mutate(null)}
           />
+          <AcompanharEmpresa vagaId={vaga.id} empresa={vaga.empresa} />
           <a href="#respostas" className="mt-4 inline-block text-destaque underline lg:hidden">
             Ir para as respostas
           </a>
