@@ -5,6 +5,16 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { criarApp, type Dependencias } from './app';
 import { ErroApi } from './infra/erros';
 
+const naoUsar = () => Promise.reject(new Error('não deveria ser chamado'));
+const vagasFalsas: Dependencias['vagas'] = {
+  adicionar: naoUsar,
+  listar: naoUsar,
+  detalhar: naoUsar,
+  editar: naoUsar,
+  pular: naoUsar,
+  desfazerPulo: naoUsar,
+};
+
 let servidor: Server | undefined;
 
 afterEach(async () => {
@@ -22,7 +32,7 @@ async function chamar(
 ): Promise<{ status: number | undefined; corpo: unknown }> {
   const aberto = criarApp({
     verificarBanco: () => Promise.resolve(),
-    vagas: { adicionar: () => Promise.reject(new Error('não deveria ser chamado')) },
+    vagas: vagasFalsas,
     coletas: { coletar: () => Promise.resolve([]), ultimas: () => Promise.resolve([]) },
     ...dependencias,
   }).listen(0, '127.0.0.1');
@@ -116,8 +126,15 @@ describe('corpo das requisições', () => {
   });
 
   it('repassa o 409 de vaga repetida', async () => {
-    const vagas = { adicionar: () => Promise.reject(new ErroApi(409, 'VAGA_REPETIDA', 'Já existe.')) };
+    const vagas = { ...vagasFalsas, adicionar: () => Promise.reject(new ErroApi(409, 'VAGA_REPETIDA', 'Já existe.')) };
     const vaga = JSON.stringify({ url: 'https://exemplo.com/1', titulo: 'Dev', descricao: 'ok' });
     expect((await chamar('/api/vagas', json, { vagas }, vaga)).status).toBe(409);
   });
+});
+
+describe('parâmetros das vagas', () => {
+  it.each(['?notaMin=abc', '?notaMin=101', '?pagina=0', '?lista=outra', '?fonte=a&fonte=b', '/abc', '/99999999999'])(
+    'recusa /api/vagas%s',
+    async (resto) => expect((await chamar(`/api/vagas${resto}`)).status).toBe(400),
+  );
 });

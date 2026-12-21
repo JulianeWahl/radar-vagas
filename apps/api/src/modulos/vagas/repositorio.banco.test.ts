@@ -58,3 +58,54 @@ it('criar devolve null quando a restrição única recusa a vaga', async () => {
   expect(await repositorio.criar('manual', vaga)).toMatchObject({ situacao: 'nova' });
   expect(await repositorio.criar('manual', vaga)).toBeNull();
 });
+
+describe('listar', () => {
+  const filtro = { lista: 'fila', pagina: 1 } as const;
+  const ids = async (extra: object = {}) =>
+    (await repositorio.listar({ ...filtro, ...extra })).itens.map((v) => v.idExterno);
+
+  beforeEach(async () => {
+    await prisma.vaga.createMany({
+      data: [
+        { ...vaga, fonte: 'a', idExterno: 'baixa', nota: 20, pais: 'Brasil' },
+        { ...vaga, fonte: 'b', idExterno: 'alta', nota: 90, pais: null, modelo: 'hibrido' },
+        { ...vaga, fonte: 'a', idExterno: 'sem-nota' },
+        { ...vaga, fonte: 'a', idExterno: 'pulada', nota: 99, situacao: 'pulada' },
+        { ...vaga, fonte: 'a', idExterno: 'descartada', descarte: 'Título de cargo alto' },
+      ],
+    });
+  });
+
+  it('ordena por nota, com as sem nota no fim', async () => {
+    expect(await ids()).toEqual(['alta', 'baixa', 'sem-nota']);
+  });
+
+  it.each([
+    [{ notaMin: 50 }, ['alta']],
+    [{ modelo: 'hibrido' }, ['alta']],
+    [{ fonte: 'b' }, ['alta']],
+    [{ pais: 'Brasil' }, ['baixa']],
+    [{ pais: 'nao_informado' }, ['alta', 'sem-nota']],
+    [{ lista: 'puladas' }, ['pulada']],
+    [{ lista: 'descartadas' }, ['descartada']],
+  ])('filtra por %o', async (extra, esperado) => {
+    expect(await ids(extra)).toEqual(esperado);
+  });
+
+  it('conta cada lista sem os filtros e divide em páginas', async () => {
+    await prisma.vaga.createMany({
+      data: Array.from({ length: 20 }, (_, i) => ({ ...vaga, fonte: 'c', idExterno: String(i), nota: 50 })),
+    });
+    const pagina = await repositorio.listar({ ...filtro, pagina: 2 });
+    expect(pagina).toMatchObject({ total: 23, paginas: 2, totais: { fila: 23, puladas: 1, descartadas: 1 } });
+    expect(pagina.itens).toHaveLength(3);
+    expect(pagina.opcoes.fontes).toEqual(['a', 'b', 'c']);
+  });
+});
+
+it('só uma de duas decisões ao mesmo tempo é aceita', async () => {
+  const criada = await repositorio.criar('manual', vaga);
+  const pular = () => repositorio.mudarSituacao(criada?.id ?? 0, 'nova', 'pulada', 'x');
+  const resultados = await Promise.all([pular(), pular()]);
+  expect(resultados.filter(Boolean)).toHaveLength(1);
+});

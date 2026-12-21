@@ -1,5 +1,6 @@
-import { expect, it, vi } from 'vitest';
-import type { VagaColetada } from '../../fontes/fonte';
+import { beforeEach, describe, expect, it } from 'vitest';
+import type { Vaga } from '../../gerado/prisma/client';
+import type { RepositorioVagas } from './repositorio';
 import { criarServicoVagas } from './servico';
 
 const nova = {
@@ -8,43 +9,98 @@ const nova = {
   descricao: 'Usamos List<String>\u0000 e React',
 };
 
-function repositorioFalso() {
-  return {
-    buscarPorUrl: vi.fn(() => Promise.resolve(null)),
-    criar: vi.fn((fonte: string, vaga: VagaColetada) =>
-      Promise.resolve({
-        ...vaga,
-        id: 1,
-        fonte,
-        situacao: 'nova' as const,
-        vistaEm: new Date(0),
-        criadaEm: new Date(0),
-        nota: null,
-        motivos: [],
-        avisos: [],
-        salario: null,
-        pais: null,
-        descarte: null,
-      }),
-    ),
-  };
-}
+let vagas: Map<number, Vaga>;
+let recusarGravacao: boolean;
+let avaliacoes: number;
 
-const avaliar = () => Promise.resolve(0);
+const repositorio: Omit<RepositorioVagas, 'gravarColetadas'> = {
+  buscarPorId: (id) => Promise.resolve(vagas.get(id) ?? null),
+  buscarPorUrl: (url) => Promise.resolve([...vagas.values()].find((v) => v.url === url) ?? null),
+  listar: () => Promise.reject(new Error('não usado')),
+  criar(fonte, vaga) {
+    if (recusarGravacao) return Promise.resolve(null);
+    const criada: Vaga = {
+      ...vaga,
+      ...{ id: vagas.size + 1, fonte, situacao: 'nova', motivoPulo: null, vistaEm: new Date(0), criadaEm: new Date(0) },
+      ...{ nota: null, motivos: [], avisos: [], descarte: null, salario: null, pais: null },
+    };
+    vagas.set(criada.id, criada);
+    return Promise.resolve(criada);
+  },
+  editar(id, dados) {
+    const editada = { ...vagas.get(id), ...dados } as Vaga;
+    vagas.set(id, editada);
+    return Promise.resolve(editada);
+  },
+  mudarSituacao(id, de, para, motivoPulo) {
+    const vaga = vagas.get(id);
+    if (vaga?.situacao !== de) return Promise.resolve(false);
+    vagas.set(id, { ...vaga, situacao: para, motivoPulo });
+    return Promise.resolve(true);
+  },
+};
+const servico = criarServicoVagas(repositorio, () => Promise.resolve(++avaliacoes));
 
-it('limpa o link e o texto sem perder trechos como List<String>', async () => {
-  const vaga = await criarServicoVagas(repositorioFalso(), avaliar).adicionar(nova);
-  expect(vaga).toMatchObject({
-    fonte: 'manual',
-    url: 'https://www.linkedin.com/jobs/view/123',
-    empresa: null,
-    modelo: 'remoto',
-    niveis: ['junior'],
-    descricao: 'Usamos List<String> e React',
+beforeEach(() => {
+  vagas = new Map();
+  recusarGravacao = false;
+  avaliacoes = 0;
+});
+
+describe('adicionar', () => {
+  it('limpa o link e o texto sem perder trechos como List<String>', async () => {
+    expect(await servico.adicionar(nova)).toMatchObject({
+      fonte: 'manual',
+      url: 'https://www.linkedin.com/jobs/view/123',
+      empresa: null,
+      modelo: 'remoto',
+      niveis: ['junior'],
+      descricao: 'Usamos List<String> e React',
+    });
+    expect(avaliacoes).toBe(1);
+  });
+
+  it('responde 409 para link repetido e quando outra gravação chega primeiro', async () => {
+    await servico.adicionar(nova);
+    await expect(servico.adicionar(nova)).rejects.toMatchObject({ status: 409 });
+    recusarGravacao = true;
+    await expect(servico.adicionar({ ...nova, url: 'https://exemplo.com' })).rejects.toMatchObject({ status: 409 });
   });
 });
 
-it('responde 409 quando outra gravação chega primeiro', async () => {
-  const repositorio = { ...repositorioFalso(), criar: () => Promise.resolve(null) };
-  await expect(criarServicoVagas(repositorio, avaliar).adicionar(nova)).rejects.toMatchObject({ status: 409 });
+describe('editar', () => {
+  it('muda só o que foi enviado, relê o nível e recalcula a nota', async () => {
+    const { id } = await servico.adicionar({ ...nova, empresa: 'Exemplo' });
+    const editada = await servico.editar(id, { titulo: 'Dev Pleno (Híbrido)' });
+    expect(editada).toMatchObject({ titulo: 'Dev Pleno (Híbrido)', niveis: ['pleno'], modelo: 'hibrido', empresa: 'Exemplo' });
+    expect(avaliacoes).toBe(2);
+    expect((await servico.editar(id, { empresa: '' })).empresa).toBeNull();
+  });
+
+  it('recusa o link de outra vaga', async () => {
+    await servico.adicionar(nova);
+    const { id } = await servico.adicionar({ ...nova, url: 'https://exemplo.com/2' });
+    await expect(servico.editar(id, { url: nova.url })).rejects.toMatchObject({ codigo: 'VAGA_REPETIDA' });
+  });
+
+  it('recusa vaga coletada e vaga inexistente', async () => {
+    const { id } = await servico.adicionar(nova);
+    vagas.set(id, { ...(vagas.get(id) as Vaga), fonte: 'frontendbr' });
+    await expect(servico.editar(id, { titulo: 'X' })).rejects.toMatchObject({ codigo: 'VAGA_NAO_EDITAVEL' });
+    await expect(servico.editar(99, { titulo: 'X' })).rejects.toMatchObject({ status: 404 });
+  });
+});
+
+describe('pular e desfazer', () => {
+  it('guarda o motivo, e desfazer devolve a vaga à fila', async () => {
+    const { id } = await servico.adicionar(nova);
+    expect(await servico.pular(id, 'Salário baixo')).toMatchObject({ situacao: 'pulada', motivoPulo: 'Salário baixo' });
+    await expect(servico.pular(id, 'De novo')).rejects.toMatchObject({ status: 409 });
+    expect(await servico.desfazerPulo(id)).toMatchObject({ situacao: 'nova', motivoPulo: null });
+    await expect(servico.desfazerPulo(id)).rejects.toMatchObject({ status: 409 });
+  });
+
+  it('responde 404 para vaga inexistente', async () => {
+    await expect(servico.pular(99, 'x')).rejects.toMatchObject({ status: 404 });
+  });
 });
