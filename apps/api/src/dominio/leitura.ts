@@ -195,7 +195,33 @@ export function lerIdioma(vaga: { titulo: string; descricao: string; resumida: b
   return portugues ? 'pt' : 'en';
 }
 
+// Entre português e inglês, palavras comuns como "de" e "para" decidem melhor. Só um terceiro idioma muda a conta.
 function emPortugues(texto: string): boolean {
+  if (!['português', 'inglês', null].includes(idiomaDoTexto(texto))) return false;
   const contar = (padrao: RegExp) => texto.match(padrao)?.length ?? 0;
   return contar(/\b(de|para|com|uma|que|em|do|da)\b/gi) > contar(/\b(the|and|of|to|with|for|you|our)\b/gi);
+}
+
+// Só palavras que não existem nos outros idiomas da lista: "de" e "que" são do português e do espanhol.
+const PALAVRAS = {
+  português: /(?<!\p{L})(com|uma|não|você|são|também|nós|nossa|nosso|das|dos|pelo|pela|seu|sua|ao|às|está|ou)(?!\p{L})/giu,
+  inglês: /\b(the|and|of|to|with|for|you|our|we|is|are|will|your)\b/gi,
+  espanhol: /(?<!\p{L})(el|los|las|y|del|con|es|nuestro|nuestra|usted|también|años|está|puesto)(?!\p{L})/giu,
+  alemão: /(?<!\p{L})(und|der|die|das|mit|für|wir|ist|nicht|sie|ein|eine|auf|bei|von|zu|deine|du)(?!\p{L})/giu,
+  francês: /(?<!\p{L})(le|les|et|des|nous|vous|est|avec|une|dans|du|au|sur|votre)(?!\p{L})/giu,
+  italiano: /(?<!\p{L})(il|gli|della|delle|sono|nostro|nostra|lavoro|anni|che|per|con|una|nel)(?!\p{L})/giu,
+  holandês: /(?<!\p{L})(het|een|en|van|voor|wij|je|jij|met|zijn|naar|ons|onze)(?!\p{L})/giu,
+};
+export type IdiomaDoAnuncio = keyof typeof PALAVRAS;
+
+/** O idioma com mais palavras típicas. Abaixo de 5, o texto é curto demais para dizer. */
+export function idiomaDoTexto(texto: string): IdiomaDoAnuncio | null {
+  const limpo = semLinks(texto);
+  let melhor: IdiomaDoAnuncio | null = null;
+  let maximo = 4;
+  for (const [idioma, padrao] of Object.entries(PALAVRAS) as [IdiomaDoAnuncio, RegExp][]) {
+    const total = limpo.match(padrao)?.length ?? 0;
+    if (total > maximo) [melhor, maximo] = [idioma, total];
+  }
+  return melhor;
 }
