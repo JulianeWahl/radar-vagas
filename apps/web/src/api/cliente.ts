@@ -10,7 +10,7 @@ export class ErroDaApi extends Error {
   }
 }
 
-type Metodo = 'GET' | 'POST' | 'PATCH';
+type Metodo = 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE';
 
 export async function chamar<T>(
   metodo: Metodo,
@@ -18,14 +18,16 @@ export async function chamar<T>(
   esquema: z.ZodType<T>,
   corpo: unknown = {},
 ): Promise<T> {
+  // Um arquivo vai como está; o resto vai como JSON.
+  const ehArquivo = corpo instanceof Blob;
   let resposta: Response;
   let dados: unknown;
   try {
     resposta = await fetch(caminho, {
       method: metodo,
       ...(metodo !== 'GET' && {
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(corpo),
+        headers: { 'Content-Type': ehArquivo ? 'application/octet-stream' : 'application/json' },
+        body: ehArquivo ? corpo : JSON.stringify(corpo),
       }),
       signal: AbortSignal.timeout(60_000),
     });

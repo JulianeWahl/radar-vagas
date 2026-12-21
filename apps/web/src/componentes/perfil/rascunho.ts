@@ -1,0 +1,113 @@
+import type { Experiencia, Perfil } from '@radar/contratos';
+
+// No formulário, listas simples são texto com vírgulas, e as experiências apontam para a chave da
+// habilidade, não para o nome: renomear uma habilidade não quebra a ligação.
+export type HabilidadeRascunho = Omit<Perfil['habilidades'][number], 'sinonimos'> & { chave: string; sinonimos: string };
+export type IdiomaRascunho = Perfil['idiomas'][number] & { chave: string };
+export type ExperienciaRascunho = Experiencia & { chave: string };
+
+export type Rascunho = Omit<Perfil, 'cidadesProximas' | 'habilidades' | 'idiomas' | 'experiencias'> & {
+  cidadesProximas: string;
+  habilidades: HabilidadeRascunho[];
+  idiomas: IdiomaRascunho[];
+  experiencias: ExperienciaRascunho[];
+};
+
+/** Mensagem por id de campo, como "habilidades.0.nome". */
+export type Erros = Partial<Record<string, string>>;
+
+export const PERFIL_VAZIO: Perfil = {
+  nome: '',
+  email: null,
+  telefone: null,
+  cidade: null,
+  linkedin: null,
+  github: null,
+  portfolio: null,
+  anosExperiencia: null,
+  cursoConcluido: false,
+  cidadesProximas: [],
+  apresentacaoPt: null,
+  apresentacaoEn: null,
+  pretensaoPt: null,
+  pretensaoEn: null,
+  disponibilidadePt: null,
+  disponibilidadeEn: null,
+  modeloTrabalhoPt: null,
+  modeloTrabalhoEn: null,
+  habilidades: [],
+  idiomas: [],
+  experiencias: [],
+};
+
+const novaChave = () => crypto.randomUUID();
+
+export const novaHabilidade = (): HabilidadeRascunho => ({
+  chave: novaChave(),
+  nome: '',
+  sinonimos: '',
+  grupo: 'complementar',
+  foco: false,
+});
+
+export const novoIdioma = (): IdiomaRascunho => ({ chave: novaChave(), nome: '', nivel: 'basico' });
+
+export const novaExperiencia = (): ExperienciaRascunho => ({
+  chave: novaChave(),
+  tipo: 'projeto_pessoal',
+  nome: '',
+  papelPt: null,
+  papelEn: null,
+  inicio: null,
+  fim: null,
+  descricaoPt: null,
+  descricaoEn: null,
+  habilidades: [],
+});
+
+export function paraRascunho(perfil: Perfil): Rascunho {
+  const habilidades = perfil.habilidades.map((h) => ({ ...h, chave: novaChave(), sinonimos: h.sinonimos.join(', ') }));
+  const chaves = new Map(habilidades.map((h) => [h.nome, h.chave]));
+  return {
+    ...perfil,
+    cidadesProximas: perfil.cidadesProximas.join(', '),
+    habilidades,
+    idiomas: perfil.idiomas.map((i) => ({ ...i, chave: novaChave() })),
+    experiencias: perfil.experiencias.map((e) => ({
+      ...e,
+      chave: novaChave(),
+      habilidades: e.habilidades.flatMap((nome) => chaves.get(nome) ?? []),
+    })),
+  };
+}
+
+/** O resultado ainda precisa passar pelo esquema. */
+export function paraPerfil(rascunho: Rascunho): Perfil {
+  const nomes = new Map(rascunho.habilidades.map((h) => [h.chave, h.nome.trim()]));
+  return {
+    ...rascunho,
+    cidadesProximas: separar(rascunho.cidadesProximas),
+    habilidades: rascunho.habilidades.map((h) => ({ ...h, sinonimos: separar(h.sinonimos) })),
+    experiencias: rascunho.experiencias.map((e) => ({
+      ...e,
+      // Uma habilidade removida ou ainda sem nome sai da lista. A sem nome já tem o próprio erro.
+      habilidades: e.habilidades.flatMap((chave) => nomes.get(chave) || []),
+    })),
+  };
+}
+
+const separar = (texto: string) =>
+  texto
+    .split(',')
+    .map((parte) => parte.trim())
+    .filter(Boolean);
+
+/** Um erro no segundo sinônimo aparece no campo dos sinônimos. */
+export function agruparErros(problemas: { path: PropertyKey[]; message: string }[]): Erros {
+  const erros: Erros = {};
+  for (const { path, message } of problemas) {
+    const campo = path.map(String).join('.').replace(/(cidadesProximas|sinonimos)\.\d+$/, '$1');
+    erros[campo] ??= message;
+  }
+  return erros;
+}

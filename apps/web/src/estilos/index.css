@@ -45,6 +45,11 @@
 }
 
 @layer base {
+  /* A barra fixa do perfil não pode cobrir o campo em foco. */
+  html {
+    scroll-padding-bottom: 5rem;
+  }
+
   body {
     @apply bg-fundo text-texto font-sans leading-normal;
   }
