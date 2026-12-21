@@ -42,7 +42,7 @@ export function Empresas() {
             </h2>
             <ul className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
               {lista.map((empresa) => (
-                <li key={empresa.empresa} className="rounded border border-borda bg-superficie p-4">
+                <li key={empresa.empresa} className="rounded-campo border border-borda bg-superficie p-4">
                   <p className="font-medium">{empresa.empresa}</p>
                   <p className="text-sm text-texto-suave">Publica em: {empresa.ondePublica}</p>
                   <p className="mt-1 text-sm">

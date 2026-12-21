@@ -14,7 +14,7 @@ const COR: Record<Status, string> = {
 
 export function Etiqueta({ status }: { status: Status }) {
   return (
-    <span className={`shrink-0 rounded border px-2 py-0.5 text-sm font-medium ${COR[status]}`}>
+    <span className={`shrink-0 rounded-campo border px-2 py-0.5 text-sm font-medium ${COR[status]}`}>
       <span className="sr-only">Status: </span>
       {NOME_DO_STATUS[status]}
     </span>
@@ -22,5 +22,5 @@ export function Etiqueta({ status }: { status: Status }) {
 }
 
 export function AvisoDeCobranca({ dias }: { dias: number }) {
-  return <p className="mt-2 border-l-4 border-aviso pl-3 text-sm">Sem novidade há {dias} dias: hora de cobrar.</p>;
+  return <p className="mt-2 border-l-4 border-alerta pl-3 text-sm">Sem novidade há {dias} dias: hora de cobrar.</p>;
 }

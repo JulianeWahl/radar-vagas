@@ -174,7 +174,7 @@ export function FormularioPerfil({ perfil, salvando, erro, sucesso, aoSalvar }: 
         <div aria-live="polite">
           {temErroLocal && <p className="text-perigo">Confira os campos indicados.</p>}
           {!temErroLocal && erro && <p className="text-perigo">{mensagemDoErro(erro)}</p>}
-          {!temErroLocal && !erro && mudou && <p className="text-aviso">Há mudanças não salvas.</p>}
+          {!temErroLocal && !erro && mudou && <p className="text-alerta">Há mudanças não salvas.</p>}
           {!temErroLocal && !erro && !mudou && sucesso && <p className="text-sucesso">{sucesso}</p>}
         </div>
       </div>

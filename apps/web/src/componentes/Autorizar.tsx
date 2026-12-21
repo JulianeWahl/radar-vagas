@@ -35,7 +35,7 @@ export function Autorizar({ vagaId, idioma, sugerido, faltam }: Props) {
 
   const lista = curriculos.data?.curriculos ?? [];
   return (
-    <section aria-labelledby={`${id}-titulo`} className="mt-8 rounded border border-borda bg-superficie p-4">
+    <section aria-labelledby={`${id}-titulo`} className="mt-8 rounded-campo border border-borda bg-superficie p-4">
       <h3 id={`${id}-titulo`} className="text-lg font-semibold">
         Autorizar candidatura
       </h3>
@@ -47,7 +47,7 @@ export function Autorizar({ vagaId, idioma, sugerido, faltam }: Props) {
       {curriculos.isPending && <p className="mt-3">Carregando os currículos...</p>}
       {curriculos.isError && <p className="mt-3 text-perigo">{mensagemDoErro(curriculos.error)}</p>}
       {curriculos.isSuccess && lista.length === 0 && (
-        <p className="mt-3 text-aviso">
+        <p className="mt-3 text-alerta">
           Envie um currículo antes de autorizar.{' '}
           <Link to="/perfil#curriculos" className="underline">
             Abrir o perfil
@@ -81,7 +81,7 @@ export function Autorizar({ vagaId, idioma, sugerido, faltam }: Props) {
             </select>
           </div>
           {faltam > 0 && (
-            <p className="text-aviso">
+            <p className="text-alerta">
               {faltam === 1 ? '1 resposta ainda precisa' : `${faltam} respostas ainda precisam`} de você. A cópia guarda o texto
               como está agora.
             </p>

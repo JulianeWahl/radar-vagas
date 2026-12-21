@@ -28,7 +28,7 @@ export function Campo({ nome, rotulo, ajuda, erro, children }: Props) {
         name: nome,
         'aria-invalid': erro !== undefined,
         'aria-describedby': descricoes.join(' ') || undefined,
-        className: `mt-1 block w-full rounded border bg-superficie px-3 py-2 ${erro ? 'border-perigo' : 'border-contorno'}`,
+        className: `mt-1 block w-full rounded-campo border bg-superficie px-3 py-2 ${erro ? 'border-perigo' : 'border-borda-forte'}`,
       })}
       {erro && (
         <p id={`${nome}-erro`} className="mt-1 text-sm text-perigo">

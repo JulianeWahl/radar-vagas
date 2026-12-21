@@ -62,7 +62,7 @@ export function QuemRespondeu() {
       <div ref={resultado} tabIndex={-1} aria-live="polite" className="mt-6 max-w-3xl">
         {busca.isError && <p className="text-perigo">{mensagemDoErro(busca.error)}</p>}
         {dados && dados.alertas.length > 0 && (
-          <div className="mb-4 rounded border-2 border-perigo p-4">
+          <div className="mb-4 rounded-campo border-2 border-perigo p-4">
             <h2 className="font-semibold text-perigo">Cuidado: pode ser golpe</h2>
             <ul className="mt-2 list-disc pl-5">
               {dados.alertas.map((alerta) => (
@@ -105,7 +105,7 @@ type PropsDoCartao = { candidata: Candidata; aberta: boolean; aoEscolher: () => 
 
 function Cartao({ candidata: { candidatura, motivos }, aberta, aoEscolher }: PropsDoCartao) {
   return (
-    <article className="rounded border border-borda bg-superficie p-4">
+    <article className="rounded-campo border border-borda bg-superficie p-4">
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div className="min-w-0">
           <h2 className="text-lg font-semibold wrap-anywhere">{candidatura.cargo}</h2>

@@ -48,7 +48,7 @@ export function Andamento({ candidatura, aoMudar }: Props) {
   const campos = envio.error instanceof ErroDaApi ? envio.error.campos : {};
 
   return (
-    <section aria-labelledby={`${id}-titulo`} className="mt-6 rounded border border-borda bg-superficie p-4">
+    <section aria-labelledby={`${id}-titulo`} className="mt-6 rounded-campo border border-borda bg-superficie p-4">
       <h2 id={`${id}-titulo`} className="text-lg font-semibold">
         Andamento
       </h2>

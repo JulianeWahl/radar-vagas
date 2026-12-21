@@ -33,7 +33,7 @@ export function BotaoColetar() {
         {coleta.isError && <p className="text-perigo">{mensagemDoErro(coleta.error)}</p>}
         {ultimas.isError && <p className="text-perigo">{mensagemDoErro(ultimas.error)}</p>}
         {mostradas.map((c) => (
-          <p key={c.fonte} className={c.resultado === 'falha' ? 'text-perigo' : c.aviso ? 'text-aviso' : 'text-texto-suave'}>
+          <p key={c.fonte} className={c.resultado === 'falha' ? 'text-perigo' : c.aviso ? 'text-alerta' : 'text-texto-suave'}>
             {descrever(c)}
           </p>
         ))}

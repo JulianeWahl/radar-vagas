@@ -58,7 +58,7 @@ export function Respostas({ vagaId, podeAutorizar }: { vagaId: number; podeAutor
 
       <CurriculoSugerido curriculo={curriculo} idioma={idioma} />
 
-      <p role="status" className={`mt-4 ${faltam > 0 ? 'text-aviso' : 'text-sucesso'}`}>
+      <p role="status" className={`mt-4 ${faltam > 0 ? 'text-alerta' : 'text-sucesso'}`}>
         {faltam === 0 && 'Todas as respostas estão completas.'}
         {faltam === 1 && '1 resposta precisa de você.'}
         {faltam > 1 && `${faltam} respostas precisam de você.`}
@@ -93,7 +93,7 @@ function CurriculoSugerido({ curriculo, idioma }: { curriculo: Curriculo | null;
           , enviado em {formatarData(curriculo.enviadoEm)}
         </>
       ) : (
-        <span className="text-aviso">
+        <span className="text-alerta">
           você ainda não enviou um em {NOME_DO_IDIOMA[idioma].toLowerCase()}.{' '}
           <Link to="/perfil#curriculos" className="underline">
             Enviar
@@ -134,7 +134,7 @@ function CampoResposta({ vagaId, idioma, resposta, aoSalvar }: PropsDoCampo) {
         {resposta.titulo}
       </label>
       {resposta.falta && (
-        <p id={`${id}-falta`} className="text-sm text-aviso">
+        <p id={`${id}-falta`} className="text-sm text-alerta">
           <strong>{resposta.texto ? 'Incompleta' : 'Você precisa preencher'}:</strong> {resposta.falta}
         </p>
       )}

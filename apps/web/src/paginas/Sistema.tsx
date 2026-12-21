@@ -8,7 +8,7 @@ export function Sistema() {
     <>
       <title>Estado do sistema - Radar de Vagas</title>
       <h1 className="text-2xl font-semibold">Estado do sistema</h1>
-      <div aria-live="polite" className="mt-4 rounded border border-borda bg-superficie p-4">
+      <div aria-live="polite" className="mt-4 rounded-campo border border-borda bg-superficie p-4">
         {saude.isPending && <p>Verificando a API e o banco...</p>}
         {saude.isError && (
           <p className="text-perigo">
@@ -29,7 +29,7 @@ export function Sistema() {
       <button
         type="button"
         onClick={() => void saude.refetch()}
-        className="mt-4 cursor-pointer rounded border border-destaque px-4 py-2 text-destaque"
+        className="mt-4 cursor-pointer rounded-campo border border-destaque px-4 py-2 text-destaque"
       >
         Verificar de novo
       </button>

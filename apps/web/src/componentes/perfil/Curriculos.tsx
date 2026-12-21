@@ -91,7 +91,7 @@ export function Curriculos() {
 
       <ul className="mt-3 grid gap-2">
         {lista.data?.curriculos.map((c) => (
-          <li key={c.id} className="flex flex-wrap items-baseline gap-x-4 rounded border border-borda bg-superficie px-4 py-2">
+          <li key={c.id} className="flex flex-wrap items-baseline gap-x-4 rounded-campo border border-borda bg-superficie px-4 py-2">
             <a href={linkDoCurriculo(c.id)} className="text-destaque underline wrap-anywhere">
               {c.nome}
             </a>

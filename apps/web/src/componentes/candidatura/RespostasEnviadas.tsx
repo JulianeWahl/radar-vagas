@@ -38,9 +38,9 @@ function Item({ resposta, idioma }: { resposta: Resposta; idioma: 'pt' | 'en' })
   return (
     <div>
       <h3 className="font-medium">{resposta.titulo}</h3>
-      {resposta.falta && <p className="text-sm text-aviso">Ficou incompleta: {resposta.falta}</p>}
+      {resposta.falta && <p className="text-sm text-alerta">Ficou incompleta: {resposta.falta}</p>}
       {resposta.texto ? (
-        <p lang={idioma === 'pt' ? 'pt-BR' : 'en'} className="mt-1 whitespace-pre-wrap wrap-anywhere rounded bg-fundo p-3">
+        <p lang={idioma === 'pt' ? 'pt-BR' : 'en'} className="mt-1 whitespace-pre-wrap wrap-anywhere rounded-campo bg-fundo p-3">
           {resposta.texto}
         </p>
       ) : (

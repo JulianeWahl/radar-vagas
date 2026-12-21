@@ -14,7 +14,7 @@ type Props = {
 export function CartaoVaga({ vaga, ...acoes }: Props) {
   const id = useId();
   return (
-    <article aria-labelledby={id} className="rounded border border-borda bg-superficie p-4">
+    <article aria-labelledby={id} className="rounded-campo border border-borda bg-superficie p-4">
       <div className="flex items-start justify-between gap-4">
         <div className="min-w-0">
           <h2 id={id} className="text-lg font-semibold wrap-anywhere">

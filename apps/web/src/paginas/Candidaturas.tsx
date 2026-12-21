@@ -33,7 +33,7 @@ export function Candidaturas() {
       <h1 className="text-2xl font-semibold">Candidaturas</h1>
 
       {dados && dados.paraCobrar > 0 && !parametros.has('cobrar') && (
-        <p className="mt-3 border-l-4 border-aviso pl-3">
+        <p className="mt-3 border-l-4 border-alerta pl-3">
           {dados.paraCobrar === 1
             ? '1 candidatura está há 7 dias ou mais sem novidade.'
             : `${dados.paraCobrar} candidaturas estão há 7 dias ou mais sem novidade.`}{' '}
@@ -132,7 +132,7 @@ export function Candidaturas() {
 
 function Cartao({ candidatura }: { candidatura: ResumoCandidatura }) {
   return (
-    <article className="rounded border border-borda bg-superficie p-4">
+    <article className="rounded-campo border border-borda bg-superficie p-4">
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div className="min-w-0">
           <h2 className="text-lg font-semibold wrap-anywhere">

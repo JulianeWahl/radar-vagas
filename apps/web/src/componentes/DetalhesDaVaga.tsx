@@ -24,7 +24,7 @@ export function Nota({ vaga }: { vaga: SemContagem }) {
       <span className="sr-only">Nota </span>
       <strong className="text-2xl text-texto">{vaga.nota}</strong>
       <span className="text-sm"> de 100</span>
-      {vaga.resumida && <span className="block text-sm font-medium text-aviso">Nota parcial</span>}
+      {vaga.resumida && <span className="block text-sm font-medium text-alerta">Nota parcial</span>}
     </p>
   );
 }
@@ -40,7 +40,7 @@ export function DetalhesDaVaga({ vaga }: { vaga: SemContagem }) {
       </dl>
 
       {(vaga.avisos.length > 0 || vaga.encerradaEm || vaga.repetidaDe) && (
-        <ul aria-label="Avisos" className="mt-3 border-l-4 border-aviso pl-3 text-aviso">
+        <ul aria-label="Avisos" className="mt-3 border-l-4 border-alerta pl-3 text-alerta">
           {vaga.encerradaEm && <li>Possivelmente encerrada: saiu da fonte em {formatarData(vaga.encerradaEm)}</li>}
           {vaga.repetidaDe && (
             <li>
