@@ -3,6 +3,7 @@ import { NavLink, Link, Outlet } from 'react-router';
 const PAGINAS = [
   { para: '/', nome: 'Fila' },
   { para: '/adicionar', nome: 'Adicionar vaga' },
+  { para: '/candidaturas', nome: 'Candidaturas' },
   { para: '/empresas', nome: 'Empresas' },
   { para: '/perfil', nome: 'Perfil' },
   { para: '/sistema', nome: 'Sistema' },

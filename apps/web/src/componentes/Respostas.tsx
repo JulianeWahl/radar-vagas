@@ -4,11 +4,12 @@ import { useId, useState } from 'react';
 import { Link, useSearchParams } from 'react-router';
 import { linkDoCurriculo } from '../api/perfil';
 import { prepararRespostas, salvarResposta } from '../api/respostas';
+import { Autorizar } from './Autorizar';
 import { useAvisoAoFechar } from './avisoDeSaida';
 import { entrada, mensagemDoErro } from './estilos';
 import { formatarData, NOME_DO_IDIOMA } from './rotulos';
 
-export function Respostas({ vagaId }: { vagaId: number }) {
+export function Respostas({ vagaId, podeAutorizar }: { vagaId: number; podeAutorizar: boolean }) {
   // O idioma fica no endereço só quando é diferente do idioma da vaga.
   const [parametros, setParametros] = useSearchParams();
   const escolhido = esquemaIdiomaTexto.optional().catch(undefined).parse(parametros.get('idioma') ?? undefined);
@@ -74,6 +75,8 @@ export function Respostas({ vagaId }: { vagaId: number }) {
           </li>
         ))}
       </ul>
+
+      {podeAutorizar && <Autorizar vagaId={vagaId} idioma={idioma} sugerido={curriculo} faltam={faltam} />}
     </>
   );
 }
@@ -109,6 +112,8 @@ function CampoResposta({ vagaId, idioma, resposta, aoSalvar }: PropsDoCampo) {
   const [rascunho, setRascunho] = useState<string | null>(null);
   const envio = useMutation({
     mutationFn: (texto: string | null) => salvarResposta(vagaId, { idioma, pergunta: resposta.pergunta, texto }),
+    // Autorizar espera as gravações com esta chave terminarem.
+    mutationKey: ['resposta', vagaId],
     // Duas gravações do mesmo campo vão em ordem, e a última vale.
     scope: { id: `resposta-${vagaId}-${idioma}-${resposta.pergunta}` },
     onSuccess: (nova, enviado) => {
