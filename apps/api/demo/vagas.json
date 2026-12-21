@@ -1,0 +1,112 @@
+[
+  {
+    "idExterno": "1",
+    "diasAtras": 2,
+    "titulo": "Desenvolvedora Front-end Júnior",
+    "empresa": "Loja Exemplo",
+    "local": "Remoto, Brasil",
+    "modelo": "remoto",
+    "niveis": ["junior"],
+    "tags": ["React", "TypeScript"],
+    "descricao": "Vaga fictícia para demonstração.\n\nVocê vai trabalhar com React e TypeScript na loja virtual, junto com o time de design.\n\nRequisitos\n- React\n- TypeScript\n- CSS\n- Git\n\nDiferenciais\n- Testes com Vitest\n\nTrabalho remoto, para quem mora no Brasil."
+  },
+  {
+    "idExterno": "2",
+    "diasAtras": 5,
+    "titulo": "Estágio em Desenvolvimento Web",
+    "empresa": "Acme Fictícia",
+    "local": "Recife, PE",
+    "modelo": "hibrido",
+    "niveis": ["estagio"],
+    "tags": ["JavaScript"],
+    "descricao": "Vaga fictícia para demonstração.\n\nEstágio de 6 horas no time de sistemas internos, com JavaScript, HTML e CSS.\n\nRequisitos\n- JavaScript\n- HTML e CSS\n- Git\n\nHíbrido no Recife, três dias no escritório."
+  },
+  {
+    "idExterno": "3",
+    "diasAtras": 12,
+    "titulo": "Pessoa Desenvolvedora Full Stack Júnior",
+    "empresa": "Nuvem Demo",
+    "local": "Remoto, Brasil",
+    "modelo": "remoto",
+    "niveis": ["junior"],
+    "tags": ["React", "Node.js"],
+    "descricao": "Vaga fictícia para demonstração.\n\nBuscamos uma pessoa júnior para desenvolver telas em React e APIs em Node.js com PostgreSQL.\n\nRequisitos\n- React\n- Node.js\n- PostgreSQL\n- Git\n\nRemoto para todo o Brasil."
+  },
+  {
+    "idExterno": "4",
+    "diasAtras": 20,
+    "titulo": "Desenvolvedor(a) Back-end Júnior",
+    "empresa": "Nuvem Demo",
+    "local": "Remoto, Brasil",
+    "modelo": "remoto",
+    "niveis": ["junior"],
+    "tags": ["Node.js"],
+    "descricao": "Vaga fictícia para demonstração.\n\nAPIs em Node.js e PostgreSQL para o produto de faturamento.\n\nRequisitos\n- Node.js\n- PostgreSQL\n- Docker\n\nRemoto para todo o Brasil."
+  },
+  {
+    "idExterno": "5",
+    "diasAtras": 8,
+    "titulo": "Junior Frontend Engineer",
+    "empresa": "Example Labs",
+    "local": "Remote, LATAM",
+    "modelo": "remoto",
+    "niveis": ["junior"],
+    "tags": ["React"],
+    "descricao": "Fictional job for the demo.\n\nYou will build React interfaces for our clients in Latin America. We work fully remote and accept people living in Brazil.\n\nRequirements\n- React\n- JavaScript\n- Advanced English\n\nNice to have\n- TypeScript"
+  },
+  {
+    "idExterno": "6",
+    "diasAtras": 35,
+    "titulo": "Desenvolvedor Front-end Pleno",
+    "empresa": "Banco Fictício",
+    "local": "São Paulo, SP",
+    "modelo": "presencial",
+    "niveis": ["pleno"],
+    "tags": ["Angular"],
+    "descricao": "Vaga fictícia para demonstração.\n\nProcuramos pessoa com pelo menos 3 anos de experiência em Angular para o internet banking.\n\nRequisitos\n- 3 anos de experiência com Angular\n- TypeScript\n- RxJS\n\nPresencial em São Paulo."
+  },
+  {
+    "idExterno": "7",
+    "diasAtras": 75,
+    "titulo": "Desenvolvedora React Júnior",
+    "empresa": "Agência Modelo",
+    "local": "Remoto, Brasil",
+    "modelo": "remoto",
+    "niveis": ["junior"],
+    "tags": ["React"],
+    "descricao": "Vaga fictícia para demonstração.\n\nSites institucionais em React e Next.js para clientes da agência.\n\nRequisitos\n- React\n- CSS\n- Git\n\nRemoto."
+  },
+  {
+    "idExterno": "8",
+    "diasAtras": 4,
+    "titulo": "Desarrollador Frontend Junior",
+    "empresa": "Empresa Ejemplo",
+    "local": "Remoto, LATAM",
+    "modelo": "remoto",
+    "niveis": ["junior"],
+    "tags": ["React"],
+    "descricao": "Vacante ficticia para la demostración.\n\nBuscamos una persona para el equipo de producto. Trabajarás con React y los servicios del cliente, con las personas del equipo de diseño.\n\nRequisitos\n- React\n- JavaScript\n\nEs un puesto remoto para toda América Latina."
+  },
+  {
+    "idExterno": "9",
+    "diasAtras": 3,
+    "titulo": "Senior Software Engineer",
+    "empresa": "Example Labs",
+    "local": "Remote",
+    "modelo": "remoto",
+    "niveis": ["senior"],
+    "tags": ["Go"],
+    "descricao": "Fictional job for the demo.\n\nWe are looking for a senior engineer with 6+ years of experience in Go."
+  },
+  {
+    "idExterno": "10",
+    "diasAtras": 6,
+    "titulo": "Analista de Marketing Digital",
+    "empresa": "Loja Exemplo",
+    "local": "Recife, PE",
+    "modelo": "presencial",
+    "niveis": [],
+    "tags": [],
+    "descricao": "Vaga fictícia para demonstração.\n\nCampanhas de marketing digital e redes sociais."
+  }
+]
