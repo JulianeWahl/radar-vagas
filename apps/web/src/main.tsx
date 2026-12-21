@@ -4,6 +4,7 @@ import { createRoot } from 'react-dom/client';
 import { BrowserRouter, Route, Routes } from 'react-router';
 import { Layout } from './componentes/Layout';
 import './estilos/index.css';
+import { AdicionarVaga } from './paginas/AdicionarVaga';
 import { Inicio } from './paginas/Inicio';
 import { NaoEncontrada } from './paginas/NaoEncontrada';
 
@@ -19,6 +20,7 @@ createRoot(raiz).render(
         <Routes>
           <Route element={<Layout />}>
             <Route index element={<Inicio />} />
+            <Route path="adicionar" element={<AdicionarVaga />} />
             <Route path="*" element={<NaoEncontrada />} />
           </Route>
         </Routes>

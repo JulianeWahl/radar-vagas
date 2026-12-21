@@ -1,4 +1,4 @@
-import { Link, Outlet } from 'react-router';
+import { NavLink, Link, Outlet } from 'react-router';
 
 export function Layout() {
   return (
@@ -10,10 +10,18 @@ export function Layout() {
         Pular para o conteúdo
       </a>
       <header className="border-b border-borda bg-superficie">
-        <div className="mx-auto max-w-5xl px-4 py-3">
+        <div className="mx-auto flex max-w-5xl flex-wrap items-baseline gap-x-6 gap-y-1 px-4 py-3">
           <Link to="/" className="text-lg font-semibold">
             Radar de Vagas
           </Link>
+          <nav aria-label="Principal">
+            <NavLink
+              to="/adicionar"
+              className="text-destaque underline-offset-4 hover:underline aria-[current=page]:underline"
+            >
+              Adicionar vaga
+            </NavLink>
+          </nav>
         </div>
       </header>
       <main id="conteudo" tabIndex={-1} className="mx-auto max-w-5xl px-4 py-6">
