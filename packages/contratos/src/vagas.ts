@@ -22,6 +22,7 @@ export const esquemaVaga = z.object({
   publicadaEm: z.iso.datetime().nullable(),
   criadaEm: z.iso.datetime(),
   situacao: esquemaSituacao,
+  motivoPulo: z.string().nullable(),
   salario: z.string().nullable(),
   pais: z.string().nullable(),
   ...esquemaAvaliacao.shape,
@@ -41,3 +42,47 @@ export const esquemaNovaVaga = z.object({
 });
 
 export type NovaVaga = z.infer<typeof esquemaNovaVaga>;
+
+export const esquemaEdicaoVaga = esquemaNovaVaga
+  .partial()
+  .refine((dados) => Object.values(dados).some((v) => v !== undefined), 'Envie pelo menos um campo para mudar.');
+
+export type EdicaoVaga = z.infer<typeof esquemaEdicaoVaga>;
+
+export const esquemaPulo = z.object({
+  motivo: z.string().trim().min(1, 'Diga por que você pulou a vaga.').max(200, 'Use até 200 caracteres.'),
+});
+
+export const esquemaLista = z.enum(['fila', 'puladas', 'descartadas']);
+export type Lista = z.infer<typeof esquemaLista>;
+
+/** Valor do filtro de país para vagas em que ele não foi identificado. */
+export const PAIS_NAO_INFORMADO = 'nao_informado';
+
+export const esquemaFiltroVagas = z.object({
+  lista: esquemaLista.default('fila'),
+  notaMin: z.coerce.number().int().min(0).max(100).optional(),
+  modelo: esquemaModelo.optional(),
+  pais: z.string().min(1).max(60).optional(),
+  fonte: z.string().min(1).max(60).optional(),
+  pagina: z.coerce.number().int().min(1).max(10_000).default(1),
+});
+
+export type FiltroVagas = z.infer<typeof esquemaFiltroVagas>;
+
+export const esquemaVagaResumo = esquemaVaga.omit({ descricao: true });
+export type VagaResumo = z.infer<typeof esquemaVagaResumo>;
+
+export const esquemaListaVagas = z.object({
+  itens: z.array(esquemaVagaResumo),
+  /** Quantas passam nos filtros. */
+  total: z.number().int(),
+  pagina: z.number().int(),
+  paginas: z.number().int(),
+  /** Quantas há em cada lista, sem filtros. */
+  totais: z.object({ fila: z.number().int(), puladas: z.number().int(), descartadas: z.number().int() }),
+  /** Valores que existem no banco, para montar os filtros. */
+  opcoes: z.object({ fontes: z.array(z.string()), paises: z.array(z.string()) }),
+});
+
+export type ListaVagas = z.infer<typeof esquemaListaVagas>;

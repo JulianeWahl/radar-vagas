@@ -46,6 +46,7 @@ model Vaga {
   vistaEm     DateTime  @default(now()) @db.Timestamptz(3)
   criadaEm    DateTime  @default(now()) @db.Timestamptz(3)
   situacao    Situacao  @default(nova)
+  motivoPulo  String?
 
   nota     Int?
   // [{ texto, pontos }]
@@ -58,7 +59,7 @@ model Vaga {
 
   @@unique([fonte, idExterno])
   @@index([url])
-  @@index([nota])
+  @@index([situacao, nota])
 }
 
 enum ResultadoColeta {
