@@ -53,4 +53,14 @@ Os pesos ficam em `apps/api/src/dominio/pesos.ts`. As notas são recalculadas qu
 
 Abra uma vaga pela fila para ver a descrição, o currículo sugerido e as respostas, em português ou inglês. Elas usam só o que está no perfil: o que falta aparece como "Você precisa preencher". O que você editar vale só para aquela vaga.
 
+## Candidaturas
+
+No fim das respostas, escolha o currículo e clique em **Autorizar candidatura**. Nada é enviado: o radar guarda uma cópia da vaga, das respostas e de qual currículo você usou, e abre a página da candidatura, com um botão para copiar cada resposta. Depois de enviar pelo site da empresa, clique em **Marcar como enviada**.
+
+Cada mudança de status entra na linha do tempo com a data. Quando uma candidatura enviada, respondida, em teste ou em entrevista passa 7 dias sem novidade, a lista avisa que é hora de cobrar. Registrar a cobrança recomeça a contagem.
+
+## Empresas para acompanhar
+
+A tela **Empresas** lista as páginas de carreiras que não entram na coleta. Para mudar a lista, edite `empresas.json` na raiz do projeto: a tela mostra o item e o campo se algo estiver errado.
+
 As escolhas técnicas estão em [docs/DECISOES.md](docs/DECISOES.md).
