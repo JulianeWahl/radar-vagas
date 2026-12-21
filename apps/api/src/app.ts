@@ -2,7 +2,7 @@ import express, { type Express } from 'express';
 import { rotaNaoEncontrada, tratarErros } from './infra/erros';
 import { exigirJson } from './infra/json';
 import { exigirOrigemLocal } from './infra/origem';
-import { rotaAutorizar, rotaCandidaturas } from './modulos/candidaturas/rota';
+import { rotaAutorizar, rotaCandidaturas, rotaLocalizador } from './modulos/candidaturas/rota';
 import type { ServicoCandidaturas } from './modulos/candidaturas/servico';
 import { rotaColetas } from './modulos/coletas/rota';
 import type { ServicoColetas } from './modulos/coletas/servico';
@@ -42,6 +42,7 @@ export function criarApp(servicos: Dependencias): Express {
   app.use('/api/vagas', rotaRespostas(servicos.respostas));
   app.use('/api/vagas', rotaAutorizar(servicos.candidaturas));
   app.use('/api/candidaturas', rotaCandidaturas(servicos.candidaturas));
+  app.use('/api/localizador', rotaLocalizador(servicos.candidaturas));
   app.use('/api/perfil', rotaPerfil(servicos.perfil));
   app.use('/api/coletas', rotaColetas(servicos.coletas));
   app.use('/api/empresas', rotaEmpresas(servicos.empresas));

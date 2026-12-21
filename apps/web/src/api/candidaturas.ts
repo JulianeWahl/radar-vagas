@@ -1,11 +1,13 @@
 import {
   esquemaCandidatura,
   esquemaListaCandidaturas,
+  esquemaResultadoLocalizador,
   type Autorizacao,
   type Candidatura,
   type Cobranca,
   type ListaCandidaturas,
   type MudancaStatus,
+  type ResultadoLocalizador,
 } from '@radar/contratos';
 import { chamar } from './cliente';
 
@@ -26,3 +28,6 @@ export const registrarCobranca = (id: number, cobranca: Cobranca): Promise<Candi
 
 export const salvarAnotacoes = (id: number, anotacoes: string): Promise<Candidatura> =>
   chamar('PATCH', `/api/candidaturas/${id}`, esquemaCandidatura, { anotacoes });
+
+export const localizar = (texto: string): Promise<ResultadoLocalizador> =>
+  chamar('POST', '/api/localizador', esquemaResultadoLocalizador, { texto });

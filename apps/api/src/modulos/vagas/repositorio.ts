@@ -17,10 +17,11 @@ export type VagaLida = Vaga & {
 
 export type RepositorioVagas = {
   /**
-   * Marca como encerradas as vagas da fonte que sumiram de uma busca completa e não vazia.
+   * Marca como encerradas as vagas da fonte que sumiram de uma busca completa e não vazia,
+   * a não ser que encerrarSumidas seja false.
    * Vaga nova publicada há mais de IDADE_PADRAO dias não é gravada.
    */
-  gravarColetadas(fonte: string, busca: Busca): Promise<ResumoGravacao>;
+  gravarColetadas(fonte: string, busca: Busca, encerrarSumidas?: boolean): Promise<ResumoGravacao>;
   buscarPorUrl(url: string): Promise<Vaga | null>;
   /** Devolve null se a vaga já existir. */
   criar(fonte: string, vaga: VagaColetada): Promise<Vaga | null>;
@@ -51,7 +52,7 @@ const LISTAS: Record<Lista, Prisma.VagaWhereInput> = {
 
 export function criarRepositorioVagas(prisma: PrismaClient): RepositorioVagas {
   return {
-    async gravarColetadas(fonte, { vagas: coletadas, completa }) {
+    async gravarColetadas(fonte, { vagas: coletadas, completa }, encerrarSumidas = true) {
       const ids = coletadas.map((v) => v.idExterno);
       const existentes = await prisma.vaga.findMany({
         where: { fonte, idExterno: { in: ids } },
@@ -84,7 +85,7 @@ export function criarRepositorioVagas(prisma: PrismaClient): RepositorioVagas {
         data: { encerradaEm: vistaEm },
       });
       // Uma resposta vazia parece mais uma falha da fonte do que o fim de todas as vagas.
-      const encerra = completa && coletadas.length > 0;
+      const encerra = encerrarSumidas && completa && coletadas.length > 0;
       await prisma.$transaction([...gravacoes, ...(encerra ? [encerrar] : [])]);
       return resumo;
     },

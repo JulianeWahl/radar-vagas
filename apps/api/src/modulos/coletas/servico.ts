@@ -20,14 +20,18 @@ export function criarServicoColetas(
 ): ServicoColetas {
   // Trata o próprio erro: uma fonte fora do ar não derruba as outras.
   async function coletarFonte(fonte: FonteDeVagas): Promise<NovaColeta> {
-    const inicio = { fonte: fonte.id, iniciadaEm: new Date(), novas: 0, atualizadas: 0, semMudanca: 0 };
+    const inicio = { fonte: fonte.id, iniciadaEm: new Date(), novas: 0, atualizadas: 0, semMudanca: 0, recebidas: null };
     try {
-      const resumo = await vagas.gravarColetadas(fonte.id, await fonte.buscar());
-      return { ...inicio, ...resumo, resultado: 'sucesso', erro: null, terminadaEm: new Date() };
+      const busca = await fonte.buscar();
+      const antes = await coletas.recebidasAntes(fonte.id);
+      const aviso = avisoDeQueda(busca.vagas.length, antes);
+      // Na coleta suspeita, nada é encerrado. A próxima compara com esta e, se a queda continuar, confirma.
+      const resumo = await vagas.gravarColetadas(fonte.id, busca, aviso === null);
+      return { ...inicio, ...resumo, recebidas: busca.vagas.length, resultado: 'sucesso', erro: null, aviso, terminadaEm: new Date() };
     } catch (erro) {
       registrarErro(`Coleta de ${fonte.id}`, erro);
       const mensagem = erro instanceof ErroFonte ? erro.message : 'Erro inesperado. Veja o terminal da API.';
-      return { ...inicio, resultado: 'falha', erro: mensagem, terminadaEm: new Date() };
+      return { ...inicio, resultado: 'falha', erro: mensagem, aviso: null, terminadaEm: new Date() };
     }
   }
 
@@ -48,6 +52,12 @@ export function criarServicoColetas(
   };
 }
 
+/** Menos da metade das vagas da coleta anterior parece falha da fonte, não vagas encerradas. */
+export function avisoDeQueda(recebidas: number, antes: number | null): string | null {
+  if (antes === null || recebidas * 2 >= antes) return null;
+  return `Coleta suspeita: vieram ${recebidas} vagas, contra ${antes} na coleta anterior. Nenhuma vaga foi marcada como possivelmente encerrada. A próxima coleta confirma.`;
+}
+
 function paraContrato(coleta: NovaColeta): ColetaContrato {
   return {
     fonte: coleta.fonte,
@@ -57,6 +67,8 @@ function paraContrato(coleta: NovaColeta): ColetaContrato {
     novas: coleta.novas,
     atualizadas: coleta.atualizadas,
     semMudanca: coleta.semMudanca,
+    recebidas: coleta.recebidas,
     erro: coleta.erro,
+    aviso: coleta.aviso,
   };
 }

@@ -94,7 +94,10 @@ model Coleta {
   novas       Int             @default(0)
   atualizadas Int             @default(0)
   semMudanca  Int             @default(0)
+  // Quantas vagas a fonte devolveu. Serve para notar uma queda brusca na próxima coleta.
+  recebidas   Int?
   erro        String?
+  aviso       String?
 
   @@index([fonte, iniciadaEm])
 }

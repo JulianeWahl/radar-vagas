@@ -14,6 +14,7 @@ import { Empresas } from './paginas/Empresas';
 import { Fila } from './paginas/Fila';
 import { NaoEncontrada } from './paginas/NaoEncontrada';
 import { Perfil } from './paginas/Perfil';
+import { QuemRespondeu } from './paginas/QuemRespondeu';
 import { Sistema } from './paginas/Sistema';
 
 const raiz = document.getElementById('raiz');
@@ -31,6 +32,7 @@ const rotas = createBrowserRouter(
       <Route path="candidaturas/:id" element={<Candidatura />} />
       <Route path="empresas" element={<Empresas />} />
       <Route path="perfil" element={<Perfil />} />
+      <Route path="quem-respondeu" element={<QuemRespondeu />} />
       <Route path="vagas/:id" element={<Detalhe />} />
       <Route path="vagas/:id/editar" element={<EditarVaga />} />
       <Route path="sistema" element={<Sistema />} />

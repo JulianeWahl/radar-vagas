@@ -12,7 +12,11 @@ export const esquemaColeta = z.object({
   novas: z.number().int(),
   atualizadas: z.number().int(),
   semMudanca: z.number().int(),
+  /** Quantas vagas a fonte devolveu. */
+  recebidas: z.number().int().nullable(),
   erro: z.string().nullable(),
+  /** Ex.: "Coleta suspeita". A coleta deu certo, mas pede atenção. */
+  aviso: z.string().nullable(),
 });
 
 export const esquemaColetas = z.object({ coletas: z.array(esquemaColeta) });

@@ -172,3 +172,24 @@ O botão "Autorizar" entra na Fase 6, junto com a cópia da vaga e das respostas
 | Mudança de status condicionada ao status atual | Gravar sem conferir | Se a candidatura mudou em outra aba, a API devolve 409 em vez de registrar "de" errado. |
 | Autorizar espera as respostas em gravação terminarem | Autorizar na hora | O clique tira o foco do campo editado, que começa a salvar. Sem esperar, a cópia poderia pegar o texto anterior. |
 | Lista de candidaturas sem paginação | Paginar | São dezenas, não milhares. Fica simples até precisar. |
+
+### Ajuste depois da Fase 6: coleta suspeita
+
+| Escolha | Alternativa | Motivo |
+| --- | --- | --- |
+| Coleta com menos da metade das vagas da anterior não encerra nada e mostra "Coleta suspeita" | Encerrar normalmente | Uma queda brusca parece falha da fonte, não 45 vagas fechando no mesmo dia. |
+| Comparar com a última coleta bem-sucedida, mesmo se ela foi suspeita | Comparar com a última coleta "normal" | A próxima coleta confirma sozinha: se a queda continuar, ela não é mais menos da metade da anterior, e encerra. |
+| Guardar `recebidas` na tabela de coletas | Contar as vagas da fonte no banco | O banco tem vagas antigas e encerradas; o que importa é quanto a fonte devolveu da última vez. |
+
+## Fase 7: quem me respondeu?
+
+| Escolha | Alternativa | Motivo |
+| --- | --- | --- |
+| Localizador como função pura em `dominio/localizador.ts`, com pontos por motivo | Busca de texto no banco | Dá para testar sem banco e explicar cada resultado: o motivo aparece na tela. |
+| Pesos: link 60, empresa 50, domínio 50, parte da empresa 30, cargo 25, data 15, parte do cargo 10 | Um peso só | Link e domínio do e-mail quase não erram; o cargo se repete entre empresas. |
+| "Clara" só com 50 pontos ou mais e 30 de distância da segunda | Mostrar sempre a primeira aberta | Regra do projeto: nunca escolher sozinho na dúvida. O cargo sozinho nunca chega a 50. |
+| Comparar com a cópia guardada ao autorizar | Comparar com a vaga atual | A empresa responde sobre o que você enviou, mesmo que a vaga tenha mudado depois. |
+| E-mail de Gmail, Outlook ou do sistema de recrutamento não conta como domínio | Contar todos | "@gmail.com" ou "@gupy.io" não dizem qual é a empresa. De "acme.gupy.io", vale o "acme". |
+| Nome digitado: igual vale a empresa; só o começo vale parte dela | Achar o nome em qualquer lugar | "Acme Pagamentos" não deve casar com "Acme Tecnologia" só por conter "Acme". |
+| Alerta de golpe por expressões de pedido, e não por palavras soltas | Alertar em "pagamento" ou "RG" | "Salário pago dia 5" e "o RH explica a documentação" são normais. O teste confere que não alertam. |
+| O texto colado não é gravado nem vai para o log, e não entra no endereço da página | Guardar o histórico de buscas | A mensagem tem dados de outras pessoas, como o nome e o e-mail da recrutadora. |

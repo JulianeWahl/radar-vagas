@@ -82,6 +82,9 @@ describe('gravarColetadas', () => {
     // Resposta vazia parece falha da fonte, não o fim de todas as vagas.
     await repositorio.gravarColetadas('a', busca([]));
     expect(await encerradas()).toEqual([]);
+    // Coleta suspeita: o serviço pede para não encerrar.
+    await repositorio.gravarColetadas('a', busca([vaga]), false);
+    expect(await encerradas()).toEqual([]);
     await repositorio.gravarColetadas('a', busca([vaga]));
     expect(await encerradas()).toEqual(['a2']);
     await repositorio.gravarColetadas('a', busca([vaga, outra]));
