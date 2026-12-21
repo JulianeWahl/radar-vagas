@@ -74,3 +74,15 @@ As tabelas com os usos de cada habilidade entram na Fase 5, quando as respostas 
 | Avisos separados dos motivos | Motivos com zero ponto | Mudança, vaga afirmativa e curso em andamento pedem uma decisão da usuária, não pontos. |
 | Salário é o trecho copiado do anúncio | Converter para número | Moeda, período e faixa variam. Converter seria adivinhar. |
 | Sem local, um anúncio em português conta como Brasil | Deixar vazio | Vale para as fontes atuais. Revisar se entrar uma fonte de Portugal. |
+
+## Fase 4: fila e edição de vaga colada
+
+| Escolha | Alternativa | Motivo |
+| --- | --- | --- |
+| Filtros no endereço da página | Estado do React | Recarregar, voltar e salvar o link mantêm a busca. |
+| Filtrar, ordenar e paginar no banco | Trazer tudo e filtrar no navegador | Continua rápido com muitas vagas. |
+| A lista não traz a descrição | Mandar a vaga inteira | A fila não mostra a descrição, e ela é o campo mais pesado. |
+| Pular confere a situação no próprio `UPDATE` | Ler e depois gravar | Dois cliques seguidos não passam os dois. |
+| Só vaga colada pode ser editada | Editar qualquer uma | A próxima coleta desfaria a edição de uma vaga coletada. |
+| O foco vai para o resumo depois de pular ou trocar de página | Deixar onde estava | O cartão some da tela, e quem usa teclado ficaria perdido. |
+| O ponto de partida aparece entre os motivos | Só na documentação | A soma dos motivos precisa bater com a nota. |

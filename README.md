@@ -2,7 +2,7 @@
 
 Sistema pessoal que reúne vagas júnior de desenvolvimento, dá uma nota para cada uma, prepara as respostas da candidatura e guarda o histórico. Nada é enviado sem autorização.
 
-Em construção. Pronto até agora: a base, a coleta dos repositórios frontendbr/vagas e backend-br/vagas a tela "Adicionar vaga" e a nota de 0 a 100 com motivos.
+Em construção. Pronto até agora: a base, a coleta dos repositórios frontendbr/vagas e backend-br/vagas a nota de 0 a 100 com motivos, a fila de vagas e a tela "Adicionar vaga".
 
 ## Como rodar
 
@@ -33,11 +33,7 @@ Você precisa do [Node.js 24](https://nodejs.org) (24.11 ou mais novo) e do [Doc
 
 ## Coletar vagas
 
-A tela da fila ainda não existe. Por enquanto, com o sistema rodando, use o PowerShell:
-
-```powershell
-(Invoke-RestMethod http://127.0.0.1:3333/api/coletas -Method Post -ContentType application/json -Body '{}').coletas
-```
+Na tela inicial, clique em "Buscar vagas novas".
 
 ## Perfil e nota
 

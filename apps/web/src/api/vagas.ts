@@ -1,6 +1,30 @@
-import { esquemaVaga, type NovaVaga, type Vaga } from '@radar/contratos';
-import { enviar } from './cliente';
+import {
+  esquemaColetas,
+  esquemaListaVagas,
+  esquemaVaga,
+  type Coletas,
+  type EdicaoVaga,
+  type ListaVagas,
+  type NovaVaga,
+  type Vaga,
+} from '@radar/contratos';
+import { chamar } from './cliente';
 
-export function adicionarVaga(nova: NovaVaga): Promise<Vaga> {
-  return enviar('/api/vagas', nova, esquemaVaga);
-}
+export const listarVagas = (filtros: string): Promise<ListaVagas> =>
+  chamar('GET', `/api/vagas?${filtros}`, esquemaListaVagas);
+
+export const buscarVaga = (id: string): Promise<Vaga> =>
+  chamar('GET', `/api/vagas/${encodeURIComponent(id)}`, esquemaVaga);
+
+export const adicionarVaga = (nova: NovaVaga): Promise<Vaga> => chamar('POST', '/api/vagas', esquemaVaga, nova);
+
+export const editarVaga = (id: number, edicao: EdicaoVaga): Promise<Vaga> =>
+  chamar('PATCH', `/api/vagas/${id}`, esquemaVaga, edicao);
+
+export const pularVaga = (id: number, motivo: string): Promise<Vaga> =>
+  chamar('POST', `/api/vagas/${id}/pular`, esquemaVaga, { motivo });
+
+export const desfazerPulo = (id: number): Promise<Vaga> =>
+  chamar('POST', `/api/vagas/${id}/desfazer-pulo`, esquemaVaga);
+
+export const coletar = (): Promise<Coletas> => chamar('POST', '/api/coletas', esquemaColetas);
