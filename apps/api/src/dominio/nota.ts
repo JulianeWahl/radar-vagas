@@ -22,6 +22,7 @@ export type VagaParaNota = {
   modelo: Modelo | null;
   niveis: Nivel[];
   tags: string[];
+  resumida: boolean;
   /** Vaga colada pela usuária nunca é descartada: ela já escolheu olhar. */
   colada: boolean;
 };
@@ -55,7 +56,7 @@ export function avaliarVaga(vaga: VagaParaNota, perfil: Perfil, pesos: Pesos = P
 }
 
 function listarAvisos(vaga: VagaParaNota, frases: Frase[], perfil: Perfil): string[] {
-  const avisos: string[] = [];
+  const avisos = vaga.resumida ? ['Confira inglês e anos de experiência no site'] : [];
   const grupo = lerGrupoAfirmativo(vaga.titulo, frases);
   if (grupo) avisos.push(`Vaga afirmativa para ${grupo}`);
   if (!vaga.niveis.includes('estagio') && pedeMatricula(frases)) avisos.push('Cita curso em andamento: confira se aceita formados');

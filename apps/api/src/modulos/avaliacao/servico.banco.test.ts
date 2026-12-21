@@ -21,16 +21,23 @@ const perfil: Perfil = {
 beforeEach(async () => {
   await prisma.vaga.deleteMany();
   await prisma.perfil.deleteMany();
-  const comum = { url: 'https://exemplo.com', descricao: 'Vaga para trabalhar com React.' };
+  const comum = { descricao: 'Vaga para trabalhar com React.' };
   await prisma.vaga.createMany({
     data: [
-      { ...comum, fonte: 'a', idExterno: '1', titulo: 'Dev Júnior', niveis: ['junior'], situacao: 'pulada' },
-      { ...comum, fonte: 'a', idExterno: '2', titulo: 'Dev Sênior', niveis: ['senior'] },
-      { ...comum, fonte: 'manual', idExterno: '3', titulo: 'Dev Sênior', niveis: ['senior'] },
+      { ...comum, fonte: 'a', idExterno: '1', url: 'https://exemplo.com/1', titulo: 'Dev Júnior', niveis: ['junior'], situacao: 'pulada' },
+      { ...comum, fonte: 'a', idExterno: '2', url: 'https://exemplo.com/2', titulo: 'Dev Sênior', niveis: ['senior'] },
+      { ...comum, fonte: 'manual', idExterno: '3', url: 'https://exemplo.com/3', titulo: 'Dev Sênior', niveis: ['senior'] },
     ],
   });
 });
 afterAll(() => prisma.$disconnect());
+
+it('marca repetidas mesmo sem perfil', async () => {
+  await prisma.vaga.updateMany({ where: { idExterno: '3' }, data: { urlCandidatura: 'https://exemplo.com/1' } });
+  await avaliar();
+  const [primeira, , terceira] = await prisma.vaga.findMany({ orderBy: { id: 'asc' } });
+  expect(terceira).toMatchObject({ repetidaDeId: primeira?.id, grupo: primeira?.grupo });
+});
 
 it('não dá nota enquanto não há perfil', async () => {
   expect(await avaliar()).toBeNull();

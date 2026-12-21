@@ -22,7 +22,7 @@ const ana: Perfil = {
 };
 
 function avaliar(vaga: Partial<VagaParaNota>, perfil = ana) {
-  const padrao = { descricao: 'Vaga para trabalhar com a equipe.', local: null, modelo: null, niveis: [], tags: [] };
+  const padrao = { descricao: 'Vaga para trabalhar com a equipe.', local: null, modelo: null, niveis: [], tags: [], resumida: false };
   return avaliarVaga({ titulo: 'Desenvolvedor', colada: false, ...padrao, ...vaga }, perfil);
 }
 const pontos = (vaga: Partial<VagaParaNota>, texto: string, perfil = ana) =>
@@ -226,6 +226,7 @@ describe('estágio e curso', () => {
 
 describe('avisos não mudam a nota', () => {
   it.each([
+    [{ resumida: true }, ['Confira inglês e anos de experiência no site']],
     [{ titulo: 'Dev, PWD' }, ['Vaga afirmativa para pessoas com deficiência']],
     [{ titulo: 'Dev, People with Disabilities' }, ['Vaga afirmativa para pessoas com deficiência']],
     [{ descricao: 'Only candidates who self-identify as female will be evaluated.' }, ['Vaga afirmativa para mulheres']],

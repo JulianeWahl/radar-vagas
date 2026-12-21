@@ -1,0 +1,44 @@
+[
+  {
+    "number": 301,
+    "html_url": "https://github.com/velrino/jobs/issues/301",
+    "title": "[Exemplo Tech] Junior Full Stack Engineer — Brazil",
+    "labels": [
+      {
+        "name": "role:engineering"
+      },
+      {
+        "name": "region:brazil"
+      },
+      {
+        "name": "level:junior"
+      },
+      {
+        "name": "work:remote"
+      }
+    ],
+    "created_at": "2026-12-11T12:00:00Z",
+    "body_html": "<h2 dir=\"auto\">Company</h2>\n<p dir=\"auto\">Exemplo Tech</p>\n<h2 dir=\"auto\">Job title</h2>\n<p dir=\"auto\">Junior Full Stack Engineer</p>\n<h2 dir=\"auto\">Eligible location</h2>\n<p dir=\"auto\">Brazil</p>\n<h2 dir=\"auto\">Responsibilities</h2>\n<p dir=\"auto\">Fictional listing used only in tests.</p>\n<h2 dir=\"auto\">Requirements</h2>\n<p dir=\"auto\">React, Node.js and TypeScript.</p>\n<h2 dir=\"auto\">Compensation</h2>\n<p dir=\"auto\">Salary range not disclosed.</p>\n<h2 dir=\"auto\">Application and working conditions</h2>\n<p dir=\"auto\">Remote in Brazil.</p>\n<h2 dir=\"auto\">Original posting and application</h2>\n<p dir=\"auto\"><a href=\"https://exemplo.gupy.io/jobs/301\" rel=\"nofollow\">https://exemplo.gupy.io/jobs/301</a></p>\n<h2 dir=\"auto\">Source key</h2>\n<p dir=\"auto\">exemplo:301</p>\n<h2 dir=\"auto\">Published on</h2>\n<p dir=\"auto\">2026-12-09</p>\n<h2 dir=\"auto\">Last checked</h2>\n<p dir=\"auto\">2026-12-11</p>\n<h2 dir=\"auto\">Classification</h2>\n<ul dir=\"auto\">\n<li>Role: engineering</li>\n</ul>\n"
+  },
+  {
+    "number": 302,
+    "html_url": "https://github.com/velrino/jobs/issues/302",
+    "title": "[Robô Exemplo] Programa de Estágio - TI — Recife, PE, Brazil",
+    "labels": [
+      {
+        "name": "role:engineering"
+      },
+      {
+        "name": "region:brazil"
+      },
+      {
+        "name": "level:intern"
+      },
+      {
+        "name": "work:on-site"
+      }
+    ],
+    "created_at": "2026-12-11T12:00:00Z",
+    "body_html": "<h2 dir=\"auto\">Company</h2>\n<p dir=\"auto\">Robô Exemplo</p>\n<h2 dir=\"auto\">Job title</h2>\n<p dir=\"auto\">Programa de Estágio - TI</p>\n<h2 dir=\"auto\">Eligible location</h2>\n<p dir=\"auto\">Recife, PE, Brazil</p>\n<h2 dir=\"auto\">Responsibilities</h2>\n<p dir=\"auto\">Fictional listing used only in tests.</p>\n<h2 dir=\"auto\">Requirements</h2>\n<p dir=\"auto\">Related degree in progress and basic Python.</p>\n<h2 dir=\"auto\">Compensation</h2>\n<p dir=\"auto\">BRL 2,000 per month.</p>\n<h2 dir=\"auto\">Application and working conditions</h2>\n<p dir=\"auto\">Remote in Brazil.</p>\n<h2 dir=\"auto\">Original posting and application</h2>\n<p dir=\"auto\"><a href=\"https://vagas.exemplo.com/302\" rel=\"nofollow\">https://vagas.exemplo.com/302</a></p>\n<h2 dir=\"auto\">Source key</h2>\n<p dir=\"auto\">exemplo:302</p>\n<h2 dir=\"auto\">Published on</h2>\n<p dir=\"auto\">not disclosed</p>\n<h2 dir=\"auto\">Last checked</h2>\n<p dir=\"auto\">2026-12-11</p>\n<h2 dir=\"auto\">Classification</h2>\n<ul dir=\"auto\">\n<li>Role: engineering</li>\n</ul>\n"
+  }
+]

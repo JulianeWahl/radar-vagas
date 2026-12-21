@@ -34,7 +34,10 @@ model Vaga {
   // Texto, e não enum: uma fonte nova não deve exigir migração.
   fonte       String
   idExterno   String
+  // O anúncio na fonte.
   url         String
+  // O site em que a candidatura é feita, quando o anúncio informa.
+  urlCandidatura String?
   titulo      String
   empresa     String?
   local       String?
@@ -42,8 +45,14 @@ model Vaga {
   niveis      Nivel[]
   tags        String[]
   descricao   String
+  // A fonte só traz um resumo, então a nota é parcial.
+  resumida    Boolean   @default(false)
   publicadaEm DateTime? @db.Timestamptz(3)
+  // Publicação ou, sem ela, entrada no radar. Serve para filtrar e ordenar.
+  data        DateTime  @default(now()) @db.Timestamptz(3)
   vistaEm     DateTime  @default(now()) @db.Timestamptz(3)
+  // Quando deixou de aparecer na fonte.
+  encerradaEm DateTime? @db.Timestamptz(3)
   criadaEm    DateTime  @default(now()) @db.Timestamptz(3)
   situacao    Situacao  @default(nova)
   motivoPulo  String?
@@ -56,6 +65,12 @@ model Vaga {
   // Lidos do texto do anúncio.
   salario  String?
   pais     String?
+
+  // Vagas da mesma empresa têm o mesmo grupo.
+  grupo        String @default("")
+  repetidaDeId Int?
+  repetidaDe   Vaga?  @relation("Repeticao", fields: [repetidaDeId], references: [id], onDelete: SetNull)
+  repeticoes   Vaga[] @relation("Repeticao")
 
   @@unique([fonte, idExterno])
   @@index([url])
