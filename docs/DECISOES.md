@@ -27,3 +27,20 @@
 ### Pendência conhecida
 
 `npm audit` aponta 3 alertas altos com a mesma origem: `effect`, usado pela linha de comando do Prisma ([GHSA-7589-6fvf-x4pw](https://github.com/advisories/GHSA-7589-6fvf-x4pw)). É uma expressão regular lenta com entrada maliciosa. O pacote lê só a configuração local, não dados de vagas. A correção sugerida volta para o Prisma 6, então fica para quando sair uma versão 7 corrigida.
+
+## Fase 2A: coleta do GitHub e "Adicionar vaga"
+
+| Escolha | Alternativa | Motivo |
+| --- | --- | --- |
+| Pedir a descrição em HTML ao GitHub | Biblioteca de Markdown | O GitHub já converte, e o `html-to-text` serve também para as próximas fontes. |
+| `fonte` é texto no banco | Enum | Uma fonte nova não exige migração. |
+| Restrição única mais `upsert` só com campos do anúncio | Apagar e gravar de novo | A restrição impede repetição; deixar `situacao` fora do `update` preserva o que foi pulado. |
+| `niveis` é uma lista | Um nível só | Há anúncios "Júnior/Pleno". |
+| Empresa, local e modelo ficam vazios na dúvida | Adivinhar | "Cargo - Empresa" é ambíguo: o traço também separa partes do cargo. |
+| Texto colado é limpo, mas não passa pelo conversor de HTML | Converter também | Já é texto. Converter apagaria trechos como `List<String>`. O React mostra tudo como texto. |
+| Link normalizado é o id da vaga colada | Link original | O mesmo anúncio chega com parâmetros de rastreio diferentes. |
+| Só aceitar JSON (415 para o resto) | Aceitar formulários | Um formulário de outro site não consegue enviar sem a permissão do navegador. |
+| Testes de gravação em um PostgreSQL separado | Simular o banco | Só o banco real prova a restrição única. |
+| Amostras com vagas reais, sem autor e com contatos trocados | Resposta completa | O repositório pode virar público. |
+
+Os campos de país, idioma e "aceita Brasil" entram quando a nota precisar deles (Fase 3).

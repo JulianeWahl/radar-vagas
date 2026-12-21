@@ -2,7 +2,7 @@
 
 Sistema pessoal que reúne vagas júnior de desenvolvimento, dá uma nota para cada uma, prepara as respostas da candidatura e guarda o histórico. Nada é enviado sem autorização.
 
-Em construção. Pronto até agora: a base do projeto (Fase 1).
+Em construção. Pronto até agora: a base, a coleta dos repositórios frontendbr/vagas e backend-br/vagas e a tela "Adicionar vaga".
 
 ## Como rodar
 
@@ -28,5 +28,15 @@ Você precisa do [Node.js 24](https://nodejs.org) (24.11 ou mais novo) e do [Doc
 | `npm run lint` | Procura problemas no código |
 | `npm run typecheck` | Confere os tipos |
 | `npm test` | Roda os testes, sem precisar do banco |
+| `npm run test:banco` | Testa a gravação em um banco separado (`radar_vagas_teste`) |
+| `npm run migracao -w @radar/api` | Cria uma migração depois de mudar o `schema.prisma` |
+
+## Coletar vagas
+
+A tela da fila ainda não existe. Por enquanto, com o sistema rodando, use o PowerShell:
+
+```powershell
+(Invoke-RestMethod http://127.0.0.1:3333/api/coletas -Method Post -ContentType application/json -Body '{}').coletas
+```
 
 As escolhas técnicas estão em [docs/DECISOES.md](docs/DECISOES.md).
