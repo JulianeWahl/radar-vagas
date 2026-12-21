@@ -1,4 +1,4 @@
-import type { Perfil } from '@radar/contratos';
+import { esquemaPerfil } from '@radar/contratos';
 import { describe, expect, it } from 'vitest';
 import { detectarNiveis } from './classificacao';
 import { anosPedidos, lerPais, lerSalario, lerVisto, pedeAvancado, separarFrases } from './leitura';
@@ -6,7 +6,7 @@ import { avaliarVaga, type VagaParaNota } from './nota';
 import { PESOS } from './pesos';
 import { detectarTecnologias } from './tecnologias';
 
-const ana: Perfil = {
+const ana = esquemaPerfil.parse({
   nome: 'Ana Demo',
   anosExperiencia: 1,
   cursoConcluido: true,
@@ -19,7 +19,7 @@ const ana: Perfil = {
     { nome: 'Java', sinonimos: [], grupo: 'basica', foco: false },
   ],
   idiomas: [{ nome: 'Inglês', nivel: 'intermediario' }],
-};
+});
 
 function avaliar(vaga: Partial<VagaParaNota>, perfil = ana) {
   const padrao = { descricao: 'Vaga para trabalhar com a equipe.', local: null, modelo: null, niveis: [], tags: [], resumida: false };

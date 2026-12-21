@@ -1,11 +1,7 @@
 import { esquemaEdicaoVaga, esquemaFiltroVagas, esquemaNovaVaga, esquemaPulo } from '@radar/contratos';
-import { Router, type Request } from 'express';
-import { z } from 'zod';
-import { validar } from '../../infra/validar';
+import { Router } from 'express';
+import { lerId, validar } from '../../infra/validar';
 import type { ServicoVagas } from './servico';
-
-const esquemaId = z.object({ id: z.coerce.number().int().positive().max(2_147_483_647) });
-const lerId = (req: Request) => validar(esquemaId, req.params).id;
 
 export function rotaVagas(servico: ServicoVagas): Router {
   const rota = Router();

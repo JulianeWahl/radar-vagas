@@ -1,3 +1,6 @@
+import type { Perfil } from '@radar/contratos';
+import { semLinks } from './leitura';
+
 // Linguagens e frameworks que podem ser o centro de uma vaga. Ferramentas como Docker ficam fora.
 // Sem "i" nos nomes que também são palavras comuns: Go, Rust, Swift, Scala, Spring.
 const CATALOGO: [string, RegExp][] = [
@@ -62,4 +65,23 @@ export function maisCitadas(texto: string): string[] {
 
 export function citaTermo(texto: string, nome: string): boolean {
   return termo(nome.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).test(texto);
+}
+
+type Habilidade = Perfil['habilidades'][number];
+
+export function textoDaVaga(vaga: { titulo: string; tags: string[]; descricao: string }): string {
+  return `${vaga.titulo}\n${vaga.tags.join(', ')}\n${semLinks(vaga.descricao)}`;
+}
+
+/** Separa o que a vaga cita entre o que está e o que não está no perfil. */
+export function cruzarComPerfil(texto: string, habilidades: Habilidade[]) {
+  const citadas = detectarTecnologias(texto);
+  const doCatalogo = new Map<string, Habilidade>();
+  const pedidas = habilidades.filter((habilidade) => {
+    const nomes = [habilidade.nome, ...habilidade.sinonimos];
+    const tecnologias = nomes.flatMap(detectarTecnologias);
+    tecnologias.forEach((t) => doCatalogo.set(t, habilidade));
+    return tecnologias.length > 0 ? tecnologias.some((t) => citadas.includes(t)) : nomes.some((n) => citaTermo(texto, n));
+  });
+  return { pedidas, doCatalogo, desconhecidas: citadas.filter((t) => !doCatalogo.has(t)) };
 }

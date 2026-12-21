@@ -1,6 +1,6 @@
 import { request, type Server } from 'node:http';
 import type { AddressInfo } from 'node:net';
-import { esquemaErro, esquemaSaude } from '@radar/contratos';
+import { esquemaErro, esquemaSaude, TAMANHO_MAXIMO_CURRICULO } from '@radar/contratos';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { criarApp, type Dependencias } from './app';
 import { ErroApi } from './infra/erros';
@@ -13,6 +13,13 @@ const vagasFalsas: Dependencias['vagas'] = {
   editar: naoUsar,
   pular: naoUsar,
   desfazerPulo: naoUsar,
+};
+const curriculosFalsos: Dependencias['curriculos'] = {
+  listar: naoUsar,
+  maisRecente: naoUsar,
+  enviar: naoUsar,
+  baixar: naoUsar,
+  apagar: naoUsar,
 };
 
 let servidor: Server | undefined;
@@ -28,12 +35,15 @@ async function chamar(
   caminho: string,
   cabecalhos: Record<string, string> = {},
   dependencias: Partial<Dependencias> = {},
-  corpo?: string,
+  corpo?: string | Buffer,
 ): Promise<{ status: number | undefined; corpo: unknown }> {
   const aberto = criarApp({
     verificarBanco: () => Promise.resolve(),
     vagas: vagasFalsas,
     coletas: { coletar: () => Promise.resolve([]), ultimas: () => Promise.resolve([]) },
+    perfil: { ler: naoUsar, salvar: naoUsar },
+    respostas: { preparar: naoUsar, salvar: naoUsar },
+    curriculos: curriculosFalsos,
     ...dependencias,
   }).listen(0, '127.0.0.1');
   servidor = aberto;
@@ -137,4 +147,30 @@ describe('parâmetros das vagas', () => {
     'recusa /api/vagas%s',
     async (resto) => expect((await chamar(`/api/vagas${resto}`)).status).toBe(400),
   );
+});
+
+describe('envio de currículo', () => {
+  const arquivo = { 'content-type': 'application/octet-stream' };
+  const codigo = async (caminho: string, tipo: Record<string, string>, corpo: string | Buffer) => {
+    const resposta = await chamar(`/api/curriculos${caminho}`, tipo, {}, corpo);
+    return [resposta.status, esquemaErro.parse(resposta.corpo).erro.codigo];
+  };
+
+  it('recusa tipos que um formulário de outro site consegue enviar', async () => {
+    expect(await codigo('?nome=a.pdf&idioma=pt', { 'content-type': 'text/plain' }, '%PDF-1')).toEqual([415, 'TIPO_NAO_ACEITO']);
+  });
+
+  it('recusa arquivo vazio, idioma desconhecido e mais de 5 MB', async () => {
+    expect((await codigo('?nome=a.pdf&idioma=pt', arquivo, ''))[0]).toBeGreaterThanOrEqual(400);
+    expect(await codigo('?nome=a.pdf&idioma=fr', arquivo, '%PDF-1')).toEqual([400, 'DADOS_INVALIDOS']);
+    const grande = Buffer.alloc(TAMANHO_MAXIMO_CURRICULO + 1);
+    expect(await codigo('?nome=a.pdf&idioma=pt', arquivo, grande)).toEqual([413, 'CORPO_GRANDE_DEMAIS']);
+  });
+
+  it('entrega o conteúdo do arquivo sem alterar', async () => {
+    const enviar = vi.fn(() => Promise.reject(new ErroApi(409, 'CURRICULO_REPETIDO', 'Já existe.')));
+    const curriculos = { ...curriculosFalsos, enviar };
+    await chamar('/api/curriculos?nome=a.pdf&idioma=pt', arquivo, { curriculos }, '%PDF-1');
+    expect(enviar).toHaveBeenCalledWith({ nome: 'a.pdf', idioma: 'pt' }, Buffer.from('%PDF-1'));
+  });
 });

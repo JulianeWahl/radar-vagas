@@ -1,4 +1,4 @@
-import type { Modelo } from '@radar/contratos';
+import type { IdiomaTexto, Modelo } from '@radar/contratos';
 
 export type Frase = { texto: string; opcional: boolean };
 
@@ -184,6 +184,15 @@ export function aceitaBrasil(
   if (BRASIL.test(cabecalho) || MUNDO.test(cabecalho)) return 'sim';
   if (BRASIL.test(vaga.descricao) || emPortugues(vaga.descricao)) return 'sim';
   return 'incerto';
+}
+
+const TITULO_EM_PORTUGUES =
+  /[ãõçáéíóúâêô]|\b(desenvolvedora?|programadora?|analista|engenheir[oa]|estagi[aá]ri[oa]|vaga|pessoa|de|em|para|pleno)\b/i;
+
+/** Um resumo não diz o idioma do anúncio: o velrino resume em inglês até vagas brasileiras. */
+export function lerIdioma(vaga: { titulo: string; descricao: string; resumida: boolean }): IdiomaTexto {
+  const portugues = vaga.resumida ? TITULO_EM_PORTUGUES.test(vaga.titulo) : emPortugues(vaga.descricao);
+  return portugues ? 'pt' : 'en';
 }
 
 function emPortugues(texto: string): boolean {
