@@ -7,6 +7,7 @@ export class ErroApi extends Error {
     readonly status: number,
     readonly codigo: string,
     mensagem: string,
+    readonly campos?: Record<string, string[]>,
   ) {
     super(mensagem);
   }
@@ -22,9 +23,11 @@ export const tratarErros: ErrorRequestHandler = (erro: unknown, req, res, next) 
     next(erro);
     return;
   }
-  if (erro instanceof ErroApi) {
-    const corpo: RespostaErro = { erro: { codigo: erro.codigo, mensagem: erro.message } };
-    res.status(erro.status).json(corpo);
+  const conhecido = erro instanceof ErroApi ? erro : traduzirErroDeCorpo(erro);
+  if (conhecido) {
+    const { codigo, message: mensagem, campos } = conhecido;
+    const corpo: RespostaErro = { erro: { codigo, mensagem, ...(campos && { campos }) } };
+    res.status(conhecido.status).json(corpo);
     return;
   }
   registrarErro(`${req.method} ${req.path}`, erro);
@@ -33,3 +36,15 @@ export const tratarErros: ErrorRequestHandler = (erro: unknown, req, res, next) 
   };
   res.status(500).json(corpo);
 };
+
+// O leitor de JSON do Express identifica o problema pelo campo "type".
+function traduzirErroDeCorpo(erro: unknown): ErroApi | undefined {
+  if (!(erro instanceof Error) || !('type' in erro)) return undefined;
+  if (erro.type === 'entity.too.large') {
+    return new ErroApi(413, 'CORPO_GRANDE_DEMAIS', 'O texto enviado é grande demais.');
+  }
+  if (erro.type === 'entity.parse.failed') {
+    return new ErroApi(400, 'JSON_INVALIDO', 'O corpo da requisição não é um JSON válido.');
+  }
+  return undefined;
+}

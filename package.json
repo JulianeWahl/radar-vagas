@@ -13,10 +13,11 @@
     "postinstall": "npm run gerar -w @radar/api",
     "banco": "docker compose up -d --wait",
     "banco:parar": "docker compose stop",
-    "dev": "npm run banco && npm run migrar -w @radar/api && concurrently -k -n api,site -c blue,green \"npm run dev -w @radar/api\" \"npm run dev -w @radar/web\"",
+    "dev": "npm run banco && npm run gerar -w @radar/api && npm run migrar -w @radar/api && concurrently -k -n api,site -c blue,green \"npm run dev -w @radar/api\" \"npm run dev -w @radar/web\"",
     "lint": "eslint . --max-warnings 0",
     "typecheck": "tsc -p . && npm run typecheck --workspaces",
-    "test": "vitest run"
+    "test": "vitest run --project unidade",
+    "test:banco": "npm run banco && vitest run --project banco"
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",

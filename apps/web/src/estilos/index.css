@@ -7,6 +7,7 @@
   --texto: #1b2126;
   --texto-suave: #4d5963;
   --borda: #c9d0d6;
+  --contorno: #6f7c87;
   --destaque: #0b5c7a;
   --sucesso: #1c6b3c;
   --perigo: #a52822;
@@ -19,6 +20,7 @@
     --texto: #e8ecef;
     --texto-suave: #a9b4bd;
     --borda: #3b454d;
+    --contorno: #82909b;
     --destaque: #7cc4e0;
     --sucesso: #7fd19b;
     --perigo: #f2a09a;
@@ -32,6 +34,7 @@
   --color-texto: var(--texto);
   --color-texto-suave: var(--texto-suave);
   --color-borda: var(--borda);
+  --color-contorno: var(--contorno);
   --color-destaque: var(--destaque);
   --color-sucesso: var(--sucesso);
   --color-perigo: var(--perigo);

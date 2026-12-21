@@ -6,3 +6,65 @@ generator client {
 datasource db {
   provider = "postgresql"
 }
+
+enum Nivel {
+  estagio
+  trainee
+  junior
+  pleno
+  senior
+  especialista
+}
+
+enum Modelo {
+  remoto
+  hibrido
+  presencial
+}
+
+enum Situacao {
+  nova
+  pulada
+  autorizada
+}
+
+model Vaga {
+  id          Int       @id @default(autoincrement())
+  // Texto, e não enum: uma fonte nova não deve exigir migração.
+  fonte       String
+  idExterno   String
+  url         String
+  titulo      String
+  empresa     String?
+  local       String?
+  modelo      Modelo?
+  niveis      Nivel[]
+  tags        String[]
+  descricao   String
+  publicadaEm DateTime? @db.Timestamptz(3)
+  vistaEm     DateTime  @default(now()) @db.Timestamptz(3)
+  criadaEm    DateTime  @default(now()) @db.Timestamptz(3)
+  situacao    Situacao  @default(nova)
+
+  @@unique([fonte, idExterno])
+  @@index([url])
+}
+
+enum ResultadoColeta {
+  sucesso
+  falha
+}
+
+model Coleta {
+  id          Int             @id @default(autoincrement())
+  fonte       String
+  iniciadaEm  DateTime        @db.Timestamptz(3)
+  terminadaEm DateTime        @db.Timestamptz(3)
+  resultado   ResultadoColeta
+  novas       Int             @default(0)
+  atualizadas Int             @default(0)
+  semMudanca  Int             @default(0)
+  erro        String?
+
+  @@index([fonte, iniciadaEm])
+}
