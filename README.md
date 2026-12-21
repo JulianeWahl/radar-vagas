@@ -109,9 +109,12 @@ Cole a mensagem que chegou, ou só o nome da empresa. O radar compara a empresa,
 
 ### Empresas para acompanhar
 
-A tela **Empresas** lista as páginas de carreiras que não entram na coleta, com quantas candidaturas você já fez em cada uma e a data da última. A lista fica em `empresas.json`, na raiz do projeto, uma empresa por linha: a tela mostra o item e o campo se algo estiver errado.
+A tela **Empresas** lista as páginas de carreiras que não entram na coleta, com quantas candidaturas você já fez em cada uma e a data da última. Ela junta duas listas:
 
-Na página de uma vaga ou de uma candidatura, **Acompanhar esta empresa** acrescenta a empresa no fim do arquivo, com a cidade e, se a vaga tiver link de candidatura, a página de vagas. Nomes iguais com diferença de maiúscula ou acento contam como a mesma empresa, e o botão vira "Já acompanha". Como o arquivo vai para o Git, confira o diff antes de fazer commit: ele mostra em quais empresas você se candidatou.
+- `empresas.json`, na raiz do projeto: a lista conferida, versionada, uma empresa por linha. A tela mostra o item e o campo se algo estiver errado.
+- `dados/empresas-acompanhadas.json`: onde entram as empresas que você acompanha pelo botão **Acompanhar esta empresa**, na página de uma vaga ou de uma candidatura. Fica fora do Git, porque mostra onde você se candidatou.
+
+O botão grava a empresa com a cidade e, se a vaga tiver link de candidatura, a página de vagas. Nomes iguais com diferença de maiúscula ou acento contam como a mesma empresa, e o botão vira "Já acompanha". Se a empresa estiver nas duas listas, a tela mostra uma vez só, com os dados de `empresas.json`.
 
 ## Segurança e privacidade
 

@@ -219,3 +219,6 @@ O botão "Autorizar" entra na Fase 6, junto com a cópia da vaga e das respostas
 | Candidaturas por empresa contadas pelo nome guardado na cópia, com a data de envio (ou de autorização, se não enviou) | Pelo `vagaId` | A lista de empresas não guarda vagas; o nome é o que liga as duas. |
 | Tela de erro numa rota sem caminho, em volta das telas | Na rota raiz | Se uma tela não baixar, o menu continua visível para ir a outra. |
 | Empresas novas só com fonte que confirme vaga de desenvolvimento e onde publica | Incluir todas as pedidas | Regra do projeto: não adivinhar. As que ficaram de fora estão na resposta da etapa. |
+| Empresas acompanhadas pelo botão vão para `dados/empresas-acompanhadas.json`, fora do Git; `empresas.json` fica só com a lista conferida | Gravar tudo no `empresas.json` | O repositório é público, e a lista do botão mostra onde a pessoa se candidatou. |
+| Empresa nas duas listas aparece uma vez, com os dados da lista conferida, e o botão não grava de novo | Mostrar as duas versões | A lista conferida tem cidade, sistema e link checados; a do botão é tirada da vaga. |
+| O arquivo de `dados/` pode não existir: vale como lista vazia, e o primeiro clique cria a pasta | Exigir o arquivo | Quem clona o projeto começa sem ele. A lista conferida continua obrigatória, porque faz parte do projeto. |
