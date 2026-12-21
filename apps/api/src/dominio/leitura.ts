@@ -116,7 +116,8 @@ export function lerSalario(descricao: string): string | null {
     const valor = FAIXA.exec(linha)?.[0].trim();
     const ehTitulo = linha.trim().length <= 40 && !valor;
     if (ehTitulo && linha.trim()) secaoDeSalario = /sal[aá]ri|remunera|salary|compensation/i.test(linha);
-    if (!valor) continue;
+    // Verba para cursos: "Learning budget of USD 2,000 per year is a benefit, not salary".
+    if (!valor || /\bbudget\b/i.test(linha)) continue;
     const ehBolsa = /bolsa|sal[aá]ri|salary/i.test(linha);
     if (OUTRO_DINHEIRO.test(linha) && !ehBolsa) continue;
     if (secaoDeSalario || FALA_DE_SALARIO.test(linha)) return valor;

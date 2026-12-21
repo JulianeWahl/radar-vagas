@@ -254,6 +254,7 @@ describe('lerSalario', () => {
     ['PicPay flexível de aproximadamente R$ 800', null],
     ['Piloto de 7 dias (US$ 1.000)\nPJ: US$ 3.000–5.000/mês', 'US$ 3.000–5.000/mês'],
     ['Compensation\nBRL 72.50 per hour of services', 'BRL 72.50 per hour'],
+    ['Learning budget of USD 2,000 per year is a benefit, not salary.', null],
     ['We raised a $12M Series A', null],
   ])('%s', (texto, esperado) => expect(lerSalario(texto)).toBe(esperado));
 });
