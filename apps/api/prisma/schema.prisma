@@ -73,6 +73,7 @@ model Vaga {
   repeticoes   Vaga[] @relation("Repeticao")
 
   respostasEditadas RespostaEditada[]
+  candidatura       Candidatura?
 
   @@unique([fonte, idExterno])
   @@index([url])
@@ -223,4 +224,62 @@ model Curriculo {
   hash      String           @unique
   tamanho   Int
   enviadoEm DateTime         @default(now()) @db.Timestamptz(3)
+
+  candidaturas Candidatura[]
+}
+
+enum StatusCandidatura {
+  autorizada
+  enviada
+  respondeu
+  teste
+  entrevista
+  oferta
+  recusada
+}
+
+enum TipoEvento {
+  mudanca_status
+  cobranca
+}
+
+// As cópias registram o que foi enviado e nunca são atualizadas.
+model Candidatura {
+  id             Int               @id @default(autoincrement())
+  vagaId         Int               @unique
+  vaga           Vaga              @relation(fields: [vagaId], references: [id], onDelete: Restrict)
+  // O currículo usado não pode ser apagado.
+  curriculoId    Int
+  curriculo      Curriculo         @relation(fields: [curriculoId], references: [id], onDelete: Restrict)
+  empresa        String?
+  cargo          String
+  status         StatusCandidatura @default(autorizada)
+  copiaVaga      Json
+  copiaRespostas Json
+  anotacoes      String            @default("")
+  autorizadaEm   DateTime          @default(now()) @db.Timestamptz(3)
+  enviadaEm      DateTime?         @db.Timestamptz(3)
+  // Data do evento mais recente. Guardada para o filtro de cobrança ser uma consulta simples.
+  ultimoEventoEm DateTime          @default(now()) @db.Timestamptz(3)
+
+  eventos EventoCandidatura[]
+
+  @@index([status, ultimoEventoEm])
+}
+
+// Só recebe inclusões: é a linha do tempo.
+model EventoCandidatura {
+  id            Int                @id @default(autoincrement())
+  candidaturaId Int
+  candidatura   Candidatura        @relation(fields: [candidaturaId], references: [id], onDelete: Cascade)
+  tipo          TipoEvento
+  deStatus      StatusCandidatura?
+  // Na cobrança, o status não muda e fica vazio.
+  paraStatus    StatusCandidatura?
+  observacao    String?
+  // Quando aconteceu, que pode ser um dia anterior ao registro.
+  ocorridoEm    DateTime           @db.Timestamptz(3)
+  registradoEm  DateTime           @default(now()) @db.Timestamptz(3)
+
+  @@index([candidaturaId, ocorridoEm])
 }

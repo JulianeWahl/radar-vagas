@@ -146,3 +146,29 @@ O botão "Autorizar" entra na Fase 6, junto com a cópia da vaga e das respostas
 | Recalcular as notas a cada hora | Calcular a idade em cada consulta | A nota fica no banco para ordenar a fila. Só as vagas que mudaram são regravadas. |
 | As abas contam só as vagas do filtro de data | Contar todas | O número da aba bate com o que aparece. |
 | Fonte que responde sem nenhuma vaga não encerra nada, em todas as fontes | Só no velrino | Uma resposta vazia parece mais uma falha do que o fim de todas as vagas. |
+
+### Ajustes antes da Fase 6
+
+| Escolha | Alternativa | Motivo |
+| --- | --- | --- |
+| Anúncio em idioma que não é português nem inglês: −20, com o motivo "Anúncio em [idioma]" | Descartar | A vaga continua visível, mas cai na fila. Quem tem o idioma em nível avançado não perde pontos. |
+| Detectar o idioma contando palavras que só existem nele, sem biblioteca | Biblioteca de detecção | Sete idiomas bastam, e a regra cabe em uma tabela que dá para explicar. Abaixo de 5 palavras, o texto é curto demais e nada muda. |
+| Português contra inglês continua decidido por "de", "para", "com" | Usar só as palavras exclusivas | Anúncios curtos em português, como os da Strider, ficavam sem idioma. |
+| Anúncio em alemão que já pede alemão avançado perde pontos uma vez só | Somar as duas regras | É o mesmo motivo contado duas vezes. |
+| Resumo do velrino não conta para o idioma | Contar | O velrino resume em inglês até vaga escrita em outro idioma. |
+| `empresas.json` na raiz, lido a cada pedido e validado com Zod | Tabela no banco | Ela edita no editor e a mudança vale sem reiniciar. Um erro no arquivo diz o item e o campo. |
+| Links das empresas na ordem do arquivo | Ordenar por nome | A ordem do arquivo é a que ela escolheu. |
+
+## Fase 6: candidaturas
+
+| Escolha | Alternativa | Motivo |
+| --- | --- | --- |
+| Cópia da vaga e das respostas em colunas JSON, validadas com Zod ao ler | Tabelas para cada campo copiado | A cópia nunca é consultada por partes, só exibida. O Zod avisa se um dado antigo ficou diferente. |
+| Autorizar em uma transação, com `UPDATE ... WHERE situacao = 'nova'` e `vagaId` único | Conferir antes e gravar depois | Dois cliques ao mesmo tempo criam uma candidatura só. O índice único é a segunda trava. |
+| O currículo usado fica preso por chave estrangeira (`Restrict`) | Apagar e guardar só o nome | O registro precisa do arquivo enviado. Apagar devolve 409 com o motivo. |
+| A cópia das respostas não muda, nem antes de enviar | Deixar editar até marcar como enviada | É o registro do que foi autorizado. O que mudar no formulário da empresa vai nas anotações. |
+| `ultimoEventoEm` guardado na candidatura | Calcular o máximo da linha do tempo a cada consulta | O filtro "precisa de cobrança" vira uma consulta simples, com índice. É atualizado na mesma transação do evento. |
+| A data de um registro não pode ser futura nem anterior ao último registro | Aceitar qualquer data | A linha do tempo segue a ordem em que o status mudou. Um dia passado vale ao meio-dia; no mesmo dia do último registro, fica depois dele. |
+| Mudança de status condicionada ao status atual | Gravar sem conferir | Se a candidatura mudou em outra aba, a API devolve 409 em vez de registrar "de" errado. |
+| Autorizar espera as respostas em gravação terminarem | Autorizar na hora | O clique tira o foco do campo editado, que começa a salvar. Sem esperar, a cópia poderia pegar o texto anterior. |
+| Lista de candidaturas sem paginação | Paginar | São dezenas, não milhares. Fica simples até precisar. |

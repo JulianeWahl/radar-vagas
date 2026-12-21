@@ -1,6 +1,16 @@
-import { PAIS_NAO_INFORMADO, type IdiomaTexto, type Modelo } from '@radar/contratos';
+import { PAIS_NAO_INFORMADO, type IdiomaTexto, type Modelo, type Status } from '@radar/contratos';
 
 export const NOME_DO_IDIOMA: Record<IdiomaTexto, string> = { pt: 'Português', en: 'Inglês' };
+
+export const NOME_DO_STATUS: Record<Status, string> = {
+  autorizada: 'Autorizada',
+  enviada: 'Enviada',
+  respondeu: 'Respondeu',
+  teste: 'Teste',
+  entrevista: 'Entrevista',
+  oferta: 'Oferta',
+  recusada: 'Recusada',
+};
 
 export const NOME_DO_MODELO: Record<Modelo, string> = {
   remoto: 'Remoto',

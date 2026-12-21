@@ -146,6 +146,8 @@ describe('lerIdioma', () => {
     ['Desenvolvedor(a) Backend', 'You will work with the team', true, 'pt'],
     ['Junior Backend Engineer', 'You will work with the team', true, 'en'],
     ['Full Cycle Developer Júnior', 'You will work with the team', true, 'pt'],
+    // Espanhol tem "de" e "para", mas as respostas vão em inglês.
+    ['Desarrollador', 'Buscamos una persona para el equipo de producto, con experiencia en React y los servicios del cliente.', false, 'en'],
   ])('%s', (titulo, descricao, resumida, esperado) => {
     expect(lerIdioma({ titulo, descricao, resumida })).toBe(esperado);
   });

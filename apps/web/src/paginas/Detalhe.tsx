@@ -70,7 +70,17 @@ export function Detalhe() {
               <h2 id="respostas" tabIndex={-1} className="mb-2 text-lg font-semibold">
                 Respostas
               </h2>
-              <Respostas vagaId={vaga.id} />
+              {vaga.candidaturaId === null ? (
+                <Respostas vagaId={vaga.id} podeAutorizar={vaga.situacao === 'nova'} />
+              ) : (
+                <p>
+                  Você autorizou esta vaga. As respostas que você enviou estão guardadas na{' '}
+                  <Link to={`/candidaturas/${vaga.candidaturaId}`} className="text-destaque underline">
+                    página da candidatura
+                  </Link>
+                  .
+                </p>
+              )}
             </section>
           </div>
         </>

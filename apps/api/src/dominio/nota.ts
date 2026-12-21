@@ -7,6 +7,7 @@ import {
   lerSalario,
   lerVisto,
   pedeAvancado,
+  idiomaDoTexto,
   pedeMatricula,
   semLinks,
   separarFrases,
@@ -52,6 +53,7 @@ export function avaliarVaga(vaga: VagaParaNota, perfil: Perfil, pesos: Pesos = P
     ...avaliarLugar(vaga, frases, pesos),
     ...avaliarExperiencia(frases, perfil, pesos),
     ...avaliarIdiomas(frases, perfil, pesos),
+    ...avaliarIdiomaDoAnuncio(vaga, frases, perfil, pesos),
     ...avaliarIdade(vaga, pesos),
   ];
   const soma = motivos.reduce((total, m) => total + m.pontos, 0);
@@ -230,6 +232,18 @@ function avaliarIdiomas(frases: Frase[], perfil: Perfil, pesos: Pesos): Motivo[]
     if (exigido === 'opcional') return [{ texto: `${nome} avançado é um diferencial`, pontos: 0 }];
     return [{ texto: `Pede ${nome} avançado`, pontos }];
   });
+}
+
+function avaliarIdiomaDoAnuncio(vaga: VagaParaNota, frases: Frase[], perfil: Perfil, pesos: Pesos): Motivo[] {
+  // O resumo do velrino vem sempre em inglês, então não diz o idioma do anúncio.
+  if (vaga.resumida) return [];
+  const idioma = idiomaDoTexto(vaga.descricao);
+  if (!idioma || idioma === 'português' || idioma === 'inglês') return [];
+  // "Pede alemão avançado" já tirou pontos pelo mesmo motivo.
+  if (idioma === 'alemão' && pedeAvancado(frases, 'alemao') !== 'nao') return [];
+  const nivel = perfil.idiomas.find((i) => i.nome.toLowerCase() === idioma)?.nivel;
+  if (nivel && ALTOS.includes(nivel)) return [{ texto: `Anúncio em ${idioma}, você tem`, pontos: 0 }];
+  return [{ texto: `Anúncio em ${idioma}: provavelmente exige o idioma`, pontos: pesos.anuncioEmOutroIdioma }];
 }
 
 function avaliarIdade({ idade }: VagaParaNota, pesos: Pesos): Motivo[] {

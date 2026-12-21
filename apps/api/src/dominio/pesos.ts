@@ -24,6 +24,8 @@ export const PESOS = {
   anosAcima: { cada: -5, maximo: -25 },
   inglesAvancado: -15,
   alemaoAvancado: -20,
+  // Anúncio escrito em idioma que não é português nem inglês.
+  anuncioEmOutroIdioma: -20,
 };
 
 export type Pesos = typeof PESOS;

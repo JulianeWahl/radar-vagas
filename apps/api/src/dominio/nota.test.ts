@@ -1,7 +1,7 @@
 import { esquemaPerfil } from '@radar/contratos';
 import { describe, expect, it } from 'vitest';
 import { detectarNiveis } from './classificacao';
-import { anosPedidos, lerPais, lerSalario, lerVisto, pedeAvancado, separarFrases } from './leitura';
+import { anosPedidos, idiomaDoTexto, lerPais, lerSalario, lerVisto, pedeAvancado, separarFrases } from './leitura';
 import { avaliarVaga, type VagaParaNota } from './nota';
 import { PESOS } from './pesos';
 import { detectarTecnologias } from './tecnologias';
@@ -234,6 +234,39 @@ describe('estágio e curso', () => {
     const { motivos, avisos } = avaliar({ niveis: ['junior'], descricao: '- Cursando graduação em TI.' });
     expect(motivos.some((m) => m.texto.includes('matrícula'))).toBe(false);
     expect(avisos).toEqual(['Cita curso em andamento: confira se aceita formados']);
+  });
+});
+
+describe('anúncio em outro idioma', () => {
+  const ALEMAO = 'Wir suchen eine Person für unser Team. Du arbeitest mit React und Node.js, die Arbeit ist remote.';
+  const ESPANHOL = 'Buscamos una persona para el equipo. Trabajarás con React y los servicios del cliente, con años de práctica.';
+
+  it.each([
+    [ALEMAO, 'alemão'],
+    [ESPANHOL, 'espanhol'],
+    ['Nous cherchons une personne pour notre équipe. Vous travaillerez avec React et le produit, dans une équipe sur place.', 'francês'],
+    ['Você vai trabalhar com a nossa equipe de produto, com React e Node.js, em uma empresa que não para.', 'português'],
+    ['You will work with the team and our clients, with React and Node.js, for a product we love.', 'inglês'],
+    ['React Node.js', null],
+  ])('reconhece o idioma: %s', (texto, esperado) => {
+    expect(idiomaDoTexto(texto)).toBe(esperado);
+  });
+
+  it('tira 20 pontos e explica o motivo', () => {
+    expect(pontos({ descricao: ALEMAO }, 'Anúncio em')).toBe(-20);
+    expect(avaliar({ descricao: ESPANHOL }).motivos).toContainEqual({ texto: 'Anúncio em espanhol: provavelmente exige o idioma', pontos: -20 });
+  });
+
+  it('não tira de novo quando já pede alemão avançado', () => {
+    const motivos = avaliar({ descricao: `${ALEMAO} Du sprichst fließend Deutsch.` }).motivos.map((m) => m.texto);
+    expect(motivos).toContain('Pede alemão avançado');
+    expect(motivos.some((m) => m.startsWith('Anúncio em'))).toBe(false);
+  });
+
+  it('não tira de quem tem o idioma, nem de resumo', () => {
+    const fluente = { ...ana, idiomas: [{ nome: 'Espanhol', nivel: 'fluente' as const }] };
+    expect(pontos({ descricao: ESPANHOL }, 'Anúncio em', fluente)).toBe(0);
+    expect(pontos({ descricao: ESPANHOL, resumida: true }, 'Anúncio em')).toBeUndefined();
   });
 });
 

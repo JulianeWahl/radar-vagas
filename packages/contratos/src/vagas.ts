@@ -28,6 +28,8 @@ export const esquemaVaga = z.object({
   /** Quando deixou de aparecer na fonte. */
   encerradaEm: z.iso.datetime().nullable(),
   situacao: esquemaSituacao,
+  /** Existe quando a vaga foi autorizada. */
+  candidaturaId: z.number().int().nullable(),
   motivoPulo: z.string().nullable(),
   salario: z.string().nullable(),
   pais: z.string().nullable(),
