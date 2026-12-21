@@ -9,6 +9,8 @@
   { "cidade": "Joinville e região", "empresa": "Benner", "ondePublica": "Gupy", "link": "https://www4.benner.com.br/trabalhe-conosco", "observacao": "As vagas de programação encontradas são em Blumenau, com C#. A página leva para a Gupy." },
   { "cidade": "Joinville e região", "empresa": "WEG", "ondePublica": "Gupy", "link": "https://weg.gupy.io/", "observacao": "Sede em Jaraguá do Sul, com vagas de desenvolvimento de sistemas e estágio em TI." },
   { "cidade": "Joinville e região", "empresa": "Ambev Tech", "ondePublica": "Gupy", "link": "https://ambevtech.gupy.io/", "observacao": "Sede em Blumenau." },
+  { "cidade": "Joinville e região", "empresa": "Clinicorp", "ondePublica": "Gupy", "link": "https://clinicorp.gupy.io/", "observacao": "Sede em Jaraguá do Sul. Vagas full stack com Node e React, a maioria pleno." },
+  { "cidade": "Joinville e região", "empresa": "Coderockr", "ondePublica": "SmartRecruiters", "link": "https://careers.smartrecruiters.com/Coderockr", "observacao": "Vagas web front-end, back-end e full stack, em Joinville ou remoto. Também recebe currículo em jobs@coderockr.com." },
   { "cidade": "Florianópolis", "empresa": "RD Station", "ondePublica": "Greenhouse", "link": "https://job-boards.greenhouse.io/rdstation" },
   { "cidade": "Florianópolis", "empresa": "Softplan", "ondePublica": "Gupy", "link": "https://softplan.gupy.io/" },
   { "cidade": "Florianópolis", "empresa": "Involves", "ondePublica": "Gupy", "link": "https://involves.gupy.io/" },
@@ -16,6 +18,8 @@
   { "cidade": "Florianópolis", "empresa": "Neoway", "ondePublica": "Gupy", "link": "https://www.neoway.com.br/carreiras" },
   { "cidade": "Florianópolis", "empresa": "Nexxera", "ondePublica": "LinkedIn", "link": "https://br.linkedin.com/jobs/nexxera-vagas", "observacao": "As vagas saem em nome do Grupo Nexxees. A Gupy só aparece numa notícia de 2020." },
   { "cidade": "Florianópolis", "empresa": "Exact Sales", "ondePublica": "LinkedIn", "link": "https://br.linkedin.com/jobs/exact-sales-vagas", "observacao": "Já teve vagas de React em Florianópolis. Vagas antigas pediam candidatura pelo Greenhouse." },
+  { "cidade": "Florianópolis", "empresa": "Dynamox", "ondePublica": "Sólides", "link": "https://dynamox.vagas.solides.com.br/", "observacao": "Teve vaga júnior full stack com React e TypeScript em dezembro de 2026." },
+  { "cidade": "Florianópolis", "empresa": "PariPassu", "ondePublica": "Enlizt", "link": "https://paripassu.enlizt.me/", "observacao": "Vagas full stack com Java e React, inclusive júnior, no modelo híbrido." },
   { "cidade": "Curitiba", "empresa": "EBANX", "ondePublica": "Greenhouse", "link": "https://job-boards.greenhouse.io/ebanx" },
   { "cidade": "Curitiba", "empresa": "Olist", "ondePublica": "InHire", "link": "https://olist.com/carreiras/" },
   { "cidade": "Curitiba", "empresa": "MadeiraMadeira", "ondePublica": "Gupy", "link": "https://madeiracarreira.gupy.io/", "observacao": "Gupy segundo notícias, sem confirmar." },
@@ -33,5 +37,6 @@
   { "cidade": "Remoto no Brasil", "empresa": "Zup Innovation", "ondePublica": "LinkedIn e Greenhouse", "link": "https://job-boards.greenhouse.io/zupinnovation", "observacao": "As vagas encontradas são sênior. O Greenhouse estava sem vagas abertas na conferência; o LinkedIn tinha." },
   { "cidade": "Remoto no Brasil", "empresa": "CI&T", "ondePublica": "Site próprio", "link": "https://br.ciandt.com/carreiras/oportunidades", "observacao": "Tem o programa Tomorrow's Talents, para quem está começando." },
   { "cidade": "Remoto no Brasil", "empresa": "Hotmart", "ondePublica": "LinkedIn", "link": "https://br.linkedin.com/company/hotmart/jobs", "observacao": "As vagas de front-end pedem React e TypeScript. São em Belo Horizonte: confira se aceitam remoto." },
-  { "cidade": "Remoto no Brasil", "empresa": "Loggi", "ondePublica": "LinkedIn", "link": "https://br.linkedin.com/jobs/loggi-vagas", "observacao": "As vagas de engenharia encontradas são sênior." }
+  { "cidade": "Remoto no Brasil", "empresa": "Loggi", "ondePublica": "LinkedIn", "link": "https://br.linkedin.com/jobs/loggi-vagas", "observacao": "As vagas de engenharia encontradas são sênior." },
+  { "cidade": "Fortaleza", "empresa": "Instituto Atlântico", "ondePublica": "InHire", "link": "https://carreira.inhire.com.br/carreiras/atlantico/", "observacao": "Tem equipe remota em outros estados. A Gupy só aparece em notícias antigas." }
 ]
