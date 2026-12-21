@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { detectarModelo, detectarNiveis } from '../dominio/classificacao';
+import { acharLinkDeCandidatura } from '../dominio/link';
 import { htmlParaTexto } from '../dominio/texto';
 import { buscarJson } from '../infra/http';
 import type { FonteDeVagas, VagaColetada } from './fonte';
@@ -20,25 +21,35 @@ const esquemaIssues = z.array(
   }),
 );
 
-type Issue = z.infer<typeof esquemaIssues>[number];
+export type Issue = z.infer<typeof esquemaIssues>[number];
 
 export function criarFonteGitHub(id: string, repositorio: string): FonteDeVagas {
   return {
     id,
     async buscar() {
-      const vagas: VagaColetada[] = [];
-      for (let pagina = 1; pagina <= MAXIMO_DE_PAGINAS; pagina++) {
-        const issues = await buscarJson(
-          `https://api.github.com/repos/${repositorio}/issues?state=open&per_page=${POR_PAGINA}&page=${pagina}`,
-          esquemaIssues,
-          { cabecalhos: { Accept: 'application/vnd.github.html+json' } },
-        );
-        vagas.push(...issues.filter(ehVaga).map(converterIssue));
-        if (issues.length < POR_PAGINA) break;
-      }
-      return vagas;
+      const { issues, completa } = await buscarIssues(repositorio);
+      return { vagas: issues.filter(ehVaga).map(converterIssue), completa };
     },
   };
+}
+
+/** Lê as issues abertas que têm todas as etiquetas pedidas. */
+export async function buscarIssues(
+  repositorio: string,
+  etiquetas: string[] = [],
+): Promise<{ issues: Issue[]; completa: boolean }> {
+  const issues: Issue[] = [];
+  const filtro = etiquetas.length > 0 ? `&labels=${encodeURIComponent(etiquetas.join(','))}` : '';
+  for (let pagina = 1; pagina <= MAXIMO_DE_PAGINAS; pagina++) {
+    const lidas = await buscarJson(
+      `https://api.github.com/repos/${repositorio}/issues?state=open&per_page=${POR_PAGINA}&page=${pagina}${filtro}`,
+      esquemaIssues,
+      { cabecalhos: { Accept: 'application/vnd.github.html+json' } },
+    );
+    issues.push(...lidas);
+    if (lidas.length < POR_PAGINA) return { issues, completa: true };
+  }
+  return { issues, completa: false };
 }
 
 function ehVaga(issue: Issue): boolean {
@@ -50,26 +61,31 @@ function ehVaga(issue: Issue): boolean {
 
 function converterIssue(issue: Issue): VagaColetada {
   const tags = issue.labels.map((l) => l.name);
+  const descricao = htmlParaTexto(issue.body_html ?? '');
   return {
     idExterno: String(issue.number),
     url: issue.html_url,
+    urlCandidatura: acharLinkDeCandidatura(descricao),
     ...separarTitulo(issue.title),
     modelo: detectarModelo(issue.title, tags.join(' ')),
     niveis: detectarNiveis(`${issue.title} ${tags.join(' ')}`),
     tags,
-    descricao: htmlParaTexto(issue.body_html ?? ''),
+    descricao,
+    resumida: false,
     publicadaEm: new Date(issue.created_at),
   };
 }
 
-// Padrão dos repositórios: "[Local] Cargo na Empresa".
+// Padrão dos repositórios: "[Local] Cargo na Empresa" ou "[Local] Cargo @ Empresa".
 export function separarTitulo(original: string): Pick<VagaColetada, 'titulo' | 'empresa' | 'local'> {
   const partes = /^\s*\[([^\]]*)\]\s*(.+)$/.exec(original);
   const cargo = (partes?.[2] ?? original).trim();
   const local = lerLocal(partes?.[1] ?? '');
 
   // "Cargo - Empresa" fica sem empresa: o traço também separa partes do próprio cargo.
-  const achado = /^(.+)\s(?:na|no)\s+(?!(?:área|area|equipe|time|setor)\s)(\S+(?:\s+\S+){0,3})$/i.exec(cargo);
+  const achado =
+    /^(.+?)\s+@\s*(\S.*)$/.exec(cargo) ??
+    /^(.+)\s(?:na|no)\s+(?!(?:área|area|equipe|time|setor)\s)(\S+(?:\s+\S+){0,3})$/i.exec(cargo);
   const empresa = achado?.[2]?.replace(/[^\p{L}\p{N}.)]+$/u, '');
   if (!achado?.[1] || !empresa) return { titulo: cargo, empresa: null, local };
   return { titulo: achado[1].trim(), empresa, local };

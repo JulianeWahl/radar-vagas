@@ -2,7 +2,7 @@
 
 Sistema pessoal que reúne vagas júnior de desenvolvimento, dá uma nota para cada uma, prepara as respostas da candidatura e guarda o histórico. Nada é enviado sem autorização.
 
-Em construção. Pronto até agora: a base, a coleta dos repositórios frontendbr/vagas e backend-br/vagas a nota de 0 a 100 com motivos, a fila de vagas e a tela "Adicionar vaga".
+Em construção. Pronto até agora: a base, a coleta de vagas em repositórios do GitHub, a nota de 0 a 100 com motivos, a fila de vagas e a tela "Adicionar vaga".
 
 ## Como rodar
 
@@ -33,7 +33,9 @@ Você precisa do [Node.js 24](https://nodejs.org) (24.11 ou mais novo) e do [Doc
 
 ## Coletar vagas
 
-Na tela inicial, clique em "Buscar vagas novas".
+Na tela inicial, clique em "Buscar vagas novas". As fontes são issues abertas de quatro repositórios: frontendbr/vagas, backend-br/vagas, pydevbr/vagas e velrino/jobs. Só o GitHub é consultado, nunca o site da vaga.
+
+Se uma fonte falhar, as outras continuam, e a tela mostra qual falhou.
 
 ## Perfil e nota
 

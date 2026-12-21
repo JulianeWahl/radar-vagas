@@ -10,6 +10,7 @@ const repositorio = criarRepositorioVagas(prisma);
 const vaga: VagaColetada = {
   idExterno: '1',
   url: 'https://exemplo.com/1',
+  urlCandidatura: null,
   titulo: 'Dev Júnior',
   empresa: 'Exemplo',
   local: null,
@@ -17,8 +18,12 @@ const vaga: VagaColetada = {
   niveis: ['junior'],
   tags: ['React'],
   descricao: 'Texto original',
+  resumida: false,
   publicadaEm: new Date('2026-12-01T00:00:00Z'),
 };
+
+const busca = (vagas: VagaColetada[], completa = true) => ({ vagas, completa });
+const diasAtras = (dias: number) => new Date(Date.now() - dias * 86_400_000);
 
 beforeEach(async () => {
   await prisma.vaga.deleteMany();
@@ -27,30 +32,46 @@ afterAll(() => prisma.$disconnect());
 
 describe('gravarColetadas', () => {
   it('não duplica quando a coleta roda duas vezes', async () => {
-    expect(await repositorio.gravarColetadas('a', [vaga])).toEqual({ novas: 1, atualizadas: 0, semMudanca: 0 });
-    expect(await repositorio.gravarColetadas('a', [vaga])).toEqual({ novas: 0, atualizadas: 0, semMudanca: 1 });
+    expect(await repositorio.gravarColetadas('a', busca([vaga]))).toEqual({ novas: 1, atualizadas: 0, semMudanca: 0 });
+    expect(await repositorio.gravarColetadas('a', busca([vaga]))).toEqual({ novas: 0, atualizadas: 0, semMudanca: 1 });
     expect(await prisma.vaga.count()).toBe(1);
   });
 
   it('atualiza o anúncio sem desfazer uma vaga pulada', async () => {
-    await repositorio.gravarColetadas('a', [vaga]);
+    await repositorio.gravarColetadas('a', busca([vaga]));
     await prisma.vaga.updateMany({ data: { situacao: 'pulada' } });
 
-    const resumo = await repositorio.gravarColetadas('a', [{ ...vaga, descricao: 'Texto corrigido' }]);
+    const resumo = await repositorio.gravarColetadas('a', busca([{ ...vaga, descricao: 'Texto corrigido' }]));
 
     expect(resumo.atualizadas).toBe(1);
     expect(await prisma.vaga.findMany()).toMatchObject([{ descricao: 'Texto corrigido', situacao: 'pulada' }]);
   });
 
   it('não duplica com coletas ao mesmo tempo', async () => {
-    await Promise.all(Array.from({ length: 5 }, () => repositorio.gravarColetadas('a', [vaga])));
+    await Promise.all(Array.from({ length: 5 }, () => repositorio.gravarColetadas('a', busca([vaga]))));
     expect(await prisma.vaga.count()).toBe(1);
   });
 
   it('aceita o mesmo id em fontes diferentes', async () => {
-    await repositorio.gravarColetadas('a', [vaga]);
-    await repositorio.gravarColetadas('b', [vaga]);
+    await repositorio.gravarColetadas('a', busca([vaga]));
+    await repositorio.gravarColetadas('b', busca([vaga]));
     expect(await prisma.vaga.count()).toBe(2);
+  });
+
+  it('marca como encerrada só a que sumiu daquela fonte, e desmarca se voltar', async () => {
+    const encerradas = async () =>
+      (await prisma.vaga.findMany({ where: { encerradaEm: { not: null } } })).map((v) => v.fonte + v.idExterno);
+    const outra = { ...vaga, idExterno: '2' };
+    await repositorio.gravarColetadas('a', busca([vaga, outra]));
+    await repositorio.gravarColetadas('b', busca([vaga]));
+    await prisma.vaga.create({ data: { ...vaga, fonte: 'manual' } });
+
+    await repositorio.gravarColetadas('a', busca([vaga], false));
+    expect(await encerradas()).toEqual([]);
+    await repositorio.gravarColetadas('a', busca([vaga]));
+    expect(await encerradas()).toEqual(['a2']);
+    await repositorio.gravarColetadas('a', busca([vaga, outra]));
+    expect(await encerradas()).toEqual([]);
   });
 });
 
@@ -67,9 +88,9 @@ describe('listar', () => {
   beforeEach(async () => {
     await prisma.vaga.createMany({
       data: [
-        { ...vaga, fonte: 'a', idExterno: 'baixa', nota: 20, pais: 'Brasil' },
-        { ...vaga, fonte: 'b', idExterno: 'alta', nota: 90, pais: null, modelo: 'hibrido' },
-        { ...vaga, fonte: 'a', idExterno: 'sem-nota' },
+        { ...vaga, fonte: 'a', idExterno: 'baixa', grupo: '1', nota: 20, pais: 'Brasil' },
+        { ...vaga, fonte: 'b', idExterno: 'alta', grupo: '2', nota: 90, pais: null, modelo: 'hibrido' },
+        { ...vaga, fonte: 'a', idExterno: 'sem-nota', grupo: '3' },
         { ...vaga, fonte: 'a', idExterno: 'pulada', nota: 99, situacao: 'pulada' },
         { ...vaga, fonte: 'a', idExterno: 'descartada', descarte: 'Título de cargo alto' },
       ],
@@ -94,12 +115,48 @@ describe('listar', () => {
 
   it('conta cada lista sem os filtros e divide em páginas', async () => {
     await prisma.vaga.createMany({
-      data: Array.from({ length: 20 }, (_, i) => ({ ...vaga, fonte: 'c', idExterno: String(i), nota: 50 })),
+      data: Array.from({ length: 20 }, (_, i) => ({ ...vaga, fonte: 'c', idExterno: String(i), nota: 50, grupo: `c${i}` })),
     });
     const pagina = await repositorio.listar({ ...filtro, pagina: 2 });
     expect(pagina).toMatchObject({ total: 23, paginas: 2, totais: { fila: 23, puladas: 1, descartadas: 1 } });
     expect(pagina.itens).toHaveLength(3);
     expect(pagina.opcoes.fontes).toEqual(['a', 'b', 'c']);
+  });
+});
+
+describe('listar com grupos e datas', () => {
+  const criar = (idExterno: string, dados: object) =>
+    prisma.vaga.create({ data: { ...vaga, fonte: 'a', idExterno, grupo: idExterno, ...dados } });
+  const listar = async (extra: object = {}) =>
+    (await repositorio.listar({ lista: 'fila', pagina: 1, ...extra })).itens.map((v) => [v.idExterno, v.maisNoGrupo]);
+
+  it('mostra a maior nota de cada empresa e abre o grupo inteiro', async () => {
+    await criar('x-50', { grupo: 'x', nota: 50 });
+    await criar('x-90', { grupo: 'x', nota: 90 });
+    await criar('x-70', { grupo: 'x', nota: 70 });
+    await criar('y-80', { grupo: 'y', nota: 80 });
+    expect(await listar()).toEqual([['x-90', 2], ['y-80', 0]]);
+    expect(await listar({ notaMin: 60 })).toEqual([['x-90', 1], ['y-80', 0]]);
+    expect(await listar({ grupo: 'x' })).toEqual([['x-90', 0], ['x-70', 0], ['x-50', 0]]);
+  });
+
+  it('divide em páginas por empresa, não por vaga', async () => {
+    for (let i = 0; i < 21; i++) await criar(`g${i}`, { nota: 50 });
+    for (let i = 0; i < 21; i++) await criar(`x${i}`, { grupo: 'x', nota: 90 });
+    const pagina = await repositorio.listar({ lista: 'fila', pagina: 2 });
+    expect(pagina).toMatchObject({ total: 42, paginas: 2 });
+    expect(pagina.itens).toHaveLength(2);
+  });
+
+  it('em nota igual, a mais recente vem primeiro, e as encerradas ficam no fim', async () => {
+    await criar('antiga', { nota: 80, data: diasAtras(20) });
+    await criar('recente', { nota: 80, data: diasAtras(2) });
+    await criar('encerrada', { nota: 99, data: diasAtras(1), encerradaEm: new Date() });
+    await criar('meio', { nota: 70, data: diasAtras(10) });
+    const ids = async (extra?: object) => (await listar(extra)).map(([id]) => id);
+    expect(await ids()).toEqual(['recente', 'antiga', 'meio', 'encerrada']);
+    expect(await ids({ dias: 7 })).toEqual(['recente', 'encerrada']);
+    expect(await ids({ dias: 15 })).toEqual(['recente', 'meio', 'encerrada']);
   });
 });
 

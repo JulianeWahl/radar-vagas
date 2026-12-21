@@ -1,15 +1,22 @@
 import type { Coleta } from '@radar/contratos';
-import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { coletar } from '../api/vagas';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { coletar, ultimasColetas } from '../api/vagas';
 import { botaoPrincipal, mensagemDoErro } from './estilos';
-import { nomeDaFonte } from './rotulos';
+import { formatarData, nomeDaFonte } from './rotulos';
 
 export function BotaoColetar() {
   const cliente = useQueryClient();
+  const ultimas = useQuery({ queryKey: ['coletas'], queryFn: ultimasColetas });
   const coleta = useMutation({
     mutationFn: coletar,
-    onSuccess: () => cliente.invalidateQueries({ queryKey: ['vagas'] }),
+    onSuccess: () =>
+      Promise.all([
+        cliente.invalidateQueries({ queryKey: ['vagas'] }),
+        cliente.invalidateQueries({ queryKey: ['coletas'] }),
+      ]),
   });
+  // Uma falha continua na tela depois de recarregar, até a fonte voltar.
+  const mostradas = coleta.data?.coletas ?? ultimas.data?.coletas.filter((c) => c.resultado === 'falha') ?? [];
 
   return (
     <div>
@@ -21,11 +28,12 @@ export function BotaoColetar() {
       >
         {coleta.isPending ? 'Buscando...' : 'Buscar vagas novas'}
       </button>
-      <div aria-live="polite" className="mt-2 text-sm">
+      <div aria-live="polite" className="mt-2 max-w-md text-sm">
         {coleta.isError && <p className="text-perigo">{mensagemDoErro(coleta.error)}</p>}
-        {coleta.data?.coletas.map((c) => (
+        {ultimas.isError && <p className="text-perigo">{mensagemDoErro(ultimas.error)}</p>}
+        {mostradas.map((c) => (
           <p key={c.fonte} className={c.resultado === 'falha' ? 'text-perigo' : 'text-texto-suave'}>
-            {nomeDaFonte(c.fonte)}: {descrever(c)}
+            {descrever(c)}
           </p>
         ))}
       </div>
@@ -33,8 +41,11 @@ export function BotaoColetar() {
   );
 }
 
-function descrever({ resultado, erro, novas, atualizadas }: Coleta): string {
-  if (resultado === 'falha') return erro ?? 'falhou.';
-  if (novas + atualizadas === 0) return 'nada novo.';
-  return `${novas} ${novas === 1 ? 'nova' : 'novas'}, ${atualizadas} ${atualizadas === 1 ? 'atualizada' : 'atualizadas'}.`;
+function descrever({ fonte, terminadaEm, resultado, erro, novas, atualizadas }: Coleta): string {
+  const nome = nomeDaFonte(fonte);
+  if (resultado === 'falha') {
+    return `${nome} falhou em ${formatarData(terminadaEm)}. ${erro ?? 'Erro desconhecido.'} As vagas desta fonte podem estar desatualizadas.`;
+  }
+  if (novas + atualizadas === 0) return `${nome}: nada novo.`;
+  return `${nome}: ${novas} ${novas === 1 ? 'nova' : 'novas'}, ${atualizadas} ${atualizadas === 1 ? 'atualizada' : 'atualizadas'}.`;
 }

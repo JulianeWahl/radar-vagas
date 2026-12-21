@@ -3,7 +3,7 @@ import type { FonteDeVagas } from '../../fontes/fonte';
 import { ErroFonte } from '../../infra/http';
 import { criarServicoColetas } from './servico';
 
-const boa: FonteDeVagas = { id: 'boa', buscar: () => Promise.resolve([]) };
+const boa: FonteDeVagas = { id: 'boa', buscar: () => Promise.resolve({ vagas: [], completa: true }) };
 const fora: FonteDeVagas = { id: 'fora', buscar: () => Promise.reject(new ErroFonte('5xx', 'Fonte com problemas.')) };
 
 const vagas = { gravarColetadas: () => Promise.resolve({ novas: 2, atualizadas: 0, semMudanca: 0 }) };

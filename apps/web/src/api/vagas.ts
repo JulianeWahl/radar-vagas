@@ -27,4 +27,6 @@ export const pularVaga = (id: number, motivo: string): Promise<Vaga> =>
 export const desfazerPulo = (id: number): Promise<Vaga> =>
   chamar('POST', `/api/vagas/${id}/desfazer-pulo`, esquemaVaga);
 
+export const ultimasColetas = (): Promise<Coletas> => chamar('GET', '/api/coletas/ultimas', esquemaColetas);
+
 export const coletar = (): Promise<Coletas> => chamar('POST', '/api/coletas', esquemaColetas);

@@ -1,15 +1,21 @@
 import { PAIS_NAO_INFORMADO, type FiltroVagas, type Lista } from '@radar/contratos';
-import type { VagaColetada } from '../../fontes/fonte';
+import type { Busca, VagaColetada } from '../../fontes/fonte';
 import { Prisma, type PrismaClient, type Situacao, type Vaga } from '../../gerado/prisma/client';
 
 export type ResumoGravacao = { novas: number; atualizadas: number; semMudanca: number };
 
+const REPETIDA = { select: { titulo: true, fonte: true, url: true, situacao: true } } as const;
+
+/** A vaga com a que ela parece repetir. */
+export type VagaLida = Vaga & { repetidaDe: Pick<Vaga, 'titulo' | 'fonte' | 'url' | 'situacao'> | null };
+
 export type RepositorioVagas = {
-  gravarColetadas(fonte: string, coletadas: VagaColetada[]): Promise<ResumoGravacao>;
+  /** Marca como encerradas as vagas da fonte que sumiram de uma busca completa. */
+  gravarColetadas(fonte: string, busca: Busca): Promise<ResumoGravacao>;
   buscarPorUrl(url: string): Promise<Vaga | null>;
   /** Devolve null se a vaga já existir. */
   criar(fonte: string, vaga: VagaColetada): Promise<Vaga | null>;
-  buscarPorId(id: number): Promise<Vaga | null>;
+  buscarPorId(id: number): Promise<VagaLida | null>;
   /** Devolve null se outra vaga já usa o mesmo link. */
   editar(id: number, dados: Partial<VagaColetada>): Promise<Vaga | null>;
   /** Devolve false se a vaga não existe ou não está na situação esperada. */
@@ -18,7 +24,7 @@ export type RepositorioVagas = {
 };
 
 export type PaginaDeVagas = {
-  itens: Omit<Vaga, 'descricao'>[];
+  itens: (Omit<VagaLida, 'descricao'> & { maisNoGrupo: number })[];
   total: number;
   paginas: number;
   totais: Record<Lista, number>;
@@ -35,30 +41,35 @@ const LISTAS: Record<Lista, Prisma.VagaWhereInput> = {
 
 export function criarRepositorioVagas(prisma: PrismaClient): RepositorioVagas {
   return {
-    async gravarColetadas(fonte, coletadas) {
+    async gravarColetadas(fonte, { vagas: coletadas, completa }) {
+      const ids = coletadas.map((v) => v.idExterno);
       const existentes = await prisma.vaga.findMany({
-        where: { fonte, idExterno: { in: coletadas.map((v) => v.idExterno) } },
+        where: { fonte, idExterno: { in: ids } },
       });
       const porId = new Map(existentes.map((v) => [v.idExterno, v]));
       const resumo: ResumoGravacao = { novas: 0, atualizadas: 0, semMudanca: 0 };
       const vistaEm = new Date();
 
-      await prisma.$transaction(
-        coletadas.map((coletada) => {
-          const atual = porId.get(coletada.idExterno);
-          if (!atual) resumo.novas++;
-          else if (mudou(atual, coletada)) resumo.atualizadas++;
-          else resumo.semMudanca++;
+      const gravacoes = coletadas.map((coletada) => {
+        const atual = porId.get(coletada.idExterno);
+        if (!atual) resumo.novas++;
+        else if (mudou(atual, coletada)) resumo.atualizadas++;
+        else resumo.semMudanca++;
 
-          // Só campos do anúncio: a situação é decisão da usuária e nunca entra no update.
-          const anuncio = dadosDoAnuncio(coletada);
-          return prisma.vaga.upsert({
-            where: { fonte_idExterno: { fonte, idExterno: coletada.idExterno } },
-            create: { ...anuncio, fonte, idExterno: coletada.idExterno, vistaEm },
-            update: { ...anuncio, vistaEm },
-          });
-        }),
-      );
+        // Só campos do anúncio: a situação é decisão da usuária e nunca entra no update.
+        const anuncio = dadosDoAnuncio(coletada);
+        const data = coletada.publicadaEm && { data: coletada.publicadaEm };
+        return prisma.vaga.upsert({
+          where: { fonte_idExterno: { fonte, idExterno: coletada.idExterno } },
+          create: { ...anuncio, ...data, fonte, idExterno: coletada.idExterno, vistaEm },
+          update: { ...anuncio, ...data, vistaEm, encerradaEm: null },
+        });
+      });
+      const encerrar = prisma.vaga.updateMany({
+        where: { fonte, idExterno: { notIn: ids }, encerradaEm: null },
+        data: { encerradaEm: vistaEm },
+      });
+      await prisma.$transaction([...gravacoes, ...(completa ? [encerrar] : [])]);
       return resumo;
     },
 
@@ -70,7 +81,7 @@ export function criarRepositorioVagas(prisma: PrismaClient): RepositorioVagas {
       );
     },
 
-    buscarPorId: (id) => prisma.vaga.findUnique({ where: { id } }),
+    buscarPorId: (id) => prisma.vaga.findUnique({ where: { id }, include: { repetidaDe: REPETIDA } }),
 
     editar: (id, dados) => nuloSeRepetida(prisma.vaga.update({ where: { id }, data: dados })),
 
@@ -83,23 +94,34 @@ export function criarRepositorioVagas(prisma: PrismaClient): RepositorioVagas {
       return count === 1;
     },
 
-    async listar({ lista, notaMin, modelo, pais, fonte, pagina }) {
+    async listar({ lista, notaMin, modelo, pais, fonte, dias, grupo, pagina }) {
       const where: Prisma.VagaWhereInput = {
         ...LISTAS[lista],
         ...(notaMin !== undefined && { nota: { gte: notaMin } }),
         ...(modelo && { modelo }),
         ...(pais && { pais: pais === PAIS_NAO_INFORMADO ? null : pais }),
         ...(fonte && { fonte }),
+        ...(dias && { data: { gte: diasAtras(dias) } }),
+        ...(grupo && { grupo }),
       };
       const semNotaNoFim = { sort: 'desc', nulls: 'last' } as const;
-      const [itens, total, fila, puladas, descartadas, fontes, paises] = await prisma.$transaction([
+      // Só a fila junta as vagas da mesma empresa: mostra a melhor e conta as outras.
+      const agrupar = lista === 'fila' && !grupo;
+      const [itens, grupos, total, fila, puladas, descartadas, fontes, paises] = await prisma.$transaction([
         prisma.vaga.findMany({
           where,
           omit: { descricao: true },
-          orderBy: [{ nota: semNotaNoFim }, { publicadaEm: semNotaNoFim }, { id: 'desc' }],
-          skip: (pagina - 1) * POR_PAGINA,
-          take: POR_PAGINA,
+          include: { repetidaDe: REPETIDA },
+          orderBy: [
+            { encerradaEm: { sort: 'asc', nulls: 'first' } },
+            { nota: semNotaNoFim },
+            { data: 'desc' },
+            { id: 'desc' },
+          ],
+          ...(agrupar && { distinct: ['grupo'] }),
+          ...(!grupo && { skip: (pagina - 1) * POR_PAGINA, take: POR_PAGINA }),
         }),
+        prisma.vaga.groupBy({ by: ['grupo'], where, orderBy: { grupo: 'asc' }, _count: { _all: true } }),
         prisma.vaga.count({ where }),
         prisma.vaga.count({ where: LISTAS.fila }),
         prisma.vaga.count({ where: LISTAS.puladas }),
@@ -107,15 +129,24 @@ export function criarRepositorioVagas(prisma: PrismaClient): RepositorioVagas {
         prisma.vaga.findMany({ distinct: ['fonte'], select: { fonte: true }, orderBy: { fonte: 'asc' } }),
         prisma.vaga.findMany({ distinct: ['pais'], select: { pais: true }, orderBy: { pais: 'asc' } }),
       ]);
+      const tamanho = new Map(grupos.map((g) => [g.grupo, g._count._all]));
+      const linhas = agrupar ? grupos.length : total;
       return {
-        itens,
+        itens: itens.map((v) => ({ ...v, maisNoGrupo: agrupar ? (tamanho.get(v.grupo) ?? 1) - 1 : 0 })),
         total,
-        paginas: Math.max(1, Math.ceil(total / POR_PAGINA)),
+        paginas: grupo ? 1 : Math.max(1, Math.ceil(linhas / POR_PAGINA)),
         totais: { fila, puladas, descartadas },
         opcoes: { fontes: fontes.map((f) => f.fonte), paises: paises.map((p) => p.pais ?? PAIS_NAO_INFORMADO) },
       };
     },
   };
+}
+
+function diasAtras(dias: number): Date {
+  const dia = new Date();
+  dia.setHours(0, 0, 0, 0);
+  dia.setDate(dia.getDate() - dias);
+  return dia;
 }
 
 async function nuloSeRepetida(gravacao: Promise<Vaga>): Promise<Vaga | null> {
@@ -131,8 +162,8 @@ async function nuloSeRepetida(gravacao: Promise<Vaga>): Promise<Vaga | null> {
 type Anuncio = Omit<VagaColetada, 'idExterno'>;
 
 function dadosDoAnuncio(vaga: Anuncio): Anuncio {
-  const { url, titulo, empresa, local, modelo, niveis, tags, descricao, publicadaEm } = vaga;
-  return { url, titulo, empresa, local, modelo, niveis, tags, descricao, publicadaEm };
+  const { url, urlCandidatura, titulo, empresa, local, modelo, niveis, tags, descricao, resumida, publicadaEm } = vaga;
+  return { url, urlCandidatura, titulo, empresa, local, modelo, niveis, tags, descricao, resumida, publicadaEm };
 }
 
 function mudou(atual: Vaga, coletada: VagaColetada): boolean {

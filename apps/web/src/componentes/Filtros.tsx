@@ -14,13 +14,21 @@ export function Filtros({ parametros, opcoes, comNota, aoMudar }: Props) {
     ...(comNota
       ? [{ nome: 'notaMin', rotulo: 'Nota mínima', opcoes: ['20', '40', '60', '80'].map((n) => [n, n] as const) }]
       : []),
+    {
+      nome: 'dias',
+      rotulo: 'Publicação',
+      opcoes: [
+        ['7', 'Últimos 7 dias'],
+        ['15', 'Últimos 15 dias'],
+      ] as const,
+    },
     { nome: 'modelo', rotulo: 'Modelo', opcoes: Object.entries(NOME_DO_MODELO) },
     { nome: 'pais', rotulo: 'País', opcoes: opcoes.paises.map((p) => [p, nomeDoPais(p)] as const) },
     { nome: 'fonte', rotulo: 'Fonte', opcoes: opcoes.fontes.map((f) => [f, nomeDaFonte(f)] as const) },
   ];
 
   return (
-    <fieldset className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
+    <fieldset className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
       <legend className="sr-only">Filtros</legend>
       {campos.map((campo) => (
         <div key={campo.nome}>

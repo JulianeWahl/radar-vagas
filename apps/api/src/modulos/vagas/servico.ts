@@ -5,16 +5,14 @@ import {
   type ListaVagas,
   type NovaVaga,
   type Vaga as VagaContrato,
-  type VagaResumo,
 } from '@radar/contratos';
 import { detectarModelo, detectarNiveis } from '../../dominio/classificacao';
 import { normalizarLink } from '../../dominio/link';
 import { limparTexto } from '../../dominio/texto';
-import type { Vaga } from '../../gerado/prisma/client';
 import { ErroApi } from '../../infra/erros';
 import type { AvaliarVagas } from '../avaliacao/servico';
 import { FONTE_MANUAL } from './fonte-manual';
-import type { RepositorioVagas } from './repositorio';
+import type { RepositorioVagas, VagaLida } from './repositorio';
 
 export type ServicoVagas = {
   adicionar(nova: NovaVaga): Promise<VagaContrato>;
@@ -29,7 +27,7 @@ export function criarServicoVagas(
   repositorio: Omit<RepositorioVagas, 'gravarColetadas'>,
   avaliar: AvaliarVagas,
 ): ServicoVagas {
-  async function exigir(id: number): Promise<Vaga> {
+  async function exigir(id: number): Promise<VagaLida> {
     const vaga = await repositorio.buscarPorId(id);
     if (!vaga) throw new ErroApi(404, 'VAGA_NAO_ENCONTRADA', 'Essa vaga não existe mais no radar.');
     return vaga;
@@ -47,7 +45,9 @@ export function criarServicoVagas(
         local: null,
         tags: [],
         descricao: limparTexto(nova.descricao),
+        resumida: false,
         publicadaEm: null,
+        urlCandidatura: null,
       });
       if (!criada) throw vagaRepetida();
       await avaliar();
@@ -56,7 +56,7 @@ export function criarServicoVagas(
 
     async listar(filtro) {
       const pagina = await repositorio.listar(filtro);
-      return { ...pagina, pagina: filtro.pagina, itens: pagina.itens.map(paraResumo) };
+      return { ...pagina, pagina: filtro.pagina, itens: pagina.itens.map((v) => ({ ...paraResumo(v), maisNoGrupo: v.maisNoGrupo })) };
     },
 
     detalhar: async (id) => paraContrato(await exigir(id)),
@@ -109,15 +109,16 @@ function vagaRepetida(): ErroApi {
   return new ErroApi(409, 'VAGA_REPETIDA', 'Uma vaga com este link já está no radar.');
 }
 
-function paraContrato(vaga: Vaga): VagaContrato {
+function paraContrato(vaga: VagaLida): VagaContrato {
   return { ...paraResumo(vaga), descricao: vaga.descricao };
 }
 
-function paraResumo(vaga: Omit<Vaga, 'descricao'>): VagaResumo {
+function paraResumo(vaga: Omit<VagaLida, 'descricao'>): Omit<VagaContrato, 'descricao'> {
   return {
     id: vaga.id,
     fonte: vaga.fonte,
     url: vaga.url,
+    urlCandidatura: vaga.urlCandidatura,
     titulo: vaga.titulo,
     empresa: vaga.empresa,
     local: vaga.local,
@@ -126,6 +127,10 @@ function paraResumo(vaga: Omit<Vaga, 'descricao'>): VagaResumo {
     tags: vaga.tags,
     publicadaEm: vaga.publicadaEm?.toISOString() ?? null,
     criadaEm: vaga.criadaEm.toISOString(),
+    encerradaEm: vaga.encerradaEm?.toISOString() ?? null,
+    resumida: vaga.resumida,
+    grupo: vaga.grupo,
+    repetidaDe: vaga.repetidaDe,
     situacao: vaga.situacao,
     motivoPulo: vaga.motivoPulo,
     salario: vaga.salario,

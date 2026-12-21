@@ -2,7 +2,8 @@
 // Sem "i" nos nomes que também são palavras comuns: Go, Rust, Swift, Scala, Spring.
 const CATALOGO: [string, RegExp][] = [
   ['React Native', termo('react[ -]?native')],
-  ['React', termo('react(?:\\.?js)?(?![ -]?native)')],
+  // "ReAct" é uma técnica de IA.
+  ['React', termo('(?:[Rr]eact|REACT)(?:\\.?[Jj][Ss])?(?![ -]?[Nn]ative)', 'u')],
   ['Next.js', termo('next\\.?js')],
   ['Angular', termo('angular(?:\\.?js)?')],
   ['Vue', termo('vue(?:\\.?js)?')],

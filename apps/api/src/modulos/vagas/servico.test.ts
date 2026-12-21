@@ -1,6 +1,5 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import type { Vaga } from '../../gerado/prisma/client';
-import type { RepositorioVagas } from './repositorio';
+import type { RepositorioVagas, VagaLida } from './repositorio';
 import { criarServicoVagas } from './servico';
 
 const nova = {
@@ -9,7 +8,7 @@ const nova = {
   descricao: 'Usamos List<String>\u0000 e React',
 };
 
-let vagas: Map<number, Vaga>;
+let vagas: Map<number, VagaLida>;
 let recusarGravacao: boolean;
 let avaliacoes: number;
 
@@ -19,16 +18,17 @@ const repositorio: Omit<RepositorioVagas, 'gravarColetadas'> = {
   listar: () => Promise.reject(new Error('não usado')),
   criar(fonte, vaga) {
     if (recusarGravacao) return Promise.resolve(null);
-    const criada: Vaga = {
+    const criada: VagaLida = {
       ...vaga,
       ...{ id: vagas.size + 1, fonte, situacao: 'nova', motivoPulo: null, vistaEm: new Date(0), criadaEm: new Date(0) },
       ...{ nota: null, motivos: [], avisos: [], descarte: null, salario: null, pais: null },
+      ...{ data: new Date(0), encerradaEm: null, grupo: '', repetidaDeId: null, repetidaDe: null },
     };
     vagas.set(criada.id, criada);
     return Promise.resolve(criada);
   },
   editar(id, dados) {
-    const editada = { ...vagas.get(id), ...dados } as Vaga;
+    const editada = { ...vagas.get(id), ...dados } as VagaLida;
     vagas.set(id, editada);
     return Promise.resolve(editada);
   },
@@ -85,7 +85,7 @@ describe('editar', () => {
 
   it('recusa vaga coletada e vaga inexistente', async () => {
     const { id } = await servico.adicionar(nova);
-    vagas.set(id, { ...(vagas.get(id) as Vaga), fonte: 'frontendbr' });
+    vagas.set(id, { ...(vagas.get(id) as VagaLida), fonte: 'frontendbr' });
     await expect(servico.editar(id, { titulo: 'X' })).rejects.toMatchObject({ codigo: 'VAGA_NAO_EDITAVEL' });
     await expect(servico.editar(99, { titulo: 'X' })).rejects.toMatchObject({ status: 404 });
   });

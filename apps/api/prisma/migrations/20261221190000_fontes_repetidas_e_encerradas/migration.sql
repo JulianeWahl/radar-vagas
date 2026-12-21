@@ -1,0 +1,12 @@
+ALTER TABLE "Vaga"
+  ADD COLUMN "urlCandidatura" TEXT,
+  ADD COLUMN "resumida" BOOLEAN NOT NULL DEFAULT false,
+  ADD COLUMN "data" TIMESTAMPTZ(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  ADD COLUMN "encerradaEm" TIMESTAMPTZ(3),
+  ADD COLUMN "grupo" TEXT NOT NULL DEFAULT '',
+  ADD COLUMN "repetidaDeId" INTEGER;
+
+UPDATE "Vaga" SET "data" = COALESCE("publicadaEm", "criadaEm");
+
+ALTER TABLE "Vaga" ADD CONSTRAINT "Vaga_repetidaDeId_fkey"
+  FOREIGN KEY ("repetidaDeId") REFERENCES "Vaga"("id") ON DELETE SET NULL ON UPDATE CASCADE;

@@ -2,7 +2,7 @@ import type { VagaResumo } from '@radar/contratos';
 import { useId, useRef, useState, type SyntheticEvent } from 'react';
 import { Link } from 'react-router';
 import { botaoPrincipal, botaoSecundario, entrada } from './estilos';
-import { formatarData, formatarPontos, NOME_DO_MODELO, nomeDaFonte } from './rotulos';
+import { formatarData, formatarPontos, NOME_DO_MODELO, nomeDaFonte, tempoDesde } from './rotulos';
 
 type Props = {
   vaga: VagaResumo;
@@ -16,6 +16,7 @@ const MOTIVOS_COMUNS = ['Exige mudança', 'Nível acima do meu', 'Tecnologia for
 export function CartaoVaga({ vaga, ocupada, aoPular, aoDesfazer }: Props) {
   const id = useId();
   const [pulando, setPulando] = useState(false);
+  const data = vaga.publicadaEm ?? vaga.criadaEm;
   const botaoPular = useRef<HTMLButtonElement>(null);
 
   function confirmar(evento: SyntheticEvent<HTMLFormElement>) {
@@ -37,12 +38,17 @@ export function CartaoVaga({ vaga, ocupada, aoPular, aoDesfazer }: Props) {
             {vaga.titulo}
           </h2>
           <p className="text-texto-suave">{vaga.empresa ?? 'Empresa não informada'}</p>
+          <p className="mt-1 font-medium">
+            {vaga.publicadaEm ? 'Publicada' : 'Adicionada'} {tempoDesde(data)}{' '}
+            <span className="font-normal text-texto-suave">({formatarData(data)})</span>
+          </p>
         </div>
         {vaga.nota !== null && (
           <p className="shrink-0 text-right text-texto-suave">
             <span className="sr-only">Nota </span>
             <strong className="text-2xl text-texto">{vaga.nota}</strong>
             <span className="text-sm"> de 100</span>
+            {vaga.resumida && <span className="block text-sm font-medium text-aviso">Nota parcial</span>}
           </p>
         )}
       </div>
@@ -52,14 +58,20 @@ export function CartaoVaga({ vaga, ocupada, aoPular, aoDesfazer }: Props) {
         <Dado nome="Local" valor={vaga.local ?? vaga.pais ?? 'Não informado'} />
         <Dado nome="Salário" valor={vaga.salario ?? 'Não informado'} />
         <Dado nome="Fonte" valor={nomeDaFonte(vaga.fonte)} />
-        <Dado
-          nome={vaga.publicadaEm ? 'Publicada em' : 'Adicionada em'}
-          valor={formatarData(vaga.publicadaEm ?? vaga.criadaEm)}
-        />
       </dl>
 
-      {vaga.avisos.length > 0 && (
+      {(vaga.avisos.length > 0 || vaga.encerradaEm || vaga.repetidaDe) && (
         <ul aria-label="Avisos" className="mt-3 border-l-4 border-aviso pl-3 text-aviso">
+          {vaga.encerradaEm && <li>Possivelmente encerrada: saiu da fonte em {formatarData(vaga.encerradaEm)}</li>}
+          {vaga.repetidaDe && (
+            <li>
+              Possível repetida{vaga.repetidaDe.situacao === 'pulada' && ' de uma vaga que você pulou'}:{' '}
+              <a href={vaga.repetidaDe.url} target="_blank" rel="noopener noreferrer" className="underline">
+                {vaga.repetidaDe.titulo}, {nomeDaFonte(vaga.repetidaDe.fonte)}
+                <span className="sr-only"> (nova aba)</span>
+              </a>
+            </li>
+          )}
           {vaga.avisos.map((aviso) => (
             <li key={aviso}>{aviso}</li>
           ))}
@@ -82,8 +94,14 @@ export function CartaoVaga({ vaga, ocupada, aoPular, aoDesfazer }: Props) {
       )}
 
       <div className="mt-4 flex flex-wrap gap-3">
+        {vaga.urlCandidatura && (
+          <a href={vaga.urlCandidatura} target="_blank" rel="noopener noreferrer" className={botaoSecundario}>
+            Abrir site da vaga<span className="sr-only"> {vaga.titulo} (nova aba)</span>
+          </a>
+        )}
         <a href={vaga.url} target="_blank" rel="noopener noreferrer" className={botaoSecundario}>
-          Abrir vaga<span className="sr-only"> {vaga.titulo} (nova aba)</span>
+          {vaga.urlCandidatura ? 'Ver anúncio' : 'Abrir vaga'}
+          <span className="sr-only"> {vaga.titulo} (nova aba)</span>
         </a>
         {vaga.situacao === 'nova' && (
           <button

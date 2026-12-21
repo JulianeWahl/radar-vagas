@@ -12,6 +12,8 @@ export const esquemaVaga = z.object({
   id: z.number().int(),
   fonte: z.string(),
   url: z.string(),
+  /** O site em que a candidatura é feita, quando o anúncio informa. */
+  urlCandidatura: z.string().nullable(),
   titulo: z.string(),
   empresa: z.string().nullable(),
   local: z.string().nullable(),
@@ -19,12 +21,22 @@ export const esquemaVaga = z.object({
   niveis: z.array(esquemaNivel),
   tags: z.array(z.string()),
   descricao: z.string(),
+  /** A fonte só traz um resumo, então a nota é parcial. */
+  resumida: z.boolean(),
   publicadaEm: z.iso.datetime().nullable(),
   criadaEm: z.iso.datetime(),
+  /** Quando deixou de aparecer na fonte. */
+  encerradaEm: z.iso.datetime().nullable(),
   situacao: esquemaSituacao,
   motivoPulo: z.string().nullable(),
   salario: z.string().nullable(),
   pais: z.string().nullable(),
+  /** Igual para vagas da mesma empresa. */
+  grupo: z.string(),
+  /** A vaga que entrou antes no radar e parece ser a mesma. */
+  repetidaDe: z
+    .object({ titulo: z.string(), fonte: z.string(), url: z.string(), situacao: esquemaSituacao })
+    .nullable(),
   ...esquemaAvaliacao.shape,
 });
 
@@ -65,12 +77,19 @@ export const esquemaFiltroVagas = z.object({
   modelo: esquemaModelo.optional(),
   pais: z.string().min(1).max(60).optional(),
   fonte: z.string().min(1).max(60).optional(),
+  /** Publicadas nos últimos N dias. */
+  dias: z.enum(['7', '15']).transform(Number).optional(),
+  /** Mostra todas as vagas de um grupo, sem agrupar nem paginar. */
+  grupo: z.string().min(1).max(250).optional(),
   pagina: z.coerce.number().int().min(1).max(10_000).default(1),
 });
 
 export type FiltroVagas = z.infer<typeof esquemaFiltroVagas>;
 
-export const esquemaVagaResumo = esquemaVaga.omit({ descricao: true });
+export const esquemaVagaResumo = esquemaVaga.omit({ descricao: true }).extend({
+  /** Outras vagas do mesmo grupo que passam nos filtros. */
+  maisNoGrupo: z.number().int(),
+});
 export type VagaResumo = z.infer<typeof esquemaVagaResumo>;
 
 export const esquemaListaVagas = z.object({
