@@ -4,6 +4,7 @@ import { createRoot } from 'react-dom/client';
 import { createBrowserRouter, createRoutesFromElements, Route } from 'react-router';
 import { RouterProvider } from 'react-router/dom';
 import { Layout } from './componentes/Layout';
+import { ErroNaTela } from './paginas/ErroNaTela';
 import './estilos/index.css';
 
 const raiz = document.getElementById('raiz');
@@ -25,17 +26,20 @@ function AbrindoTela() {
 const rotas = createBrowserRouter(
   createRoutesFromElements(
     <Route element={<Layout />} HydrateFallback={AbrindoTela}>
-      <Route index lazy={tela(() => import('./paginas/Fila').then((m) => m.Fila))} />
-      <Route path="adicionar" lazy={tela(() => import('./paginas/AdicionarVaga').then((m) => m.AdicionarVaga))} />
-      <Route path="candidaturas" lazy={tela(() => import('./paginas/Candidaturas').then((m) => m.Candidaturas))} />
-      <Route path="candidaturas/:id" lazy={tela(() => import('./paginas/Candidatura').then((m) => m.Candidatura))} />
-      <Route path="empresas" lazy={tela(() => import('./paginas/Empresas').then((m) => m.Empresas))} />
-      <Route path="perfil" lazy={tela(() => import('./paginas/Perfil').then((m) => m.Perfil))} />
-      <Route path="quem-respondeu" lazy={tela(() => import('./paginas/QuemRespondeu').then((m) => m.QuemRespondeu))} />
-      <Route path="vagas/:id" lazy={tela(() => import('./paginas/Detalhe').then((m) => m.Detalhe))} />
-      <Route path="vagas/:id/editar" lazy={tela(() => import('./paginas/EditarVaga').then((m) => m.EditarVaga))} />
-      <Route path="sistema" lazy={tela(() => import('./paginas/Sistema').then((m) => m.Sistema))} />
-      <Route path="*" lazy={tela(() => import('./paginas/NaoEncontrada').then((m) => m.NaoEncontrada))} />
+      {/* Sem caminho: só põe a tela de erro em volta das telas, para o menu continuar visível. */}
+      <Route ErrorBoundary={ErroNaTela}>
+        <Route index lazy={tela(() => import('./paginas/Fila').then((m) => m.Fila))} />
+        <Route path="adicionar" lazy={tela(() => import('./paginas/AdicionarVaga').then((m) => m.AdicionarVaga))} />
+        <Route path="candidaturas" lazy={tela(() => import('./paginas/Candidaturas').then((m) => m.Candidaturas))} />
+        <Route path="candidaturas/:id" lazy={tela(() => import('./paginas/Candidatura').then((m) => m.Candidatura))} />
+        <Route path="empresas" lazy={tela(() => import('./paginas/Empresas').then((m) => m.Empresas))} />
+        <Route path="perfil" lazy={tela(() => import('./paginas/Perfil').then((m) => m.Perfil))} />
+        <Route path="quem-respondeu" lazy={tela(() => import('./paginas/QuemRespondeu').then((m) => m.QuemRespondeu))} />
+        <Route path="vagas/:id" lazy={tela(() => import('./paginas/Detalhe').then((m) => m.Detalhe))} />
+        <Route path="vagas/:id/editar" lazy={tela(() => import('./paginas/EditarVaga').then((m) => m.EditarVaga))} />
+        <Route path="sistema" lazy={tela(() => import('./paginas/Sistema').then((m) => m.Sistema))} />
+        <Route path="*" lazy={tela(() => import('./paginas/NaoEncontrada').then((m) => m.NaoEncontrada))} />
+      </Route>
     </Route>,
   ),
 );
