@@ -9,6 +9,8 @@ export const NOME_DO_MODELO: Record<Modelo, string> = {
 const FONTES: Record<string, string> = {
   frontendbr: 'frontendbr/vagas',
   'backend-br': 'backend-br/vagas',
+  pydevbr: 'pydevbr/vagas',
+  velrino: 'velrino/jobs',
   manual: 'Adicionada por você',
 };
 
@@ -18,5 +20,13 @@ export const nomeDaFonte = (fonte: string): string => FONTES[fonte] ?? fonte;
 export const nomeDoPais = (pais: string): string => (pais === PAIS_NAO_INFORMADO ? 'Não informado' : pais);
 
 export const formatarData = (iso: string): string => new Intl.DateTimeFormat('pt-BR').format(new Date(iso));
+
+/** "hoje", "ontem" ou "há 5 dias", pelo calendário e não por blocos de 24 horas. */
+export function tempoDesde(iso: string, agora = new Date()): string {
+  const dia = (data: Date) => Date.UTC(data.getFullYear(), data.getMonth(), data.getDate());
+  const dias = Math.round((dia(agora) - dia(new Date(iso))) / 86_400_000);
+  if (dias <= 0) return 'hoje';
+  return dias === 1 ? 'ontem' : `há ${dias} dias`;
+}
 
 export const formatarPontos = (pontos: number): string => (pontos > 0 ? `+${pontos}` : String(pontos));

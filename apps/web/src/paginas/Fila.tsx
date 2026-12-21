@@ -4,9 +4,9 @@ import { useRef } from 'react';
 import { Link, useSearchParams } from 'react-router';
 import { desfazerPulo, listarVagas, pularVaga } from '../api/vagas';
 import { BotaoColetar } from '../componentes/BotaoColetar';
-import { CartaoVaga } from '../componentes/CartaoVaga';
 import { botaoSecundario, mensagemDoErro } from '../componentes/estilos';
 import { Filtros } from '../componentes/Filtros';
+import { GrupoDeVagas } from '../componentes/GrupoDeVagas';
 
 const LISTAS: { lista: Lista; nome: string }[] = [
   { lista: 'fila', nome: 'Para decidir' },
@@ -26,7 +26,7 @@ export function Fila() {
   const [parametros, setParametros] = useSearchParams();
   const lista = esquemaLista.catch('fila').parse(parametros.get('lista') ?? 'fila');
   const pagina = Number(parametros.get('pagina') ?? 1);
-  const filtrando = ['notaMin', 'modelo', 'pais', 'fonte'].some((nome) => parametros.has(nome));
+  const filtrando = ['notaMin', 'dias', 'modelo', 'pais', 'fonte'].some((nome) => parametros.has(nome));
 
   const cliente = useQueryClient();
   const resumo = useRef<HTMLParagraphElement>(null);
@@ -108,6 +108,7 @@ export function Fila() {
           <p ref={resumo} tabIndex={-1} className="text-texto-suave">
             {dados.total === 0 && (filtrando ? 'Nenhuma vaga passa nesses filtros.' : VAZIO[lista])}
             {dados.total > 0 && `${dados.total} ${dados.total === 1 ? 'vaga' : 'vagas'}${lista === 'descartadas' ? '.' : ', da maior nota para a menor.'}`}
+            {dados.total > 0 && lista === 'fila' && ' As possivelmente encerradas ficam no fim.'}
           </p>
         )}
       </div>
@@ -121,11 +122,11 @@ export function Fila() {
         <ul className="mt-4 grid gap-4">
           {dados.itens.map((vaga) => (
             <li key={vaga.id}>
-              <CartaoVaga
+              <GrupoDeVagas
                 vaga={vaga}
+                filtros={parametros.toString()}
                 ocupada={decisao.isPending}
-                aoPular={(motivo) => decisao.mutate({ id: vaga.id, titulo: vaga.titulo, motivo })}
-                aoDesfazer={() => decisao.mutate({ id: vaga.id, titulo: vaga.titulo, motivo: null })}
+                aoDecidir={({ id, titulo }, motivo) => decisao.mutate({ id, titulo, motivo })}
               />
             </li>
           ))}
