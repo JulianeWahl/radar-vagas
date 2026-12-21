@@ -2,8 +2,8 @@ import { request, type Server } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { esquemaErro, esquemaSaude } from '@radar/contratos';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { criarApp } from './app';
-import type { VerificarBanco } from './modulos/saude/rota';
+import { criarApp, type Dependencias } from './app';
+import { ErroApi } from './infra/erros';
 
 let servidor: Server | undefined;
 
@@ -17,21 +17,28 @@ afterEach(async () => {
 async function chamar(
   caminho: string,
   cabecalhos: Record<string, string> = {},
-  verificarBanco: VerificarBanco = () => Promise.resolve(),
+  dependencias: Partial<Dependencias> = {},
+  corpo?: string,
 ): Promise<{ status: number | undefined; corpo: unknown }> {
-  const aberto = criarApp({ verificarBanco }).listen(0, '127.0.0.1');
+  const aberto = criarApp({
+    verificarBanco: () => Promise.resolve(),
+    vagas: { adicionar: () => Promise.reject(new Error('não deveria ser chamado')) },
+    coletas: { coletar: () => Promise.resolve([]), ultimas: () => Promise.resolve([]) },
+    ...dependencias,
+  }).listen(0, '127.0.0.1');
   servidor = aberto;
   await new Promise((pronto) => aberto.once('listening', pronto));
   const { port } = aberto.address() as AddressInfo;
   return new Promise((resolver, rejeitar) => {
-    request({ host: '127.0.0.1', port, path: caminho, headers: cabecalhos, agent: false }, (res) => {
+    const method = corpo === undefined ? 'GET' : 'POST';
+    request({ host: '127.0.0.1', port, path: caminho, method, headers: cabecalhos, agent: false }, (res) => {
       let texto = '';
       res.setEncoding('utf8');
       res.on('data', (parte: string) => (texto += parte));
       res.on('end', () => resolver({ status: res.statusCode, corpo: JSON.parse(texto) as unknown }));
     })
       .on('error', rejeitar)
-      .end();
+      .end(corpo);
   });
 }
 
@@ -44,7 +51,9 @@ describe('GET /saude', () => {
 
   it('responde 503 e registra o erro quando o banco está fora', async () => {
     const log = vi.spyOn(console, 'error').mockImplementation(() => undefined);
-    const { status, corpo } = await chamar('/saude', {}, () => Promise.reject(new Error('sem conexão')));
+    const { status, corpo } = await chamar('/saude', {}, {
+      verificarBanco: () => Promise.reject(new Error('sem conexão')),
+    });
     expect(status).toBe(503);
     expect(esquemaSaude.parse(corpo).banco).toBe('fora');
     expect(log).toHaveBeenCalledOnce();
@@ -76,4 +85,39 @@ it('usa o formato único de erro em rota inexistente', async () => {
   const { status, corpo } = await chamar('/nada');
   expect(status).toBe(404);
   expect(esquemaErro.parse(corpo).erro.codigo).toBe('ROTA_NAO_ENCONTRADA');
+});
+
+describe('corpo das requisições', () => {
+  const json = { 'content-type': 'application/json' };
+
+  it('recusa formulário, que outro site conseguiria enviar', async () => {
+    const tipo = { 'content-type': 'application/x-www-form-urlencoded' };
+    const { status, corpo } = await chamar('/api/vagas', tipo, {}, 'url=https://exemplo.com');
+    expect(status).toBe(415);
+    expect(esquemaErro.parse(corpo).erro.codigo).toBe('TIPO_NAO_ACEITO');
+  });
+
+  it('explica JSON quebrado sem virar erro 500', async () => {
+    const { status, corpo } = await chamar('/api/vagas', json, {}, '{');
+    expect(status).toBe(400);
+    expect(esquemaErro.parse(corpo).erro.codigo).toBe('JSON_INVALIDO');
+  });
+
+  it('recusa corpo grande demais', async () => {
+    const { status } = await chamar('/api/vagas', json, {}, JSON.stringify({ descricao: 'a'.repeat(400_000) }));
+    expect(status).toBe(413);
+  });
+
+  it('aponta cada campo inválido de uma vaga', async () => {
+    const vaga = JSON.stringify({ url: 'javascript:alert(1)', titulo: ' ', descricao: 'ok' });
+    const { status, corpo } = await chamar('/api/vagas', json, {}, vaga);
+    expect(status).toBe(400);
+    expect(Object.keys(esquemaErro.parse(corpo).erro.campos ?? {})).toEqual(['url', 'titulo']);
+  });
+
+  it('repassa o 409 de vaga repetida', async () => {
+    const vagas = { adicionar: () => Promise.reject(new ErroApi(409, 'VAGA_REPETIDA', 'Já existe.')) };
+    const vaga = JSON.stringify({ url: 'https://exemplo.com/1', titulo: 'Dev', descricao: 'ok' });
+    expect((await chamar('/api/vagas', json, { vagas }, vaga)).status).toBe(409);
+  });
 });

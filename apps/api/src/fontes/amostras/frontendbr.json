@@ -1,0 +1,47 @@
+[
+  {
+    "number": 101,
+    "html_url": "https://github.com/frontendbr/vagas/issues/101",
+    "title": "[Recife, Brasil] Full Cycle Developer (Júnior) na Exemplo Tech",
+    "labels": [
+      {
+        "name": "Júnior"
+      },
+      {
+        "name": "Presencial"
+      },
+      {
+        "name": "ReactJS"
+      }
+    ],
+    "created_at": "2026-12-04T12:00:00Z",
+    "body_html": "<h3 dir=\"auto\">Descrição da vaga</h3>\n<p dir=\"auto\">Vaga <strong>fictícia</strong> para trabalhar com React e Node.js.</p>\n<h3 dir=\"auto\">Requisitos</h3>\n<ul dir=\"auto\">\n<li>React</li>\n<li>TypeScript</li>\n<li>Git</li>\n</ul>\n<h3 dir=\"auto\">Como se candidatar</h3>\n<p dir=\"auto\"><a href=\"https://vagas.exemplo.com/\" rel=\"nofollow\">https://vagas.exemplo.com/</a> ou <a href=\"https://vagas.exemplo.com/jobs/full-cycle-101?utm_source=github\" rel=\"nofollow\">https://vagas.exemplo.com/jobs/full-cycle-101?utm_source=github</a></p>\n"
+  },
+  {
+    "number": 102,
+    "html_url": "https://github.com/frontendbr/vagas/issues/102",
+    "title": "[Remoto] Desenvolvedor(a) Front-end Pleno na Loja Fictícia",
+    "labels": [
+      {
+        "name": "Pleno"
+      },
+      {
+        "name": "Remoto"
+      }
+    ],
+    "created_at": "2026-12-03T12:00:00Z",
+    "body_html": "<h3 dir=\"auto\">Descrição da vaga</h3>\n<p dir=\"auto\">Vaga fictícia para manter uma loja em React.</p>\n"
+  },
+  {
+    "number": 1,
+    "html_url": "https://github.com/frontendbr/vagas/issues/1",
+    "title": "Leia nossas regras antes de publicar",
+    "labels": [
+      {
+        "name": "Avisos"
+      }
+    ],
+    "created_at": "2026-12-01T12:00:00Z",
+    "body_html": "<p dir=\"auto\">Regras fictícias.</p>"
+  }
+]

@@ -1,0 +1,64 @@
+[
+  {
+    "number": 203,
+    "html_url": "https://github.com/backend-br/vagas/issues/203",
+    "title": "[Remoto] Estágio em Engenharia de IA · Python na Robô Exemplo",
+    "labels": [
+      {
+        "name": "Estagiário"
+      },
+      {
+        "name": "Python"
+      },
+      {
+        "name": "Remoto"
+      }
+    ],
+    "created_at": "2026-12-09T12:00:00Z",
+    "body_html": "<h3 dir=\"auto\">Descrição da vaga</h3>\n<p dir=\"auto\">Estágio fictício com Python.</p>\n<h3 dir=\"auto\">Requisitos</h3>\n<ul dir=\"auto\">\n<li>Graduação em andamento</li>\n</ul>\n"
+  },
+  {
+    "number": 202,
+    "html_url": "https://github.com/backend-br/vagas/issues/202",
+    "title": "[Remoto] Dev java junior - Empresa Exemplo",
+    "labels": [
+      {
+        "name": "Júnior"
+      },
+      {
+        "name": "Java"
+      },
+      {
+        "name": "Remoto"
+      }
+    ],
+    "created_at": "2026-12-08T12:00:00Z",
+    "body_html": "<h3 dir=\"auto\">Descrição da vaga</h3>\n<p dir=\"auto\">Vaga fictícia com Java e Spring.</p>\n"
+  },
+  {
+    "number": 201,
+    "html_url": "https://github.com/backend-br/vagas/issues/201",
+    "title": "[Remoto] Developer ASP.NET/C# Junior/Pleno - Empresa Exemplo",
+    "labels": [
+      {
+        "name": "Júnior"
+      },
+      {
+        "name": "Pleno"
+      },
+      {
+        "name": "Remoto"
+      }
+    ],
+    "created_at": "2026-12-07T12:00:00Z",
+    "body_html": "<h3 dir=\"auto\">Descrição da vaga</h3>\n<p dir=\"auto\">Vaga fictícia com C#.</p>\n"
+  },
+  {
+    "number": 2,
+    "html_url": "https://github.com/backend-br/vagas/issues/2",
+    "title": "Regras para publicar vagas",
+    "labels": [],
+    "created_at": "2026-12-01T12:00:00Z",
+    "body_html": "<p dir=\"auto\">Regras fictícias.</p>"
+  }
+]
