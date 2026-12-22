@@ -1,11 +1,12 @@
 import { esquemaStatus, STATUS_QUE_ESPERAM_RETORNO, type Candidatura, type Status } from '@radar/contratos';
 import { useMutation } from '@tanstack/react-query';
-import { useId, useRef, type SyntheticEvent } from 'react';
+import { useId, useRef, useState, type SyntheticEvent } from 'react';
 import { mudarStatus, registrarCobranca } from '../../api/candidaturas';
 import { ErroDaApi } from '../../api/cliente';
 import { mensagemDoErro } from '../mensagemDoErro';
-import { NOME_DO_STATUS } from '../rotulos';
-import { Botao, estiloDeBotao } from '../ui/Botao';
+import { formatarData, NOME_DO_STATUS } from '../rotulos';
+import { Enviei } from './Enviei';
+import { Botao } from '../ui/Botao';
 import { estiloDeEntrada } from '../ui/Campo';
 import { Select } from '../ui/Select';
 import { Cartao } from '../ui/Cartao';
@@ -18,6 +19,7 @@ const hojeLocal = () => new Date().toLocaleDateString('sv-SE');
 export function Andamento({ candidatura, aoMudar }: Props) {
   const id = useId();
   const aviso = useRef<HTMLDivElement>(null);
+  const [enviou, setEnviou] = useState(false);
   const envio = useMutation({
     mutationFn: ({ registro, observacao, data }: { registro: Registro; observacao: string; data: string }) => {
       const extras = { ...(observacao && { observacao }), ...(data && data !== hojeLocal() && { data }) };
@@ -48,7 +50,6 @@ export function Andamento({ candidatura, aoMudar }: Props) {
 
   const opcoes = esquemaStatus.options.filter((s) => s !== 'autorizada' && s !== candidatura.status);
   const podeCobrar = STATUS_QUE_ESPERAM_RETORNO.includes(candidatura.status);
-  const link = candidatura.vaga.urlCandidatura ?? candidatura.vaga.url;
   const campos = envio.error instanceof ErroDaApi ? envio.error.campos : {};
 
   return (
@@ -58,6 +59,9 @@ export function Andamento({ candidatura, aoMudar }: Props) {
       </h2>
       <div ref={aviso} tabIndex={-1} aria-live="polite">
         {envio.isError && <p className="mt-2 text-perigo">{mensagemDoErro(envio.error)} {campos.data?.join(' ')}</p>}
+        {enviou && candidatura.enviadaEm && !envio.isSuccess && (
+          <p className="mt-2 text-sucesso">Enviada em {formatarData(candidatura.enviadaEm)}.</p>
+        )}
         {envio.isSuccess && (
           <p className="mt-2 text-sucesso">
             {envio.variables.registro.tipo === 'cobranca'
@@ -68,21 +72,14 @@ export function Andamento({ candidatura, aoMudar }: Props) {
       </div>
 
       {candidatura.status === 'autorizada' && (
-        <>
-          <p className="mt-2">
-            Ainda não enviada. Abra o site da vaga, cole as respostas abaixo e depois marque como enviada.
-          </p>
-          <div className="mt-3 flex flex-wrap gap-3">
-            <a href={link} target="_blank" rel="noopener noreferrer" className={estiloDeBotao({ variante: 'secundario' })}>
-              Abrir site da vaga<span className="sr-only"> (nova aba)</span>
-            </a>
-            <form onSubmit={(evento) => enviar(evento, { tipo: 'status', status: 'enviada' })}>
-              <Botao variante="principal" type="submit" aria-disabled={envio.isPending}>
-                Marcar como enviada
-              </Botao>
-            </form>
-          </div>
-        </>
+        <Enviei
+          candidatura={candidatura}
+          aoMudar={(nova) => {
+            aoMudar(nova);
+            setEnviou(true);
+            aviso.current?.focus();
+          }}
+        />
       )}
 
       <form onSubmit={(evento) => enviar(evento, null)} className="mt-4 grid gap-3 sm:grid-cols-2">
