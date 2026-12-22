@@ -10,6 +10,8 @@ import { rotaCurriculos } from './modulos/curriculos/rota';
 import type { ServicoCurriculos } from './modulos/curriculos/servico';
 import { rotaEmpresas } from './modulos/empresas/rota';
 import type { ServicoEmpresas } from './modulos/empresas/servico';
+import { rotaGmail } from './modulos/gmail/rota';
+import type { ServicoGmail } from './modulos/gmail/servico';
 import { rotaPerfil } from './modulos/perfil/rota';
 import type { ServicoPerfil } from './modulos/perfil/servico';
 import { rotaRespostas } from './modulos/respostas/rota';
@@ -27,6 +29,7 @@ export type Dependencias = {
   curriculos: ServicoCurriculos;
   empresas: ServicoEmpresas;
   candidaturas: ServicoCandidaturas;
+  gmail: ServicoGmail;
 };
 
 export function criarApp(servicos: Dependencias, portaSite = 5173): Express {
@@ -46,6 +49,7 @@ export function criarApp(servicos: Dependencias, portaSite = 5173): Express {
   app.use('/api/perfil', rotaPerfil(servicos.perfil));
   app.use('/api/coletas', rotaColetas(servicos.coletas));
   app.use('/api/empresas', rotaEmpresas(servicos.empresas));
+  app.use('/api/gmail', rotaGmail(servicos.gmail));
   app.use(rotaNaoEncontrada);
   app.use(tratarErros);
   return app;

@@ -13,6 +13,9 @@ import { criarRepositorioCurriculos } from './modulos/curriculos/repositorio';
 import { criarServicoCurriculos } from './modulos/curriculos/servico';
 import { criarArquivoEmpresas } from './modulos/empresas/arquivo';
 import { criarServicoEmpresas } from './modulos/empresas/servico';
+import { criarArquivosGmail } from './modulos/gmail/arquivos';
+import { clienteGoogle } from './modulos/gmail/google';
+import { criarServicoGmail } from './modulos/gmail/servico';
 import { criarRepositorioPerfil } from './modulos/perfil/repositorio';
 import { criarServicoPerfil } from './modulos/perfil/servico';
 import { criarRepositorioRespostas } from './modulos/respostas/repositorio';
@@ -37,6 +40,14 @@ const listasDeEmpresas = {
   acompanhadas: criarArquivoEmpresas(resolve(import.meta.dirname, '../../../dados/empresas-acompanhadas.json'), { opcional: true }),
 };
 
+// O Google volta pelo endereço do site, que repassa /api para a API: o navegador fica numa origem só.
+const gmail = criarServicoGmail({
+  arquivos: criarArquivosGmail(resolve(import.meta.dirname, '../../../dados')),
+  google: clienteGoogle,
+  redirectUri: `http://127.0.0.1:${config.portaSite}/api/gmail/retorno`,
+  contaEsperada: config.contaGmail,
+});
+
 const app = criarApp({
   verificarBanco: () => prisma.$queryRaw`SELECT 1`,
   vagas,
@@ -46,6 +57,7 @@ const app = criarApp({
   curriculos,
   candidaturas,
   empresas: criarServicoEmpresas(listasDeEmpresas, vagas, candidaturas),
+  gmail,
 }, config.portaSite);
 
 app.listen(config.porta, '127.0.0.1', (erro) => {
