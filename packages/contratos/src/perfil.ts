@@ -14,6 +14,19 @@ export type TipoExperiencia = z.infer<typeof esquemaTipoExperiencia>;
 export const esquemaIdiomaTexto = z.enum(['pt', 'en']);
 export type IdiomaTexto = z.infer<typeof esquemaIdiomaTexto>;
 
+/** Grupos de vaga afirmativa. A usuária marca no perfil os que se aplicam a ela. */
+export const esquemaGrupoAfirmativo = z.enum(['mulheres', 'pessoas_negras', 'pcd', 'lgbtqia', 'indigenas', 'mais_de_50']);
+export type GrupoAfirmativo = z.infer<typeof esquemaGrupoAfirmativo>;
+
+export const NOME_DO_GRUPO_AFIRMATIVO: Record<GrupoAfirmativo, string> = {
+  mulheres: 'mulheres',
+  pessoas_negras: 'pessoas negras',
+  pcd: 'pessoas com deficiência',
+  lgbtqia: 'pessoas LGBTQIA+',
+  indigenas: 'pessoas indígenas',
+  mais_de_50: 'pessoas com 50 anos ou mais',
+};
+
 const nomeCurto = z.string().trim().min(1, 'Preencha este campo.').max(100, 'Use até 100 caracteres.');
 
 // Campo vazio vira null: "não informado" tem um valor só.
@@ -71,6 +84,8 @@ export const esquemaPerfil = z
     cursoConcluido: z.boolean().default(false),
     /** Lugares em que uma vaga presencial não exige mudança. */
     cidadesProximas: z.array(nomeCurto).default([]),
+    /** Fica só no banco local, como o resto do perfil. */
+    gruposAfirmativos: z.array(esquemaGrupoAfirmativo).default([]),
 
     apresentacaoPt: opcional(2000),
     apresentacaoEn: opcional(2000),

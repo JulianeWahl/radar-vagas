@@ -142,6 +142,7 @@ export function paraResumo(vaga: Omit<VagaLida, 'descricao'>): Omit<VagaContrato
       motivos: vaga.motivos,
       avisos: vaga.avisos,
       descarte: vaga.descarte,
+      afirmativaParaVoce: vaga.afirmativaParaVoce,
     }),
   };
 }

@@ -54,7 +54,9 @@ export function criarRepositorioTop(prisma: PrismaClient): RepositorioTop {
           include: INCLUIR,
           orderBy: [{ nota: 'desc' }, { data: 'desc' }, { id: 'asc' }],
         });
-        const novas = escolherTop(candidatas, disponiveis, tamanho - disponiveis.length);
+        // Afirmativa para um grupo do perfil vem antes, ainda pela nota e com os mesmos limites.
+        const emOrdem = [...candidatas.filter((v) => v.afirmativaParaVoce), ...candidatas.filter((v) => !v.afirmativaParaVoce)];
+        const novas = escolherTop(emOrdem, disponiveis, tamanho - disponiveis.length);
         if (!top) await tx.topDoDia.create({ data: { dia: data, tamanho: novas.length } });
         const ultima = itens.at(-1)?.posicao ?? 0;
         if (novas.length > 0) {

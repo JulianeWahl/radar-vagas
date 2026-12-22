@@ -9,7 +9,7 @@ const AGORA = new Date();
 const HOJE = '2026-12-21';
 let contador = 0;
 
-async function vaga(dados: { nota: number; grupo?: string; fonte?: string; situacao?: 'nova' | 'pulada' | 'autorizada'; descarte?: string; encerrada?: boolean; repetidaDeId?: number }) {
+async function vaga(dados: { nota: number; grupo?: string; fonte?: string; situacao?: 'nova' | 'pulada' | 'autorizada'; descarte?: string; encerrada?: boolean; repetidaDeId?: number; afirmativa?: boolean }) {
   contador++;
   return prisma.vaga.create({
     data: {
@@ -24,6 +24,7 @@ async function vaga(dados: { nota: number; grupo?: string; fonte?: string; situa
       descarte: dados.descarte ?? null,
       encerradaEm: dados.encerrada ? AGORA : null,
       repetidaDeId: dados.repetidaDeId ?? null,
+      afirmativaParaVoce: dados.afirmativa ? 'Vaga afirmativa para mulheres, você se encaixa' : null,
       data: AGORA,
     },
   });
@@ -91,6 +92,16 @@ describe('Top do dia', () => {
     await repositorio.doDia(HOJE, AGORA);
     const melhor = await vaga({ nota: 99 });
     expect(ids(await repositorio.doDia('2026-12-22', AGORA))).toEqual([melhor.id, primeira.id]);
+  });
+
+  it('afirmativa em que você se encaixa vem antes, com nota mínima e limites mantidos', async () => {
+    const alta = await vaga({ nota: 95 });
+    const afirmativa = await vaga({ nota: 61, afirmativa: true });
+    await vaga({ nota: 59, afirmativa: true });
+    // Na mesma empresa, a afirmativa entra no lugar da de nota maior: só uma por empresa.
+    await vaga({ nota: 90, grupo: 'x' });
+    const daEmpresa = await vaga({ nota: 70, grupo: 'x', afirmativa: true });
+    expect(ids(await repositorio.doDia(HOJE, AGORA))).toEqual([daEmpresa.id, afirmativa.id, alta.id]);
   });
 
   it('duas aberturas ao mesmo tempo dão a mesma lista', async () => {

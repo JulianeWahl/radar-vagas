@@ -21,7 +21,7 @@ const repositorio: Omit<RepositorioVagas, 'gravarColetadas'> = {
     const criada: VagaLida = {
       ...vaga,
       ...{ id: vagas.size + 1, fonte, situacao: 'nova', motivoPulo: null, vistaEm: new Date(0), criadaEm: new Date(0) },
-      ...{ nota: null, motivos: [], avisos: [], descarte: null, salario: null, pais: null },
+      ...{ nota: null, motivos: [], avisos: [], descarte: null, afirmativaParaVoce: null, salario: null, pais: null },
       ...{ data: new Date(0), encerradaEm: null, grupo: '', repetidaDeId: null, repetidaDe: null, candidatura: null, origens: [] },
     };
     vagas.set(criada.id, criada);

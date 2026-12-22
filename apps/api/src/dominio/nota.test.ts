@@ -361,3 +361,43 @@ it('lerPais usa o local e, sem ele, o idioma', () => {
   expect(lerPais({ local: 'Joinville/SC', descricao: 'You will work with the team' })).toBe('Brasil');
   expect(lerPais({ local: null, descricao: 'You will work with the team' })).toBeNull();
 });
+
+describe('vaga afirmativa', () => {
+  const mulher = { ...ana, gruposAfirmativos: ['mulheres' as const] };
+  const ETIQUETA = 'Vaga afirmativa para mulheres, você se encaixa';
+
+  it.each([
+    'Esta é uma vaga afirmativa para mulheres.',
+    'Vaga exclusiva para mulheres.',
+    'Processo aberto para mulheres cis e trans.',
+    'This position is women only.',
+    'A junior role for women in tech.',
+    'Only candidates who self-identify as female will be evaluated.',
+  ])('reconhece: %s', (descricao) => {
+    expect(avaliar({ descricao }, mulher).afirmativaParaVoce).toBe(ETIQUETA);
+  });
+
+  it('com o grupo marcado, ganha a etiqueta, sai o aviso e a nota não muda', () => {
+    const descricao = 'Vaga afirmativa para mulheres.';
+    const marcada = avaliar({ descricao }, mulher);
+    const semMarcar = avaliar({ descricao });
+    expect(marcada.afirmativaParaVoce).toBe(ETIQUETA);
+    expect(marcada.avisos).toEqual([]);
+    expect(marcada.nota).toBe(semMarcar.nota);
+    expect(marcada.motivos).toEqual(semMarcar.motivos);
+  });
+
+  it('grupo que você não marcou continua só no aviso', () => {
+    const vaga = avaliar({ descricao: 'Vaga exclusiva para pessoas negras.' }, mulher);
+    expect(vaga.afirmativaParaVoce).toBeNull();
+    expect(vaga.avisos).toEqual(['Vaga afirmativa para pessoas negras']);
+  });
+
+  it('vaga só aberta também para mulheres não conta', () => {
+    expect(avaliar({ descricao: 'Incentivamos a candidatura de mulheres.' }, mulher).afirmativaParaVoce).toBeNull();
+  });
+
+  it('a soma máxima continua até 100', () => {
+    expect(somaDosBonusMaximos()).toBeLessThanOrEqual(100);
+  });
+});

@@ -1,4 +1,4 @@
-import type { IdiomaTexto, Modelo } from '@radar/contratos';
+import type { GrupoAfirmativo, IdiomaTexto, Modelo } from '@radar/contratos';
 
 export type Frase = { texto: string; opcional: boolean };
 
@@ -135,23 +135,25 @@ export function pedeMatricula(frases: Frase[]): boolean {
   return frases.some(({ texto, opcional }) => !opcional && (MATRICULA.test(texto) || MATRICULA_EM_INGLES.test(texto)));
 }
 
-const GRUPOS_AFIRMATIVOS: [string, string][] = [
-  ['pessoas com deficiência', 'defici[eê]ncia|\\b(?:pcds?|pwd)\\b|disabilit'],
-  ['mulheres', 'mulher|\\bwomen\\b|\\bfemale\\b'],
-  ['pessoas negras', 'negr[ao]s|pret[ao]s e pard'],
-  ['pessoas LGBTQIA+', 'lgbt|pessoas trans'],
-  ['pessoas indígenas', 'ind[ií]genas'],
-  ['pessoas com 50 anos ou mais', '\\b50\\+'],
+// Como o anúncio nomeia cada grupo, e frases que já dizem sozinhas que a vaga é reservada.
+const GRUPOS_AFIRMATIVOS: [GrupoAfirmativo, string, RegExp | null][] = [
+  ['pcd', 'defici[eê]ncia|\\b(?:pcds?|pwd)\\b|disabilit', null],
+  ['mulheres', 'mulher|\\bwomen\\b|\\bfemale\\b', /\bmulheres cis\b|\bfor women\b/i],
+  ['pessoas_negras', 'negr[ao]s|pret[ao]s e pard', null],
+  ['lgbtqia', 'lgbt|pessoas trans', null],
+  ['indigenas', 'ind[ií]genas', null],
+  ['mais_de_50', '\\b50\\+', null],
 ];
 
 /** "Aberta também para PcD" não conta: só vaga reservada a um grupo. */
-export function lerGrupoAfirmativo(titulo: string, frases: Frase[]): string | null {
-  for (const [grupo, nomes] of GRUPOS_AFIRMATIVOS) {
+export function lerGrupoAfirmativo(titulo: string, frases: Frase[]): GrupoAfirmativo | null {
+  for (const [grupo, nomes, propria] of GRUPOS_AFIRMATIVOS) {
     const reservada = new RegExp(
       `(?:somente|apenas|exclusiv\\w*|afirmativa|\\bonly\\b)[^.]{0,80}(?:${nomes})|(?:${nomes})[^.]{0,30}(?:exclusiv|\\bonly\\b)`,
       'i',
     );
-    if (new RegExp(nomes, 'i').test(titulo) || frases.some((f) => reservada.test(f.texto))) return grupo;
+    const ehReservada = (texto: string) => reservada.test(texto) || (propria?.test(texto) ?? false);
+    if (new RegExp(nomes, 'i').test(titulo) || frases.some((f) => ehReservada(f.texto))) return grupo;
   }
   return null;
 }

@@ -57,14 +57,16 @@ model Vaga {
   situacao       Situacao  @default(nova)
   motivoPulo     String?
 
-  nota     Int?
+  nota               Int?
   // [{ texto, pontos }]
-  motivos  Json     @default("[]")
-  avisos   String[]
-  descarte String?
+  motivos            Json     @default("[]")
+  avisos             String[]
+  // Etiqueta quando a vaga é afirmativa para um grupo do perfil. Dá prioridade no Top 10.
+  afirmativaParaVoce String?
+  descarte           String?
   // Lidos do texto do anúncio.
-  salario  String?
-  pais     String?
+  salario            String?
+  pais               String?
 
   // Vagas da mesma empresa têm o mesmo grupo.
   grupo        String @default("")
@@ -167,11 +169,13 @@ enum GrupoHabilidade {
 }
 
 model Perfil {
-  id              Int      @id
-  nome            String
-  anosExperiencia Int?
-  cursoConcluido  Boolean  @default(false)
-  cidadesProximas String[]
+  id                Int      @id
+  nome              String
+  anosExperiencia   Int?
+  cursoConcluido    Boolean  @default(false)
+  cidadesProximas   String[]
+  // Grupos de vaga afirmativa em que a usuária se encaixa.
+  gruposAfirmativos String[] @default([])
 
   email     String?
   telefone  String?
