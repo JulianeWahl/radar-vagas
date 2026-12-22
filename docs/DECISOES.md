@@ -297,3 +297,13 @@ O botão "Autorizar" entra na Fase 6, junto com a cópia da vaga e das respostas
 | Por enquanto, "Autorizar" leva às respostas no detalhe da vaga | Autorizar e abrir o site num clique | Autorizar e abrir com as respostas para copiar é a etapa 3. |
 | O Top 10 virou a tela inicial e a fila passou para `/fila` | Deixar a fila no início | É a tela que você quer ver ao abrir o radar de manhã. |
 | As fontes do GitHub aparecem como "GitHub · repositório" | Só o nome do repositório | A origem fica clara ao lado de LinkedIn e Indeed. |
+
+## Vagas afirmativas
+
+| Decisão | Alternativa | Motivo |
+| --- | --- | --- |
+| A vaga afirmativa para um grupo do perfil ganha etiqueta e prioridade no Top 10, sem bônus na nota | Bônus de +5 | Os bônus máximos já somam 100. Um bônus a mais obrigaria a tirar pontos de outro critério e mudaria a nota de todas as vagas. Você escolheu manter os pesos. |
+| No Top 10, as afirmativas em que você se encaixa vêm antes, ainda com nota 60 ou mais e com os limites por empresa e por fonte | Usar só no desempate | Foi pedido assim. Na mesma empresa, a afirmativa fica com a vaga da empresa, mesmo com nota menor. |
+| Os grupos ficam numa lista fechada, no perfil do banco local | Texto livre | A leitura do anúncio já conhece esses seis grupos, e uma lista fechada é validada pelo Zod. |
+| Grupo que você não marcou continua como aviso | Esconder | Você ainda vê que a vaga é reservada e decide. |
+| "Mulheres cis" e "for women" contam sozinhas como reserva. As outras frases precisam de "exclusiva", "afirmativa", "somente" ou "only" | Qualquer menção a mulheres | "Incentivamos a candidatura de mulheres" não é vaga reservada. |
