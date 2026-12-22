@@ -107,7 +107,7 @@ Abra uma vaga pela fila para ver a descrição, o currículo sugerido e as respo
 
 ### Candidaturas
 
-No fim das respostas, escolha o currículo e clique em **Autorizar candidatura**. Nada é enviado: o radar guarda as cópias e abre a página da candidatura, com um botão para copiar cada resposta. Depois de enviar pelo site da empresa, clique em **Marcar como enviada**.
+No fim das respostas, escolha o currículo e clique em **Autorizar e abrir** (também no cartão do Top 10). Nada é enviado: o radar guarda as cópias, abre o site da vaga em outra aba e mostra a página da candidatura, com um botão para copiar cada resposta. A candidatura fica em **Falta enviar**, listada no topo do Top 10, até você clicar em **Enviei**. Para vagas por e-mail, **Abrir e-mail** abre o seu programa de e-mail com destinatário, assunto e texto prontos; você anexa o currículo e envia.
 
 Cada mudança de status entra na linha do tempo com a data. Quando uma candidatura enviada, respondida, em teste ou em entrevista passa 7 dias sem novidade, a lista avisa que é hora de cobrar. Registrar a cobrança recomeça a contagem.
 

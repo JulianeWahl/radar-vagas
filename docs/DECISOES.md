@@ -307,3 +307,13 @@ O botão "Autorizar" entra na Fase 6, junto com a cópia da vaga e das respostas
 | Os grupos ficam numa lista fechada, no perfil do banco local | Texto livre | A leitura do anúncio já conhece esses seis grupos, e uma lista fechada é validada pelo Zod. |
 | Grupo que você não marcou continua como aviso | Esconder | Você ainda vê que a vaga é reservada e decide. |
 | "Mulheres cis" e "for women" contam sozinhas como reserva. As outras frases precisam de "exclusiva", "afirmativa", "somente" ou "only" | Qualquer menção a mulheres | "Incentivamos a candidatura de mulheres" não é vaga reservada. |
+
+## Autorizar e enviar sem erro
+
+| Decisão | Alternativa | Motivo |
+| --- | --- | --- |
+| "Autorizar e abrir" abre o site com `window.open` no próprio clique e só depois chama a API | Abrir depois de autorizar | Depois de esperar a API, o navegador bloqueia a aba nova. A aba abre com `noopener` e `noreferrer`, então o site da vaga não controla a aba do radar. |
+| No Top 10, "Autorizar e abrir" abre uma janela com currículo, aviso de respostas incompletas e link para revisar | Autorizar direto do cartão | A cópia das respostas fica fixa ao autorizar. A janela mostra o que falta antes, sem sair da lista. |
+| O status "autorizada" aparece como **Falta enviar** | Criar um status novo | O status já significava isso. Só o nome na tela mudou, sem migração. |
+| "Enviei" confere candidaturas **enviadas** na mesma empresa nos últimos 30 dias, pela data de envio | Pela data de autorização | O aviso é sobre o que chegou à empresa. Uma autorizada há 40 dias e enviada ontem conta. Se a conferência falhar, o radar pergunta em vez de registrar sem conferir. |
+| "Abrir e-mail" é um link `mailto` com o primeiro e-mail do anúncio, o cargo no assunto e a apresentação no texto | Enviar e-mail pelo radar | O radar nunca envia. `mailto` não anexa arquivo, então você anexa o PDF e envia. Sem e-mail no anúncio, o destinatário fica em branco. |
