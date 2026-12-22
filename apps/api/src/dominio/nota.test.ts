@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { detectarNiveis } from './classificacao';
 import { anosPedidos, idiomaDoTexto, lerPais, lerSalario, lerVisto, pedeAvancado, separarFrases } from './leitura';
 import { avaliarVaga, type VagaParaNota } from './nota';
-import { PESOS } from './pesos';
+import { PESOS, somaDosBonusMaximos } from './pesos';
 import { detectarTecnologias } from './tecnologias';
 
 const ana = esquemaPerfil.parse({
@@ -37,14 +37,14 @@ describe('nota', () => {
       descricao: 'Vaga para trabalhar com React, Node.js e Git.',
     });
     expect(motivos).toEqual([
-      { texto: 'Ponto de partida', pontos: 30 },
-      { texto: 'Nível júnior', pontos: 30 },
-      { texto: 'Pede React e Node.js, você tem', pontos: 16 },
+      { texto: 'Ponto de partida', pontos: 26 },
+      { texto: 'Nível júnior', pontos: 26 },
+      { texto: 'Pede React e Node.js, você tem', pontos: 14 },
       { texto: 'Cita Git, que você conhece', pontos: 2 },
-      { texto: 'Centrada em React, seu foco', pontos: 10 },
-      { texto: 'Remoto e aceita o Brasil', pontos: 10 },
+      { texto: 'Centrada em React, seu foco', pontos: 9 },
+      { texto: 'Remoto e aceita o Brasil', pontos: 9 },
     ]);
-    expect(nota).toBe(98);
+    expect(nota).toBe(86);
   });
 
   it('é sempre a soma dos motivos, entre 0 e 100', () => {
@@ -52,6 +52,24 @@ describe('nota', () => {
     const soma = ruim.motivos.reduce((t, m) => t + m.pontos, 0);
     expect(soma).toBeLessThan(0);
     expect(ruim.nota).toBe(0);
+  });
+
+  it('os bônus máximos somam no máximo 100: nenhuma vaga passa do teto e empata com outra', () => {
+    expect(somaDosBonusMaximos()).toBeLessThanOrEqual(100);
+  });
+
+  it('só chega a 100 a vaga que ganha todos os bônus, sem precisar do corte', () => {
+    const perfeita = avaliar({
+      titulo: 'Dev React Júnior',
+      niveis: ['junior'],
+      modelo: 'remoto',
+      descricao: 'Vaga com React, Node.js, Git e Python.',
+      idade: { dias: 1, publicada: true },
+    });
+    const soma = perfeita.motivos.reduce((total, m) => total + m.pontos, 0);
+    // O perfil da Ana tem só duas tecnologias principais: falta uma para o máximo de três.
+    expect(soma).toBe(100 - PESOS.tecnologiaPrincipal.cada);
+    expect(perfeita.nota).toBe(soma);
   });
 });
 
@@ -182,8 +200,8 @@ describe('tecnologias', () => {
   });
 
   it('desconta quando o centro da vaga está fora do perfil', () => {
-    expect(pontos({ titulo: 'Dev PHP', descricao: 'Usamos PHP e Git.' }, 'Centrada em PHP')).toBe(-25);
-    expect(pontos({ titulo: 'Dev React e Angular' }, 'Também pede Angular')).toBe(-6);
+    expect(pontos({ titulo: 'Dev PHP', descricao: 'Usamos PHP e Git.' }, 'Centrada em PHP')).toBe(PESOS.centradaEm.desconhecida);
+    expect(pontos({ titulo: 'Dev React e Angular' }, 'Também pede Angular')).toBe(PESOS.outraTecnologiaDesconhecidaNoTitulo);
   });
 });
 
@@ -202,29 +220,29 @@ describe('Analista de Sistemas júnior', () => {
 
 describe('centro da vaga', () => {
   it.each([
-    ['Dev React', 'Centrada em React, seu foco', 10],
+    ['Dev React', 'Centrada em React, seu foco', PESOS.centradaEm.foco],
     ['Dev Node.js', 'Centrada em Node.js, que você domina', 0],
-    ['Dev Python', 'Centrada em Python, complementar', -10],
-    ['Dev Java', 'Centrada em Java, básica', -20],
-    ['Dev Python / React', 'Centrada em React, seu foco', 10],
+    ['Dev Python', 'Centrada em Python, complementar', PESOS.centradaEm.complementar],
+    ['Dev Java', 'Centrada em Java, básica', PESOS.centradaEm.basica],
+    ['Dev Python / React', 'Centrada em React, seu foco', PESOS.centradaEm.foco],
   ])('%s', (titulo, texto, esperado) => expect(pontos({ titulo }, texto)).toBe(esperado));
 
   it('sem título nem etiquetas, usa a mais citada na descrição', () => {
-    expect(pontos({ descricao: 'Usamos Java. Nosso time de Java usa React às vezes.' }, 'Centrada em Java')).toBe(-20);
+    expect(pontos({ descricao: 'Usamos Java. Nosso time de Java usa React às vezes.' }, 'Centrada em Java')).toBe(PESOS.centradaEm.basica);
   });
 });
 
 describe('estágio e curso', () => {
   const descricao = 'Requisitos\n- Graduação em andamento em Computação.';
   it('desconta estágio que exige matrícula de quem já concluiu', () => {
-    expect(pontos({ niveis: ['estagio'], descricao }, 'matrícula')).toBe(-40);
+    expect(pontos({ niveis: ['estagio'], descricao }, 'matrícula')).toBe(PESOS.estagioExigeMatricula);
     expect(pontos({ niveis: ['estagio'], descricao }, 'matrícula', { ...ana, cursoConcluido: false })).toBeUndefined();
   });
   it.each([
-    ['Graduação em curso em Computação.', -40],
-    ['Related degree in progress, basic SQL.', -40],
-    ['Currently enrolled in IT or a related degree.', -40],
-    ['Current related degree in its final two years.', -40],
+    ['Graduação em curso em Computação.', PESOS.estagioExigeMatricula],
+    ['Related degree in progress, basic SQL.', PESOS.estagioExigeMatricula],
+    ['Currently enrolled in IT or a related degree.', PESOS.estagioExigeMatricula],
+    ['Current related degree in its final two years.', PESOS.estagioExigeMatricula],
     ['Related degree in progress or completed.', undefined],
     ['No specific degree is required.', undefined],
   ])('lê "%s"', (texto, esperado) => {
@@ -234,6 +252,20 @@ describe('estágio e curso', () => {
     const { motivos, avisos } = avaliar({ niveis: ['junior'], descricao: '- Cursando graduação em TI.' });
     expect(motivos.some((m) => m.texto.includes('matrícula'))).toBe(false);
     expect(avisos).toEqual(['Cita curso em andamento: confira se aceita formados']);
+  });
+  it('no estágio com nota parcial, avisa para conferir, porque o resumo não traz os requisitos', () => {
+    const { avisos } = avaliar({ niveis: ['estagio'], resumida: true });
+    expect(avisos).toContain('Confira se exige matrícula');
+  });
+  it('no estágio com nota parcial que já cita matrícula, desconta e não repete o aviso', () => {
+    const { motivos, avisos } = avaliar({ niveis: ['estagio'], resumida: true, descricao: 'Currently enrolled in IT or a related degree.' });
+    expect(motivos.some((m) => m.texto.includes('matrícula'))).toBe(true);
+    expect(avisos).not.toContain('Confira se exige matrícula');
+  });
+  it('o aviso não aparece no júnior com nota parcial, nem para quem ainda está no curso', () => {
+    expect(avaliar({ niveis: ['junior'], resumida: true }).avisos).not.toContain('Confira se exige matrícula');
+    const cursando = esquemaPerfil.parse({ ...ana, cursoConcluido: false });
+    expect(avaliar({ niveis: ['estagio'], resumida: true }, cursando).avisos).not.toContain('Confira se exige matrícula');
   });
 });
 
@@ -252,9 +284,9 @@ describe('anúncio em outro idioma', () => {
     expect(idiomaDoTexto(texto)).toBe(esperado);
   });
 
-  it('tira 20 pontos e explica o motivo', () => {
-    expect(pontos({ descricao: ALEMAO }, 'Anúncio em')).toBe(-20);
-    expect(avaliar({ descricao: ESPANHOL }).motivos).toContainEqual({ texto: 'Anúncio em espanhol: provavelmente exige o idioma', pontos: -20 });
+  it('tira pontos e explica o motivo', () => {
+    expect(pontos({ descricao: ALEMAO }, 'Anúncio em')).toBe(PESOS.anuncioEmOutroIdioma);
+    expect(avaliar({ descricao: ESPANHOL }).motivos).toContainEqual({ texto: 'Anúncio em espanhol: provavelmente exige o idioma', pontos: PESOS.anuncioEmOutroIdioma });
   });
 
   it('não tira de novo quando já pede alemão avançado', () => {
@@ -278,7 +310,7 @@ describe('idade da vaga', () => {
     [30, false, 'No radar há 30 dias', 2],
     [45, true, 'Publicada há 45 dias', 0],
     [60, true, 'Publicada há 60 dias', 0],
-    [75, true, 'Publicada há 75 dias', -10],
+    [75, true, 'Publicada há 75 dias', PESOS.idade.acima60Dias],
   ])('%i dias', (dias, publicada, texto, esperado) => {
     expect(avaliar({ idade: { dias, publicada } }).motivos.at(-1)).toEqual({ texto, pontos: esperado });
   });
