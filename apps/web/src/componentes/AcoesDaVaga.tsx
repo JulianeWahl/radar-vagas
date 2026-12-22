@@ -2,8 +2,8 @@ import type { Vaga } from '@radar/contratos';
 import { useId, useRef, useState, type SyntheticEvent } from 'react';
 import { Link } from 'react-router';
 import { ExternalLink } from 'lucide-react';
-import { entrada } from './estilos';
 import { Botao, estiloDeBotao } from './ui/Botao';
+import { estiloDeEntrada } from './ui/Campo';
 
 type Props = {
   vaga: Pick<Vaga, 'id' | 'titulo' | 'url' | 'urlCandidatura' | 'situacao' | 'fonte'>;
@@ -80,7 +80,7 @@ export function AcoesDaVaga({ vaga, ocupada, aoPular, aoDesfazer }: Props) {
               autoFocus
               autoComplete="off"
               list={`${id}-motivos`}
-              className={`mt-1 ${entrada}`}
+              className={`mt-1 ${estiloDeEntrada()}`}
             />
             <datalist id={`${id}-motivos`}>
               {MOTIVOS_COMUNS.map((motivo) => (

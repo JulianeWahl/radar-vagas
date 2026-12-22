@@ -1,6 +1,6 @@
 import type { ComponentPropsWithRef } from 'react';
 
-export type VarianteDeBotao = 'principal' | 'secundario' | 'fantasma' | 'perigo';
+export type VarianteDeBotao = 'principal' | 'secundario' | 'fantasma' | 'perigo' | 'link';
 export type TamanhoDeBotao = 'pequeno' | 'medio';
 
 const VARIANTES: Record<VarianteDeBotao, string> = {
@@ -8,6 +8,7 @@ const VARIANTES: Record<VarianteDeBotao, string> = {
   secundario: 'border border-borda-forte bg-superficie text-texto hover:bg-superficie-suave',
   fantasma: 'text-destaque hover:bg-destaque-suave',
   perigo: 'border border-perigo bg-superficie text-perigo hover:bg-perigo-suave',
+  link: 'font-medium text-destaque underline underline-offset-4 hover:decoration-2',
 };
 
 const TAMANHOS: Record<TamanhoDeBotao, string> = {
@@ -19,6 +20,8 @@ type Estilo = { variante?: VarianteDeBotao | undefined; tamanho?: TamanhoDeBotao
 
 /** As classes do botão, para um link que precisa parecer botão (a, Link) sem deixar de ser link. */
 export function estiloDeBotao({ variante = 'secundario', tamanho = 'medio' }: Estilo = {}): string {
+  // Ação pequena no meio de um texto: parece link, mas é botão porque não muda de página.
+  if (variante === 'link') return `cursor-pointer aria-disabled:cursor-not-allowed aria-disabled:opacity-60 ${VARIANTES.link}`;
   return [
     'inline-flex cursor-pointer items-center justify-center gap-2 rounded-pilula font-semibold whitespace-nowrap',
     'transition-colors aria-disabled:cursor-not-allowed aria-disabled:opacity-60',

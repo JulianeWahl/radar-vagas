@@ -4,9 +4,11 @@ import { useId, useState } from 'react';
 import { Link, useNavigate } from 'react-router';
 import { autorizar } from '../api/candidaturas';
 import { listarCurriculos } from '../api/perfil';
-import { entrada, mensagemDoErro } from './estilos';
+import { mensagemDoErro } from './mensagemDoErro';
 import { Botao } from './ui/Botao';
 import { NOME_DO_IDIOMA } from './rotulos';
+import { estiloDeEntrada } from './ui/Campo';
+import { Select } from './ui/Select';
 
 type Props = { vagaId: number; idioma: IdiomaTexto; sugerido: Curriculo | null; faltam: number };
 
@@ -68,18 +70,18 @@ export function Autorizar({ vagaId, idioma, sugerido, faltam }: Props) {
             <label htmlFor={`${id}-curriculo`} className="font-medium">
               Currículo que você vai enviar
             </label>
-            <select
+            <Select
               id={`${id}-curriculo`}
               value={curriculoId}
               onChange={(evento) => setEscolhido(Number(evento.target.value))}
-              className={`mt-1 ${entrada}`}
+              className={`mt-1 ${estiloDeEntrada()}`}
             >
               {lista.map((c) => (
                 <option key={c.id} value={c.id}>
                   {c.nome} ({NOME_DO_IDIOMA[c.idioma]})
                 </option>
               ))}
-            </select>
+            </Select>
           </div>
           {faltam > 0 && (
             <p className="text-alerta">

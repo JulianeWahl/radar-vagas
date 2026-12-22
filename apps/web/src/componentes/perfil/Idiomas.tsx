@@ -1,4 +1,4 @@
-import { Campo } from '../Campo';
+import { Campo } from '../ui/Campo';
 import { Escolha } from './Escolha';
 import { ListaEditavel } from './ListaEditavel';
 import { NIVEIS } from './opcoes';

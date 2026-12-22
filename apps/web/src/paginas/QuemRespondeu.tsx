@@ -5,8 +5,14 @@ import { Link } from 'react-router';
 import { buscarCandidatura, localizar } from '../api/candidaturas';
 import { AvisoDeCobranca, Etiqueta } from '../componentes/candidatura/Etiqueta';
 import { RespostasEnviadas } from '../componentes/candidatura/RespostasEnviadas';
-import { botaoPrincipal, botaoSecundario, entrada, mensagemDoErro } from '../componentes/estilos';
+import { mensagemDoErro } from '../componentes/mensagemDoErro';
 import { formatarData } from '../componentes/rotulos';
+import { Botao, estiloDeBotao } from '../componentes/ui/Botao';
+import { estiloDeEntrada } from '../componentes/ui/Campo';
+import { Aviso } from '../componentes/ui/Aviso';
+import { CabecalhoPagina } from '../componentes/ui/CabecalhoPagina';
+import { Cartao } from '../componentes/ui/Cartao';
+import { Esqueleto } from '../componentes/ui/Esqueleto';
 
 type Candidata = ResultadoLocalizador['candidatas'][number];
 
@@ -27,9 +33,9 @@ export function QuemRespondeu() {
   return (
     <>
       <title>Quem me respondeu? - Radar de Vagas</title>
-      <h1 className="text-2xl font-semibold">Quem me respondeu?</h1>
+      <CabecalhoPagina titulo="Quem me respondeu?" descricao="Cole a mensagem de uma empresa para achar a candidatura e ver o que você respondeu." />
       <form
-        className="mt-4 grid max-w-2xl gap-3"
+        className="grid max-w-2xl gap-3"
         onSubmit={(evento) => {
           evento.preventDefault();
           const texto = new FormData(evento.currentTarget).get('texto');
@@ -49,27 +55,27 @@ export function QuemRespondeu() {
             required
             maxLength={20_000}
             aria-describedby={`${id}-dica`}
-            className={`mt-1 field-sizing-content min-h-28 ${entrada}`}
+            className={`mt-1 field-sizing-content min-h-28 ${estiloDeEntrada()}`}
           />
         </div>
         <div>
-          <button type="submit" aria-disabled={busca.isPending} className={botaoPrincipal}>
+          <Botao variante="principal" type="submit" aria-disabled={busca.isPending}>
             {busca.isPending ? 'Procurando...' : 'Procurar'}
-          </button>
+          </Botao>
         </div>
       </form>
 
       <div ref={resultado} tabIndex={-1} aria-live="polite" className="mt-6 max-w-3xl">
-        {busca.isError && <p className="text-perigo">{mensagemDoErro(busca.error)}</p>}
+        {busca.isError && <Aviso tom="perigo">{mensagemDoErro(busca.error)}</Aviso>}
         {dados && dados.alertas.length > 0 && (
-          <div className="mb-4 rounded-campo border-2 border-perigo p-4">
-            <h2 className="font-semibold text-perigo">Cuidado: pode ser golpe</h2>
+          <Aviso tom="perigo" className="mb-4">
+            <h2 className="font-semibold">Cuidado: pode ser golpe</h2>
             <ul className="mt-2 list-disc pl-5">
               {dados.alertas.map((alerta) => (
                 <li key={alerta}>{alerta}</li>
               ))}
             </ul>
-          </div>
+          </Aviso>
         )}
         {dados?.certeza === 'nenhuma' && (
           <p>Não achei candidatura parecida. Pode ser uma vaga em que você se candidatou fora do radar.</p>
@@ -85,10 +91,10 @@ export function QuemRespondeu() {
       </div>
 
       {dados && dados.candidatas.length > 0 && (
-        <ul className="mt-3 grid max-w-3xl gap-3">
+        <ul className="mt-3 grid max-w-3xl gap-4">
           {dados.candidatas.map((candidata) => (
             <li key={candidata.candidatura.id}>
-              <Cartao
+              <CartaoCandidata
                 candidata={candidata}
                 aberta={escolhida === candidata.candidatura.id}
                 aoEscolher={() => setEscolhida(candidata.candidatura.id)}
@@ -103,12 +109,12 @@ export function QuemRespondeu() {
 
 type PropsDoCartao = { candidata: Candidata; aberta: boolean; aoEscolher: () => void };
 
-function Cartao({ candidata: { candidatura, motivos }, aberta, aoEscolher }: PropsDoCartao) {
+function CartaoCandidata({ candidata: { candidatura, motivos }, aberta, aoEscolher }: PropsDoCartao) {
   return (
-    <article className="rounded-campo border border-borda bg-superficie p-4">
+    <Cartao como="article">
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div className="min-w-0">
-          <h2 className="text-lg font-semibold wrap-anywhere">{candidatura.cargo}</h2>
+          <h2 className="text-xl font-semibold wrap-anywhere">{candidatura.cargo}</h2>
           <p className="text-texto-suave">
             {candidatura.empresa ?? 'Empresa não informada'}. Autorizada em {formatarData(candidatura.autorizadaEm)}.
           </p>
@@ -124,16 +130,16 @@ function Cartao({ candidata: { candidatura, motivos }, aberta, aoEscolher }: Pro
       {candidatura.cobrar && <AvisoDeCobranca dias={candidatura.diasSemNovidade} />}
       <div className="mt-3 flex flex-wrap gap-3">
         {!aberta && (
-          <button type="button" onClick={aoEscolher} className={botaoSecundario}>
+          <Botao variante="secundario" onClick={aoEscolher}>
             É esta: ver o que respondi<span className="sr-only"> para {candidatura.cargo}</span>
-          </button>
+          </Botao>
         )}
-        <Link to={`/candidaturas/${candidatura.id}`} className={botaoSecundario}>
+        <Link to={`/candidaturas/${candidatura.id}`} className={estiloDeBotao({ variante: 'secundario' })}>
           Abrir a candidatura<span className="sr-only"> {candidatura.cargo}</span>
         </Link>
       </div>
       {aberta && <OQueRespondi id={candidatura.id} />}
-    </article>
+    </Cartao>
   );
 }
 
@@ -141,7 +147,7 @@ function OQueRespondi({ id }: { id: number }) {
   const consulta = useQuery({ queryKey: ['candidatura', String(id)], queryFn: () => buscarCandidatura(String(id)) });
   return (
     <section aria-label="O que você respondeu" className="mt-4 border-t border-borda pt-4">
-      {consulta.isPending && <p>Carregando o que você respondeu...</p>}
+      {consulta.isPending && <Esqueleto rotulo="Carregando o que você respondeu..." forma="linhas" />}
       {consulta.isError && <p className="text-perigo">{mensagemDoErro(consulta.error)}</p>}
       {consulta.data && (
         <>

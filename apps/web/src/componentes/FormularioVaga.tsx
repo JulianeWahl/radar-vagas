@@ -1,8 +1,9 @@
 import { esquemaNovaVaga, type NovaVaga } from '@radar/contratos';
 import { useState, type SyntheticEvent } from 'react';
 import { ErroDaApi } from '../api/cliente';
-import { Campo } from './Campo';
-import { botaoPrincipal, mensagemDoErro } from './estilos';
+import { Campo } from './ui/Campo';
+import { mensagemDoErro } from './mensagemDoErro';
+import { Botao } from './ui/Botao';
 
 type Erros = Partial<Record<string, string[]>>;
 
@@ -38,7 +39,7 @@ export function FormularioVaga({ inicial, textoDoBotao, salvando, erro, sucesso,
   }
 
   return (
-    <form noValidate onSubmit={aoEnviar} className="mt-6 grid max-w-2xl gap-5">
+    <form noValidate onSubmit={aoEnviar} className="grid max-w-2xl gap-5">
       <Campo nome="url" rotulo="Link da vaga" erro={erros.url?.[0]}>
         {(atributos) => (
           <input {...atributos} type="url" autoComplete="off" required defaultValue={inicial?.url} />
@@ -58,9 +59,9 @@ export function FormularioVaga({ inicial, textoDoBotao, salvando, erro, sucesso,
         {(atributos) => <textarea {...atributos} rows={12} required defaultValue={inicial?.descricao} />}
       </Campo>
 
-      <button type="submit" aria-disabled={salvando} className={`justify-self-start ${botaoPrincipal}`}>
+      <Botao variante="principal" type="submit" aria-disabled={salvando} className="justify-self-start">
         {salvando ? 'Salvando...' : textoDoBotao}
-      </button>
+      </Botao>
 
       <div aria-live="polite">
         {temErroLocal && <p className="text-perigo">Confira os campos indicados.</p>}

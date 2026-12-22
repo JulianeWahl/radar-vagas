@@ -6,8 +6,9 @@ import { linkDoCurriculo } from '../api/perfil';
 import { prepararRespostas, salvarResposta } from '../api/respostas';
 import { Autorizar } from './Autorizar';
 import { useAvisoAoFechar } from './avisoDeSaida';
-import { entrada, mensagemDoErro } from './estilos';
+import { mensagemDoErro } from './mensagemDoErro';
 import { formatarData, NOME_DO_IDIOMA } from './rotulos';
+import { estiloDeEntrada } from './ui/Campo';
 
 export function Respostas({ vagaId, podeAutorizar }: { vagaId: number; podeAutorizar: boolean }) {
   // O idioma fica no endereço só quando é diferente do idioma da vaga.
@@ -151,7 +152,7 @@ function CampoResposta({ vagaId, idioma, resposta, aoSalvar }: PropsDoCampo) {
         aria-describedby={descricoes.join(' ') || undefined}
         onChange={(evento) => setRascunho(evento.target.value)}
         onBlur={() => mudou && envio.mutate(texto)}
-        className={`mt-1 field-sizing-content min-h-20 ${entrada}`}
+        className={`mt-1 field-sizing-content min-h-20 ${estiloDeEntrada()}`}
       />
       <div className="mt-1 flex flex-wrap items-center gap-x-4 text-sm">
         <span aria-live="polite">

@@ -6,10 +6,12 @@ import { buscarVaga, desfazerPulo, pularVaga } from '../api/vagas';
 import { AcoesDaVaga } from '../componentes/AcoesDaVaga';
 import { AcompanharEmpresa } from '../componentes/AcompanharEmpresa';
 import { DetalhesDaVaga, EmpresaEData, Nota } from '../componentes/DetalhesDaVaga';
-import { mensagemDoErro } from '../componentes/estilos';
+import { mensagemDoErro } from '../componentes/mensagemDoErro';
 import { Respostas } from '../componentes/Respostas';
 import { CabecalhoPagina } from '../componentes/ui/CabecalhoPagina';
 import { Cartao } from '../componentes/ui/Cartao';
+import { Aviso } from '../componentes/ui/Aviso';
+import { Esqueleto } from '../componentes/ui/Esqueleto';
 
 export function Detalhe() {
   const { id = '' } = useParams();
@@ -35,8 +37,16 @@ export function Detalhe() {
         Voltar para a fila
       </Link>
       <div aria-live="polite">
-        {consulta.isPending && <p className="mt-4">Carregando a vaga...</p>}
-        {consulta.isError && <p className="mt-4 text-perigo">{mensagemDoErro(consulta.error)}</p>}
+        {consulta.isPending && (
+          <div className="mt-6">
+            <Esqueleto rotulo="Carregando a vaga..." forma="linhas" quantidade={6} />
+          </div>
+        )}
+        {consulta.isError && (
+          <Aviso tom="perigo" className="mt-4">
+            {mensagemDoErro(consulta.error)}
+          </Aviso>
+        )}
       </div>
       {vaga && (
         <>
@@ -45,10 +55,10 @@ export function Detalhe() {
               <EmpresaEData vaga={vaga} />
             </CabecalhoPagina>
           </div>
-          <div ref={aviso} tabIndex={-1} aria-live="polite" className="-mt-4">
-            {decisao.isError && <p className="text-perigo">{mensagemDoErro(decisao.error)}</p>}
+          <div ref={aviso} tabIndex={-1} aria-live="polite" className="-mt-2">
+            {decisao.isError && <Aviso tom="perigo">{mensagemDoErro(decisao.error)}</Aviso>}
             {decisao.isSuccess && (
-              <p className="text-sucesso">{vaga.situacao === 'pulada' ? 'Vaga pulada.' : 'De volta à fila.'}</p>
+              <Aviso tom="sucesso">{vaga.situacao === 'pulada' ? 'Vaga pulada.' : 'De volta à fila.'}</Aviso>
             )}
           </div>
           <DetalhesDaVaga vaga={vaga} />

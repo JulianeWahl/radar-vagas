@@ -1,6 +1,7 @@
 import { IDADE_PADRAO, type ListaVagas } from '@radar/contratos';
-import { entrada } from './estilos';
 import { NOME_DO_MODELO, nomeDaFonte, nomeDoPais } from './rotulos';
+import { estiloDeEntrada } from './ui/Campo';
+import { Select } from './ui/Select';
 
 type Props = {
   parametros: URLSearchParams;
@@ -40,14 +41,14 @@ export function Filtros({ parametros, opcoes, comNota, aoMudar }: Props) {
           <label htmlFor={`filtro-${campo.nome}`} className="text-sm text-texto-suave">
             {campo.rotulo}
           </label>
-          <select
+          <Select
             id={`filtro-${campo.nome}`}
             value={parametros.get(campo.nome) ?? ('padrao' in campo ? campo.padrao : '')}
             onChange={(evento) => {
               const valor = evento.target.value;
               aoMudar(campo.nome, 'padrao' in campo && valor === campo.padrao ? '' : valor);
             }}
-            className={entrada}
+            className={estiloDeEntrada()}
           >
             {!('padrao' in campo) && <option value="">Qualquer</option>}
             {campo.opcoes.map(([valor, texto]) => (
@@ -55,7 +56,7 @@ export function Filtros({ parametros, opcoes, comNota, aoMudar }: Props) {
                 {texto}
               </option>
             ))}
-          </select>
+          </Select>
         </div>
       ))}
     </fieldset>

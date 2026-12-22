@@ -2,7 +2,7 @@ import type { Coleta } from '@radar/contratos';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { coletar, ultimasColetas } from '../api/vagas';
 import { RefreshCw } from 'lucide-react';
-import { mensagemDoErro } from './estilos';
+import { mensagemDoErro } from './mensagemDoErro';
 import { Botao } from './ui/Botao';
 import { formatarData, nomeDaFonte } from './rotulos';
 

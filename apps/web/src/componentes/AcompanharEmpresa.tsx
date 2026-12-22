@@ -3,7 +3,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Link } from 'react-router';
 import { acompanharEmpresa, listarEmpresas } from '../api/empresas';
 import { Check, Eye } from 'lucide-react';
-import { mensagemDoErro } from './estilos';
+import { mensagemDoErro } from './mensagemDoErro';
 import { Botao } from './ui/Botao';
 
 type Props = { vagaId: number; empresa: string | null };

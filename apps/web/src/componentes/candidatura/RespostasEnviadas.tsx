@@ -1,7 +1,8 @@
 import type { CopiaRespostas, Resposta } from '@radar/contratos';
 import { useState } from 'react';
-import { botaoSecundario } from '../estilos';
 import { NOME_DO_IDIOMA } from '../rotulos';
+import { Copy } from 'lucide-react';
+import { Botao } from '../ui/Botao';
 
 export function RespostasEnviadas({ copia }: { copia: CopiaRespostas }) {
   return (
@@ -48,9 +49,10 @@ function Item({ resposta, idioma }: { resposta: Resposta; idioma: 'pt' | 'en' })
       )}
       {resposta.texto && (
         <div className="mt-2 flex flex-wrap items-center gap-3">
-          <button type="button" onClick={() => void copiar()} className={botaoSecundario}>
+          <Botao tamanho="pequeno" onClick={() => void copiar()}>
+            <Copy aria-hidden="true" className="size-4" />
             Copiar<span className="sr-only">: {resposta.titulo}</span>
-          </button>
+          </Botao>
           <span aria-live="polite" className="text-sm">
             {copia === 'copiada' && <span className="text-sucesso">Copiada.</span>}
             {copia === 'falhou' && (

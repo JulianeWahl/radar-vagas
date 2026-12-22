@@ -1,4 +1,5 @@
-import { Campo } from '../Campo';
+import { Campo } from '../ui/Campo';
+import { Select } from '../ui/Select';
 
 type Props<T extends string> = {
   id: string;
@@ -13,7 +14,7 @@ export function Escolha<T extends string>({ id, rotulo, opcoes, valor, aoMudar }
   return (
     <Campo nome={id} rotulo={rotulo}>
       {(atributos) => (
-        <select
+        <Select
           {...atributos}
           value={valor}
           onChange={(evento) => {
@@ -26,7 +27,7 @@ export function Escolha<T extends string>({ id, rotulo, opcoes, valor, aoMudar }
               {opcoes[v]}
             </option>
           ))}
-        </select>
+        </Select>
       )}
     </Campo>
   );

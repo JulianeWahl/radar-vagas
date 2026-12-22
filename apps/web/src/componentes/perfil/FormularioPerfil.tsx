@@ -2,13 +2,14 @@ import { esquemaPerfil, type Perfil } from '@radar/contratos';
 import { useState, type SyntheticEvent } from 'react';
 import { ErroDaApi } from '../../api/cliente';
 import { useAvisoAoSair } from '../avisoDeSaida';
-import { Campo } from '../Campo';
-import { botaoPrincipal, mensagemDoErro } from '../estilos';
+import { Campo } from '../ui/Campo';
+import { mensagemDoErro } from '../mensagemDoErro';
 import { Experiencias } from './Experiencias';
 import { Habilidades } from './Habilidades';
 import { Idiomas } from './Idiomas';
 import { NOS_DOIS_IDIOMAS } from './opcoes';
 import { agruparErros, paraPerfil, paraRascunho, PERFIL_VAZIO, type Erros, type Rascunho } from './rascunho';
+import { Botao } from '../ui/Botao';
 
 const CONTATO = [
   { campo: 'email', rotulo: 'E-mail', tipo: 'email', preenchimento: 'email' },
@@ -168,9 +169,9 @@ export function FormularioPerfil({ perfil, salvando, erro, sucesso, aoSalvar }: 
       <Idiomas itens={dados.idiomas} erros={erros} aoMudar={(idiomas) => mudar({ idiomas })} />
 
       <div className="sticky bottom-0 -mx-4 flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-borda bg-fundo px-4 py-3">
-        <button type="submit" aria-disabled={salvando} className={botaoPrincipal}>
+        <Botao variante="principal" type="submit" aria-disabled={salvando}>
           {salvando ? 'Salvando...' : 'Salvar perfil'}
-        </button>
+        </Botao>
         <div aria-live="polite">
           {temErroLocal && <p className="text-perigo">Confira os campos indicados.</p>}
           {!temErroLocal && erro && <p className="text-perigo">{mensagemDoErro(erro)}</p>}

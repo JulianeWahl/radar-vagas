@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { listarVagas } from '../api/vagas';
 import { CartaoVaga } from './CartaoVaga';
 import { ChevronDown } from 'lucide-react';
-import { mensagemDoErro } from './estilos';
+import { mensagemDoErro } from './mensagemDoErro';
 import { Botao } from './ui/Botao';
 
 type Props = {
