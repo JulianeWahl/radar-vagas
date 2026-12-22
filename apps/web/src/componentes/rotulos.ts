@@ -34,6 +34,7 @@ const FONTES: Record<string, string> = {
   pydevbr: 'GitHub · pydevbr/vagas',
   velrino: 'GitHub · velrino/jobs',
   manual: 'Adicionada por você',
+  demo: 'Demonstração',
   indeed: 'Indeed',
   linkedin: 'LinkedIn',
   gupy: 'Gupy',

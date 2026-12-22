@@ -1,23 +1,19 @@
-import {
-  esquemaVagaParaSalvar,
-  type VagaAnalisada,
-  type VagaSalvaPelaAnalise,
-} from "@radar/contratos";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { Building2, ExternalLink, ListPlus, MapPin, X } from "lucide-react";
-import { useId, useRef, useState } from "react";
-import { Link } from "react-router";
-import { salvarAnalisada } from "../api/analisar";
-import { AvisosDeGolpe, MotivosDaNota, separarAvisos } from "./DetalhesDaVaga";
-import { JaMeCandidatei } from "./JaMeCandidatei";
-import { mensagemDoErro } from "./mensagemDoErro";
-import { NOME_DO_MODELO, NOME_DO_NIVEL } from "./rotulos";
-import { AnelNota } from "./ui/AnelNota";
-import { Aviso } from "./ui/Aviso";
-import { Badge } from "./ui/Badge";
-import { Botao } from "./ui/Botao";
-import { Campo } from "./ui/Campo";
-import { Cartao } from "./ui/Cartao";
+import { esquemaVagaParaSalvar, type VagaAnalisada, type VagaSalvaPelaAnalise } from '@radar/contratos';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { Building2, ExternalLink, ListPlus, MapPin, X } from 'lucide-react';
+import { useId, useRef, useState } from 'react';
+import { Link } from 'react-router';
+import { salvarAnalisada } from '../api/analisar';
+import { AvisosDeGolpe, MotivosDaNota, separarAvisos } from './DetalhesDaVaga';
+import { JaMeCandidatei } from './JaMeCandidatei';
+import { mensagemDoErro } from './mensagemDoErro';
+import { NOME_DO_MODELO, NOME_DO_NIVEL } from './rotulos';
+import { AnelNota } from './ui/AnelNota';
+import { Aviso } from './ui/Aviso';
+import { Badge } from './ui/Badge';
+import { Botao } from './ui/Botao';
+import { Campo } from './ui/Campo';
+import { Cartao } from './ui/Cartao';
 
 type Props = {
   vaga: VagaAnalisada;
@@ -31,7 +27,7 @@ type Salva = VagaSalvaPelaAnalise & { candidatei: boolean };
 export function CartaoAnalisada({ vaga, idDoTitulo, aoDescartar }: Props) {
   const id = useId();
   const cliente = useQueryClient();
-  const [link, setLink] = useState(vaga.link ?? "");
+  const [link, setLink] = useState(vaga.link ?? '');
   const [erroDoLink, setErroDoLink] = useState<string | undefined>();
   const [salva, setSalva] = useState<Salva | null>(null);
   const campoDoLink = useRef<HTMLInputElement>(null);
@@ -53,22 +49,16 @@ export function CartaoAnalisada({ vaga, idDoTitulo, aoDescartar }: Props) {
     onSuccess: async (dados) => {
       setSalva(dados);
       requestAnimationFrame(() => resultado.current?.focus());
-      await Promise.all(
-        [["vagas"], ["top"]].map((queryKey) =>
-          cliente.invalidateQueries({ queryKey }),
-        ),
-      );
+      await Promise.all([['vagas'], ['top']].map((queryKey) => cliente.invalidateQueries({ queryKey })));
     },
   });
 
   function pedir(candidatei: boolean) {
     if (salvar.isPending) return;
     // O link é opcional: sem ele, a vaga fica "Sem link" e dá para colar depois, no detalhe.
-    const lido = esquemaVagaParaSalvar.shape.link.safeParse(
-      link.trim() || null,
-    );
+    const lido = esquemaVagaParaSalvar.shape.link.safeParse(link.trim() || null);
     if (!lido.success) {
-      setErroDoLink(lido.error.issues[0]?.message ?? "Link inválido.");
+      setErroDoLink(lido.error.issues[0]?.message ?? 'Link inválido.');
       campoDoLink.current?.focus();
       return;
     }
@@ -78,9 +68,7 @@ export function CartaoAnalisada({ vaga, idDoTitulo, aoDescartar }: Props) {
 
   const detalhes = [
     // "Remoto · Remoto": o modelo só aparece quando o local já não diz o mesmo.
-    vaga.modelo &&
-      vaga.local?.toLowerCase() !== NOME_DO_MODELO[vaga.modelo].toLowerCase() &&
-      NOME_DO_MODELO[vaga.modelo],
+    vaga.modelo && vaga.local?.toLowerCase() !== NOME_DO_MODELO[vaga.modelo].toLowerCase() && NOME_DO_MODELO[vaga.modelo],
     ...vaga.niveis.map((nivel) => NOME_DO_NIVEL[nivel]),
   ].filter((parte): parte is string => Boolean(parte));
 
@@ -93,12 +81,12 @@ export function CartaoAnalisada({ vaga, idDoTitulo, aoDescartar }: Props) {
           </h3>
           <p className="mt-1 flex items-center gap-1.5 text-texto-suave">
             <Building2 aria-hidden="true" className="size-4 shrink-0" />
-            {vaga.empresa ?? "Empresa não informada"}
+            {vaga.empresa ?? 'Empresa não informada'}
           </p>
           <p className="mt-1 flex items-center gap-1.5 text-texto-suave">
             <MapPin aria-hidden="true" className="size-4 shrink-0" />
-            {vaga.local ?? "Local não informado"}
-            {detalhes.length > 0 && ` · ${detalhes.join(" · ")}`}
+            {vaga.local ?? 'Local não informado'}
+            {detalhes.length > 0 && ` · ${detalhes.join(' · ')}`}
           </p>
           {!vaga.link && (
             <p className="mt-2">
@@ -114,10 +102,7 @@ export function CartaoAnalisada({ vaga, idDoTitulo, aoDescartar }: Props) {
                 className="inline-flex items-center gap-1 font-medium text-destaque underline underline-offset-4 wrap-anywhere"
               >
                 {vaga.link}
-                <ExternalLink
-                  aria-hidden="true"
-                  className="size-3.5 shrink-0"
-                />
+                <ExternalLink aria-hidden="true" className="size-3.5 shrink-0" />
                 <span className="sr-only"> (nova aba)</span>
               </a>
             </p>
@@ -134,23 +119,17 @@ export function CartaoAnalisada({ vaga, idDoTitulo, aoDescartar }: Props) {
         <p className="mt-3 font-semibold">Combina {avaliacao.nota}% com você</p>
       ) : (
         <p className="mt-3 text-texto-suave">
-          Sem nota: preencha o{" "}
-          <Link
-            to="/perfil"
-            className="font-medium text-destaque underline underline-offset-4"
-          >
+          Sem nota: preencha o{' '}
+          <Link to="/perfil" className="font-medium text-destaque underline underline-offset-4">
             Perfil
-          </Link>{" "}
+          </Link>{' '}
           para ver quanto a vaga combina com você.
         </p>
       )}
 
       <AvisosDeGolpe avisos={golpe} />
       {outros.length > 0 && (
-        <ul
-          aria-label="Avisos"
-          className="mt-3 grid list-disc gap-1 pl-5 text-alerta"
-        >
+        <ul aria-label="Avisos" className="mt-3 grid list-disc gap-1 pl-5 text-alerta">
           {outros.map((aviso) => (
             <li key={aviso}>{aviso}</li>
           ))}
@@ -161,11 +140,8 @@ export function CartaoAnalisada({ vaga, idDoTitulo, aoDescartar }: Props) {
       {vaga.jaNoRadar && !salva && (
         <Aviso tom="info" className="mt-4">
           <p>
-            Esta vaga já está no radar:{" "}
-            <Link
-              to={`/vagas/${vaga.jaNoRadar.id}`}
-              className="font-medium underline underline-offset-4"
-            >
+            Esta vaga já está no radar:{' '}
+            <Link to={`/vagas/${vaga.jaNoRadar.id}`} className="font-medium underline underline-offset-4">
               {vaga.jaNoRadar.titulo}
             </Link>
             . Salvar só guarda esta análise como mais uma origem.
@@ -174,36 +150,20 @@ export function CartaoAnalisada({ vaga, idDoTitulo, aoDescartar }: Props) {
       )}
 
       <details className="mt-4">
-        <summary className="cursor-pointer font-medium text-destaque">
-          Texto desta vaga
-        </summary>
-        <p className="mt-2 whitespace-pre-line wrap-anywhere text-texto-suave">
-          {vaga.descricao}
-        </p>
+        <summary className="cursor-pointer font-medium text-destaque">Texto desta vaga</summary>
+        <p className="mt-2 whitespace-pre-line wrap-anywhere text-texto-suave">{vaga.descricao}</p>
       </details>
 
-      <div
-        ref={resultado}
-        tabIndex={-1}
-        aria-live="polite"
-        className="mt-4 grid gap-3 outline-none"
-      >
-        {salvar.isError && (
-          <Aviso tom="perigo">{mensagemDoErro(salvar.error)}</Aviso>
-        )}
+      <div ref={resultado} tabIndex={-1} aria-live="polite" className="mt-4 grid gap-3 outline-none">
+        {salvar.isError && <Aviso tom="perigo">{mensagemDoErro(salvar.error)}</Aviso>}
         {salva && (
           <Aviso tom="sucesso">
             <p>
               {salva.jaExistia
-                ? "Esta vaga já estava no radar. Guardei esta análise como mais uma origem."
-                : 'Vaga salva no radar, com a fonte "Analisada à mão".'}{" "}
-              {salva.candidatei
-                ? "Escolha o currículo para registrar a candidatura."
-                : !salva.jaExistia && "Ela está na fila."}{" "}
-              <Link
-                to={`/vagas/${salva.vagaId}`}
-                className="font-medium underline underline-offset-4"
-              >
+                ? 'Esta vaga já estava no radar. Guardei esta análise como mais uma origem.'
+                : 'Vaga salva no radar, com a fonte "Analisada à mão".'}{' '}
+              {salva.candidatei ? 'Escolha o currículo para registrar a candidatura.' : !salva.jaExistia && 'Ela está na fila.'}{' '}
+              <Link to={`/vagas/${salva.vagaId}`} className="font-medium underline underline-offset-4">
                 Ver a vaga
               </Link>
             </p>
@@ -238,25 +198,13 @@ export function CartaoAnalisada({ vaga, idDoTitulo, aoDescartar }: Props) {
             </div>
           )}
           <div className="mt-4 flex flex-wrap gap-3">
-            <Botao
-              variante="principal"
-              aria-disabled={salvar.isPending}
-              onClick={() => pedir(false)}
-            >
+            <Botao variante="principal" aria-disabled={salvar.isPending} onClick={() => pedir(false)}>
               <ListPlus aria-hidden="true" className="size-4" />
-              {salvar.isPending && !salvar.variables
-                ? "Salvando..."
-                : "Salvar na fila"}
+              {salvar.isPending && !salvar.variables ? 'Salvando...' : 'Salvar na fila'}
               <span className="sr-only">: {vaga.titulo}</span>
             </Botao>
-            <Botao
-              variante="secundario"
-              aria-disabled={salvar.isPending}
-              onClick={() => pedir(true)}
-            >
-              {salvar.isPending && salvar.variables
-                ? "Salvando..."
-                : "Já me candidatei"}
+            <Botao variante="secundario" aria-disabled={salvar.isPending} onClick={() => pedir(true)}>
+              {salvar.isPending && salvar.variables ? 'Salvando...' : 'Já me candidatei'}
               <span className="sr-only">: {vaga.titulo}</span>
             </Botao>
             <Botao variante="fantasma" onClick={aoDescartar}>

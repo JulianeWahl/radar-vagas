@@ -3,6 +3,8 @@ import { useMutation } from '@tanstack/react-query';
 import { ImageUp, ScanSearch } from 'lucide-react';
 import { useEffect, useId, useRef, useState, type DragEvent, type SyntheticEvent } from 'react';
 import { analisarTexto, lerImagem } from '../api/analisar';
+import { ForaDaDemo } from '../componentes/ForaDaDemo';
+import { DEMO } from '../demo/modo';
 import { CartaoAnalisada } from '../componentes/CartaoAnalisada';
 import { mensagemDoErro } from '../componentes/mensagemDoErro';
 import { Aviso } from '../componentes/ui/Aviso';
@@ -17,7 +19,10 @@ const TIPOS_DE_IMAGEM = ['image/png', 'image/jpeg', 'image/webp', 'image/bmp'];
 const SEPARADOR = '\n\n-----\n\n';
 
 type Item = { chave: number; vaga: VagaAnalisada };
-type Situacao = { tom: 'sucesso' | 'alerta' | 'perigo' | 'info'; texto: string } | null;
+type Situacao = {
+  tom: 'sucesso' | 'alerta' | 'perigo' | 'info';
+  texto: string;
+} | null;
 
 export function AnalisarVaga() {
   const id = useId();
@@ -46,7 +51,10 @@ export function AnalisarVaga() {
     if (lendo !== null) return;
     const imagens = arquivos.filter((a) => TIPOS_DE_IMAGEM.includes(a.type));
     if (imagens.length === 0) {
-      setSituacao({ tom: 'perigo', texto: 'Use uma imagem PNG, JPEG, WebP ou BMP.' });
+      setSituacao({
+        tom: 'perigo',
+        texto: 'Use uma imagem PNG, JPEG, WebP ou BMP.',
+      });
       return;
     }
     if (imagens.some((a) => a.size > TAMANHO_MAXIMO_IMAGEM)) {
@@ -62,20 +70,27 @@ export function AnalisarVaga() {
         if (lido) lidos.push(lido);
       }
     } catch (erro) {
-      setSituacao({ tom: 'perigo', texto: erro instanceof Error ? mensagemDoErro(erro) : 'Não consegui ler a imagem.' });
+      setSituacao({
+        tom: 'perigo',
+        texto: erro instanceof Error ? mensagemDoErro(erro) : 'Não consegui ler a imagem.',
+      });
       return;
     } finally {
       setLendo(null);
     }
     if (lidos.length === 0) {
-      setSituacao({ tom: 'alerta', texto: 'Não achei texto no print. Tente um print mais nítido ou cole o texto.' });
+      setSituacao({
+        tom: 'alerta',
+        texto: 'Não achei texto no print. Tente um print mais nítido ou cole o texto.',
+      });
       return;
     }
     setTexto((atual) => [atual.trim(), ...lidos].filter((parte) => parte !== '').join(SEPARADOR));
     setErroDoTexto(undefined);
     setSituacao({
       tom: 'info',
-      texto: 'Texto lido do print e colocado no campo. Confira e corrija o que a leitura errou, depois clique em Analisar. O print não foi guardado.',
+      texto:
+        'Texto lido do print e colocado no campo. Confira e corrija o que a leitura errou, depois clique em Analisar. O print não foi guardado.',
     });
     campoDeTexto.current?.focus();
   }
@@ -86,6 +101,13 @@ export function AnalisarVaga() {
       const imagens = [...(evento.clipboardData?.files ?? [])].filter((a) => a.type.startsWith('image/'));
       if (imagens.length === 0) return;
       evento.preventDefault();
+      if (DEMO) {
+        setSituacao({
+          tom: 'info',
+          texto: 'Na demonstração, a leitura de prints fica desligada. Cole o texto da vaga.',
+        });
+        return;
+      }
       void lerImagens(imagens);
     };
     document.addEventListener('paste', colar);
@@ -136,7 +158,11 @@ export function AnalisarVaga() {
         <Campo
           nome={`${id}-texto`}
           rotulo="Texto das vagas"
-          ajuda="Cole com Ctrl+V. Um print colado aqui, arrastado ou escolhido abaixo é lido no seu computador e o texto aparece neste campo."
+          ajuda={
+            DEMO
+              ? 'Cole com Ctrl+V o texto de uma ou mais vagas.'
+              : 'Cole com Ctrl+V. Um print colado aqui, arrastado ou escolhido abaixo é lido no seu computador e o texto aparece neste campo.'
+          }
           erro={erroDoTexto}
         >
           {(atributos) => (
@@ -153,38 +179,42 @@ export function AnalisarVaga() {
           )}
         </Campo>
 
-        <div
-          onDragOver={(e) => {
-            e.preventDefault();
-            setArrastando(true);
-          }}
-          onDragLeave={() => setArrastando(false)}
-          onDrop={soltar}
-          className={`flex flex-wrap items-center gap-3 rounded-campo border-2 border-dashed px-4 py-4 ${arrastando ? 'border-destaque bg-destaque-suave' : 'border-borda-forte'}`}
-        >
-          <ImageUp aria-hidden="true" className="size-6 text-destaque" />
-          <p className="grow">Arraste um ou mais prints para cá, ou</p>
-          <Botao
-            variante="secundario"
-            aria-disabled={lendo !== null}
-            onClick={() => {
-              if (lendo === null) seletor.current?.click();
+        {DEMO ? (
+          <ForaDaDemo>No radar real, um print colado, arrastado ou escolhido vira texto com o Tesseract, no próprio computador.</ForaDaDemo>
+        ) : (
+          <div
+            onDragOver={(e) => {
+              e.preventDefault();
+              setArrastando(true);
             }}
+            onDragLeave={() => setArrastando(false)}
+            onDrop={soltar}
+            className={`flex flex-wrap items-center gap-3 rounded-campo border-2 border-dashed px-4 py-4 ${arrastando ? 'border-destaque bg-destaque-suave' : 'border-borda-forte'}`}
           >
-            Escolher imagem
-          </Botao>
-          <input
-            ref={seletor}
-            type="file"
-            accept={TIPOS_DE_IMAGEM.join(',')}
-            multiple
-            hidden
-            onChange={(e) => {
-              void lerImagens([...(e.target.files ?? [])]);
-              e.target.value = '';
-            }}
-          />
-        </div>
+            <ImageUp aria-hidden="true" className="size-6 text-destaque" />
+            <p className="grow">Arraste um ou mais prints para cá, ou</p>
+            <Botao
+              variante="secundario"
+              aria-disabled={lendo !== null}
+              onClick={() => {
+                if (lendo === null) seletor.current?.click();
+              }}
+            >
+              Escolher imagem
+            </Botao>
+            <input
+              ref={seletor}
+              type="file"
+              accept={TIPOS_DE_IMAGEM.join(',')}
+              multiple
+              hidden
+              onChange={(e) => {
+                void lerImagens([...(e.target.files ?? [])]);
+                e.target.value = '';
+              }}
+            />
+          </div>
+        )}
 
         <div aria-live="polite" className="grid gap-3">
           {lendo && <Aviso tom="info">{lendo} Isso leva alguns segundos.</Aviso>}

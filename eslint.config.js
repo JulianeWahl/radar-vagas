@@ -2,8 +2,10 @@ import js from '@eslint/js';
 import tseslint from 'typescript-eslint';
 
 export default tseslint.config(
-  { ignores: ['**/dist/', '**/coverage/', 'apps/api/src/gerado/', 'dados/'] },
+  { ignores: ['**/dist/', '**/dist-demo/', '**/coverage/', 'apps/api/src/gerado/', 'dados/'] },
   js.configs.recommended,
+  // Scripts soltos em JavaScript rodam no Node.
+  { files: ['scripts/**/*.mjs'], languageOptions: { globals: { process: 'readonly', console: 'readonly' } } },
   {
     files: ['**/*.{ts,tsx}'],
     extends: [tseslint.configs.recommendedTypeChecked],

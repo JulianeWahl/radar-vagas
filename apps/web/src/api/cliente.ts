@@ -18,6 +18,18 @@ export async function chamar<T>(
   esquema: z.ZodType<T>,
   corpo: unknown = {},
 ): Promise<T> {
+  // Na demonstração, quem responde é o servidor na memória da página. A comparação fica aqui, escrita por extenso,
+  // para o Vite apagar o trecho e o servidor da demonstração no build normal.
+  if (import.meta.env.MODE === 'demo') {
+    const { ErroDemo, responder } = await import('../demo/servidor');
+    try {
+      return esquema.parse(responder(metodo, caminho, corpo instanceof Blob ? null : corpo));
+    } catch (erro) {
+      if (erro instanceof ErroDemo) throw new ErroDaApi(erro.message, erro.campos);
+      throw erro;
+    }
+  }
+
   // Um arquivo vai como está; o resto vai como JSON.
   const ehArquivo = corpo instanceof Blob;
   let resposta: Response;

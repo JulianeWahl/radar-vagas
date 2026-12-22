@@ -1,0 +1,12 @@
+[
+  { "cidade": "Remoto", "empresa": "Nuvem Demo", "ondePublica": "Site próprio", "link": "https://example.com/nuvem-demo/carreiras" },
+  { "cidade": "Remoto", "empresa": "Example Labs", "ondePublica": "Greenhouse", "link": "https://example.com/example-labs/careers" },
+  { "cidade": "Recife e região", "empresa": "Loja Exemplo", "ondePublica": "Gupy", "link": "https://example.com/loja-exemplo/vagas" },
+  { "cidade": "Recife e região", "empresa": "Clínica Modelo", "ondePublica": "Site próprio", "link": "https://example.com/clinica-modelo/trabalhe-conosco" },
+  { "cidade": "Recife e região", "empresa": "Hospital Exemplo", "ondePublica": "Gupy", "link": "https://example.com/hospital-exemplo/vagas" },
+  { "cidade": "Recife e região", "empresa": "Transportes Exemplo", "ondePublica": "LinkedIn", "link": "https://example.com/transportes-exemplo/carreiras" },
+  { "cidade": "Remoto", "empresa": "Cooperativa Demo", "ondePublica": "Site próprio", "link": "https://example.com/cooperativa-demo/carreiras" },
+  { "cidade": "Remoto", "empresa": "Escola Fictícia", "ondePublica": "Solides", "link": "https://example.com/escola-ficticia/vagas" },
+  { "cidade": "São Paulo e região", "empresa": "Fintech Demo", "ondePublica": "Ashby", "link": "https://example.com/fintech-demo/careers" },
+  { "cidade": "Remoto", "empresa": "Agência Modelo", "ondePublica": "Não identificado", "observacao": "Fictícia: a página de carreiras ainda não existe." }
+]

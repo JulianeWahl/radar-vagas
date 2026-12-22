@@ -1,6 +1,8 @@
 import { Radar } from 'lucide-react';
 import { NavLink, Link, Outlet } from 'react-router';
+import { DEMO } from '../demo/modo';
 import { ProvedorDeAvisos } from './AvisoGlobal';
+import { FaixaDaDemo } from './ForaDaDemo';
 
 const PAGINAS = [
   { para: '/', nome: 'Top 10' },
@@ -17,12 +19,10 @@ const PAGINAS = [
 export function Layout() {
   return (
     <ProvedorDeAvisos>
-      <a
-        href="#conteudo"
-        className="sr-only focus:not-sr-only focus:absolute focus:bg-superficie focus:p-3 focus:text-destaque"
-      >
+      <a href="#conteudo" className="sr-only focus:not-sr-only focus:absolute focus:bg-superficie focus:p-3 focus:text-destaque">
         Pular para o conteúdo
       </a>
+      {DEMO && <FaixaDaDemo />}
       <header className="border-b border-borda bg-superficie">
         <div className="mx-auto flex max-w-5xl flex-wrap items-center gap-x-6 gap-y-2 px-4 py-3">
           <Link to="/" className="flex items-center gap-2 font-titulo text-xl font-semibold">
@@ -49,7 +49,7 @@ export function Layout() {
       {/* Fora do menu: é vitrine do portfólio, não uma tela de uso diário. */}
       <footer className="border-t border-borda">
         <div className="mx-auto flex max-w-5xl flex-wrap gap-x-4 gap-y-1 px-4 py-5 text-sm text-texto-suave">
-          <span>Radar de Vagas roda só no seu computador.</span>
+          <span>{DEMO ? 'Demonstração com dados fictícios da Juliane Demo.' : 'Radar de Vagas roda só no seu computador.'}</span>
           <NavLink to="/design-system" className="font-medium text-destaque underline underline-offset-4">
             Design System
           </NavLink>

@@ -108,5 +108,115 @@
     "niveis": [],
     "tags": [],
     "descricao": "Vaga fictícia para demonstração.\n\nCampanhas de marketing digital e redes sociais."
+  },
+  {
+    "idExterno": "11",
+    "diasAtras": 1,
+    "titulo": "Desenvolvedora Front-end Júnior (React)",
+    "empresa": "Clínica Modelo",
+    "local": "Recife, PE",
+    "modelo": "hibrido",
+    "niveis": ["junior"],
+    "tags": ["React", "JavaScript"],
+    "descricao": "Vaga fictícia para demonstração.\n\nVocê vai cuidar do agendamento online da clínica, em React.\n\nRequisitos\n- React\n- JavaScript\n- HTML e CSS\n- Git\n\nDiferenciais\n- Acessibilidade\n\nHíbrido em Recife: dois dias no escritório."
+  },
+  {
+    "idExterno": "12",
+    "diasAtras": 3,
+    "titulo": "Pessoa Desenvolvedora Web Júnior",
+    "empresa": "Escola Fictícia",
+    "local": "Remoto, Brasil",
+    "modelo": "remoto",
+    "niveis": ["junior"],
+    "tags": ["JavaScript", "PHP"],
+    "descricao": "Vaga fictícia para demonstração.\n\nManutenção da plataforma de cursos, com PHP no servidor e JavaScript na tela.\n\nRequisitos\n- JavaScript\n- PHP\n- CSS\n- Git\n\nDiferenciais\n- Laravel\n\nRemoto, para quem mora no Brasil."
+  },
+  {
+    "idExterno": "13",
+    "diasAtras": 2,
+    "titulo": "Estágio em Front-end",
+    "empresa": "Transportes Exemplo",
+    "local": "Recife, PE",
+    "modelo": "presencial",
+    "niveis": ["estagio"],
+    "tags": ["React", "CSS"],
+    "descricao": "Vaga fictícia para demonstração.\n\nEstágio de 6 horas no time do aplicativo de rastreio.\n\nRequisitos\n- Cursando Sistemas de Informação, Ciência da Computação ou ADS\n- HTML, CSS e JavaScript\n\nDiferenciais\n- React\n\nPresencial em Recife."
+  },
+  {
+    "idExterno": "14",
+    "diasAtras": 6,
+    "titulo": "Desenvolvedor(a) Front-end Júnior",
+    "empresa": "Cooperativa Demo",
+    "local": "Remoto, Brasil",
+    "modelo": "remoto",
+    "niveis": ["junior"],
+    "tags": ["React", "TypeScript", "CSS"],
+    "descricao": "Vaga fictícia para demonstração.\n\nVocê vai construir o portal das cooperadas, em React com TypeScript.\n\nRequisitos\n- React\n- TypeScript\n- CSS\n- Git\n\nDiferenciais\n- Testes automatizados\n- Design system\n\nRemoto."
+  },
+  {
+    "idExterno": "15",
+    "diasAtras": 4,
+    "titulo": "Junior Software Developer",
+    "empresa": "Startup Ilustrativa",
+    "local": "Remote, Brazil",
+    "modelo": "remoto",
+    "niveis": ["junior"],
+    "tags": ["JavaScript", "React"],
+    "descricao": "Vaga fictícia para demonstração.\n\nYou will build features for our booking web app.\n\nRequirements\n- JavaScript\n- React\n- Git\n- Intermediate English\n\nNice to have\n- Node.js\n\nRemote, for people living in Brazil."
+  },
+  {
+    "idExterno": "16",
+    "diasAtras": 9,
+    "titulo": "Desenvolvedora PHP Júnior",
+    "empresa": "Mercado Fictício",
+    "local": "Remoto, Brasil",
+    "modelo": "remoto",
+    "niveis": ["junior"],
+    "tags": ["PHP", "JavaScript"],
+    "descricao": "Vaga fictícia para demonstração.\n\nManutenção da loja virtual em PHP, com um pouco de JavaScript.\n\nRequisitos\n- PHP\n- JavaScript\n- MySQL\n- Git\n\nRemoto."
+  },
+  {
+    "idExterno": "17",
+    "diasAtras": 5,
+    "titulo": "Desenvolvedor Front-end Júnior - Acessibilidade",
+    "empresa": "Hospital Exemplo",
+    "local": "Recife, PE",
+    "modelo": "hibrido",
+    "niveis": ["junior"],
+    "tags": ["React", "CSS"],
+    "descricao": "Vaga fictícia para demonstração.\n\nVocê vai melhorar a acessibilidade do portal do paciente.\n\nRequisitos\n- React\n- HTML semântico\n- CSS\n- Git\n\nDiferenciais\n- Leitor de tela\n- WCAG\n\nHíbrido em Recife."
+  },
+  {
+    "idExterno": "18",
+    "diasAtras": 10,
+    "titulo": "Desenvolvedora WordPress Júnior",
+    "empresa": "Agência Modelo",
+    "local": "Remoto, Brasil",
+    "modelo": "remoto",
+    "niveis": ["junior"],
+    "tags": ["PHP", "CSS"],
+    "descricao": "Vaga fictícia para demonstração.\n\nSites institucionais em WordPress para clientes da agência.\n\nRequisitos\n- PHP\n- CSS\n- JavaScript\n- Git\n\nRemoto."
+  },
+  {
+    "idExterno": "19",
+    "diasAtras": 7,
+    "titulo": "Desenvolvedor(a) Full Stack Pleno",
+    "empresa": "Fintech Demo",
+    "local": "São Paulo, SP",
+    "modelo": "presencial",
+    "niveis": ["pleno"],
+    "tags": ["Node.js", "React", "PostgreSQL"],
+    "descricao": "Vaga fictícia para demonstração.\n\nTime de pagamentos, com Node.js e React.\n\nRequisitos\n- 3 anos de experiência\n- Node.js\n- React\n- PostgreSQL\n- Inglês avançado\n\nPresencial em São Paulo."
+  },
+  {
+    "idExterno": "20",
+    "diasAtras": 1,
+    "titulo": "Estágio em Desenvolvimento de Software",
+    "empresa": "Logística Fictícia",
+    "local": "Remoto, Brasil",
+    "modelo": "remoto",
+    "niveis": ["estagio"],
+    "tags": ["JavaScript", "Git"],
+    "descricao": "Vaga fictícia para demonstração.\n\nEstágio remoto no time de sistemas internos.\n\nRequisitos\n- Cursando graduação em TI\n- JavaScript\n- Git\n\nDiferenciais\n- React\n- PHP\n\nRemoto, 6 horas por dia."
   }
 ]

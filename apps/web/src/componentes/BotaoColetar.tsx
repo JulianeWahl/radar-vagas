@@ -2,24 +2,33 @@ import type { Coleta } from '@radar/contratos';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { coletar, ultimasColetas } from '../api/vagas';
 import { RefreshCw } from 'lucide-react';
+import { DEMO } from '../demo/modo';
+import { ForaDaDemo } from './ForaDaDemo';
 import { mensagemDoErro } from './mensagemDoErro';
 import { Botao } from './ui/Botao';
 import { formatarData, nomeDaFonte } from './rotulos';
 
 export function BotaoColetar() {
+  if (DEMO) {
+    return (
+      <ForaDaDemo className="max-w-md">
+        No radar real, &quot;Buscar vagas novas&quot; coleta vagas de repositórios públicos do GitHub.
+      </ForaDaDemo>
+    );
+  }
+  return <Coletar />;
+}
+
+function Coletar() {
   const cliente = useQueryClient();
   const ultimas = useQuery({ queryKey: ['coletas'], queryFn: ultimasColetas });
   const coleta = useMutation({
     mutationFn: coletar,
     onSuccess: () =>
-      Promise.all([
-        cliente.invalidateQueries({ queryKey: ['vagas'] }),
-        cliente.invalidateQueries({ queryKey: ['coletas'] }),
-      ]),
+      Promise.all([cliente.invalidateQueries({ queryKey: ['vagas'] }), cliente.invalidateQueries({ queryKey: ['coletas'] })]),
   });
   // Uma falha ou um aviso continua na tela depois de recarregar, até a próxima coleta.
-  const mostradas =
-    coleta.data?.coletas ?? ultimas.data?.coletas.filter((c) => c.resultado === 'falha' || c.aviso !== null) ?? [];
+  const mostradas = coleta.data?.coletas ?? ultimas.data?.coletas.filter((c) => c.resultado === 'falha' || c.aviso !== null) ?? [];
 
   return (
     <div>

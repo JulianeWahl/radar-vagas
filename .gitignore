@@ -1,5 +1,6 @@
 node_modules/
 dist/
+dist-demo/
 coverage/
 *.log
 
@@ -16,6 +17,8 @@ dados/
 *.session
 *.pdf
 *.docx
+# Exceção: o currículo fictício da demonstração pública.
+!apps/web/publico-demo/curriculo-juliane-demo.pdf
 
 # Cliente do Prisma, recriado no npm install
 apps/api/src/gerado/

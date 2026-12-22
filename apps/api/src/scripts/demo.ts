@@ -104,7 +104,7 @@ try {
       }
     }
     await vagas.pular(await porTitulo('Desenvolvedor Front-end Pleno'), 'Nível acima do meu');
-    console.log('Demonstração pronta: perfil da Juliane Demo, 11 vagas, 1 currículo e 3 candidaturas. Rode npm run dev.');
+    console.log(`Demonstração pronta: perfil da Juliane Demo, ${vagasDemo.length + 1} vagas, 1 currículo e 3 candidaturas. Rode npm run dev.`);
   }
 } finally {
   await prisma.$disconnect();

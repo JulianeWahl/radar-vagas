@@ -4,6 +4,8 @@ import { useRef, useState, type SyntheticEvent } from 'react';
 import { apagarCurriculo, enviarCurriculo, linkDoCurriculo, listarCurriculos } from '../../api/perfil';
 import { Campo } from '../ui/Campo';
 import { mensagemDoErro } from '../mensagemDoErro';
+import { DEMO } from '../../demo/modo';
+import { ForaDaDemo } from '../ForaDaDemo';
 import { formatarData, NOME_DO_IDIOMA } from '../rotulos';
 import { Botao } from '../ui/Botao';
 import { Select } from '../ui/Select';
@@ -11,14 +13,17 @@ import { Select } from '../ui/Select';
 export function Curriculos() {
   const cliente = useQueryClient();
   const titulo = useRef<HTMLHeadingElement>(null);
-  const lista = useQuery({ queryKey: ['curriculos'], queryFn: listarCurriculos });
+  const lista = useQuery({
+    queryKey: ['curriculos'],
+    queryFn: listarCurriculos,
+  });
   const [erroDoArquivo, setErroDoArquivo] = useState<string>();
   const atualizar = () =>
-    Promise.all([
-      cliente.invalidateQueries({ queryKey: ['curriculos'] }),
-      cliente.invalidateQueries({ queryKey: ['respostas'] }),
-    ]);
-  const envio = useMutation({ mutationFn: enviarCurriculo, onSuccess: atualizar });
+    Promise.all([cliente.invalidateQueries({ queryKey: ['curriculos'] }), cliente.invalidateQueries({ queryKey: ['respostas'] })]);
+  const envio = useMutation({
+    mutationFn: enviarCurriculo,
+    onSuccess: atualizar,
+  });
   const remocao = useMutation({
     mutationFn: apagarCurriculo,
     onSuccess: async () => {
@@ -62,25 +67,29 @@ export function Curriculos() {
         O radar guarda uma cópia na sua máquina, fora do Git, e sugere o mais recente no idioma da resposta.
       </p>
 
-      <form noValidate onSubmit={aoEnviar} className="mt-3 grid items-end gap-4 sm:grid-cols-[2fr_1fr_auto]">
-        <Campo nome="arquivo" rotulo="Arquivo PDF ou DOCX, até 5 MB" erro={erroDoArquivo}>
-          {(a) => <input {...a} type="file" accept=".pdf,.docx" required />}
-        </Campo>
-        <Campo nome="idiomaCurriculo" rotulo="Idioma do currículo">
-          {(a) => (
-            <Select {...a}>
-              {esquemaIdiomaTexto.options.map((idioma) => (
-                <option key={idioma} value={idioma}>
-                  {NOME_DO_IDIOMA[idioma]}
-                </option>
-              ))}
-            </Select>
-          )}
-        </Campo>
-        <Botao variante="principal" type="submit" aria-disabled={envio.isPending}>
-          {envio.isPending ? 'Enviando...' : 'Guardar cópia'}
-        </Botao>
-      </form>
+      {DEMO ? (
+        <ForaDaDemo className="mt-3">No radar real, o currículo em PDF ou DOCX fica guardado no computador de quem usa.</ForaDaDemo>
+      ) : (
+        <form noValidate onSubmit={aoEnviar} className="mt-3 grid items-end gap-4 sm:grid-cols-[2fr_1fr_auto]">
+          <Campo nome="arquivo" rotulo="Arquivo PDF ou DOCX, até 5 MB" erro={erroDoArquivo}>
+            {(a) => <input {...a} type="file" accept=".pdf,.docx" required />}
+          </Campo>
+          <Campo nome="idiomaCurriculo" rotulo="Idioma do currículo">
+            {(a) => (
+              <Select {...a}>
+                {esquemaIdiomaTexto.options.map((idioma) => (
+                  <option key={idioma} value={idioma}>
+                    {NOME_DO_IDIOMA[idioma]}
+                  </option>
+                ))}
+              </Select>
+            )}
+          </Campo>
+          <Botao variante="principal" type="submit" aria-disabled={envio.isPending}>
+            {envio.isPending ? 'Enviando...' : 'Guardar cópia'}
+          </Botao>
+        </form>
+      )}
 
       <div aria-live="polite" className="mt-2">
         {erro && <p className="text-perigo">{mensagemDoErro(erro)}</p>}
@@ -93,7 +102,10 @@ export function Curriculos() {
 
       <ul className="mt-3 grid gap-2">
         {lista.data?.curriculos.map((c) => (
-          <li key={c.id} className="flex flex-wrap items-baseline gap-x-4 rounded-cartao border border-borda bg-superficie px-4 py-3 shadow-cartao">
+          <li
+            key={c.id}
+            className="flex flex-wrap items-baseline gap-x-4 rounded-cartao border border-borda bg-superficie px-4 py-3 shadow-cartao"
+          >
             <a href={linkDoCurriculo(c.id)} className="text-destaque underline wrap-anywhere">
               {c.nome}
             </a>

@@ -20,7 +20,9 @@
     "lint": "eslint . --max-warnings 0",
     "typecheck": "tsc -p . && npm run typecheck --workspaces",
     "test": "vitest run --project unidade",
-    "test:banco": "npm run banco && vitest run --project banco"
+    "test:banco": "npm run banco && vitest run --project banco",
+    "build:demo": "npm run build:demo -w @radar/web",
+    "demo:conferir": "node scripts/conferir-demo.mjs"
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",

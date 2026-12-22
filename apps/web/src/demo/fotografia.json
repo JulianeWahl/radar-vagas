@@ -1,0 +1,4770 @@
+{
+ "tiradaEm": "2026-12-22T16:14:47.559Z",
+ "perfil": {
+  "nome": "Juliane Demo",
+  "email": "juliane.demo@example.com",
+  "telefone": "(00) 00000-0000",
+  "cidade": "Recife, PE",
+  "linkedin": "https://example.com/linkedin/juliane-demo",
+  "github": "https://example.com/github/juliane-demo",
+  "portfolio": null,
+  "anosExperiencia": 1,
+  "cursoConcluido": true,
+  "cidadesProximas": [
+   "Recife"
+  ],
+  "gruposAfirmativos": [],
+  "apresentacaoPt": "Sou desenvolvedora front-end com foco em React e em interfaces acessíveis.",
+  "apresentacaoEn": "I am a front-end developer focused on React and accessible interfaces.",
+  "pretensaoPt": null,
+  "pretensaoEn": null,
+  "disponibilidadePt": "Posso começar em 15 dias.",
+  "disponibilidadeEn": null,
+  "modeloTrabalhoPt": "Prefiro remoto e aceito híbrido no Recife.",
+  "modeloTrabalhoEn": "I prefer remote work.",
+  "habilidades": [
+   {
+    "nome": "React",
+    "sinonimos": [],
+    "grupo": "principal",
+    "foco": true
+   },
+   {
+    "nome": "JavaScript",
+    "sinonimos": [],
+    "grupo": "principal",
+    "foco": false
+   },
+   {
+    "nome": "CSS",
+    "sinonimos": [],
+    "grupo": "complementar",
+    "foco": false
+   },
+   {
+    "nome": "Git",
+    "sinonimos": [],
+    "grupo": "complementar",
+    "foco": false
+   },
+   {
+    "nome": "PHP",
+    "sinonimos": [],
+    "grupo": "basica",
+    "foco": false
+   }
+  ],
+  "idiomas": [
+   {
+    "nome": "Português",
+    "nivel": "nativo"
+   },
+   {
+    "nome": "Inglês",
+    "nivel": "intermediario"
+   }
+  ],
+  "experiencias": [
+   {
+    "tipo": "emprego",
+    "nome": "Loja Fictícia",
+    "papelPt": "Desenvolvedora front-end",
+    "papelEn": "Front-end developer",
+    "inicio": "2025-10",
+    "fim": null,
+    "descricaoPt": "Telas de cadastro e de pedidos.",
+    "descricaoEn": "Sign-up and order screens.",
+    "habilidades": [
+     "React",
+     "JavaScript",
+     "CSS"
+    ]
+   },
+   {
+    "tipo": "projeto_pessoal",
+    "nome": "Agenda Demo",
+    "papelPt": null,
+    "papelEn": null,
+    "inicio": null,
+    "fim": null,
+    "descricaoPt": "Agenda de tarefas com testes automatizados.",
+    "descricaoEn": null,
+    "habilidades": [
+     "React",
+     "Git"
+    ]
+   },
+   {
+    "tipo": "curso",
+    "nome": "Curso Demo de PHP",
+    "papelPt": null,
+    "papelEn": null,
+    "inicio": null,
+    "fim": null,
+    "descricaoPt": "Fundamentos da linguagem.",
+    "descricaoEn": "Language fundamentals.",
+    "habilidades": [
+     "PHP"
+    ]
+   }
+  ]
+ },
+ "curriculos": {
+  "curriculos": [
+   {
+    "id": 1,
+    "nome": "curriculo-juliane-demo.pdf",
+    "idioma": "pt",
+    "formato": "pdf",
+    "hash": "103e5c0bf3fd2497cb86db5ca9d1a1e0575f17651685ed9c7f1cacaf6162d891",
+    "tamanho": 411,
+    "enviadoEm": "2026-12-22T16:14:38.237Z"
+   }
+  ]
+ },
+ "vagas": [
+  {
+   "id": 1,
+   "fonte": "demo",
+   "url": "https://example.com/vagas/1",
+   "urlCandidatura": null,
+   "titulo": "Desenvolvedora Front-end Júnior",
+   "empresa": "Loja Exemplo",
+   "local": "Remoto, Brasil",
+   "modelo": "remoto",
+   "niveis": [
+    "junior"
+   ],
+   "tags": [
+    "React",
+    "TypeScript"
+   ],
+   "descricao": "Vaga fictícia para demonstração.\n\nVocê vai trabalhar com React e TypeScript na loja virtual, junto com o time de design.\n\nRequisitos\n- React\n- TypeScript\n- CSS\n- Git\n\nDiferenciais\n- Testes com Vitest\n\nTrabalho remoto, para quem mora no Brasil.",
+   "resumida": false,
+   "publicadaEm": "2026-12-20T13:00:00.000Z",
+   "criadaEm": "2026-12-22T16:14:37.768Z",
+   "encerradaEm": null,
+   "situacao": "nova",
+   "candidaturaId": null,
+   "motivoPulo": null,
+   "salario": null,
+   "pais": "Brasil",
+   "grupo": "loja exemplo",
+   "repetidaDe": null,
+   "origens": [],
+   "nota": 86,
+   "motivos": [
+    {
+     "texto": "Ponto de partida",
+     "pontos": 26
+    },
+    {
+     "texto": "Nível júnior",
+     "pontos": 26
+    },
+    {
+     "texto": "Pede React, você tem",
+     "pontos": 7
+    },
+    {
+     "texto": "Cita CSS e Git, que você conhece",
+     "pontos": 4
+    },
+    {
+     "texto": "Centrada em React, seu foco",
+     "pontos": 9
+    },
+    {
+     "texto": "Remoto e aceita o Brasil",
+     "pontos": 9
+    },
+    {
+     "texto": "Publicada há 2 dias",
+     "pontos": 5
+    }
+   ],
+   "avisos": [],
+   "descarte": null,
+   "afirmativaParaVoce": null
+  },
+  {
+   "id": 2,
+   "fonte": "demo",
+   "url": "https://example.com/vagas/2",
+   "urlCandidatura": null,
+   "titulo": "Estágio em Desenvolvimento Web",
+   "empresa": "Acme Fictícia",
+   "local": "Recife, PE",
+   "modelo": "hibrido",
+   "niveis": [
+    "estagio"
+   ],
+   "tags": [
+    "JavaScript"
+   ],
+   "descricao": "Vaga fictícia para demonstração.\n\nEstágio de 6 horas no time de sistemas internos, com JavaScript, HTML e CSS.\n\nRequisitos\n- JavaScript\n- HTML e CSS\n- Git\n\nHíbrido no Recife, três dias no escritório.",
+   "resumida": false,
+   "publicadaEm": "2026-12-17T13:00:00.000Z",
+   "criadaEm": "2026-12-22T16:14:37.774Z",
+   "encerradaEm": null,
+   "situacao": "nova",
+   "candidaturaId": null,
+   "motivoPulo": null,
+   "salario": null,
+   "pais": "Brasil",
+   "grupo": "acme ficticia",
+   "repetidaDe": null,
+   "origens": [],
+   "nota": 68,
+   "motivos": [
+    {
+     "texto": "Ponto de partida",
+     "pontos": 26
+    },
+    {
+     "texto": "Nível estágio",
+     "pontos": 26
+    },
+    {
+     "texto": "Pede JavaScript, você tem",
+     "pontos": 7
+    },
+    {
+     "texto": "Cita CSS e Git, que você conhece",
+     "pontos": 4
+    },
+    {
+     "texto": "Centrada em JavaScript, que você domina",
+     "pontos": 0
+    },
+    {
+     "texto": "Híbrido em Recife, PE",
+     "pontos": 0
+    },
+    {
+     "texto": "Publicada há 5 dias",
+     "pontos": 5
+    }
+   ],
+   "avisos": [],
+   "descarte": null,
+   "afirmativaParaVoce": null
+  },
+  {
+   "id": 3,
+   "fonte": "demo",
+   "url": "https://example.com/vagas/3",
+   "urlCandidatura": null,
+   "titulo": "Pessoa Desenvolvedora Full Stack Júnior",
+   "empresa": "Nuvem Demo",
+   "local": "Remoto, Brasil",
+   "modelo": "remoto",
+   "niveis": [
+    "junior"
+   ],
+   "tags": [
+    "React",
+    "Node.js"
+   ],
+   "descricao": "Vaga fictícia para demonstração.\n\nBuscamos uma pessoa júnior para desenvolver telas em React e APIs em Node.js com PostgreSQL.\n\nRequisitos\n- React\n- Node.js\n- PostgreSQL\n- Git\n\nRemoto para todo o Brasil.",
+   "resumida": false,
+   "publicadaEm": "2026-12-10T13:00:00.000Z",
+   "criadaEm": "2026-12-22T16:14:37.778Z",
+   "encerradaEm": null,
+   "situacao": "autorizada",
+   "candidaturaId": 1,
+   "motivoPulo": null,
+   "salario": null,
+   "pais": "Brasil",
+   "grupo": "nuvem demo",
+   "repetidaDe": null,
+   "origens": [],
+   "nota": 81,
+   "motivos": [
+    {
+     "texto": "Ponto de partida",
+     "pontos": 26
+    },
+    {
+     "texto": "Nível júnior",
+     "pontos": 26
+    },
+    {
+     "texto": "Pede React, você tem",
+     "pontos": 7
+    },
+    {
+     "texto": "Cita Git, que você conhece",
+     "pontos": 2
+    },
+    {
+     "texto": "Centrada em React, seu foco",
+     "pontos": 9
+    },
+    {
+     "texto": "Remoto e aceita o Brasil",
+     "pontos": 9
+    },
+    {
+     "texto": "Publicada há 12 dias",
+     "pontos": 2
+    }
+   ],
+   "avisos": [],
+   "descarte": null,
+   "afirmativaParaVoce": null
+  },
+  {
+   "id": 4,
+   "fonte": "demo",
+   "url": "https://example.com/vagas/4",
+   "urlCandidatura": null,
+   "titulo": "Desenvolvedor(a) Back-end Júnior",
+   "empresa": "Nuvem Demo",
+   "local": "Remoto, Brasil",
+   "modelo": "remoto",
+   "niveis": [
+    "junior"
+   ],
+   "tags": [
+    "Node.js"
+   ],
+   "descricao": "Vaga fictícia para demonstração.\n\nAPIs em Node.js e PostgreSQL para o produto de faturamento.\n\nRequisitos\n- Node.js\n- PostgreSQL\n- Docker\n\nRemoto para todo o Brasil.",
+   "resumida": false,
+   "publicadaEm": "2026-12-02T13:00:00.000Z",
+   "criadaEm": "2026-12-22T16:14:37.782Z",
+   "encerradaEm": null,
+   "situacao": "autorizada",
+   "candidaturaId": 2,
+   "motivoPulo": null,
+   "salario": null,
+   "pais": "Brasil",
+   "grupo": "nuvem demo",
+   "repetidaDe": null,
+   "origens": [],
+   "nota": 41,
+   "motivos": [
+    {
+     "texto": "Ponto de partida",
+     "pontos": 26
+    },
+    {
+     "texto": "Nível júnior",
+     "pontos": 26
+    },
+    {
+     "texto": "Centrada em Node.js, fora do seu perfil",
+     "pontos": -22
+    },
+    {
+     "texto": "Remoto e aceita o Brasil",
+     "pontos": 9
+    },
+    {
+     "texto": "Publicada há 20 dias",
+     "pontos": 2
+    }
+   ],
+   "avisos": [],
+   "descarte": null,
+   "afirmativaParaVoce": null
+  },
+  {
+   "id": 5,
+   "fonte": "demo",
+   "url": "https://example.com/vagas/5",
+   "urlCandidatura": null,
+   "titulo": "Junior Frontend Engineer",
+   "empresa": "Example Labs",
+   "local": "Remote, LATAM",
+   "modelo": "remoto",
+   "niveis": [
+    "junior"
+   ],
+   "tags": [
+    "React"
+   ],
+   "descricao": "Fictional job for the demo.\n\nYou will build React interfaces for our clients in Latin America. We work fully remote and accept people living in Brazil.\n\nRequirements\n- React\n- JavaScript\n- Advanced English\n\nNice to have\n- TypeScript",
+   "resumida": false,
+   "publicadaEm": "2026-12-14T13:00:00.000Z",
+   "criadaEm": "2026-12-22T16:14:37.786Z",
+   "encerradaEm": null,
+   "situacao": "autorizada",
+   "candidaturaId": 3,
+   "motivoPulo": null,
+   "salario": null,
+   "pais": null,
+   "grupo": "example labs",
+   "repetidaDe": null,
+   "origens": [],
+   "nota": 73,
+   "motivos": [
+    {
+     "texto": "Ponto de partida",
+     "pontos": 26
+    },
+    {
+     "texto": "Nível júnior",
+     "pontos": 26
+    },
+    {
+     "texto": "Pede React e JavaScript, você tem",
+     "pontos": 14
+    },
+    {
+     "texto": "Centrada em React, seu foco",
+     "pontos": 9
+    },
+    {
+     "texto": "Remoto e aceita o Brasil",
+     "pontos": 9
+    },
+    {
+     "texto": "Pede inglês avançado",
+     "pontos": -13
+    },
+    {
+     "texto": "Publicada há 8 dias",
+     "pontos": 2
+    }
+   ],
+   "avisos": [],
+   "descarte": null,
+   "afirmativaParaVoce": null
+  },
+  {
+   "id": 6,
+   "fonte": "demo",
+   "url": "https://example.com/vagas/6",
+   "urlCandidatura": null,
+   "titulo": "Desenvolvedor Front-end Pleno",
+   "empresa": "Banco Fictício",
+   "local": "São Paulo, SP",
+   "modelo": "presencial",
+   "niveis": [
+    "pleno"
+   ],
+   "tags": [
+    "Angular"
+   ],
+   "descricao": "Vaga fictícia para demonstração.\n\nProcuramos pessoa com pelo menos 3 anos de experiência em Angular para o internet banking.\n\nRequisitos\n- 3 anos de experiência com Angular\n- TypeScript\n- RxJS\n\nPresencial em São Paulo.",
+   "resumida": false,
+   "publicadaEm": "2026-11-17T13:00:00.000Z",
+   "criadaEm": "2026-12-22T16:14:37.790Z",
+   "encerradaEm": null,
+   "situacao": "pulada",
+   "candidaturaId": null,
+   "motivoPulo": "Nível acima do meu",
+   "salario": null,
+   "pais": "Brasil",
+   "grupo": "banco ficticio",
+   "repetidaDe": null,
+   "origens": [],
+   "nota": 0,
+   "motivos": [
+    {
+     "texto": "Ponto de partida",
+     "pontos": 26
+    },
+    {
+     "texto": "Pede nível pleno",
+     "pontos": -13
+    },
+    {
+     "texto": "Centrada em Angular, fora do seu perfil",
+     "pontos": -22
+    },
+    {
+     "texto": "Presencial em São Paulo, SP",
+     "pontos": 0
+    },
+    {
+     "texto": "Pede 3 anos de experiência",
+     "pontos": -8
+    },
+    {
+     "texto": "Publicada há 35 dias",
+     "pontos": 0
+    }
+   ],
+   "avisos": [
+    "Exige mudança e não informa o salário"
+   ],
+   "descarte": null,
+   "afirmativaParaVoce": null
+  },
+  {
+   "id": 7,
+   "fonte": "demo",
+   "url": "https://example.com/vagas/7",
+   "urlCandidatura": null,
+   "titulo": "Desenvolvedora React Júnior",
+   "empresa": "Agência Modelo",
+   "local": "Remoto, Brasil",
+   "modelo": "remoto",
+   "niveis": [
+    "junior"
+   ],
+   "tags": [
+    "React"
+   ],
+   "descricao": "Vaga fictícia para demonstração.\n\nSites institucionais em React e Next.js para clientes da agência.\n\nRequisitos\n- React\n- CSS\n- Git\n\nRemoto.",
+   "resumida": false,
+   "publicadaEm": "2026-10-08T13:00:00.000Z",
+   "criadaEm": "2026-12-22T16:14:37.794Z",
+   "encerradaEm": null,
+   "situacao": "nova",
+   "candidaturaId": null,
+   "motivoPulo": null,
+   "salario": null,
+   "pais": "Brasil",
+   "grupo": "agencia modelo",
+   "repetidaDe": null,
+   "origens": [],
+   "nota": 72,
+   "motivos": [
+    {
+     "texto": "Ponto de partida",
+     "pontos": 26
+    },
+    {
+     "texto": "Nível júnior",
+     "pontos": 26
+    },
+    {
+     "texto": "Pede React, você tem",
+     "pontos": 7
+    },
+    {
+     "texto": "Cita CSS e Git, que você conhece",
+     "pontos": 4
+    },
+    {
+     "texto": "Centrada em React, seu foco",
+     "pontos": 9
+    },
+    {
+     "texto": "Remoto e aceita o Brasil",
+     "pontos": 9
+    },
+    {
+     "texto": "Publicada há 75 dias",
+     "pontos": -9
+    }
+   ],
+   "avisos": [],
+   "descarte": null,
+   "afirmativaParaVoce": null
+  },
+  {
+   "id": 8,
+   "fonte": "demo",
+   "url": "https://example.com/vagas/8",
+   "urlCandidatura": null,
+   "titulo": "Desarrollador Frontend Junior",
+   "empresa": "Empresa Ejemplo",
+   "local": "Remoto, LATAM",
+   "modelo": "remoto",
+   "niveis": [
+    "junior"
+   ],
+   "tags": [
+    "React"
+   ],
+   "descricao": "Vacante ficticia para la demostración.\n\nBuscamos una persona para el equipo de producto. Trabajarás con React y los servicios del cliente, con las personas del equipo de diseño.\n\nRequisitos\n- React\n- JavaScript\n\nEs un puesto remoto para toda América Latina.",
+   "resumida": false,
+   "publicadaEm": "2026-12-18T13:00:00.000Z",
+   "criadaEm": "2026-12-22T16:14:37.797Z",
+   "encerradaEm": null,
+   "situacao": "nova",
+   "candidaturaId": null,
+   "motivoPulo": null,
+   "salario": null,
+   "pais": null,
+   "grupo": "empresa ejemplo",
+   "repetidaDe": null,
+   "origens": [],
+   "nota": 72,
+   "motivos": [
+    {
+     "texto": "Ponto de partida",
+     "pontos": 26
+    },
+    {
+     "texto": "Nível júnior",
+     "pontos": 26
+    },
+    {
+     "texto": "Pede React e JavaScript, você tem",
+     "pontos": 14
+    },
+    {
+     "texto": "Centrada em React, seu foco",
+     "pontos": 9
+    },
+    {
+     "texto": "Remoto e aceita o Brasil",
+     "pontos": 9
+    },
+    {
+     "texto": "Anúncio em espanhol: provavelmente exige o idioma",
+     "pontos": -17
+    },
+    {
+     "texto": "Publicada há 4 dias",
+     "pontos": 5
+    }
+   ],
+   "avisos": [],
+   "descarte": null,
+   "afirmativaParaVoce": null
+  },
+  {
+   "id": 9,
+   "fonte": "demo",
+   "url": "https://example.com/vagas/9",
+   "urlCandidatura": null,
+   "titulo": "Senior Software Engineer",
+   "empresa": "Example Labs",
+   "local": "Remote",
+   "modelo": "remoto",
+   "niveis": [
+    "senior"
+   ],
+   "tags": [
+    "Go"
+   ],
+   "descricao": "Fictional job for the demo.\n\nWe are looking for a senior engineer with 6+ years of experience in Go.",
+   "resumida": false,
+   "publicadaEm": "2026-12-19T13:00:00.000Z",
+   "criadaEm": "2026-12-22T16:14:37.803Z",
+   "encerradaEm": null,
+   "situacao": "nova",
+   "candidaturaId": null,
+   "motivoPulo": null,
+   "salario": null,
+   "pais": null,
+   "grupo": "example labs",
+   "repetidaDe": null,
+   "origens": [],
+   "nota": null,
+   "motivos": [],
+   "avisos": [],
+   "descarte": "Título de cargo alto: \"Senior\"",
+   "afirmativaParaVoce": null
+  },
+  {
+   "id": 10,
+   "fonte": "demo",
+   "url": "https://example.com/vagas/10",
+   "urlCandidatura": null,
+   "titulo": "Analista de Marketing Digital",
+   "empresa": "Loja Exemplo",
+   "local": "Recife, PE",
+   "modelo": "presencial",
+   "niveis": [],
+   "tags": [],
+   "descricao": "Vaga fictícia para demonstração.\n\nCampanhas de marketing digital e redes sociais.",
+   "resumida": false,
+   "publicadaEm": "2026-12-16T13:00:00.000Z",
+   "criadaEm": "2026-12-22T16:14:37.807Z",
+   "encerradaEm": null,
+   "situacao": "nova",
+   "candidaturaId": null,
+   "motivoPulo": null,
+   "salario": null,
+   "pais": "Brasil",
+   "grupo": "loja exemplo",
+   "repetidaDe": null,
+   "origens": [],
+   "nota": null,
+   "motivos": [],
+   "avisos": [],
+   "descarte": "Fora de desenvolvimento",
+   "afirmativaParaVoce": null
+  },
+  {
+   "id": 11,
+   "fonte": "demo",
+   "url": "https://example.com/vagas/11",
+   "urlCandidatura": null,
+   "titulo": "Desenvolvedora Front-end Júnior (React)",
+   "empresa": "Clínica Modelo",
+   "local": "Recife, PE",
+   "modelo": "hibrido",
+   "niveis": [
+    "junior"
+   ],
+   "tags": [
+    "React",
+    "JavaScript"
+   ],
+   "descricao": "Vaga fictícia para demonstração.\n\nVocê vai cuidar do agendamento online da clínica, em React.\n\nRequisitos\n- React\n- JavaScript\n- HTML e CSS\n- Git\n\nDiferenciais\n- Acessibilidade\n\nHíbrido em Recife: dois dias no escritório.",
+   "resumida": false,
+   "publicadaEm": "2026-12-21T13:00:00.000Z",
+   "criadaEm": "2026-12-22T16:14:37.810Z",
+   "encerradaEm": null,
+   "situacao": "nova",
+   "candidaturaId": null,
+   "motivoPulo": null,
+   "salario": null,
+   "pais": "Brasil",
+   "grupo": "clinica modelo",
+   "repetidaDe": null,
+   "origens": [],
+   "nota": 84,
+   "motivos": [
+    {
+     "texto": "Ponto de partida",
+     "pontos": 26
+    },
+    {
+     "texto": "Nível júnior",
+     "pontos": 26
+    },
+    {
+     "texto": "Pede React e JavaScript, você tem",
+     "pontos": 14
+    },
+    {
+     "texto": "Cita CSS e Git, que você conhece",
+     "pontos": 4
+    },
+    {
+     "texto": "Centrada em React, seu foco",
+     "pontos": 9
+    },
+    {
+     "texto": "Híbrido em Recife, PE",
+     "pontos": 0
+    },
+    {
+     "texto": "Publicada ontem",
+     "pontos": 5
+    }
+   ],
+   "avisos": [],
+   "descarte": null,
+   "afirmativaParaVoce": null
+  },
+  {
+   "id": 12,
+   "fonte": "demo",
+   "url": "https://example.com/vagas/12",
+   "urlCandidatura": null,
+   "titulo": "Pessoa Desenvolvedora Web Júnior",
+   "empresa": "Escola Fictícia",
+   "local": "Remoto, Brasil",
+   "modelo": "remoto",
+   "niveis": [
+    "junior"
+   ],
+   "tags": [
+    "JavaScript",
+    "PHP"
+   ],
+   "descricao": "Vaga fictícia para demonstração.\n\nManutenção da plataforma de cursos, com PHP no servidor e JavaScript na tela.\n\nRequisitos\n- JavaScript\n- PHP\n- CSS\n- Git\n\nDiferenciais\n- Laravel\n\nRemoto, para quem mora no Brasil.",
+   "resumida": false,
+   "publicadaEm": "2026-12-19T13:00:00.000Z",
+   "criadaEm": "2026-12-22T16:14:37.814Z",
+   "encerradaEm": null,
+   "situacao": "nova",
+   "candidaturaId": null,
+   "motivoPulo": null,
+   "salario": null,
+   "pais": "Brasil",
+   "grupo": "escola ficticia",
+   "repetidaDe": null,
+   "origens": [],
+   "nota": 77,
+   "motivos": [
+    {
+     "texto": "Ponto de partida",
+     "pontos": 26
+    },
+    {
+     "texto": "Nível júnior",
+     "pontos": 26
+    },
+    {
+     "texto": "Pede JavaScript, você tem",
+     "pontos": 7
+    },
+    {
+     "texto": "Cita CSS e Git, que você conhece",
+     "pontos": 4
+    },
+    {
+     "texto": "Centrada em JavaScript, que você domina",
+     "pontos": 0
+    },
+    {
+     "texto": "Remoto e aceita o Brasil",
+     "pontos": 9
+    },
+    {
+     "texto": "Publicada há 3 dias",
+     "pontos": 5
+    }
+   ],
+   "avisos": [],
+   "descarte": null,
+   "afirmativaParaVoce": null
+  },
+  {
+   "id": 13,
+   "fonte": "demo",
+   "url": "https://example.com/vagas/13",
+   "urlCandidatura": null,
+   "titulo": "Estágio em Front-end",
+   "empresa": "Transportes Exemplo",
+   "local": "Recife, PE",
+   "modelo": "presencial",
+   "niveis": [
+    "estagio"
+   ],
+   "tags": [
+    "React",
+    "CSS"
+   ],
+   "descricao": "Vaga fictícia para demonstração.\n\nEstágio de 6 horas no time do aplicativo de rastreio.\n\nRequisitos\n- Cursando Sistemas de Informação, Ciência da Computação ou ADS\n- HTML, CSS e JavaScript\n\nDiferenciais\n- React\n\nPresencial em Recife.",
+   "resumida": false,
+   "publicadaEm": "2026-12-20T13:00:00.000Z",
+   "criadaEm": "2026-12-22T16:14:37.817Z",
+   "encerradaEm": null,
+   "situacao": "nova",
+   "candidaturaId": null,
+   "motivoPulo": null,
+   "salario": null,
+   "pais": "Brasil",
+   "grupo": "transportes exemplo",
+   "repetidaDe": null,
+   "origens": [],
+   "nota": 47,
+   "motivos": [
+    {
+     "texto": "Ponto de partida",
+     "pontos": 26
+    },
+    {
+     "texto": "Nível estágio",
+     "pontos": 26
+    },
+    {
+     "texto": "Exige matrícula, e você já concluiu o curso",
+     "pontos": -35
+    },
+    {
+     "texto": "Pede React e JavaScript, você tem",
+     "pontos": 14
+    },
+    {
+     "texto": "Cita CSS, que você conhece",
+     "pontos": 2
+    },
+    {
+     "texto": "Centrada em React, seu foco",
+     "pontos": 9
+    },
+    {
+     "texto": "Presencial em Recife, PE",
+     "pontos": 0
+    },
+    {
+     "texto": "Publicada há 2 dias",
+     "pontos": 5
+    }
+   ],
+   "avisos": [],
+   "descarte": null,
+   "afirmativaParaVoce": null
+  },
+  {
+   "id": 14,
+   "fonte": "demo",
+   "url": "https://example.com/vagas/14",
+   "urlCandidatura": null,
+   "titulo": "Desenvolvedor(a) Front-end Júnior",
+   "empresa": "Cooperativa Demo",
+   "local": "Remoto, Brasil",
+   "modelo": "remoto",
+   "niveis": [
+    "junior"
+   ],
+   "tags": [
+    "React",
+    "TypeScript",
+    "CSS"
+   ],
+   "descricao": "Vaga fictícia para demonstração.\n\nVocê vai construir o portal das cooperadas, em React com TypeScript.\n\nRequisitos\n- React\n- TypeScript\n- CSS\n- Git\n\nDiferenciais\n- Testes automatizados\n- Design system\n\nRemoto.",
+   "resumida": false,
+   "publicadaEm": "2026-12-16T13:00:00.000Z",
+   "criadaEm": "2026-12-22T16:14:37.820Z",
+   "encerradaEm": null,
+   "situacao": "nova",
+   "candidaturaId": null,
+   "motivoPulo": null,
+   "salario": null,
+   "pais": "Brasil",
+   "grupo": "cooperativa demo",
+   "repetidaDe": null,
+   "origens": [],
+   "nota": 86,
+   "motivos": [
+    {
+     "texto": "Ponto de partida",
+     "pontos": 26
+    },
+    {
+     "texto": "Nível júnior",
+     "pontos": 26
+    },
+    {
+     "texto": "Pede React, você tem",
+     "pontos": 7
+    },
+    {
+     "texto": "Cita CSS e Git, que você conhece",
+     "pontos": 4
+    },
+    {
+     "texto": "Centrada em React, seu foco",
+     "pontos": 9
+    },
+    {
+     "texto": "Remoto e aceita o Brasil",
+     "pontos": 9
+    },
+    {
+     "texto": "Publicada há 6 dias",
+     "pontos": 5
+    }
+   ],
+   "avisos": [],
+   "descarte": null,
+   "afirmativaParaVoce": null
+  },
+  {
+   "id": 15,
+   "fonte": "demo",
+   "url": "https://example.com/vagas/15",
+   "urlCandidatura": null,
+   "titulo": "Junior Software Developer",
+   "empresa": "Startup Ilustrativa",
+   "local": "Remote, Brazil",
+   "modelo": "remoto",
+   "niveis": [
+    "junior"
+   ],
+   "tags": [
+    "JavaScript",
+    "React"
+   ],
+   "descricao": "Vaga fictícia para demonstração.\n\nYou will build features for our booking web app.\n\nRequirements\n- JavaScript\n- React\n- Git\n- Intermediate English\n\nNice to have\n- Node.js\n\nRemote, for people living in Brazil.",
+   "resumida": false,
+   "publicadaEm": "2026-12-18T13:00:00.000Z",
+   "criadaEm": "2026-12-22T16:14:37.823Z",
+   "encerradaEm": null,
+   "situacao": "nova",
+   "candidaturaId": null,
+   "motivoPulo": null,
+   "salario": null,
+   "pais": null,
+   "grupo": "startup ilustrativa",
+   "repetidaDe": null,
+   "origens": [],
+   "nota": 91,
+   "motivos": [
+    {
+     "texto": "Ponto de partida",
+     "pontos": 26
+    },
+    {
+     "texto": "Nível júnior",
+     "pontos": 26
+    },
+    {
+     "texto": "Pede React e JavaScript, você tem",
+     "pontos": 14
+    },
+    {
+     "texto": "Cita Git, que você conhece",
+     "pontos": 2
+    },
+    {
+     "texto": "Centrada em React, seu foco",
+     "pontos": 9
+    },
+    {
+     "texto": "Remoto e aceita o Brasil",
+     "pontos": 9
+    },
+    {
+     "texto": "Publicada há 4 dias",
+     "pontos": 5
+    }
+   ],
+   "avisos": [],
+   "descarte": null,
+   "afirmativaParaVoce": null
+  },
+  {
+   "id": 16,
+   "fonte": "demo",
+   "url": "https://example.com/vagas/16",
+   "urlCandidatura": null,
+   "titulo": "Desenvolvedora PHP Júnior",
+   "empresa": "Mercado Fictício",
+   "local": "Remoto, Brasil",
+   "modelo": "remoto",
+   "niveis": [
+    "junior"
+   ],
+   "tags": [
+    "PHP",
+    "JavaScript"
+   ],
+   "descricao": "Vaga fictícia para demonstração.\n\nManutenção da loja virtual em PHP, com um pouco de JavaScript.\n\nRequisitos\n- PHP\n- JavaScript\n- MySQL\n- Git\n\nRemoto.",
+   "resumida": false,
+   "publicadaEm": "2026-12-13T13:00:00.000Z",
+   "criadaEm": "2026-12-22T16:14:37.827Z",
+   "encerradaEm": null,
+   "situacao": "nova",
+   "candidaturaId": null,
+   "motivoPulo": null,
+   "salario": null,
+   "pais": "Brasil",
+   "grupo": "mercado ficticio",
+   "repetidaDe": null,
+   "origens": [],
+   "nota": 55,
+   "motivos": [
+    {
+     "texto": "Ponto de partida",
+     "pontos": 26
+    },
+    {
+     "texto": "Nível júnior",
+     "pontos": 26
+    },
+    {
+     "texto": "Pede JavaScript, você tem",
+     "pontos": 7
+    },
+    {
+     "texto": "Cita Git, que você conhece",
+     "pontos": 2
+    },
+    {
+     "texto": "Centrada em PHP, básica no seu perfil",
+     "pontos": -17
+    },
+    {
+     "texto": "Remoto e aceita o Brasil",
+     "pontos": 9
+    },
+    {
+     "texto": "Publicada há 9 dias",
+     "pontos": 2
+    }
+   ],
+   "avisos": [],
+   "descarte": null,
+   "afirmativaParaVoce": null
+  },
+  {
+   "id": 17,
+   "fonte": "demo",
+   "url": "https://example.com/vagas/17",
+   "urlCandidatura": null,
+   "titulo": "Desenvolvedor Front-end Júnior - Acessibilidade",
+   "empresa": "Hospital Exemplo",
+   "local": "Recife, PE",
+   "modelo": "hibrido",
+   "niveis": [
+    "junior"
+   ],
+   "tags": [
+    "React",
+    "CSS"
+   ],
+   "descricao": "Vaga fictícia para demonstração.\n\nVocê vai melhorar a acessibilidade do portal do paciente.\n\nRequisitos\n- React\n- HTML semântico\n- CSS\n- Git\n\nDiferenciais\n- Leitor de tela\n- WCAG\n\nHíbrido em Recife.",
+   "resumida": false,
+   "publicadaEm": "2026-12-17T13:00:00.000Z",
+   "criadaEm": "2026-12-22T16:14:37.830Z",
+   "encerradaEm": null,
+   "situacao": "nova",
+   "candidaturaId": null,
+   "motivoPulo": null,
+   "salario": null,
+   "pais": "Brasil",
+   "grupo": "hospital exemplo",
+   "repetidaDe": null,
+   "origens": [],
+   "nota": 77,
+   "motivos": [
+    {
+     "texto": "Ponto de partida",
+     "pontos": 26
+    },
+    {
+     "texto": "Nível júnior",
+     "pontos": 26
+    },
+    {
+     "texto": "Pede React, você tem",
+     "pontos": 7
+    },
+    {
+     "texto": "Cita CSS e Git, que você conhece",
+     "pontos": 4
+    },
+    {
+     "texto": "Centrada em React, seu foco",
+     "pontos": 9
+    },
+    {
+     "texto": "Híbrido em Recife, PE",
+     "pontos": 0
+    },
+    {
+     "texto": "Publicada há 5 dias",
+     "pontos": 5
+    }
+   ],
+   "avisos": [],
+   "descarte": null,
+   "afirmativaParaVoce": null
+  },
+  {
+   "id": 18,
+   "fonte": "demo",
+   "url": "https://example.com/vagas/18",
+   "urlCandidatura": null,
+   "titulo": "Desenvolvedora WordPress Júnior",
+   "empresa": "Agência Modelo",
+   "local": "Remoto, Brasil",
+   "modelo": "remoto",
+   "niveis": [
+    "junior"
+   ],
+   "tags": [
+    "PHP",
+    "CSS"
+   ],
+   "descricao": "Vaga fictícia para demonstração.\n\nSites institucionais em WordPress para clientes da agência.\n\nRequisitos\n- PHP\n- CSS\n- JavaScript\n- Git\n\nRemoto.",
+   "resumida": false,
+   "publicadaEm": "2026-12-12T13:00:00.000Z",
+   "criadaEm": "2026-12-22T16:14:37.833Z",
+   "encerradaEm": null,
+   "situacao": "nova",
+   "candidaturaId": null,
+   "motivoPulo": null,
+   "salario": null,
+   "pais": "Brasil",
+   "grupo": "agencia modelo",
+   "repetidaDe": null,
+   "origens": [],
+   "nota": 52,
+   "motivos": [
+    {
+     "texto": "Ponto de partida",
+     "pontos": 26
+    },
+    {
+     "texto": "Nível júnior",
+     "pontos": 26
+    },
+    {
+     "texto": "Pede JavaScript, você tem",
+     "pontos": 7
+    },
+    {
+     "texto": "Cita CSS e Git, que você conhece",
+     "pontos": 4
+    },
+    {
+     "texto": "Centrada em WordPress, fora do seu perfil",
+     "pontos": -22
+    },
+    {
+     "texto": "Remoto e aceita o Brasil",
+     "pontos": 9
+    },
+    {
+     "texto": "Publicada há 10 dias",
+     "pontos": 2
+    }
+   ],
+   "avisos": [],
+   "descarte": null,
+   "afirmativaParaVoce": null
+  },
+  {
+   "id": 19,
+   "fonte": "demo",
+   "url": "https://example.com/vagas/19",
+   "urlCandidatura": null,
+   "titulo": "Desenvolvedor(a) Full Stack Pleno",
+   "empresa": "Fintech Demo",
+   "local": "São Paulo, SP",
+   "modelo": "presencial",
+   "niveis": [
+    "pleno"
+   ],
+   "tags": [
+    "Node.js",
+    "React",
+    "PostgreSQL"
+   ],
+   "descricao": "Vaga fictícia para demonstração.\n\nTime de pagamentos, com Node.js e React.\n\nRequisitos\n- 3 anos de experiência\n- Node.js\n- React\n- PostgreSQL\n- Inglês avançado\n\nPresencial em São Paulo.",
+   "resumida": false,
+   "publicadaEm": "2026-12-15T13:00:00.000Z",
+   "criadaEm": "2026-12-22T16:14:37.837Z",
+   "encerradaEm": null,
+   "situacao": "nova",
+   "candidaturaId": null,
+   "motivoPulo": null,
+   "salario": null,
+   "pais": "Brasil",
+   "grupo": "fintech demo",
+   "repetidaDe": null,
+   "origens": [],
+   "nota": 13,
+   "motivos": [
+    {
+     "texto": "Ponto de partida",
+     "pontos": 26
+    },
+    {
+     "texto": "Pede nível pleno",
+     "pontos": -13
+    },
+    {
+     "texto": "Pede React, você tem",
+     "pontos": 7
+    },
+    {
+     "texto": "Centrada em React, seu foco",
+     "pontos": 9
+    },
+    {
+     "texto": "Presencial em São Paulo, SP",
+     "pontos": 0
+    },
+    {
+     "texto": "Pede 3 anos de experiência",
+     "pontos": -8
+    },
+    {
+     "texto": "Pede inglês avançado",
+     "pontos": -13
+    },
+    {
+     "texto": "Publicada há 7 dias",
+     "pontos": 5
+    }
+   ],
+   "avisos": [
+    "Exige mudança e não informa o salário"
+   ],
+   "descarte": null,
+   "afirmativaParaVoce": null
+  },
+  {
+   "id": 20,
+   "fonte": "demo",
+   "url": "https://example.com/vagas/20",
+   "urlCandidatura": null,
+   "titulo": "Estágio em Desenvolvimento de Software",
+   "empresa": "Logística Fictícia",
+   "local": "Remoto, Brasil",
+   "modelo": "remoto",
+   "niveis": [
+    "estagio"
+   ],
+   "tags": [
+    "JavaScript",
+    "Git"
+   ],
+   "descricao": "Vaga fictícia para demonstração.\n\nEstágio remoto no time de sistemas internos.\n\nRequisitos\n- Cursando graduação em TI\n- JavaScript\n- Git\n\nDiferenciais\n- React\n- PHP\n\nRemoto, 6 horas por dia.",
+   "resumida": false,
+   "publicadaEm": "2026-12-21T13:00:00.000Z",
+   "criadaEm": "2026-12-22T16:14:37.840Z",
+   "encerradaEm": null,
+   "situacao": "nova",
+   "candidaturaId": null,
+   "motivoPulo": null,
+   "salario": null,
+   "pais": "Brasil",
+   "grupo": "logistica ficticia",
+   "repetidaDe": null,
+   "origens": [],
+   "nota": 47,
+   "motivos": [
+    {
+     "texto": "Ponto de partida",
+     "pontos": 26
+    },
+    {
+     "texto": "Nível estágio",
+     "pontos": 26
+    },
+    {
+     "texto": "Exige matrícula, e você já concluiu o curso",
+     "pontos": -35
+    },
+    {
+     "texto": "Pede React e JavaScript, você tem",
+     "pontos": 14
+    },
+    {
+     "texto": "Cita Git, que você conhece",
+     "pontos": 2
+    },
+    {
+     "texto": "Centrada em JavaScript, que você domina",
+     "pontos": 0
+    },
+    {
+     "texto": "Remoto e aceita o Brasil",
+     "pontos": 9
+    },
+    {
+     "texto": "Publicada ontem",
+     "pontos": 5
+    }
+   ],
+   "avisos": [],
+   "descarte": null,
+   "afirmativaParaVoce": null
+  },
+  {
+   "id": 21,
+   "fonte": "manual",
+   "url": "https://example.com/colada/estagio-acessibilidade",
+   "urlCandidatura": null,
+   "titulo": "Estágio em Acessibilidade Digital",
+   "empresa": "Instituto Exemplo",
+   "local": null,
+   "modelo": null,
+   "niveis": [
+    "estagio"
+   ],
+   "tags": [],
+   "descricao": "Vaga fictícia colada pela tela \"Adicionar vaga\".\n\nEstágio remoto para revisar a acessibilidade de sites em React, com HTML semântico e testes com leitor de tela.",
+   "resumida": false,
+   "publicadaEm": null,
+   "criadaEm": "2026-12-22T16:14:37.860Z",
+   "encerradaEm": null,
+   "situacao": "nova",
+   "candidaturaId": null,
+   "motivoPulo": null,
+   "salario": null,
+   "pais": "Brasil",
+   "grupo": "instituto exemplo",
+   "repetidaDe": null,
+   "origens": [],
+   "nota": 68,
+   "motivos": [
+    {
+     "texto": "Ponto de partida",
+     "pontos": 26
+    },
+    {
+     "texto": "Nível estágio",
+     "pontos": 26
+    },
+    {
+     "texto": "Pede React, você tem",
+     "pontos": 7
+    },
+    {
+     "texto": "Centrada em React, seu foco",
+     "pontos": 9
+    },
+    {
+     "texto": "Modelo não informado",
+     "pontos": 0
+    }
+   ],
+   "avisos": [],
+   "descarte": null,
+   "afirmativaParaVoce": null
+  }
+ ],
+ "respostas": {
+  "1": {
+   "pt": {
+    "idioma": "pt",
+    "idiomaDaVaga": "pt",
+    "curriculo": {
+     "id": 1,
+     "nome": "curriculo-juliane-demo.pdf",
+     "idioma": "pt",
+     "formato": "pdf",
+     "hash": "103e5c0bf3fd2497cb86db5ca9d1a1e0575f17651685ed9c7f1cacaf6162d891",
+     "tamanho": 411,
+     "enviadoEm": "2026-12-22T16:14:38.237Z"
+    },
+    "respostas": [
+     {
+      "pergunta": "apresentacao",
+      "titulo": "Apresentação",
+      "texto": "Sou desenvolvedora front-end com foco em React e em interfaces acessíveis.",
+      "falta": null,
+      "editada": false
+     },
+     {
+      "pergunta": "motivo",
+      "titulo": "Por que esta vaga",
+      "texto": "Esta vaga envolve React, tecnologia com que quero trabalhar. Já usei essa tecnologia em: Loja Fictícia (emprego) e Agenda Demo (projeto pessoal).",
+      "falta": null,
+      "editada": false
+     },
+     {
+      "pergunta": "experiencia:React",
+      "titulo": "Experiência com React",
+      "texto": "Usei React em:\n- Loja Fictícia, Desenvolvedora front-end (emprego, desde 10/2025): Telas de cadastro e de pedidos.\n- Agenda Demo (projeto pessoal): Agenda de tarefas com testes automatizados.",
+      "falta": null,
+      "editada": false
+     },
+     {
+      "pergunta": "experiencia:CSS",
+      "titulo": "Experiência com CSS",
+      "texto": "Usei CSS em:\n- Loja Fictícia, Desenvolvedora front-end (emprego, desde 10/2025): Telas de cadastro e de pedidos.",
+      "falta": null,
+      "editada": false
+     },
+     {
+      "pergunta": "experiencia:Git",
+      "titulo": "Experiência com Git",
+      "texto": "Usei Git em:\n- Agenda Demo (projeto pessoal): Agenda de tarefas com testes automatizados.",
+      "falta": null,
+      "editada": false
+     },
+     {
+      "pergunta": "experiencia:TypeScript",
+      "titulo": "Experiência com TypeScript",
+      "texto": "",
+      "falta": "TypeScript não está no seu perfil.",
+      "editada": false
+     },
+     {
+      "pergunta": "pretensao",
+      "titulo": "Pretensão salarial",
+      "texto": "",
+      "falta": "O perfil ainda não tem este dado.",
+      "editada": false
+     },
+     {
+      "pergunta": "disponibilidade",
+      "titulo": "Disponibilidade",
+      "texto": "Posso começar em 15 dias.",
+      "falta": null,
+      "editada": false
+     },
+     {
+      "pergunta": "ingles",
+      "titulo": "Inglês",
+      "texto": "Meu inglês é intermediário.",
+      "falta": null,
+      "editada": false
+     },
+     {
+      "pergunta": "modelo",
+      "titulo": "Modelo de trabalho",
+      "texto": "Prefiro remoto e aceito híbrido no Recife.",
+      "falta": null,
+      "editada": false
+     },
+     {
+      "pergunta": "links",
+      "titulo": "Contato e links",
+      "texto": "E-mail: juliane.demo@example.com\nTelefone: (00) 00000-0000\nCidade: Recife, PE\nLinkedIn: https://example.com/linkedin/juliane-demo\nGitHub: https://example.com/github/juliane-demo",
+      "falta": "O perfil não tem: Portfólio.",
+      "editada": false
+     }
+    ]
+   },
+   "en": {
+    "idioma": "en",
+    "idiomaDaVaga": "pt",
+    "curriculo": null,
+    "respostas": [
+     {
+      "pergunta": "apresentacao",
+      "titulo": "Apresentação",
+      "texto": "I am a front-end developer focused on React and accessible interfaces.",
+      "falta": null,
+      "editada": false
+     },
+     {
+      "pergunta": "motivo",
+      "titulo": "Por que esta vaga",
+      "texto": "This role involves React, which I want to work with. I have used it in: Loja Fictícia (job) and Agenda Demo (personal project).",
+      "falta": null,
+      "editada": false
+     },
+     {
+      "pergunta": "experiencia:React",
+      "titulo": "Experiência com React",
+      "texto": "I have used React in:\n- Loja Fictícia, Front-end developer (job, since 10/2025): Sign-up and order screens.\n- Agenda Demo (personal project)",
+      "falta": "O perfil não tem a descrição em inglês de Agenda Demo.",
+      "editada": false
+     },
+     {
+      "pergunta": "experiencia:CSS",
+      "titulo": "Experiência com CSS",
+      "texto": "I have used CSS in:\n- Loja Fictícia, Front-end developer (job, since 10/2025): Sign-up and order screens.",
+      "falta": null,
+      "editada": false
+     },
+     {
+      "pergunta": "experiencia:Git",
+      "titulo": "Experiência com Git",
+      "texto": "I have used Git in:\n- Agenda Demo (personal project)",
+      "falta": "O perfil não tem a descrição em inglês de Agenda Demo.",
+      "editada": false
+     },
+     {
+      "pergunta": "experiencia:TypeScript",
+      "titulo": "Experiência com TypeScript",
+      "texto": "",
+      "falta": "TypeScript não está no seu perfil.",
+      "editada": false
+     },
+     {
+      "pergunta": "pretensao",
+      "titulo": "Pretensão salarial",
+      "texto": "",
+      "falta": "O perfil ainda não tem este dado.",
+      "editada": false
+     },
+     {
+      "pergunta": "disponibilidade",
+      "titulo": "Disponibilidade",
+      "texto": "",
+      "falta": "O perfil não tem este texto em inglês.",
+      "editada": false
+     },
+     {
+      "pergunta": "ingles",
+      "titulo": "Inglês",
+      "texto": "My English level is intermediate.",
+      "falta": null,
+      "editada": false
+     },
+     {
+      "pergunta": "modelo",
+      "titulo": "Modelo de trabalho",
+      "texto": "I prefer remote work.",
+      "falta": null,
+      "editada": false
+     },
+     {
+      "pergunta": "links",
+      "titulo": "Contato e links",
+      "texto": "Email: juliane.demo@example.com\nPhone: (00) 00000-0000\nCity: Recife, PE\nLinkedIn: https://example.com/linkedin/juliane-demo\nGitHub: https://example.com/github/juliane-demo",
+      "falta": "O perfil não tem: Portfólio.",
+      "editada": false
+     }
+    ]
+   }
+  },
+  "2": {
+   "pt": {
+    "idioma": "pt",
+    "idiomaDaVaga": "pt",
+    "curriculo": {
+     "id": 1,
+     "nome": "curriculo-juliane-demo.pdf",
+     "idioma": "pt",
+     "formato": "pdf",
+     "hash": "103e5c0bf3fd2497cb86db5ca9d1a1e0575f17651685ed9c7f1cacaf6162d891",
+     "tamanho": 411,
+     "enviadoEm": "2026-12-22T16:14:38.237Z"
+    },
+    "respostas": [
+     {
+      "pergunta": "apresentacao",
+      "titulo": "Apresentação",
+      "texto": "Sou desenvolvedora front-end com foco em React e em interfaces acessíveis.",
+      "falta": null,
+      "editada": false
+     },
+     {
+      "pergunta": "motivo",
+      "titulo": "Por que esta vaga",
+      "texto": "Esta vaga envolve JavaScript, CSS e Git. Já usei uma ou mais delas em: Loja Fictícia (emprego) e Agenda Demo (projeto pessoal).",
+      "falta": null,
+      "editada": false
+     },
+     {
+      "pergunta": "experiencia:JavaScript",
+      "titulo": "Experiência com JavaScript",
+      "texto": "Usei JavaScript em:\n- Loja Fictícia, Desenvolvedora front-end (emprego, desde 10/2025): Telas de cadastro e de pedidos.",
+      "falta": null,
+      "editada": false
+     },
+     {
+      "pergunta": "experiencia:CSS",
+      "titulo": "Experiência com CSS",
+      "texto": "Usei CSS em:\n- Loja Fictícia, Desenvolvedora front-end (emprego, desde 10/2025): Telas de cadastro e de pedidos.",
+      "falta": null,
+      "editada": false
+     },
+     {
+      "pergunta": "experiencia:Git",
+      "titulo": "Experiência com Git",
+      "texto": "Usei Git em:\n- Agenda Demo (projeto pessoal): Agenda de tarefas com testes automatizados.",
+      "falta": null,
+      "editada": false
+     },
+     {
+      "pergunta": "pretensao",
+      "titulo": "Pretensão salarial",
+      "texto": "",
+      "falta": "O perfil ainda não tem este dado.",
+      "editada": false
+     },
+     {
+      "pergunta": "disponibilidade",
+      "titulo": "Disponibilidade",
+      "texto": "Posso começar em 15 dias.",
+      "falta": null,
+      "editada": false
+     },
+     {
+      "pergunta": "ingles",
+      "titulo": "Inglês",
+      "texto": "Meu inglês é intermediário.",
+      "falta": null,
+      "editada": false
+     },
+     {
+      "pergunta": "modelo",
+      "titulo": "Modelo de trabalho",
+      "texto": "Prefiro remoto e aceito híbrido no Recife.",
+      "falta": null,
+      "editada": false
+     },
+     {
+      "pergunta": "links",
+      "titulo": "Contato e links",
+      "texto": "E-mail: juliane.demo@example.com\nTelefone: (00) 00000-0000\nCidade: Recife, PE\nLinkedIn: https://example.com/linkedin/juliane-demo\nGitHub: https://example.com/github/juliane-demo",
+      "falta": "O perfil não tem: Portfólio.",
+      "editada": false
+     }
+    ]
+   },
+   "en": {
+    "idioma": "en",
+    "idiomaDaVaga": "pt",
+    "curriculo": null,
+    "respostas": [
+     {
+      "pergunta": "apresentacao",
+      "titulo": "Apresentação",
+      "texto": "I am a front-end developer focused on React and accessible interfaces.",
+      "falta": null,
+      "editada": false
+     },
+     {
+      "pergunta": "motivo",
+      "titulo": "Por que esta vaga",
+      "texto": "This role involves JavaScript, CSS, and Git. I have used one or more of them in: Loja Fictícia (job) and Agenda Demo (personal project).",
+      "falta": null,
+      "editada": false
+     },
+     {
+      "pergunta": "experiencia:JavaScript",
+      "titulo": "Experiência com JavaScript",
+      "texto": "I have used JavaScript in:\n- Loja Fictícia, Front-end developer (job, since 10/2025): Sign-up and order screens.",
+      "falta": null,
+      "editada": false
+     },
+     {
+      "pergunta": "experiencia:CSS",
+      "titulo": "Experiência com CSS",
+      "texto": "I have used CSS in:\n- Loja Fictícia, Front-end developer (job, since 10/2025): Sign-up and order screens.",
+      "falta": null,
+      "editada": false
+     },
+     {
+      "pergunta": "experiencia:Git",
+      "titulo": "Experiência com Git",
+      "texto": "I have used Git in:\n- Agenda Demo (personal project)",
+      "falta": "O perfil não tem a descrição em inglês de Agenda Demo.",
+      "editada": false
+     },
+     {
+      "pergunta": "pretensao",
+      "titulo": "Pretensão salarial",
+      "texto": "",
+      "falta": "O perfil ainda não tem este dado.",
+      "editada": false
+     },
+     {
+      "pergunta": "disponibilidade",
+      "titulo": "Disponibilidade",
+      "texto": "",
+      "falta": "O perfil não tem este texto em inglês.",
+      "editada": false
+     },
+     {
+      "pergunta": "ingles",
+      "titulo": "Inglês",
+      "texto": "My English level is intermediate.",
+      "falta": null,
+      "editada": false
+     },
+     {
+      "pergunta": "modelo",
+      "titulo": "Modelo de trabalho",
+      "texto": "I prefer remote work.",
+      "falta": null,
+      "editada": false
+     },
+     {
+      "pergunta": "links",
+      "titulo": "Contato e links",
+      "texto": "Email: juliane.demo@example.com\nPhone: (00) 00000-0000\nCity: Recife, PE\nLinkedIn: https://example.com/linkedin/juliane-demo\nGitHub: https://example.com/github/juliane-demo",
+      "falta": "O perfil não tem: Portfólio.",
+      "editada": false
+     }
+    ]
+   }
+  },
+  "7": {
+   "pt": {
+    "idioma": "pt",
+    "idiomaDaVaga": "pt",
+    "curriculo": {
+     "id": 1,
+     "nome": "curriculo-juliane-demo.pdf",
+     "idioma": "pt",
+     "formato": "pdf",
+     "hash": "103e5c0bf3fd2497cb86db5ca9d1a1e0575f17651685ed9c7f1cacaf6162d891",
+     "tamanho": 411,
+     "enviadoEm": "2026-12-22T16:14:38.237Z"
+    },
+    "respostas": [
+     {
+      "pergunta": "apresentacao",
+      "titulo": "Apresentação",
+      "texto": "Sou desenvolvedora front-end com foco em React e em interfaces acessíveis.",
+      "falta": null,
+      "editada": false
+     },
+     {
+      "pergunta": "motivo",
+      "titulo": "Por que esta vaga",
+      "texto": "Esta vaga envolve React, tecnologia com que quero trabalhar. Já usei essa tecnologia em: Loja Fictícia (emprego) e Agenda Demo (projeto pessoal).",
+      "falta": null,
+      "editada": false
+     },
+     {
+      "pergunta": "experiencia:React",
+      "titulo": "Experiência com React",
+      "texto": "Usei React em:\n- Loja Fictícia, Desenvolvedora front-end (emprego, desde 10/2025): Telas de cadastro e de pedidos.\n- Agenda Demo (projeto pessoal): Agenda de tarefas com testes automatizados.",
+      "falta": null,
+      "editada": false
+     },
+     {
+      "pergunta": "experiencia:CSS",
+      "titulo": "Experiência com CSS",
+      "texto": "Usei CSS em:\n- Loja Fictícia, Desenvolvedora front-end (emprego, desde 10/2025): Telas de cadastro e de pedidos.",
+      "falta": null,
+      "editada": false
+     },
+     {
+      "pergunta": "experiencia:Git",
+      "titulo": "Experiência com Git",
+      "texto": "Usei Git em:\n- Agenda Demo (projeto pessoal): Agenda de tarefas com testes automatizados.",
+      "falta": null,
+      "editada": false
+     },
+     {
+      "pergunta": "experiencia:Next.js",
+      "titulo": "Experiência com Next.js",
+      "texto": "",
+      "falta": "Next.js não está no seu perfil.",
+      "editada": false
+     },
+     {
+      "pergunta": "pretensao",
+      "titulo": "Pretensão salarial",
+      "texto": "",
+      "falta": "O perfil ainda não tem este dado.",
+      "editada": false
+     },
+     {
+      "pergunta": "disponibilidade",
+      "titulo": "Disponibilidade",
+      "texto": "Posso começar em 15 dias.",
+      "falta": null,
+      "editada": false
+     },
+     {
+      "pergunta": "ingles",
+      "titulo": "Inglês",
+      "texto": "Meu inglês é intermediário.",
+      "falta": null,
+      "editada": false
+     },
+     {
+      "pergunta": "modelo",
+      "titulo": "Modelo de trabalho",
+      "texto": "Prefiro remoto e aceito híbrido no Recife.",
+      "falta": null,
+      "editada": false
+     },
+     {
+      "pergunta": "links",
+      "titulo": "Contato e links",
+      "texto": "E-mail: juliane.demo@example.com\nTelefone: (00) 00000-0000\nCidade: Recife, PE\nLinkedIn: https://example.com/linkedin/juliane-demo\nGitHub: https://example.com/github/juliane-demo",
+      "falta": "O perfil não tem: Portfólio.",
+      "editada": false
+     }
+    ]
+   },
+   "en": {
+    "idioma": "en",
+    "idiomaDaVaga": "pt",
+    "curriculo": null,
+    "respostas": [
+     {
+      "pergunta": "apresentacao",
+      "titulo": "Apresentação",
+      "texto": "I am a front-end developer focused on React and accessible interfaces.",
+      "falta": null,
+      "editada": false
+     },
+     {
+      "pergunta": "motivo",
+      "titulo": "Por que esta vaga",
+      "texto": "This role involves React, which I want to work with. I have used it in: Loja Fictícia (job) and Agenda Demo (personal project).",
+      "falta": null,
+      "editada": false
+     },
+     {
+      "pergunta": "experiencia:React",
+      "titulo": "Experiência com React",
+      "texto": "I have used React in:\n- Loja Fictícia, Front-end developer (job, since 10/2025): Sign-up and order screens.\n- Agenda Demo (personal project)",
+      "falta": "O perfil não tem a descrição em inglês de Agenda Demo.",
+      "editada": false
+     },
+     {
+      "pergunta": "experiencia:CSS",
+      "titulo": "Experiência com CSS",
+      "texto": "I have used CSS in:\n- Loja Fictícia, Front-end developer (job, since 10/2025): Sign-up and order screens.",
+      "falta": null,
+      "editada": false
+     },
+     {
+      "pergunta": "experiencia:Git",
+      "titulo": "Experiência com Git",
+      "texto": "I have used Git in:\n- Agenda Demo (personal project)",
+      "falta": "O perfil não tem a descrição em inglês de Agenda Demo.",
+      "editada": false
+     },
+     {
+      "pergunta": "experiencia:Next.js",
+      "titulo": "Experiência com Next.js",
+      "texto": "",
+      "falta": "Next.js não está no seu perfil.",
+      "editada": false
+     },
+     {
+      "pergunta": "pretensao",
+      "titulo": "Pretensão salarial",
+      "texto": "",
+      "falta": "O perfil ainda não tem este dado.",
+      "editada": false
+     },
+     {
+      "pergunta": "disponibilidade",
+      "titulo": "Disponibilidade",
+      "texto": "",
+      "falta": "O perfil não tem este texto em inglês.",
+      "editada": false
+     },
+     {
+      "pergunta": "ingles",
+      "titulo": "Inglês",
+      "texto": "My English level is intermediate.",
+      "falta": null,
+      "editada": false
+     },
+     {
+      "pergunta": "modelo",
+      "titulo": "Modelo de trabalho",
+      "texto": "I prefer remote work.",
+      "falta": null,
+      "editada": false
+     },
+     {
+      "pergunta": "links",
+      "titulo": "Contato e links",
+      "texto": "Email: juliane.demo@example.com\nPhone: (00) 00000-0000\nCity: Recife, PE\nLinkedIn: https://example.com/linkedin/juliane-demo\nGitHub: https://example.com/github/juliane-demo",
+      "falta": "O perfil não tem: Portfólio.",
+      "editada": false
+     }
+    ]
+   }
+  },
+  "8": {
+   "pt": {
+    "idioma": "pt",
+    "idiomaDaVaga": "en",
+    "curriculo": {
+     "id": 1,
+     "nome": "curriculo-juliane-demo.pdf",
+     "idioma": "pt",
+     "formato": "pdf",
+     "hash": "103e5c0bf3fd2497cb86db5ca9d1a1e0575f17651685ed9c7f1cacaf6162d891",
+     "tamanho": 411,
+     "enviadoEm": "2026-12-22T16:14:38.237Z"
+    },
+    "respostas": [
+     {
+      "pergunta": "apresentacao",
+      "titulo": "Apresentação",
+      "texto": "Sou desenvolvedora front-end com foco em React e em interfaces acessíveis.",
+      "falta": null,
+      "editada": false
+     },
+     {
+      "pergunta": "motivo",
+      "titulo": "Por que esta vaga",
+      "texto": "Esta vaga envolve React, tecnologia com que quero trabalhar. Já usei essa tecnologia em: Loja Fictícia (emprego) e Agenda Demo (projeto pessoal).",
+      "falta": null,
+      "editada": false
+     },
+     {
+      "pergunta": "experiencia:React",
+      "titulo": "Experiência com React",
+      "texto": "Usei React em:\n- Loja Fictícia, Desenvolvedora front-end (emprego, desde 10/2025): Telas de cadastro e de pedidos.\n- Agenda Demo (projeto pessoal): Agenda de tarefas com testes automatizados.",
+      "falta": null,
+      "editada": false
+     },
+     {
+      "pergunta": "experiencia:JavaScript",
+      "titulo": "Experiência com JavaScript",
+      "texto": "Usei JavaScript em:\n- Loja Fictícia, Desenvolvedora front-end (emprego, desde 10/2025): Telas de cadastro e de pedidos.",
+      "falta": null,
+      "editada": false
+     },
+     {
+      "pergunta": "pretensao",
+      "titulo": "Pretensão salarial",
+      "texto": "",
+      "falta": "O perfil ainda não tem este dado.",
+      "editada": false
+     },
+     {
+      "pergunta": "disponibilidade",
+      "titulo": "Disponibilidade",
+      "texto": "Posso começar em 15 dias.",
+      "falta": null,
+      "editada": false
+     },
+     {
+      "pergunta": "ingles",
+      "titulo": "Inglês",
+      "texto": "Meu inglês é intermediário.",
+      "falta": null,
+      "editada": false
+     },
+     {
+      "pergunta": "modelo",
+      "titulo": "Modelo de trabalho",
+      "texto": "Prefiro remoto e aceito híbrido no Recife.",
+      "falta": null,
+      "editada": false
+     },
+     {
+      "pergunta": "links",
+      "titulo": "Contato e links",
+      "texto": "E-mail: juliane.demo@example.com\nTelefone: (00) 00000-0000\nCidade: Recife, PE\nLinkedIn: https://example.com/linkedin/juliane-demo\nGitHub: https://example.com/github/juliane-demo",
+      "falta": "O perfil não tem: Portfólio.",
+      "editada": false
+     }
+    ]
+   },
+   "en": {
+    "idioma": "en",
+    "idiomaDaVaga": "en",
+    "curriculo": null,
+    "respostas": [
+     {
+      "pergunta": "apresentacao",
+      "titulo": "Apresentação",
+      "texto": "I am a front-end developer focused on React and accessible interfaces.",
+      "falta": null,
+      "editada": false
+     },
+     {
+      "pergunta": "motivo",
+      "titulo": "Por que esta vaga",
+      "texto": "This role involves React, which I want to work with. I have used it in: Loja Fictícia (job) and Agenda Demo (personal project).",
+      "falta": null,
+      "editada": false
+     },
+     {
+      "pergunta": "experiencia:React",
+      "titulo": "Experiência com React",
+      "texto": "I have used React in:\n- Loja Fictícia, Front-end developer (job, since 10/2025): Sign-up and order screens.\n- Agenda Demo (personal project)",
+      "falta": "O perfil não tem a descrição em inglês de Agenda Demo.",
+      "editada": false
+     },
+     {
+      "pergunta": "experiencia:JavaScript",
+      "titulo": "Experiência com JavaScript",
+      "texto": "I have used JavaScript in:\n- Loja Fictícia, Front-end developer (job, since 10/2025): Sign-up and order screens.",
+      "falta": null,
+      "editada": false
+     },
+     {
+      "pergunta": "pretensao",
+      "titulo": "Pretensão salarial",
+      "texto": "",
+      "falta": "O perfil ainda não tem este dado.",
+      "editada": false
+     },
+     {
+      "pergunta": "disponibilidade",
+      "titulo": "Disponibilidade",
+      "texto": "",
+      "falta": "O perfil não tem este texto em inglês.",
+      "editada": false
+     },
+     {
+      "pergunta": "ingles",
+      "titulo": "Inglês",
+      "texto": "My English level is intermediate.",
+      "falta": null,
+      "editada": false
+     },
+     {
+      "pergunta": "modelo",
+      "titulo": "Modelo de trabalho",
+      "texto": "I prefer remote work.",
+      "falta": null,
+      "editada": false
+     },
+     {
+      "pergunta": "links",
+      "titulo": "Contato e links",
+      "texto": "Email: juliane.demo@example.com\nPhone: (00) 00000-0000\nCity: Recife, PE\nLinkedIn: https://example.com/linkedin/juliane-demo\nGitHub: https://example.com/github/juliane-demo",
+      "falta": "O perfil não tem: Portfólio.",
+      "editada": false
+     }
+    ]
+   }
+  },
+  "9": {
+   "pt": {
+    "idioma": "pt",
+    "idiomaDaVaga": "en",
+    "curriculo": {
+     "id": 1,
+     "nome": "curriculo-juliane-demo.pdf",
+     "idioma": "pt",
+     "formato": "pdf",
+     "hash": "103e5c0bf3fd2497cb86db5ca9d1a1e0575f17651685ed9c7f1cacaf6162d891",
+     "tamanho": 411,
+     "enviadoEm": "2026-12-22T16:14:38.237Z"
+    },
+    "respostas": [
+     {
+      "pergunta": "apresentacao",
+      "titulo": "Apresentação",
+      "texto": "Sou desenvolvedora front-end com foco em React e em interfaces acessíveis.",
+      "falta": null,
+      "editada": false
+     },
+     {
+      "pergunta": "motivo",
+      "titulo": "Por que esta vaga",
+      "texto": "",
+      "falta": "A vaga não cita nada que o seu perfil ligue a um interesse ou a uma experiência.",
+      "editada": false
+     },
+     {
+      "pergunta": "experiencia:Go",
+      "titulo": "Experiência com Go",
+      "texto": "",
+      "falta": "Go não está no seu perfil.",
+      "editada": false
+     },
+     {
+      "pergunta": "pretensao",
+      "titulo": "Pretensão salarial",
+      "texto": "",
+      "falta": "O perfil ainda não tem este dado.",
+      "editada": false
+     },
+     {
+      "pergunta": "disponibilidade",
+      "titulo": "Disponibilidade",
+      "texto": "Posso começar em 15 dias.",
+      "falta": null,
+      "editada": false
+     },
+     {
+      "pergunta": "ingles",
+      "titulo": "Inglês",
+      "texto": "Meu inglês é intermediário.",
+      "falta": null,
+      "editada": false
+     },
+     {
+      "pergunta": "modelo",
+      "titulo": "Modelo de trabalho",
+      "texto": "Prefiro remoto e aceito híbrido no Recife.",
+      "falta": null,
+      "editada": false
+     },
+     {
+      "pergunta": "links",
+      "titulo": "Contato e links",
+      "texto": "E-mail: juliane.demo@example.com\nTelefone: (00) 00000-0000\nCidade: Recife, PE\nLinkedIn: https://example.com/linkedin/juliane-demo\nGitHub: https://example.com/github/juliane-demo",
+      "falta": "O perfil não tem: Portfólio.",
+      "editada": false
+     }
+    ]
+   },
+   "en": {
+    "idioma": "en",
+    "idiomaDaVaga": "en",
+    "curriculo": null,
+    "respostas": [
+     {
+      "pergunta": "apresentacao",
+      "titulo": "Apresentação",
+      "texto": "I am a front-end developer focused on React and accessible interfaces.",
+      "falta": null,
+      "editada": false
+     },
+     {
+      "pergunta": "motivo",
+      "titulo": "Por que esta vaga",
+      "texto": "",
+      "falta": "A vaga não cita nada que o seu perfil ligue a um interesse ou a uma experiência.",
+      "editada": false
+     },
+     {
+      "pergunta": "experiencia:Go",
+      "titulo": "Experiência com Go",
+      "texto": "",
+      "falta": "Go não está no seu perfil.",
+      "editada": false
+     },
+     {
+      "pergunta": "pretensao",
+      "titulo": "Pretensão salarial",
+      "texto": "",
+      "falta": "O perfil ainda não tem este dado.",
+      "editada": false
+     },
+     {
+      "pergunta": "disponibilidade",
+      "titulo": "Disponibilidade",
+      "texto": "",
+      "falta": "O perfil não tem este texto em inglês.",
+      "editada": false
+     },
+     {
+      "pergunta": "ingles",
+      "titulo": "Inglês",
+      "texto": "My English level is intermediate.",
+      "falta": null,
+      "editada": false
+     },
+     {
+      "pergunta": "modelo",
+      "titulo": "Modelo de trabalho",
+      "texto": "I prefer remote work.",
+      "falta": null,
+      "editada": false
+     },
+     {
+      "pergunta": "links",
+      "titulo": "Contato e links",
+      "texto": "Email: juliane.demo@example.com\nPhone: (00) 00000-0000\nCity: Recife, PE\nLinkedIn: https://example.com/linkedin/juliane-demo\nGitHub: https://example.com/github/juliane-demo",
+      "falta": "O perfil não tem: Portfólio.",
+      "editada": false
+     }
+    ]
+   }
+  },
+  "10": {
+   "pt": {
+    "idioma": "pt",
+    "idiomaDaVaga": "pt",
+    "curriculo": {
+     "id": 1,
+     "nome": "curriculo-juliane-demo.pdf",
+     "idioma": "pt",
+     "formato": "pdf",
+     "hash": "103e5c0bf3fd2497cb86db5ca9d1a1e0575f17651685ed9c7f1cacaf6162d891",
+     "tamanho": 411,
+     "enviadoEm": "2026-12-22T16:14:38.237Z"
+    },
+    "respostas": [
+     {
+      "pergunta": "apresentacao",
+      "titulo": "Apresentação",
+      "texto": "Sou desenvolvedora front-end com foco em React e em interfaces acessíveis.",
+      "falta": null,
+      "editada": false
+     },
+     {
+      "pergunta": "motivo",
+      "titulo": "Por que esta vaga",
+      "texto": "",
+      "falta": "A vaga não cita nada que o seu perfil ligue a um interesse ou a uma experiência.",
+      "editada": false
+     },
+     {
+      "pergunta": "pretensao",
+      "titulo": "Pretensão salarial",
+      "texto": "",
+      "falta": "O perfil ainda não tem este dado.",
+      "editada": false
+     },
+     {
+      "pergunta": "disponibilidade",
+      "titulo": "Disponibilidade",
+      "texto": "Posso começar em 15 dias.",
+      "falta": null,
+      "editada": false
+     },
+     {
+      "pergunta": "ingles",
+      "titulo": "Inglês",
+      "texto": "Meu inglês é intermediário.",
+      "falta": null,
+      "editada": false
+     },
+     {
+      "pergunta": "modelo",
+      "titulo": "Modelo de trabalho",
+      "texto": "Prefiro remoto e aceito híbrido no Recife.",
+      "falta": null,
+      "editada": false
+     },
+     {
+      "pergunta": "links",
+      "titulo": "Contato e links",
+      "texto": "E-mail: juliane.demo@example.com\nTelefone: (00) 00000-0000\nCidade: Recife, PE\nLinkedIn: https://example.com/linkedin/juliane-demo\nGitHub: https://example.com/github/juliane-demo",
+      "falta": "O perfil não tem: Portfólio.",
+      "editada": false
+     }
+    ]
+   },
+   "en": {
+    "idioma": "en",
+    "idiomaDaVaga": "pt",
+    "curriculo": null,
+    "respostas": [
+     {
+      "pergunta": "apresentacao",
+      "titulo": "Apresentação",
+      "texto": "I am a front-end developer focused on React and accessible interfaces.",
+      "falta": null,
+      "editada": false
+     },
+     {
+      "pergunta": "motivo",
+      "titulo": "Por que esta vaga",
+      "texto": "",
+      "falta": "A vaga não cita nada que o seu perfil ligue a um interesse ou a uma experiência.",
+      "editada": false
+     },
+     {
+      "pergunta": "pretensao",
+      "titulo": "Pretensão salarial",
+      "texto": "",
+      "falta": "O perfil ainda não tem este dado.",
+      "editada": false
+     },
+     {
+      "pergunta": "disponibilidade",
+      "titulo": "Disponibilidade",
+      "texto": "",
+      "falta": "O perfil não tem este texto em inglês.",
+      "editada": false
+     },
+     {
+      "pergunta": "ingles",
+      "titulo": "Inglês",
+      "texto": "My English level is intermediate.",
+      "falta": null,
+      "editada": false
+     },
+     {
+      "pergunta": "modelo",
+      "titulo": "Modelo de trabalho",
+      "texto": "I prefer remote work.",
+      "falta": null,
+      "editada": false
+     },
+     {
+      "pergunta": "links",
+      "titulo": "Contato e links",
+      "texto": "Email: juliane.demo@example.com\nPhone: (00) 00000-0000\nCity: Recife, PE\nLinkedIn: https://example.com/linkedin/juliane-demo\nGitHub: https://example.com/github/juliane-demo",
+      "falta": "O perfil não tem: Portfólio.",
+      "editada": false
+     }
+    ]
+   }
+  },
+  "11": {
+   "pt": {
+    "idioma": "pt",
+    "idiomaDaVaga": "pt",
+    "curriculo": {
+     "id": 1,
+     "nome": "curriculo-juliane-demo.pdf",
+     "idioma": "pt",
+     "formato": "pdf",
+     "hash": "103e5c0bf3fd2497cb86db5ca9d1a1e0575f17651685ed9c7f1cacaf6162d891",
+     "tamanho": 411,
+     "enviadoEm": "2026-12-22T16:14:38.237Z"
+    },
+    "respostas": [
+     {
+      "pergunta": "apresentacao",
+      "titulo": "Apresentação",
+      "texto": "Sou desenvolvedora front-end com foco em React e em interfaces acessíveis.",
+      "falta": null,
+      "editada": false
+     },
+     {
+      "pergunta": "motivo",
+      "titulo": "Por que esta vaga",
+      "texto": "Esta vaga envolve React, tecnologia com que quero trabalhar. Já usei essa tecnologia em: Loja Fictícia (emprego) e Agenda Demo (projeto pessoal).",
+      "falta": null,
+      "editada": false
+     },
+     {
+      "pergunta": "experiencia:React",
+      "titulo": "Experiência com React",
+      "texto": "Usei React em:\n- Loja Fictícia, Desenvolvedora front-end (emprego, desde 10/2025): Telas de cadastro e de pedidos.\n- Agenda Demo (projeto pessoal): Agenda de tarefas com testes automatizados.",
+      "falta": null,
+      "editada": false
+     },
+     {
+      "pergunta": "experiencia:JavaScript",
+      "titulo": "Experiência com JavaScript",
+      "texto": "Usei JavaScript em:\n- Loja Fictícia, Desenvolvedora front-end (emprego, desde 10/2025): Telas de cadastro e de pedidos.",
+      "falta": null,
+      "editada": false
+     },
+     {
+      "pergunta": "experiencia:CSS",
+      "titulo": "Experiência com CSS",
+      "texto": "Usei CSS em:\n- Loja Fictícia, Desenvolvedora front-end (emprego, desde 10/2025): Telas de cadastro e de pedidos.",
+      "falta": null,
+      "editada": false
+     },
+     {
+      "pergunta": "experiencia:Git",
+      "titulo": "Experiência com Git",
+      "texto": "Usei Git em:\n- Agenda Demo (projeto pessoal): Agenda de tarefas com testes automatizados.",
+      "falta": null,
+      "editada": false
+     },
+     {
+      "pergunta": "pretensao",
+      "titulo": "Pretensão salarial",
+      "texto": "",
+      "falta": "O perfil ainda não tem este dado.",
+      "editada": false
+     },
+     {
+      "pergunta": "disponibilidade",
+      "titulo": "Disponibilidade",
+      "texto": "Posso começar em 15 dias.",
+      "falta": null,
+      "editada": false
+     },
+     {
+      "pergunta": "ingles",
+      "titulo": "Inglês",
+      "texto": "Meu inglês é intermediário.",
+      "falta": null,
+      "editada": false
+     },
+     {
+      "pergunta": "modelo",
+      "titulo": "Modelo de trabalho",
+      "texto": "Prefiro remoto e aceito híbrido no Recife.",
+      "falta": null,
+      "editada": false
+     },
+     {
+      "pergunta": "links",
+      "titulo": "Contato e links",
+      "texto": "E-mail: juliane.demo@example.com\nTelefone: (00) 00000-0000\nCidade: Recife, PE\nLinkedIn: https://example.com/linkedin/juliane-demo\nGitHub: https://example.com/github/juliane-demo",
+      "falta": "O perfil não tem: Portfólio.",
+      "editada": false
+     }
+    ]
+   },
+   "en": {
+    "idioma": "en",
+    "idiomaDaVaga": "pt",
+    "curriculo": null,
+    "respostas": [
+     {
+      "pergunta": "apresentacao",
+      "titulo": "Apresentação",
+      "texto": "I am a front-end developer focused on React and accessible interfaces.",
+      "falta": null,
+      "editada": false
+     },
+     {
+      "pergunta": "motivo",
+      "titulo": "Por que esta vaga",
+      "texto": "This role involves React, which I want to work with. I have used it in: Loja Fictícia (job) and Agenda Demo (personal project).",
+      "falta": null,
+      "editada": false
+     },
+     {
+      "pergunta": "experiencia:React",
+      "titulo": "Experiência com React",
+      "texto": "I have used React in:\n- Loja Fictícia, Front-end developer (job, since 10/2025): Sign-up and order screens.\n- Agenda Demo (personal project)",
+      "falta": "O perfil não tem a descrição em inglês de Agenda Demo.",
+      "editada": false
+     },
+     {
+      "pergunta": "experiencia:JavaScript",
+      "titulo": "Experiência com JavaScript",
+      "texto": "I have used JavaScript in:\n- Loja Fictícia, Front-end developer (job, since 10/2025): Sign-up and order screens.",
+      "falta": null,
+      "editada": false
+     },
+     {
+      "pergunta": "experiencia:CSS",
+      "titulo": "Experiência com CSS",
+      "texto": "I have used CSS in:\n- Loja Fictícia, Front-end developer (job, since 10/2025): Sign-up and order screens.",
+      "falta": null,
+      "editada": false
+     },
+     {
+      "pergunta": "experiencia:Git",
+      "titulo": "Experiência com Git",
+      "texto": "I have used Git in:\n- Agenda Demo (personal project)",
+      "falta": "O perfil não tem a descrição em inglês de Agenda Demo.",
+      "editada": false
+     },
+     {
+      "pergunta": "pretensao",
+      "titulo": "Pretensão salarial",
+      "texto": "",
+      "falta": "O perfil ainda não tem este dado.",
+      "editada": false
+     },
+     {
+      "pergunta": "disponibilidade",
+      "titulo": "Disponibilidade",
+      "texto": "",
+      "falta": "O perfil não tem este texto em inglês.",
+      "editada": false
+     },
+     {
+      "pergunta": "ingles",
+      "titulo": "Inglês",
+      "texto": "My English level is intermediate.",
+      "falta": null,
+      "editada": false
+     },
+     {
+      "pergunta": "modelo",
+      "titulo": "Modelo de trabalho",
+      "texto": "I prefer remote work.",
+      "falta": null,
+      "editada": false
+     },
+     {
+      "pergunta": "links",
+      "titulo": "Contato e links",
+      "texto": "Email: juliane.demo@example.com\nPhone: (00) 00000-0000\nCity: Recife, PE\nLinkedIn: https://example.com/linkedin/juliane-demo\nGitHub: https://example.com/github/juliane-demo",
+      "falta": "O perfil não tem: Portfólio.",
+      "editada": false
+     }
+    ]
+   }
+  },
+  "12": {
+   "pt": {
+    "idioma": "pt",
+    "idiomaDaVaga": "pt",
+    "curriculo": {
+     "id": 1,
+     "nome": "curriculo-juliane-demo.pdf",
+     "idioma": "pt",
+     "formato": "pdf",
+     "hash": "103e5c0bf3fd2497cb86db5ca9d1a1e0575f17651685ed9c7f1cacaf6162d891",
+     "tamanho": 411,
+     "enviadoEm": "2026-12-22T16:14:38.237Z"
+    },
+    "respostas": [
+     {
+      "pergunta": "apresentacao",
+      "titulo": "Apresentação",
+      "texto": "Sou desenvolvedora front-end com foco em React e em interfaces acessíveis.",
+      "falta": null,
+      "editada": false
+     },
+     {
+      "pergunta": "motivo",
+      "titulo": "Por que esta vaga",
+      "texto": "Esta vaga envolve JavaScript, CSS, Git e PHP. Já usei uma ou mais delas em: Loja Fictícia (emprego), Agenda Demo (projeto pessoal) e Curso Demo de PHP (curso).",
+      "falta": null,
+      "editada": false
+     },
+     {
+      "pergunta": "experiencia:JavaScript",
+      "titulo": "Experiência com JavaScript",
+      "texto": "Usei JavaScript em:\n- Loja Fictícia, Desenvolvedora front-end (emprego, desde 10/2025): Telas de cadastro e de pedidos.",
+      "falta": null,
+      "editada": false
+     },
+     {
+      "pergunta": "experiencia:CSS",
+      "titulo": "Experiência com CSS",
+      "texto": "Usei CSS em:\n- Loja Fictícia, Desenvolvedora front-end (emprego, desde 10/2025): Telas de cadastro e de pedidos.",
+      "falta": null,
+      "editada": false
+     },
+     {
+      "pergunta": "experiencia:Git",
+      "titulo": "Experiência com Git",
+      "texto": "Usei Git em:\n- Agenda Demo (projeto pessoal): Agenda de tarefas com testes automatizados.",
+      "falta": null,
+      "editada": false
+     },
+     {
+      "pergunta": "experiencia:PHP",
+      "titulo": "Experiência com PHP",
+      "texto": "Meu nível em PHP é básico. Estudei PHP em:\n- Curso Demo de PHP (curso): Fundamentos da linguagem.",
+      "falta": null,
+      "editada": false
+     },
+     {
+      "pergunta": "experiencia:Laravel",
+      "titulo": "Experiência com Laravel",
+      "texto": "",
+      "falta": "Laravel não está no seu perfil.",
+      "editada": false
+     },
+     {
+      "pergunta": "pretensao",
+      "titulo": "Pretensão salarial",
+      "texto": "",
+      "falta": "O perfil ainda não tem este dado.",
+      "editada": false
+     },
+     {
+      "pergunta": "disponibilidade",
+      "titulo": "Disponibilidade",
+      "texto": "Posso começar em 15 dias.",
+      "falta": null,
+      "editada": false
+     },
+     {
+      "pergunta": "ingles",
+      "titulo": "Inglês",
+      "texto": "Meu inglês é intermediário.",
+      "falta": null,
+      "editada": false
+     },
+     {
+      "pergunta": "modelo",
+      "titulo": "Modelo de trabalho",
+      "texto": "Prefiro remoto e aceito híbrido no Recife.",
+      "falta": null,
+      "editada": false
+     },
+     {
+      "pergunta": "links",
+      "titulo": "Contato e links",
+      "texto": "E-mail: juliane.demo@example.com\nTelefone: (00) 00000-0000\nCidade: Recife, PE\nLinkedIn: https://example.com/linkedin/juliane-demo\nGitHub: https://example.com/github/juliane-demo",
+      "falta": "O perfil não tem: Portfólio.",
+      "editada": false
+     }
+    ]
+   },
+   "en": {
+    "idioma": "en",
+    "idiomaDaVaga": "pt",
+    "curriculo": null,
+    "respostas": [
+     {
+      "pergunta": "apresentacao",
+      "titulo": "Apresentação",
+      "texto": "I am a front-end developer focused on React and accessible interfaces.",
+      "falta": null,
+      "editada": false
+     },
+     {
+      "pergunta": "motivo",
+      "titulo": "Por que esta vaga",
+      "texto": "This role involves JavaScript, CSS, Git, and PHP. I have used one or more of them in: Loja Fictícia (job), Agenda Demo (personal project), and Curso Demo de PHP (course).",
+      "falta": null,
+      "editada": false
+     },
+     {
+      "pergunta": "experiencia:JavaScript",
+      "titulo": "Experiência com JavaScript",
+      "texto": "I have used JavaScript in:\n- Loja Fictícia, Front-end developer (job, since 10/2025): Sign-up and order screens.",
+      "falta": null,
+      "editada": false
+     },
+     {
+      "pergunta": "experiencia:CSS",
+      "titulo": "Experiência com CSS",
+      "texto": "I have used CSS in:\n- Loja Fictícia, Front-end developer (job, since 10/2025): Sign-up and order screens.",
+      "falta": null,
+      "editada": false
+     },
+     {
+      "pergunta": "experiencia:Git",
+      "titulo": "Experiência com Git",
+      "texto": "I have used Git in:\n- Agenda Demo (personal project)",
+      "falta": "O perfil não tem a descrição em inglês de Agenda Demo.",
+      "editada": false
+     },
+     {
+      "pergunta": "experiencia:PHP",
+      "titulo": "Experiência com PHP",
+      "texto": "My PHP level is basic. I have studied PHP in:\n- Curso Demo de PHP (course): Language fundamentals.",
+      "falta": null,
+      "editada": false
+     },
+     {
+      "pergunta": "experiencia:Laravel",
+      "titulo": "Experiência com Laravel",
+      "texto": "",
+      "falta": "Laravel não está no seu perfil.",
+      "editada": false
+     },
+     {
+      "pergunta": "pretensao",
+      "titulo": "Pretensão salarial",
+      "texto": "",
+      "falta": "O perfil ainda não tem este dado.",
+      "editada": false
+     },
+     {
+      "pergunta": "disponibilidade",
+      "titulo": "Disponibilidade",
+      "texto": "",
+      "falta": "O perfil não tem este texto em inglês.",
+      "editada": false
+     },
+     {
+      "pergunta": "ingles",
+      "titulo": "Inglês",
+      "texto": "My English level is intermediate.",
+      "falta": null,
+      "editada": false
+     },
+     {
+      "pergunta": "modelo",
+      "titulo": "Modelo de trabalho",
+      "texto": "I prefer remote work.",
+      "falta": null,
+      "editada": false
+     },
+     {
+      "pergunta": "links",
+      "titulo": "Contato e links",
+      "texto": "Email: juliane.demo@example.com\nPhone: (00) 00000-0000\nCity: Recife, PE\nLinkedIn: https://example.com/linkedin/juliane-demo\nGitHub: https://example.com/github/juliane-demo",
+      "falta": "O perfil não tem: Portfólio.",
+      "editada": false
+     }
+    ]
+   }
+  },
+  "13": {
+   "pt": {
+    "idioma": "pt",
+    "idiomaDaVaga": "pt",
+    "curriculo": {
+     "id": 1,
+     "nome": "curriculo-juliane-demo.pdf",
+     "idioma": "pt",
+     "formato": "pdf",
+     "hash": "103e5c0bf3fd2497cb86db5ca9d1a1e0575f17651685ed9c7f1cacaf6162d891",
+     "tamanho": 411,
+     "enviadoEm": "2026-12-22T16:14:38.237Z"
+    },
+    "respostas": [
+     {
+      "pergunta": "apresentacao",
+      "titulo": "Apresentação",
+      "texto": "Sou desenvolvedora front-end com foco em React e em interfaces acessíveis.",
+      "falta": null,
+      "editada": false
+     },
+     {
+      "pergunta": "motivo",
+      "titulo": "Por que esta vaga",
+      "texto": "Esta vaga envolve React, tecnologia com que quero trabalhar. Já usei essa tecnologia em: Loja Fictícia (emprego) e Agenda Demo (projeto pessoal).",
+      "falta": null,
+      "editada": false
+     },
+     {
+      "pergunta": "experiencia:React",
+      "titulo": "Experiência com React",
+      "texto": "Usei React em:\n- Loja Fictícia, Desenvolvedora front-end (emprego, desde 10/2025): Telas de cadastro e de pedidos.\n- Agenda Demo (projeto pessoal): Agenda de tarefas com testes automatizados.",
+      "falta": null,
+      "editada": false
+     },
+     {
+      "pergunta": "experiencia:JavaScript",
+      "titulo": "Experiência com JavaScript",
+      "texto": "Usei JavaScript em:\n- Loja Fictícia, Desenvolvedora front-end (emprego, desde 10/2025): Telas de cadastro e de pedidos.",
+      "falta": null,
+      "editada": false
+     },
+     {
+      "pergunta": "experiencia:CSS",
+      "titulo": "Experiência com CSS",
+      "texto": "Usei CSS em:\n- Loja Fictícia, Desenvolvedora front-end (emprego, desde 10/2025): Telas de cadastro e de pedidos.",
+      "falta": null,
+      "editada": false
+     },
+     {
+      "pergunta": "pretensao",
+      "titulo": "Pretensão salarial",
+      "texto": "",
+      "falta": "O perfil ainda não tem este dado.",
+      "editada": false
+     },
+     {
+      "pergunta": "disponibilidade",
+      "titulo": "Disponibilidade",
+      "texto": "Posso começar em 15 dias.",
+      "falta": null,
+      "editada": false
+     },
+     {
+      "pergunta": "ingles",
+      "titulo": "Inglês",
+      "texto": "Meu inglês é intermediário.",
+      "falta": null,
+      "editada": false
+     },
+     {
+      "pergunta": "modelo",
+      "titulo": "Modelo de trabalho",
+      "texto": "Prefiro remoto e aceito híbrido no Recife.",
+      "falta": null,
+      "editada": false
+     },
+     {
+      "pergunta": "links",
+      "titulo": "Contato e links",
+      "texto": "E-mail: juliane.demo@example.com\nTelefone: (00) 00000-0000\nCidade: Recife, PE\nLinkedIn: https://example.com/linkedin/juliane-demo\nGitHub: https://example.com/github/juliane-demo",
+      "falta": "O perfil não tem: Portfólio.",
+      "editada": false
+     }
+    ]
+   },
+   "en": {
+    "idioma": "en",
+    "idiomaDaVaga": "pt",
+    "curriculo": null,
+    "respostas": [
+     {
+      "pergunta": "apresentacao",
+      "titulo": "Apresentação",
+      "texto": "I am a front-end developer focused on React and accessible interfaces.",
+      "falta": null,
+      "editada": false
+     },
+     {
+      "pergunta": "motivo",
+      "titulo": "Por que esta vaga",
+      "texto": "This role involves React, which I want to work with. I have used it in: Loja Fictícia (job) and Agenda Demo (personal project).",
+      "falta": null,
+      "editada": false
+     },
+     {
+      "pergunta": "experiencia:React",
+      "titulo": "Experiência com React",
+      "texto": "I have used React in:\n- Loja Fictícia, Front-end developer (job, since 10/2025): Sign-up and order screens.\n- Agenda Demo (personal project)",
+      "falta": "O perfil não tem a descrição em inglês de Agenda Demo.",
+      "editada": false
+     },
+     {
+      "pergunta": "experiencia:JavaScript",
+      "titulo": "Experiência com JavaScript",
+      "texto": "I have used JavaScript in:\n- Loja Fictícia, Front-end developer (job, since 10/2025): Sign-up and order screens.",
+      "falta": null,
+      "editada": false
+     },
+     {
+      "pergunta": "experiencia:CSS",
+      "titulo": "Experiência com CSS",
+      "texto": "I have used CSS in:\n- Loja Fictícia, Front-end developer (job, since 10/2025): Sign-up and order screens.",
+      "falta": null,
+      "editada": false
+     },
+     {
+      "pergunta": "pretensao",
+      "titulo": "Pretensão salarial",
+      "texto": "",
+      "falta": "O perfil ainda não tem este dado.",
+      "editada": false
+     },
+     {
+      "pergunta": "disponibilidade",
+      "titulo": "Disponibilidade",
+      "texto": "",
+      "falta": "O perfil não tem este texto em inglês.",
+      "editada": false
+     },
+     {
+      "pergunta": "ingles",
+      "titulo": "Inglês",
+      "texto": "My English level is intermediate.",
+      "falta": null,
+      "editada": false
+     },
+     {
+      "pergunta": "modelo",
+      "titulo": "Modelo de trabalho",
+      "texto": "I prefer remote work.",
+      "falta": null,
+      "editada": false
+     },
+     {
+      "pergunta": "links",
+      "titulo": "Contato e links",
+      "texto": "Email: juliane.demo@example.com\nPhone: (00) 00000-0000\nCity: Recife, PE\nLinkedIn: https://example.com/linkedin/juliane-demo\nGitHub: https://example.com/github/juliane-demo",
+      "falta": "O perfil não tem: Portfólio.",
+      "editada": false
+     }
+    ]
+   }
+  },
+  "14": {
+   "pt": {
+    "idioma": "pt",
+    "idiomaDaVaga": "pt",
+    "curriculo": {
+     "id": 1,
+     "nome": "curriculo-juliane-demo.pdf",
+     "idioma": "pt",
+     "formato": "pdf",
+     "hash": "103e5c0bf3fd2497cb86db5ca9d1a1e0575f17651685ed9c7f1cacaf6162d891",
+     "tamanho": 411,
+     "enviadoEm": "2026-12-22T16:14:38.237Z"
+    },
+    "respostas": [
+     {
+      "pergunta": "apresentacao",
+      "titulo": "Apresentação",
+      "texto": "Sou desenvolvedora front-end com foco em React e em interfaces acessíveis.",
+      "falta": null,
+      "editada": false
+     },
+     {
+      "pergunta": "motivo",
+      "titulo": "Por que esta vaga",
+      "texto": "Esta vaga envolve React, tecnologia com que quero trabalhar. Já usei essa tecnologia em: Loja Fictícia (emprego) e Agenda Demo (projeto pessoal).",
+      "falta": null,
+      "editada": false
+     },
+     {
+      "pergunta": "experiencia:React",
+      "titulo": "Experiência com React",
+      "texto": "Usei React em:\n- Loja Fictícia, Desenvolvedora front-end (emprego, desde 10/2025): Telas de cadastro e de pedidos.\n- Agenda Demo (projeto pessoal): Agenda de tarefas com testes automatizados.",
+      "falta": null,
+      "editada": false
+     },
+     {
+      "pergunta": "experiencia:CSS",
+      "titulo": "Experiência com CSS",
+      "texto": "Usei CSS em:\n- Loja Fictícia, Desenvolvedora front-end (emprego, desde 10/2025): Telas de cadastro e de pedidos.",
+      "falta": null,
+      "editada": false
+     },
+     {
+      "pergunta": "experiencia:Git",
+      "titulo": "Experiência com Git",
+      "texto": "Usei Git em:\n- Agenda Demo (projeto pessoal): Agenda de tarefas com testes automatizados.",
+      "falta": null,
+      "editada": false
+     },
+     {
+      "pergunta": "experiencia:TypeScript",
+      "titulo": "Experiência com TypeScript",
+      "texto": "",
+      "falta": "TypeScript não está no seu perfil.",
+      "editada": false
+     },
+     {
+      "pergunta": "pretensao",
+      "titulo": "Pretensão salarial",
+      "texto": "",
+      "falta": "O perfil ainda não tem este dado.",
+      "editada": false
+     },
+     {
+      "pergunta": "disponibilidade",
+      "titulo": "Disponibilidade",
+      "texto": "Posso começar em 15 dias.",
+      "falta": null,
+      "editada": false
+     },
+     {
+      "pergunta": "ingles",
+      "titulo": "Inglês",
+      "texto": "Meu inglês é intermediário.",
+      "falta": null,
+      "editada": false
+     },
+     {
+      "pergunta": "modelo",
+      "titulo": "Modelo de trabalho",
+      "texto": "Prefiro remoto e aceito híbrido no Recife.",
+      "falta": null,
+      "editada": false
+     },
+     {
+      "pergunta": "links",
+      "titulo": "Contato e links",
+      "texto": "E-mail: juliane.demo@example.com\nTelefone: (00) 00000-0000\nCidade: Recife, PE\nLinkedIn: https://example.com/linkedin/juliane-demo\nGitHub: https://example.com/github/juliane-demo",
+      "falta": "O perfil não tem: Portfólio.",
+      "editada": false
+     }
+    ]
+   },
+   "en": {
+    "idioma": "en",
+    "idiomaDaVaga": "pt",
+    "curriculo": null,
+    "respostas": [
+     {
+      "pergunta": "apresentacao",
+      "titulo": "Apresentação",
+      "texto": "I am a front-end developer focused on React and accessible interfaces.",
+      "falta": null,
+      "editada": false
+     },
+     {
+      "pergunta": "motivo",
+      "titulo": "Por que esta vaga",
+      "texto": "This role involves React, which I want to work with. I have used it in: Loja Fictícia (job) and Agenda Demo (personal project).",
+      "falta": null,
+      "editada": false
+     },
+     {
+      "pergunta": "experiencia:React",
+      "titulo": "Experiência com React",
+      "texto": "I have used React in:\n- Loja Fictícia, Front-end developer (job, since 10/2025): Sign-up and order screens.\n- Agenda Demo (personal project)",
+      "falta": "O perfil não tem a descrição em inglês de Agenda Demo.",
+      "editada": false
+     },
+     {
+      "pergunta": "experiencia:CSS",
+      "titulo": "Experiência com CSS",
+      "texto": "I have used CSS in:\n- Loja Fictícia, Front-end developer (job, since 10/2025): Sign-up and order screens.",
+      "falta": null,
+      "editada": false
+     },
+     {
+      "pergunta": "experiencia:Git",
+      "titulo": "Experiência com Git",
+      "texto": "I have used Git in:\n- Agenda Demo (personal project)",
+      "falta": "O perfil não tem a descrição em inglês de Agenda Demo.",
+      "editada": false
+     },
+     {
+      "pergunta": "experiencia:TypeScript",
+      "titulo": "Experiência com TypeScript",
+      "texto": "",
+      "falta": "TypeScript não está no seu perfil.",
+      "editada": false
+     },
+     {
+      "pergunta": "pretensao",
+      "titulo": "Pretensão salarial",
+      "texto": "",
+      "falta": "O perfil ainda não tem este dado.",
+      "editada": false
+     },
+     {
+      "pergunta": "disponibilidade",
+      "titulo": "Disponibilidade",
+      "texto": "",
+      "falta": "O perfil não tem este texto em inglês.",
+      "editada": false
+     },
+     {
+      "pergunta": "ingles",
+      "titulo": "Inglês",
+      "texto": "My English level is intermediate.",
+      "falta": null,
+      "editada": false
+     },
+     {
+      "pergunta": "modelo",
+      "titulo": "Modelo de trabalho",
+      "texto": "I prefer remote work.",
+      "falta": null,
+      "editada": false
+     },
+     {
+      "pergunta": "links",
+      "titulo": "Contato e links",
+      "texto": "Email: juliane.demo@example.com\nPhone: (00) 00000-0000\nCity: Recife, PE\nLinkedIn: https://example.com/linkedin/juliane-demo\nGitHub: https://example.com/github/juliane-demo",
+      "falta": "O perfil não tem: Portfólio.",
+      "editada": false
+     }
+    ]
+   }
+  },
+  "15": {
+   "pt": {
+    "idioma": "pt",
+    "idiomaDaVaga": "en",
+    "curriculo": {
+     "id": 1,
+     "nome": "curriculo-juliane-demo.pdf",
+     "idioma": "pt",
+     "formato": "pdf",
+     "hash": "103e5c0bf3fd2497cb86db5ca9d1a1e0575f17651685ed9c7f1cacaf6162d891",
+     "tamanho": 411,
+     "enviadoEm": "2026-12-22T16:14:38.237Z"
+    },
+    "respostas": [
+     {
+      "pergunta": "apresentacao",
+      "titulo": "Apresentação",
+      "texto": "Sou desenvolvedora front-end com foco em React e em interfaces acessíveis.",
+      "falta": null,
+      "editada": false
+     },
+     {
+      "pergunta": "motivo",
+      "titulo": "Por que esta vaga",
+      "texto": "Esta vaga envolve React, tecnologia com que quero trabalhar. Já usei essa tecnologia em: Loja Fictícia (emprego) e Agenda Demo (projeto pessoal).",
+      "falta": null,
+      "editada": false
+     },
+     {
+      "pergunta": "experiencia:React",
+      "titulo": "Experiência com React",
+      "texto": "Usei React em:\n- Loja Fictícia, Desenvolvedora front-end (emprego, desde 10/2025): Telas de cadastro e de pedidos.\n- Agenda Demo (projeto pessoal): Agenda de tarefas com testes automatizados.",
+      "falta": null,
+      "editada": false
+     },
+     {
+      "pergunta": "experiencia:JavaScript",
+      "titulo": "Experiência com JavaScript",
+      "texto": "Usei JavaScript em:\n- Loja Fictícia, Desenvolvedora front-end (emprego, desde 10/2025): Telas de cadastro e de pedidos.",
+      "falta": null,
+      "editada": false
+     },
+     {
+      "pergunta": "experiencia:Git",
+      "titulo": "Experiência com Git",
+      "texto": "Usei Git em:\n- Agenda Demo (projeto pessoal): Agenda de tarefas com testes automatizados.",
+      "falta": null,
+      "editada": false
+     },
+     {
+      "pergunta": "experiencia:Node.js",
+      "titulo": "Experiência com Node.js",
+      "texto": "",
+      "falta": "Node.js não está no seu perfil.",
+      "editada": false
+     },
+     {
+      "pergunta": "pretensao",
+      "titulo": "Pretensão salarial",
+      "texto": "",
+      "falta": "O perfil ainda não tem este dado.",
+      "editada": false
+     },
+     {
+      "pergunta": "disponibilidade",
+      "titulo": "Disponibilidade",
+      "texto": "Posso começar em 15 dias.",
+      "falta": null,
+      "editada": false
+     },
+     {
+      "pergunta": "ingles",
+      "titulo": "Inglês",
+      "texto": "Meu inglês é intermediário.",
+      "falta": null,
+      "editada": false
+     },
+     {
+      "pergunta": "modelo",
+      "titulo": "Modelo de trabalho",
+      "texto": "Prefiro remoto e aceito híbrido no Recife.",
+      "falta": null,
+      "editada": false
+     },
+     {
+      "pergunta": "links",
+      "titulo": "Contato e links",
+      "texto": "E-mail: juliane.demo@example.com\nTelefone: (00) 00000-0000\nCidade: Recife, PE\nLinkedIn: https://example.com/linkedin/juliane-demo\nGitHub: https://example.com/github/juliane-demo",
+      "falta": "O perfil não tem: Portfólio.",
+      "editada": false
+     }
+    ]
+   },
+   "en": {
+    "idioma": "en",
+    "idiomaDaVaga": "en",
+    "curriculo": null,
+    "respostas": [
+     {
+      "pergunta": "apresentacao",
+      "titulo": "Apresentação",
+      "texto": "I am a front-end developer focused on React and accessible interfaces.",
+      "falta": null,
+      "editada": false
+     },
+     {
+      "pergunta": "motivo",
+      "titulo": "Por que esta vaga",
+      "texto": "This role involves React, which I want to work with. I have used it in: Loja Fictícia (job) and Agenda Demo (personal project).",
+      "falta": null,
+      "editada": false
+     },
+     {
+      "pergunta": "experiencia:React",
+      "titulo": "Experiência com React",
+      "texto": "I have used React in:\n- Loja Fictícia, Front-end developer (job, since 10/2025): Sign-up and order screens.\n- Agenda Demo (personal project)",
+      "falta": "O perfil não tem a descrição em inglês de Agenda Demo.",
+      "editada": false
+     },
+     {
+      "pergunta": "experiencia:JavaScript",
+      "titulo": "Experiência com JavaScript",
+      "texto": "I have used JavaScript in:\n- Loja Fictícia, Front-end developer (job, since 10/2025): Sign-up and order screens.",
+      "falta": null,
+      "editada": false
+     },
+     {
+      "pergunta": "experiencia:Git",
+      "titulo": "Experiência com Git",
+      "texto": "I have used Git in:\n- Agenda Demo (personal project)",
+      "falta": "O perfil não tem a descrição em inglês de Agenda Demo.",
+      "editada": false
+     },
+     {
+      "pergunta": "experiencia:Node.js",
+      "titulo": "Experiência com Node.js",
+      "texto": "",
+      "falta": "Node.js não está no seu perfil.",
+      "editada": false
+     },
+     {
+      "pergunta": "pretensao",
+      "titulo": "Pretensão salarial",
+      "texto": "",
+      "falta": "O perfil ainda não tem este dado.",
+      "editada": false
+     },
+     {
+      "pergunta": "disponibilidade",
+      "titulo": "Disponibilidade",
+      "texto": "",
+      "falta": "O perfil não tem este texto em inglês.",
+      "editada": false
+     },
+     {
+      "pergunta": "ingles",
+      "titulo": "Inglês",
+      "texto": "My English level is intermediate.",
+      "falta": null,
+      "editada": false
+     },
+     {
+      "pergunta": "modelo",
+      "titulo": "Modelo de trabalho",
+      "texto": "I prefer remote work.",
+      "falta": null,
+      "editada": false
+     },
+     {
+      "pergunta": "links",
+      "titulo": "Contato e links",
+      "texto": "Email: juliane.demo@example.com\nPhone: (00) 00000-0000\nCity: Recife, PE\nLinkedIn: https://example.com/linkedin/juliane-demo\nGitHub: https://example.com/github/juliane-demo",
+      "falta": "O perfil não tem: Portfólio.",
+      "editada": false
+     }
+    ]
+   }
+  },
+  "16": {
+   "pt": {
+    "idioma": "pt",
+    "idiomaDaVaga": "pt",
+    "curriculo": {
+     "id": 1,
+     "nome": "curriculo-juliane-demo.pdf",
+     "idioma": "pt",
+     "formato": "pdf",
+     "hash": "103e5c0bf3fd2497cb86db5ca9d1a1e0575f17651685ed9c7f1cacaf6162d891",
+     "tamanho": 411,
+     "enviadoEm": "2026-12-22T16:14:38.237Z"
+    },
+    "respostas": [
+     {
+      "pergunta": "apresentacao",
+      "titulo": "Apresentação",
+      "texto": "Sou desenvolvedora front-end com foco em React e em interfaces acessíveis.",
+      "falta": null,
+      "editada": false
+     },
+     {
+      "pergunta": "motivo",
+      "titulo": "Por que esta vaga",
+      "texto": "Esta vaga envolve JavaScript, Git e PHP. Já usei uma ou mais delas em: Loja Fictícia (emprego), Agenda Demo (projeto pessoal) e Curso Demo de PHP (curso).",
+      "falta": null,
+      "editada": false
+     },
+     {
+      "pergunta": "experiencia:JavaScript",
+      "titulo": "Experiência com JavaScript",
+      "texto": "Usei JavaScript em:\n- Loja Fictícia, Desenvolvedora front-end (emprego, desde 10/2025): Telas de cadastro e de pedidos.",
+      "falta": null,
+      "editada": false
+     },
+     {
+      "pergunta": "experiencia:Git",
+      "titulo": "Experiência com Git",
+      "texto": "Usei Git em:\n- Agenda Demo (projeto pessoal): Agenda de tarefas com testes automatizados.",
+      "falta": null,
+      "editada": false
+     },
+     {
+      "pergunta": "experiencia:PHP",
+      "titulo": "Experiência com PHP",
+      "texto": "Meu nível em PHP é básico. Estudei PHP em:\n- Curso Demo de PHP (curso): Fundamentos da linguagem.",
+      "falta": null,
+      "editada": false
+     },
+     {
+      "pergunta": "pretensao",
+      "titulo": "Pretensão salarial",
+      "texto": "",
+      "falta": "O perfil ainda não tem este dado.",
+      "editada": false
+     },
+     {
+      "pergunta": "disponibilidade",
+      "titulo": "Disponibilidade",
+      "texto": "Posso começar em 15 dias.",
+      "falta": null,
+      "editada": false
+     },
+     {
+      "pergunta": "ingles",
+      "titulo": "Inglês",
+      "texto": "Meu inglês é intermediário.",
+      "falta": null,
+      "editada": false
+     },
+     {
+      "pergunta": "modelo",
+      "titulo": "Modelo de trabalho",
+      "texto": "Prefiro remoto e aceito híbrido no Recife.",
+      "falta": null,
+      "editada": false
+     },
+     {
+      "pergunta": "links",
+      "titulo": "Contato e links",
+      "texto": "E-mail: juliane.demo@example.com\nTelefone: (00) 00000-0000\nCidade: Recife, PE\nLinkedIn: https://example.com/linkedin/juliane-demo\nGitHub: https://example.com/github/juliane-demo",
+      "falta": "O perfil não tem: Portfólio.",
+      "editada": false
+     }
+    ]
+   },
+   "en": {
+    "idioma": "en",
+    "idiomaDaVaga": "pt",
+    "curriculo": null,
+    "respostas": [
+     {
+      "pergunta": "apresentacao",
+      "titulo": "Apresentação",
+      "texto": "I am a front-end developer focused on React and accessible interfaces.",
+      "falta": null,
+      "editada": false
+     },
+     {
+      "pergunta": "motivo",
+      "titulo": "Por que esta vaga",
+      "texto": "This role involves JavaScript, Git, and PHP. I have used one or more of them in: Loja Fictícia (job), Agenda Demo (personal project), and Curso Demo de PHP (course).",
+      "falta": null,
+      "editada": false
+     },
+     {
+      "pergunta": "experiencia:JavaScript",
+      "titulo": "Experiência com JavaScript",
+      "texto": "I have used JavaScript in:\n- Loja Fictícia, Front-end developer (job, since 10/2025): Sign-up and order screens.",
+      "falta": null,
+      "editada": false
+     },
+     {
+      "pergunta": "experiencia:Git",
+      "titulo": "Experiência com Git",
+      "texto": "I have used Git in:\n- Agenda Demo (personal project)",
+      "falta": "O perfil não tem a descrição em inglês de Agenda Demo.",
+      "editada": false
+     },
+     {
+      "pergunta": "experiencia:PHP",
+      "titulo": "Experiência com PHP",
+      "texto": "My PHP level is basic. I have studied PHP in:\n- Curso Demo de PHP (course): Language fundamentals.",
+      "falta": null,
+      "editada": false
+     },
+     {
+      "pergunta": "pretensao",
+      "titulo": "Pretensão salarial",
+      "texto": "",
+      "falta": "O perfil ainda não tem este dado.",
+      "editada": false
+     },
+     {
+      "pergunta": "disponibilidade",
+      "titulo": "Disponibilidade",
+      "texto": "",
+      "falta": "O perfil não tem este texto em inglês.",
+      "editada": false
+     },
+     {
+      "pergunta": "ingles",
+      "titulo": "Inglês",
+      "texto": "My English level is intermediate.",
+      "falta": null,
+      "editada": false
+     },
+     {
+      "pergunta": "modelo",
+      "titulo": "Modelo de trabalho",
+      "texto": "I prefer remote work.",
+      "falta": null,
+      "editada": false
+     },
+     {
+      "pergunta": "links",
+      "titulo": "Contato e links",
+      "texto": "Email: juliane.demo@example.com\nPhone: (00) 00000-0000\nCity: Recife, PE\nLinkedIn: https://example.com/linkedin/juliane-demo\nGitHub: https://example.com/github/juliane-demo",
+      "falta": "O perfil não tem: Portfólio.",
+      "editada": false
+     }
+    ]
+   }
+  },
+  "17": {
+   "pt": {
+    "idioma": "pt",
+    "idiomaDaVaga": "pt",
+    "curriculo": {
+     "id": 1,
+     "nome": "curriculo-juliane-demo.pdf",
+     "idioma": "pt",
+     "formato": "pdf",
+     "hash": "103e5c0bf3fd2497cb86db5ca9d1a1e0575f17651685ed9c7f1cacaf6162d891",
+     "tamanho": 411,
+     "enviadoEm": "2026-12-22T16:14:38.237Z"
+    },
+    "respostas": [
+     {
+      "pergunta": "apresentacao",
+      "titulo": "Apresentação",
+      "texto": "Sou desenvolvedora front-end com foco em React e em interfaces acessíveis.",
+      "falta": null,
+      "editada": false
+     },
+     {
+      "pergunta": "motivo",
+      "titulo": "Por que esta vaga",
+      "texto": "Esta vaga envolve React, tecnologia com que quero trabalhar. Já usei essa tecnologia em: Loja Fictícia (emprego) e Agenda Demo (projeto pessoal).",
+      "falta": null,
+      "editada": false
+     },
+     {
+      "pergunta": "experiencia:React",
+      "titulo": "Experiência com React",
+      "texto": "Usei React em:\n- Loja Fictícia, Desenvolvedora front-end (emprego, desde 10/2025): Telas de cadastro e de pedidos.\n- Agenda Demo (projeto pessoal): Agenda de tarefas com testes automatizados.",
+      "falta": null,
+      "editada": false
+     },
+     {
+      "pergunta": "experiencia:CSS",
+      "titulo": "Experiência com CSS",
+      "texto": "Usei CSS em:\n- Loja Fictícia, Desenvolvedora front-end (emprego, desde 10/2025): Telas de cadastro e de pedidos.",
+      "falta": null,
+      "editada": false
+     },
+     {
+      "pergunta": "experiencia:Git",
+      "titulo": "Experiência com Git",
+      "texto": "Usei Git em:\n- Agenda Demo (projeto pessoal): Agenda de tarefas com testes automatizados.",
+      "falta": null,
+      "editada": false
+     },
+     {
+      "pergunta": "pretensao",
+      "titulo": "Pretensão salarial",
+      "texto": "",
+      "falta": "O perfil ainda não tem este dado.",
+      "editada": false
+     },
+     {
+      "pergunta": "disponibilidade",
+      "titulo": "Disponibilidade",
+      "texto": "Posso começar em 15 dias.",
+      "falta": null,
+      "editada": false
+     },
+     {
+      "pergunta": "ingles",
+      "titulo": "Inglês",
+      "texto": "Meu inglês é intermediário.",
+      "falta": null,
+      "editada": false
+     },
+     {
+      "pergunta": "modelo",
+      "titulo": "Modelo de trabalho",
+      "texto": "Prefiro remoto e aceito híbrido no Recife.",
+      "falta": null,
+      "editada": false
+     },
+     {
+      "pergunta": "links",
+      "titulo": "Contato e links",
+      "texto": "E-mail: juliane.demo@example.com\nTelefone: (00) 00000-0000\nCidade: Recife, PE\nLinkedIn: https://example.com/linkedin/juliane-demo\nGitHub: https://example.com/github/juliane-demo",
+      "falta": "O perfil não tem: Portfólio.",
+      "editada": false
+     }
+    ]
+   },
+   "en": {
+    "idioma": "en",
+    "idiomaDaVaga": "pt",
+    "curriculo": null,
+    "respostas": [
+     {
+      "pergunta": "apresentacao",
+      "titulo": "Apresentação",
+      "texto": "I am a front-end developer focused on React and accessible interfaces.",
+      "falta": null,
+      "editada": false
+     },
+     {
+      "pergunta": "motivo",
+      "titulo": "Por que esta vaga",
+      "texto": "This role involves React, which I want to work with. I have used it in: Loja Fictícia (job) and Agenda Demo (personal project).",
+      "falta": null,
+      "editada": false
+     },
+     {
+      "pergunta": "experiencia:React",
+      "titulo": "Experiência com React",
+      "texto": "I have used React in:\n- Loja Fictícia, Front-end developer (job, since 10/2025): Sign-up and order screens.\n- Agenda Demo (personal project)",
+      "falta": "O perfil não tem a descrição em inglês de Agenda Demo.",
+      "editada": false
+     },
+     {
+      "pergunta": "experiencia:CSS",
+      "titulo": "Experiência com CSS",
+      "texto": "I have used CSS in:\n- Loja Fictícia, Front-end developer (job, since 10/2025): Sign-up and order screens.",
+      "falta": null,
+      "editada": false
+     },
+     {
+      "pergunta": "experiencia:Git",
+      "titulo": "Experiência com Git",
+      "texto": "I have used Git in:\n- Agenda Demo (personal project)",
+      "falta": "O perfil não tem a descrição em inglês de Agenda Demo.",
+      "editada": false
+     },
+     {
+      "pergunta": "pretensao",
+      "titulo": "Pretensão salarial",
+      "texto": "",
+      "falta": "O perfil ainda não tem este dado.",
+      "editada": false
+     },
+     {
+      "pergunta": "disponibilidade",
+      "titulo": "Disponibilidade",
+      "texto": "",
+      "falta": "O perfil não tem este texto em inglês.",
+      "editada": false
+     },
+     {
+      "pergunta": "ingles",
+      "titulo": "Inglês",
+      "texto": "My English level is intermediate.",
+      "falta": null,
+      "editada": false
+     },
+     {
+      "pergunta": "modelo",
+      "titulo": "Modelo de trabalho",
+      "texto": "I prefer remote work.",
+      "falta": null,
+      "editada": false
+     },
+     {
+      "pergunta": "links",
+      "titulo": "Contato e links",
+      "texto": "Email: juliane.demo@example.com\nPhone: (00) 00000-0000\nCity: Recife, PE\nLinkedIn: https://example.com/linkedin/juliane-demo\nGitHub: https://example.com/github/juliane-demo",
+      "falta": "O perfil não tem: Portfólio.",
+      "editada": false
+     }
+    ]
+   }
+  },
+  "18": {
+   "pt": {
+    "idioma": "pt",
+    "idiomaDaVaga": "pt",
+    "curriculo": {
+     "id": 1,
+     "nome": "curriculo-juliane-demo.pdf",
+     "idioma": "pt",
+     "formato": "pdf",
+     "hash": "103e5c0bf3fd2497cb86db5ca9d1a1e0575f17651685ed9c7f1cacaf6162d891",
+     "tamanho": 411,
+     "enviadoEm": "2026-12-22T16:14:38.237Z"
+    },
+    "respostas": [
+     {
+      "pergunta": "apresentacao",
+      "titulo": "Apresentação",
+      "texto": "Sou desenvolvedora front-end com foco em React e em interfaces acessíveis.",
+      "falta": null,
+      "editada": false
+     },
+     {
+      "pergunta": "motivo",
+      "titulo": "Por que esta vaga",
+      "texto": "Esta vaga envolve JavaScript, CSS, Git e PHP. Já usei uma ou mais delas em: Loja Fictícia (emprego), Agenda Demo (projeto pessoal) e Curso Demo de PHP (curso).",
+      "falta": null,
+      "editada": false
+     },
+     {
+      "pergunta": "experiencia:JavaScript",
+      "titulo": "Experiência com JavaScript",
+      "texto": "Usei JavaScript em:\n- Loja Fictícia, Desenvolvedora front-end (emprego, desde 10/2025): Telas de cadastro e de pedidos.",
+      "falta": null,
+      "editada": false
+     },
+     {
+      "pergunta": "experiencia:CSS",
+      "titulo": "Experiência com CSS",
+      "texto": "Usei CSS em:\n- Loja Fictícia, Desenvolvedora front-end (emprego, desde 10/2025): Telas de cadastro e de pedidos.",
+      "falta": null,
+      "editada": false
+     },
+     {
+      "pergunta": "experiencia:Git",
+      "titulo": "Experiência com Git",
+      "texto": "Usei Git em:\n- Agenda Demo (projeto pessoal): Agenda de tarefas com testes automatizados.",
+      "falta": null,
+      "editada": false
+     },
+     {
+      "pergunta": "experiencia:PHP",
+      "titulo": "Experiência com PHP",
+      "texto": "Meu nível em PHP é básico. Estudei PHP em:\n- Curso Demo de PHP (curso): Fundamentos da linguagem.",
+      "falta": null,
+      "editada": false
+     },
+     {
+      "pergunta": "experiencia:WordPress",
+      "titulo": "Experiência com WordPress",
+      "texto": "",
+      "falta": "WordPress não está no seu perfil.",
+      "editada": false
+     },
+     {
+      "pergunta": "pretensao",
+      "titulo": "Pretensão salarial",
+      "texto": "",
+      "falta": "O perfil ainda não tem este dado.",
+      "editada": false
+     },
+     {
+      "pergunta": "disponibilidade",
+      "titulo": "Disponibilidade",
+      "texto": "Posso começar em 15 dias.",
+      "falta": null,
+      "editada": false
+     },
+     {
+      "pergunta": "ingles",
+      "titulo": "Inglês",
+      "texto": "Meu inglês é intermediário.",
+      "falta": null,
+      "editada": false
+     },
+     {
+      "pergunta": "modelo",
+      "titulo": "Modelo de trabalho",
+      "texto": "Prefiro remoto e aceito híbrido no Recife.",
+      "falta": null,
+      "editada": false
+     },
+     {
+      "pergunta": "links",
+      "titulo": "Contato e links",
+      "texto": "E-mail: juliane.demo@example.com\nTelefone: (00) 00000-0000\nCidade: Recife, PE\nLinkedIn: https://example.com/linkedin/juliane-demo\nGitHub: https://example.com/github/juliane-demo",
+      "falta": "O perfil não tem: Portfólio.",
+      "editada": false
+     }
+    ]
+   },
+   "en": {
+    "idioma": "en",
+    "idiomaDaVaga": "pt",
+    "curriculo": null,
+    "respostas": [
+     {
+      "pergunta": "apresentacao",
+      "titulo": "Apresentação",
+      "texto": "I am a front-end developer focused on React and accessible interfaces.",
+      "falta": null,
+      "editada": false
+     },
+     {
+      "pergunta": "motivo",
+      "titulo": "Por que esta vaga",
+      "texto": "This role involves JavaScript, CSS, Git, and PHP. I have used one or more of them in: Loja Fictícia (job), Agenda Demo (personal project), and Curso Demo de PHP (course).",
+      "falta": null,
+      "editada": false
+     },
+     {
+      "pergunta": "experiencia:JavaScript",
+      "titulo": "Experiência com JavaScript",
+      "texto": "I have used JavaScript in:\n- Loja Fictícia, Front-end developer (job, since 10/2025): Sign-up and order screens.",
+      "falta": null,
+      "editada": false
+     },
+     {
+      "pergunta": "experiencia:CSS",
+      "titulo": "Experiência com CSS",
+      "texto": "I have used CSS in:\n- Loja Fictícia, Front-end developer (job, since 10/2025): Sign-up and order screens.",
+      "falta": null,
+      "editada": false
+     },
+     {
+      "pergunta": "experiencia:Git",
+      "titulo": "Experiência com Git",
+      "texto": "I have used Git in:\n- Agenda Demo (personal project)",
+      "falta": "O perfil não tem a descrição em inglês de Agenda Demo.",
+      "editada": false
+     },
+     {
+      "pergunta": "experiencia:PHP",
+      "titulo": "Experiência com PHP",
+      "texto": "My PHP level is basic. I have studied PHP in:\n- Curso Demo de PHP (course): Language fundamentals.",
+      "falta": null,
+      "editada": false
+     },
+     {
+      "pergunta": "experiencia:WordPress",
+      "titulo": "Experiência com WordPress",
+      "texto": "",
+      "falta": "WordPress não está no seu perfil.",
+      "editada": false
+     },
+     {
+      "pergunta": "pretensao",
+      "titulo": "Pretensão salarial",
+      "texto": "",
+      "falta": "O perfil ainda não tem este dado.",
+      "editada": false
+     },
+     {
+      "pergunta": "disponibilidade",
+      "titulo": "Disponibilidade",
+      "texto": "",
+      "falta": "O perfil não tem este texto em inglês.",
+      "editada": false
+     },
+     {
+      "pergunta": "ingles",
+      "titulo": "Inglês",
+      "texto": "My English level is intermediate.",
+      "falta": null,
+      "editada": false
+     },
+     {
+      "pergunta": "modelo",
+      "titulo": "Modelo de trabalho",
+      "texto": "I prefer remote work.",
+      "falta": null,
+      "editada": false
+     },
+     {
+      "pergunta": "links",
+      "titulo": "Contato e links",
+      "texto": "Email: juliane.demo@example.com\nPhone: (00) 00000-0000\nCity: Recife, PE\nLinkedIn: https://example.com/linkedin/juliane-demo\nGitHub: https://example.com/github/juliane-demo",
+      "falta": "O perfil não tem: Portfólio.",
+      "editada": false
+     }
+    ]
+   }
+  },
+  "19": {
+   "pt": {
+    "idioma": "pt",
+    "idiomaDaVaga": "pt",
+    "curriculo": {
+     "id": 1,
+     "nome": "curriculo-juliane-demo.pdf",
+     "idioma": "pt",
+     "formato": "pdf",
+     "hash": "103e5c0bf3fd2497cb86db5ca9d1a1e0575f17651685ed9c7f1cacaf6162d891",
+     "tamanho": 411,
+     "enviadoEm": "2026-12-22T16:14:38.237Z"
+    },
+    "respostas": [
+     {
+      "pergunta": "apresentacao",
+      "titulo": "Apresentação",
+      "texto": "Sou desenvolvedora front-end com foco em React e em interfaces acessíveis.",
+      "falta": null,
+      "editada": false
+     },
+     {
+      "pergunta": "motivo",
+      "titulo": "Por que esta vaga",
+      "texto": "Esta vaga envolve React, tecnologia com que quero trabalhar. Já usei essa tecnologia em: Loja Fictícia (emprego) e Agenda Demo (projeto pessoal).",
+      "falta": null,
+      "editada": false
+     },
+     {
+      "pergunta": "experiencia:React",
+      "titulo": "Experiência com React",
+      "texto": "Usei React em:\n- Loja Fictícia, Desenvolvedora front-end (emprego, desde 10/2025): Telas de cadastro e de pedidos.\n- Agenda Demo (projeto pessoal): Agenda de tarefas com testes automatizados.",
+      "falta": null,
+      "editada": false
+     },
+     {
+      "pergunta": "experiencia:Node.js",
+      "titulo": "Experiência com Node.js",
+      "texto": "",
+      "falta": "Node.js não está no seu perfil.",
+      "editada": false
+     },
+     {
+      "pergunta": "pretensao",
+      "titulo": "Pretensão salarial",
+      "texto": "",
+      "falta": "O perfil ainda não tem este dado.",
+      "editada": false
+     },
+     {
+      "pergunta": "disponibilidade",
+      "titulo": "Disponibilidade",
+      "texto": "Posso começar em 15 dias.",
+      "falta": null,
+      "editada": false
+     },
+     {
+      "pergunta": "ingles",
+      "titulo": "Inglês",
+      "texto": "Meu inglês é intermediário.",
+      "falta": null,
+      "editada": false
+     },
+     {
+      "pergunta": "modelo",
+      "titulo": "Modelo de trabalho",
+      "texto": "Prefiro remoto e aceito híbrido no Recife.",
+      "falta": null,
+      "editada": false
+     },
+     {
+      "pergunta": "links",
+      "titulo": "Contato e links",
+      "texto": "E-mail: juliane.demo@example.com\nTelefone: (00) 00000-0000\nCidade: Recife, PE\nLinkedIn: https://example.com/linkedin/juliane-demo\nGitHub: https://example.com/github/juliane-demo",
+      "falta": "O perfil não tem: Portfólio.",
+      "editada": false
+     }
+    ]
+   },
+   "en": {
+    "idioma": "en",
+    "idiomaDaVaga": "pt",
+    "curriculo": null,
+    "respostas": [
+     {
+      "pergunta": "apresentacao",
+      "titulo": "Apresentação",
+      "texto": "I am a front-end developer focused on React and accessible interfaces.",
+      "falta": null,
+      "editada": false
+     },
+     {
+      "pergunta": "motivo",
+      "titulo": "Por que esta vaga",
+      "texto": "This role involves React, which I want to work with. I have used it in: Loja Fictícia (job) and Agenda Demo (personal project).",
+      "falta": null,
+      "editada": false
+     },
+     {
+      "pergunta": "experiencia:React",
+      "titulo": "Experiência com React",
+      "texto": "I have used React in:\n- Loja Fictícia, Front-end developer (job, since 10/2025): Sign-up and order screens.\n- Agenda Demo (personal project)",
+      "falta": "O perfil não tem a descrição em inglês de Agenda Demo.",
+      "editada": false
+     },
+     {
+      "pergunta": "experiencia:Node.js",
+      "titulo": "Experiência com Node.js",
+      "texto": "",
+      "falta": "Node.js não está no seu perfil.",
+      "editada": false
+     },
+     {
+      "pergunta": "pretensao",
+      "titulo": "Pretensão salarial",
+      "texto": "",
+      "falta": "O perfil ainda não tem este dado.",
+      "editada": false
+     },
+     {
+      "pergunta": "disponibilidade",
+      "titulo": "Disponibilidade",
+      "texto": "",
+      "falta": "O perfil não tem este texto em inglês.",
+      "editada": false
+     },
+     {
+      "pergunta": "ingles",
+      "titulo": "Inglês",
+      "texto": "My English level is intermediate.",
+      "falta": null,
+      "editada": false
+     },
+     {
+      "pergunta": "modelo",
+      "titulo": "Modelo de trabalho",
+      "texto": "I prefer remote work.",
+      "falta": null,
+      "editada": false
+     },
+     {
+      "pergunta": "links",
+      "titulo": "Contato e links",
+      "texto": "Email: juliane.demo@example.com\nPhone: (00) 00000-0000\nCity: Recife, PE\nLinkedIn: https://example.com/linkedin/juliane-demo\nGitHub: https://example.com/github/juliane-demo",
+      "falta": "O perfil não tem: Portfólio.",
+      "editada": false
+     }
+    ]
+   }
+  },
+  "20": {
+   "pt": {
+    "idioma": "pt",
+    "idiomaDaVaga": "pt",
+    "curriculo": {
+     "id": 1,
+     "nome": "curriculo-juliane-demo.pdf",
+     "idioma": "pt",
+     "formato": "pdf",
+     "hash": "103e5c0bf3fd2497cb86db5ca9d1a1e0575f17651685ed9c7f1cacaf6162d891",
+     "tamanho": 411,
+     "enviadoEm": "2026-12-22T16:14:38.237Z"
+    },
+    "respostas": [
+     {
+      "pergunta": "apresentacao",
+      "titulo": "Apresentação",
+      "texto": "Sou desenvolvedora front-end com foco em React e em interfaces acessíveis.",
+      "falta": null,
+      "editada": false
+     },
+     {
+      "pergunta": "motivo",
+      "titulo": "Por que esta vaga",
+      "texto": "Esta vaga envolve React, tecnologia com que quero trabalhar. Já usei essa tecnologia em: Loja Fictícia (emprego) e Agenda Demo (projeto pessoal).",
+      "falta": null,
+      "editada": false
+     },
+     {
+      "pergunta": "experiencia:React",
+      "titulo": "Experiência com React",
+      "texto": "Usei React em:\n- Loja Fictícia, Desenvolvedora front-end (emprego, desde 10/2025): Telas de cadastro e de pedidos.\n- Agenda Demo (projeto pessoal): Agenda de tarefas com testes automatizados.",
+      "falta": null,
+      "editada": false
+     },
+     {
+      "pergunta": "experiencia:JavaScript",
+      "titulo": "Experiência com JavaScript",
+      "texto": "Usei JavaScript em:\n- Loja Fictícia, Desenvolvedora front-end (emprego, desde 10/2025): Telas de cadastro e de pedidos.",
+      "falta": null,
+      "editada": false
+     },
+     {
+      "pergunta": "experiencia:Git",
+      "titulo": "Experiência com Git",
+      "texto": "Usei Git em:\n- Agenda Demo (projeto pessoal): Agenda de tarefas com testes automatizados.",
+      "falta": null,
+      "editada": false
+     },
+     {
+      "pergunta": "experiencia:PHP",
+      "titulo": "Experiência com PHP",
+      "texto": "Meu nível em PHP é básico. Estudei PHP em:\n- Curso Demo de PHP (curso): Fundamentos da linguagem.",
+      "falta": null,
+      "editada": false
+     },
+     {
+      "pergunta": "pretensao",
+      "titulo": "Pretensão salarial",
+      "texto": "",
+      "falta": "O perfil ainda não tem este dado.",
+      "editada": false
+     },
+     {
+      "pergunta": "disponibilidade",
+      "titulo": "Disponibilidade",
+      "texto": "Posso começar em 15 dias.",
+      "falta": null,
+      "editada": false
+     },
+     {
+      "pergunta": "ingles",
+      "titulo": "Inglês",
+      "texto": "Meu inglês é intermediário.",
+      "falta": null,
+      "editada": false
+     },
+     {
+      "pergunta": "modelo",
+      "titulo": "Modelo de trabalho",
+      "texto": "Prefiro remoto e aceito híbrido no Recife.",
+      "falta": null,
+      "editada": false
+     },
+     {
+      "pergunta": "links",
+      "titulo": "Contato e links",
+      "texto": "E-mail: juliane.demo@example.com\nTelefone: (00) 00000-0000\nCidade: Recife, PE\nLinkedIn: https://example.com/linkedin/juliane-demo\nGitHub: https://example.com/github/juliane-demo",
+      "falta": "O perfil não tem: Portfólio.",
+      "editada": false
+     }
+    ]
+   },
+   "en": {
+    "idioma": "en",
+    "idiomaDaVaga": "pt",
+    "curriculo": null,
+    "respostas": [
+     {
+      "pergunta": "apresentacao",
+      "titulo": "Apresentação",
+      "texto": "I am a front-end developer focused on React and accessible interfaces.",
+      "falta": null,
+      "editada": false
+     },
+     {
+      "pergunta": "motivo",
+      "titulo": "Por que esta vaga",
+      "texto": "This role involves React, which I want to work with. I have used it in: Loja Fictícia (job) and Agenda Demo (personal project).",
+      "falta": null,
+      "editada": false
+     },
+     {
+      "pergunta": "experiencia:React",
+      "titulo": "Experiência com React",
+      "texto": "I have used React in:\n- Loja Fictícia, Front-end developer (job, since 10/2025): Sign-up and order screens.\n- Agenda Demo (personal project)",
+      "falta": "O perfil não tem a descrição em inglês de Agenda Demo.",
+      "editada": false
+     },
+     {
+      "pergunta": "experiencia:JavaScript",
+      "titulo": "Experiência com JavaScript",
+      "texto": "I have used JavaScript in:\n- Loja Fictícia, Front-end developer (job, since 10/2025): Sign-up and order screens.",
+      "falta": null,
+      "editada": false
+     },
+     {
+      "pergunta": "experiencia:Git",
+      "titulo": "Experiência com Git",
+      "texto": "I have used Git in:\n- Agenda Demo (personal project)",
+      "falta": "O perfil não tem a descrição em inglês de Agenda Demo.",
+      "editada": false
+     },
+     {
+      "pergunta": "experiencia:PHP",
+      "titulo": "Experiência com PHP",
+      "texto": "My PHP level is basic. I have studied PHP in:\n- Curso Demo de PHP (course): Language fundamentals.",
+      "falta": null,
+      "editada": false
+     },
+     {
+      "pergunta": "pretensao",
+      "titulo": "Pretensão salarial",
+      "texto": "",
+      "falta": "O perfil ainda não tem este dado.",
+      "editada": false
+     },
+     {
+      "pergunta": "disponibilidade",
+      "titulo": "Disponibilidade",
+      "texto": "",
+      "falta": "O perfil não tem este texto em inglês.",
+      "editada": false
+     },
+     {
+      "pergunta": "ingles",
+      "titulo": "Inglês",
+      "texto": "My English level is intermediate.",
+      "falta": null,
+      "editada": false
+     },
+     {
+      "pergunta": "modelo",
+      "titulo": "Modelo de trabalho",
+      "texto": "I prefer remote work.",
+      "falta": null,
+      "editada": false
+     },
+     {
+      "pergunta": "links",
+      "titulo": "Contato e links",
+      "texto": "Email: juliane.demo@example.com\nPhone: (00) 00000-0000\nCity: Recife, PE\nLinkedIn: https://example.com/linkedin/juliane-demo\nGitHub: https://example.com/github/juliane-demo",
+      "falta": "O perfil não tem: Portfólio.",
+      "editada": false
+     }
+    ]
+   }
+  },
+  "21": {
+   "pt": {
+    "idioma": "pt",
+    "idiomaDaVaga": "pt",
+    "curriculo": {
+     "id": 1,
+     "nome": "curriculo-juliane-demo.pdf",
+     "idioma": "pt",
+     "formato": "pdf",
+     "hash": "103e5c0bf3fd2497cb86db5ca9d1a1e0575f17651685ed9c7f1cacaf6162d891",
+     "tamanho": 411,
+     "enviadoEm": "2026-12-22T16:14:38.237Z"
+    },
+    "respostas": [
+     {
+      "pergunta": "apresentacao",
+      "titulo": "Apresentação",
+      "texto": "Sou desenvolvedora front-end com foco em React e em interfaces acessíveis.",
+      "falta": null,
+      "editada": false
+     },
+     {
+      "pergunta": "motivo",
+      "titulo": "Por que esta vaga",
+      "texto": "Esta vaga envolve React, tecnologia com que quero trabalhar. Já usei essa tecnologia em: Loja Fictícia (emprego) e Agenda Demo (projeto pessoal).",
+      "falta": null,
+      "editada": false
+     },
+     {
+      "pergunta": "experiencia:React",
+      "titulo": "Experiência com React",
+      "texto": "Usei React em:\n- Loja Fictícia, Desenvolvedora front-end (emprego, desde 10/2025): Telas de cadastro e de pedidos.\n- Agenda Demo (projeto pessoal): Agenda de tarefas com testes automatizados.",
+      "falta": null,
+      "editada": false
+     },
+     {
+      "pergunta": "pretensao",
+      "titulo": "Pretensão salarial",
+      "texto": "",
+      "falta": "O perfil ainda não tem este dado.",
+      "editada": false
+     },
+     {
+      "pergunta": "disponibilidade",
+      "titulo": "Disponibilidade",
+      "texto": "Posso começar em 15 dias.",
+      "falta": null,
+      "editada": false
+     },
+     {
+      "pergunta": "ingles",
+      "titulo": "Inglês",
+      "texto": "Meu inglês é intermediário.",
+      "falta": null,
+      "editada": false
+     },
+     {
+      "pergunta": "modelo",
+      "titulo": "Modelo de trabalho",
+      "texto": "Prefiro remoto e aceito híbrido no Recife.",
+      "falta": null,
+      "editada": false
+     },
+     {
+      "pergunta": "links",
+      "titulo": "Contato e links",
+      "texto": "E-mail: juliane.demo@example.com\nTelefone: (00) 00000-0000\nCidade: Recife, PE\nLinkedIn: https://example.com/linkedin/juliane-demo\nGitHub: https://example.com/github/juliane-demo",
+      "falta": "O perfil não tem: Portfólio.",
+      "editada": false
+     }
+    ]
+   },
+   "en": {
+    "idioma": "en",
+    "idiomaDaVaga": "pt",
+    "curriculo": null,
+    "respostas": [
+     {
+      "pergunta": "apresentacao",
+      "titulo": "Apresentação",
+      "texto": "I am a front-end developer focused on React and accessible interfaces.",
+      "falta": null,
+      "editada": false
+     },
+     {
+      "pergunta": "motivo",
+      "titulo": "Por que esta vaga",
+      "texto": "This role involves React, which I want to work with. I have used it in: Loja Fictícia (job) and Agenda Demo (personal project).",
+      "falta": null,
+      "editada": false
+     },
+     {
+      "pergunta": "experiencia:React",
+      "titulo": "Experiência com React",
+      "texto": "I have used React in:\n- Loja Fictícia, Front-end developer (job, since 10/2025): Sign-up and order screens.\n- Agenda Demo (personal project)",
+      "falta": "O perfil não tem a descrição em inglês de Agenda Demo.",
+      "editada": false
+     },
+     {
+      "pergunta": "pretensao",
+      "titulo": "Pretensão salarial",
+      "texto": "",
+      "falta": "O perfil ainda não tem este dado.",
+      "editada": false
+     },
+     {
+      "pergunta": "disponibilidade",
+      "titulo": "Disponibilidade",
+      "texto": "",
+      "falta": "O perfil não tem este texto em inglês.",
+      "editada": false
+     },
+     {
+      "pergunta": "ingles",
+      "titulo": "Inglês",
+      "texto": "My English level is intermediate.",
+      "falta": null,
+      "editada": false
+     },
+     {
+      "pergunta": "modelo",
+      "titulo": "Modelo de trabalho",
+      "texto": "I prefer remote work.",
+      "falta": null,
+      "editada": false
+     },
+     {
+      "pergunta": "links",
+      "titulo": "Contato e links",
+      "texto": "Email: juliane.demo@example.com\nPhone: (00) 00000-0000\nCity: Recife, PE\nLinkedIn: https://example.com/linkedin/juliane-demo\nGitHub: https://example.com/github/juliane-demo",
+      "falta": "O perfil não tem: Portfólio.",
+      "editada": false
+     }
+    ]
+   }
+  }
+ },
+ "candidaturas": [
+  {
+   "id": 3,
+   "vagaId": 5,
+   "empresa": "Example Labs",
+   "cargo": "Junior Frontend Engineer",
+   "status": "autorizada",
+   "autorizadaEm": "2026-12-20T13:00:00.000Z",
+   "enviadaEm": null,
+   "ultimoEventoEm": "2026-12-20T13:00:00.000Z",
+   "diasSemNovidade": 2,
+   "cobrar": false,
+   "anotacoes": "",
+   "curriculo": {
+    "id": 1,
+    "nome": "curriculo-juliane-demo.pdf",
+    "idioma": "pt",
+    "formato": "pdf"
+   },
+   "vaga": {
+    "fonte": "demo",
+    "url": "https://example.com/vagas/5",
+    "urlCandidatura": null,
+    "titulo": "Junior Frontend Engineer",
+    "empresa": "Example Labs",
+    "local": "Remote, LATAM",
+    "modelo": "remoto",
+    "pais": null,
+    "salario": null,
+    "descricao": "Fictional job for the demo.\n\nYou will build React interfaces for our clients in Latin America. We work fully remote and accept people living in Brazil.\n\nRequirements\n- React\n- JavaScript\n- Advanced English\n\nNice to have\n- TypeScript",
+    "publicadaEm": "2026-12-14T13:00:00.000Z",
+    "nota": 73,
+    "motivos": [
+     {
+      "texto": "Ponto de partida",
+      "pontos": 26
+     },
+     {
+      "texto": "Nível júnior",
+      "pontos": 26
+     },
+     {
+      "texto": "Pede React e JavaScript, você tem",
+      "pontos": 14
+     },
+     {
+      "texto": "Centrada em React, seu foco",
+      "pontos": 9
+     },
+     {
+      "texto": "Remoto e aceita o Brasil",
+      "pontos": 9
+     },
+     {
+      "texto": "Pede inglês avançado",
+      "pontos": -13
+     },
+     {
+      "texto": "Publicada há 8 dias",
+      "pontos": 2
+     }
+    ]
+   },
+   "respostas": {
+    "idioma": "en",
+    "respostas": [
+     {
+      "pergunta": "apresentacao",
+      "titulo": "Apresentação",
+      "texto": "I am a front-end developer focused on React and accessible interfaces.",
+      "falta": null,
+      "editada": false
+     },
+     {
+      "pergunta": "motivo",
+      "titulo": "Por que esta vaga",
+      "texto": "This role involves React, which I want to work with. I have used it in: Loja Fictícia (job) and Agenda Demo (personal project).",
+      "falta": null,
+      "editada": false
+     },
+     {
+      "pergunta": "experiencia:React",
+      "titulo": "Experiência com React",
+      "texto": "I have used React in:\n- Loja Fictícia, Front-end developer (job, since 10/2025): Sign-up and order screens.\n- Agenda Demo (personal project)",
+      "falta": "O perfil não tem a descrição em inglês de Agenda Demo.",
+      "editada": false
+     },
+     {
+      "pergunta": "experiencia:JavaScript",
+      "titulo": "Experiência com JavaScript",
+      "texto": "I have used JavaScript in:\n- Loja Fictícia, Front-end developer (job, since 10/2025): Sign-up and order screens.",
+      "falta": null,
+      "editada": false
+     },
+     {
+      "pergunta": "experiencia:TypeScript",
+      "titulo": "Experiência com TypeScript",
+      "texto": "",
+      "falta": "TypeScript não está no seu perfil.",
+      "editada": false
+     },
+     {
+      "pergunta": "pretensao",
+      "titulo": "Pretensão salarial",
+      "texto": "",
+      "falta": "O perfil ainda não tem este dado.",
+      "editada": false
+     },
+     {
+      "pergunta": "disponibilidade",
+      "titulo": "Disponibilidade",
+      "texto": "",
+      "falta": "O perfil não tem este texto em inglês.",
+      "editada": false
+     },
+     {
+      "pergunta": "ingles",
+      "titulo": "Inglês",
+      "texto": "My English level is intermediate.",
+      "falta": null,
+      "editada": false
+     },
+     {
+      "pergunta": "modelo",
+      "titulo": "Modelo de trabalho",
+      "texto": "I prefer remote work.",
+      "falta": null,
+      "editada": false
+     },
+     {
+      "pergunta": "links",
+      "titulo": "Contato e links",
+      "texto": "Email: juliane.demo@example.com\nPhone: (00) 00000-0000\nCity: Recife, PE\nLinkedIn: https://example.com/linkedin/juliane-demo\nGitHub: https://example.com/github/juliane-demo",
+      "falta": "O perfil não tem: Portfólio.",
+      "editada": false
+     }
+    ]
+   },
+   "preenchimento": null,
+   "eventos": [
+    {
+     "id": 8,
+     "tipo": "mudanca_status",
+     "deStatus": null,
+     "paraStatus": "autorizada",
+     "observacao": null,
+     "ocorridoEm": "2026-12-20T13:00:00.000Z"
+    }
+   ]
+  },
+  {
+   "id": 1,
+   "vagaId": 3,
+   "empresa": "Nuvem Demo",
+   "cargo": "Pessoa Desenvolvedora Full Stack Júnior",
+   "status": "entrevista",
+   "autorizadaEm": "2026-12-11T13:00:00.000Z",
+   "enviadaEm": "2026-12-12T18:00:00.000Z",
+   "ultimoEventoEm": "2026-12-19T18:00:00.000Z",
+   "diasSemNovidade": 3,
+   "cobrar": false,
+   "anotacoes": "",
+   "curriculo": {
+    "id": 1,
+    "nome": "curriculo-juliane-demo.pdf",
+    "idioma": "pt",
+    "formato": "pdf"
+   },
+   "vaga": {
+    "fonte": "demo",
+    "url": "https://example.com/vagas/3",
+    "urlCandidatura": null,
+    "titulo": "Pessoa Desenvolvedora Full Stack Júnior",
+    "empresa": "Nuvem Demo",
+    "local": "Remoto, Brasil",
+    "modelo": "remoto",
+    "pais": "Brasil",
+    "salario": null,
+    "descricao": "Vaga fictícia para demonstração.\n\nBuscamos uma pessoa júnior para desenvolver telas em React e APIs em Node.js com PostgreSQL.\n\nRequisitos\n- React\n- Node.js\n- PostgreSQL\n- Git\n\nRemoto para todo o Brasil.",
+    "publicadaEm": "2026-12-10T13:00:00.000Z",
+    "nota": 81,
+    "motivos": [
+     {
+      "texto": "Ponto de partida",
+      "pontos": 26
+     },
+     {
+      "texto": "Nível júnior",
+      "pontos": 26
+     },
+     {
+      "texto": "Pede React, você tem",
+      "pontos": 7
+     },
+     {
+      "texto": "Cita Git, que você conhece",
+      "pontos": 2
+     },
+     {
+      "texto": "Centrada em React, seu foco",
+      "pontos": 9
+     },
+     {
+      "texto": "Remoto e aceita o Brasil",
+      "pontos": 9
+     },
+     {
+      "texto": "Publicada há 12 dias",
+      "pontos": 2
+     }
+    ]
+   },
+   "respostas": {
+    "idioma": "pt",
+    "respostas": [
+     {
+      "pergunta": "apresentacao",
+      "titulo": "Apresentação",
+      "texto": "Sou desenvolvedora front-end com foco em React e em interfaces acessíveis.",
+      "falta": null,
+      "editada": false
+     },
+     {
+      "pergunta": "motivo",
+      "titulo": "Por que esta vaga",
+      "texto": "Esta vaga envolve React, tecnologia com que quero trabalhar. Já usei essa tecnologia em: Loja Fictícia (emprego) e Agenda Demo (projeto pessoal).",
+      "falta": null,
+      "editada": false
+     },
+     {
+      "pergunta": "experiencia:React",
+      "titulo": "Experiência com React",
+      "texto": "Usei React em:\n- Loja Fictícia, Desenvolvedora front-end (emprego, desde 10/2025): Telas de cadastro e de pedidos.\n- Agenda Demo (projeto pessoal): Agenda de tarefas com testes automatizados.",
+      "falta": null,
+      "editada": false
+     },
+     {
+      "pergunta": "experiencia:Git",
+      "titulo": "Experiência com Git",
+      "texto": "Usei Git em:\n- Agenda Demo (projeto pessoal): Agenda de tarefas com testes automatizados.",
+      "falta": null,
+      "editada": false
+     },
+     {
+      "pergunta": "experiencia:Node.js",
+      "titulo": "Experiência com Node.js",
+      "texto": "",
+      "falta": "Node.js não está no seu perfil.",
+      "editada": false
+     },
+     {
+      "pergunta": "pretensao",
+      "titulo": "Pretensão salarial",
+      "texto": "",
+      "falta": "O perfil ainda não tem este dado.",
+      "editada": false
+     },
+     {
+      "pergunta": "disponibilidade",
+      "titulo": "Disponibilidade",
+      "texto": "Posso começar em 15 dias.",
+      "falta": null,
+      "editada": false
+     },
+     {
+      "pergunta": "ingles",
+      "titulo": "Inglês",
+      "texto": "Meu inglês é intermediário.",
+      "falta": null,
+      "editada": false
+     },
+     {
+      "pergunta": "modelo",
+      "titulo": "Modelo de trabalho",
+      "texto": "Prefiro remoto e aceito híbrido no Recife.",
+      "falta": null,
+      "editada": false
+     },
+     {
+      "pergunta": "links",
+      "titulo": "Contato e links",
+      "texto": "E-mail: juliane.demo@example.com\nTelefone: (00) 00000-0000\nCidade: Recife, PE\nLinkedIn: https://example.com/linkedin/juliane-demo\nGitHub: https://example.com/github/juliane-demo",
+      "falta": "O perfil não tem: Portfólio.",
+      "editada": false
+     }
+    ]
+   },
+   "preenchimento": null,
+   "eventos": [
+    {
+     "id": 1,
+     "tipo": "mudanca_status",
+     "deStatus": null,
+     "paraStatus": "autorizada",
+     "observacao": null,
+     "ocorridoEm": "2026-12-11T13:00:00.000Z"
+    },
+    {
+     "id": 2,
+     "tipo": "mudanca_status",
+     "deStatus": "autorizada",
+     "paraStatus": "enviada",
+     "observacao": null,
+     "ocorridoEm": "2026-12-12T18:00:00.000Z"
+    },
+    {
+     "id": 3,
+     "tipo": "mudanca_status",
+     "deStatus": "enviada",
+     "paraStatus": "respondeu",
+     "observacao": "A recrutadora pediu um teste.",
+     "ocorridoEm": "2026-12-15T18:00:00.000Z"
+    },
+    {
+     "id": 4,
+     "tipo": "mudanca_status",
+     "deStatus": "respondeu",
+     "paraStatus": "entrevista",
+     "observacao": null,
+     "ocorridoEm": "2026-12-19T18:00:00.000Z"
+    }
+   ]
+  },
+  {
+   "id": 2,
+   "vagaId": 4,
+   "empresa": "Nuvem Demo",
+   "cargo": "Desenvolvedor(a) Back-end Júnior",
+   "status": "enviada",
+   "autorizadaEm": "2026-12-06T13:00:00.000Z",
+   "enviadaEm": "2026-12-07T18:00:00.000Z",
+   "ultimoEventoEm": "2026-12-08T18:00:00.000Z",
+   "diasSemNovidade": 14,
+   "cobrar": true,
+   "anotacoes": "",
+   "curriculo": {
+    "id": 1,
+    "nome": "curriculo-juliane-demo.pdf",
+    "idioma": "pt",
+    "formato": "pdf"
+   },
+   "vaga": {
+    "fonte": "demo",
+    "url": "https://example.com/vagas/4",
+    "urlCandidatura": null,
+    "titulo": "Desenvolvedor(a) Back-end Júnior",
+    "empresa": "Nuvem Demo",
+    "local": "Remoto, Brasil",
+    "modelo": "remoto",
+    "pais": "Brasil",
+    "salario": null,
+    "descricao": "Vaga fictícia para demonstração.\n\nAPIs em Node.js e PostgreSQL para o produto de faturamento.\n\nRequisitos\n- Node.js\n- PostgreSQL\n- Docker\n\nRemoto para todo o Brasil.",
+    "publicadaEm": "2026-12-02T13:00:00.000Z",
+    "nota": 41,
+    "motivos": [
+     {
+      "texto": "Ponto de partida",
+      "pontos": 26
+     },
+     {
+      "texto": "Nível júnior",
+      "pontos": 26
+     },
+     {
+      "texto": "Centrada em Node.js, fora do seu perfil",
+      "pontos": -22
+     },
+     {
+      "texto": "Remoto e aceita o Brasil",
+      "pontos": 9
+     },
+     {
+      "texto": "Publicada há 20 dias",
+      "pontos": 2
+     }
+    ]
+   },
+   "respostas": {
+    "idioma": "pt",
+    "respostas": [
+     {
+      "pergunta": "apresentacao",
+      "titulo": "Apresentação",
+      "texto": "Sou desenvolvedora front-end com foco em React e em interfaces acessíveis.",
+      "falta": null,
+      "editada": false
+     },
+     {
+      "pergunta": "motivo",
+      "titulo": "Por que esta vaga",
+      "texto": "",
+      "falta": "A vaga não cita nada que o seu perfil ligue a um interesse ou a uma experiência.",
+      "editada": false
+     },
+     {
+      "pergunta": "experiencia:Node.js",
+      "titulo": "Experiência com Node.js",
+      "texto": "",
+      "falta": "Node.js não está no seu perfil.",
+      "editada": false
+     },
+     {
+      "pergunta": "pretensao",
+      "titulo": "Pretensão salarial",
+      "texto": "",
+      "falta": "O perfil ainda não tem este dado.",
+      "editada": false
+     },
+     {
+      "pergunta": "disponibilidade",
+      "titulo": "Disponibilidade",
+      "texto": "Posso começar em 15 dias.",
+      "falta": null,
+      "editada": false
+     },
+     {
+      "pergunta": "ingles",
+      "titulo": "Inglês",
+      "texto": "Meu inglês é intermediário.",
+      "falta": null,
+      "editada": false
+     },
+     {
+      "pergunta": "modelo",
+      "titulo": "Modelo de trabalho",
+      "texto": "Prefiro remoto e aceito híbrido no Recife.",
+      "falta": null,
+      "editada": false
+     },
+     {
+      "pergunta": "links",
+      "titulo": "Contato e links",
+      "texto": "E-mail: juliane.demo@example.com\nTelefone: (00) 00000-0000\nCidade: Recife, PE\nLinkedIn: https://example.com/linkedin/juliane-demo\nGitHub: https://example.com/github/juliane-demo",
+      "falta": "O perfil não tem: Portfólio.",
+      "editada": false
+     }
+    ]
+   },
+   "preenchimento": null,
+   "eventos": [
+    {
+     "id": 5,
+     "tipo": "mudanca_status",
+     "deStatus": null,
+     "paraStatus": "autorizada",
+     "observacao": null,
+     "ocorridoEm": "2026-12-06T13:00:00.000Z"
+    },
+    {
+     "id": 6,
+     "tipo": "mudanca_status",
+     "deStatus": "autorizada",
+     "paraStatus": "enviada",
+     "observacao": null,
+     "ocorridoEm": "2026-12-07T18:00:00.000Z"
+    },
+    {
+     "id": 7,
+     "tipo": "cobranca",
+     "deStatus": "enviada",
+     "paraStatus": null,
+     "observacao": "Mandei e-mail para o time de pessoas.",
+     "ocorridoEm": "2026-12-08T18:00:00.000Z"
+    }
+   ]
+  }
+ ],
+ "empresas": [
+  {
+   "cidade": "Remoto",
+   "empresa": "Nuvem Demo",
+   "ondePublica": "Site próprio",
+   "link": "https://example.com/nuvem-demo/carreiras",
+   "candidaturas": 2,
+   "ultimaCandidatura": "2026-12-12T18:00:00.000Z"
+  },
+  {
+   "cidade": "Remoto",
+   "empresa": "Example Labs",
+   "ondePublica": "Greenhouse",
+   "link": "https://example.com/example-labs/careers",
+   "candidaturas": 1,
+   "ultimaCandidatura": "2026-12-20T13:00:00.000Z"
+  },
+  {
+   "cidade": "Recife e região",
+   "empresa": "Loja Exemplo",
+   "ondePublica": "Gupy",
+   "link": "https://example.com/loja-exemplo/vagas",
+   "candidaturas": 0,
+   "ultimaCandidatura": null
+  },
+  {
+   "cidade": "Recife e região",
+   "empresa": "Clínica Modelo",
+   "ondePublica": "Site próprio",
+   "link": "https://example.com/clinica-modelo/trabalhe-conosco",
+   "candidaturas": 0,
+   "ultimaCandidatura": null
+  },
+  {
+   "cidade": "Recife e região",
+   "empresa": "Hospital Exemplo",
+   "ondePublica": "Gupy",
+   "link": "https://example.com/hospital-exemplo/vagas",
+   "candidaturas": 0,
+   "ultimaCandidatura": null
+  },
+  {
+   "cidade": "Recife e região",
+   "empresa": "Transportes Exemplo",
+   "ondePublica": "LinkedIn",
+   "link": "https://example.com/transportes-exemplo/carreiras",
+   "candidaturas": 0,
+   "ultimaCandidatura": null
+  },
+  {
+   "cidade": "Remoto",
+   "empresa": "Cooperativa Demo",
+   "ondePublica": "Site próprio",
+   "link": "https://example.com/cooperativa-demo/carreiras",
+   "candidaturas": 0,
+   "ultimaCandidatura": null
+  },
+  {
+   "cidade": "Remoto",
+   "empresa": "Escola Fictícia",
+   "ondePublica": "Solides",
+   "link": "https://example.com/escola-ficticia/vagas",
+   "candidaturas": 0,
+   "ultimaCandidatura": null
+  },
+  {
+   "cidade": "São Paulo e região",
+   "empresa": "Fintech Demo",
+   "ondePublica": "Ashby",
+   "link": "https://example.com/fintech-demo/careers",
+   "candidaturas": 0,
+   "ultimaCandidatura": null
+  },
+  {
+   "cidade": "Remoto",
+   "empresa": "Agência Modelo",
+   "ondePublica": "Não identificado",
+   "observacao": "Fictícia: a página de carreiras ainda não existe.",
+   "candidaturas": 0,
+   "ultimaCandidatura": null
+  },
+  {
+   "cidade": "Remote, Brazil",
+   "empresa": "Startup Ilustrativa",
+   "ondePublica": "A conferir",
+   "observacao": "Acompanhada a partir da vaga \"Junior Software Developer\".",
+   "candidaturas": 0,
+   "ultimaCandidatura": null
+  }
+ ],
+ "respostasSalvas": {
+  "respostas": [
+   {
+    "id": 1,
+    "pergunta": "Você tem disponibilidade para começar em quanto tempo?",
+    "texto": "Posso começar em duas semanas.",
+    "atualizadaEm": "2026-12-22T16:14:45.762Z"
+   }
+  ]
+ },
+ "coletas": {
+  "coletas": []
+ }
+}
