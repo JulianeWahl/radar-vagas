@@ -10,7 +10,7 @@ import { mensagemDoErro } from './mensagemDoErro';
 import { formatarData, NOME_DO_IDIOMA } from './rotulos';
 import { estiloDeEntrada } from './ui/Campo';
 
-export function Respostas({ vagaId, podeAutorizar }: { vagaId: number; podeAutorizar: boolean }) {
+export function Respostas({ vagaId, podeAutorizar, link }: { vagaId: number; podeAutorizar: boolean; link: string }) {
   // O idioma fica no endereço só quando é diferente do idioma da vaga.
   const [parametros, setParametros] = useSearchParams();
   const escolhido = esquemaIdiomaTexto.optional().catch(undefined).parse(parametros.get('idioma') ?? undefined);
@@ -77,7 +77,7 @@ export function Respostas({ vagaId, podeAutorizar }: { vagaId: number; podeAutor
         ))}
       </ul>
 
-      {podeAutorizar && <Autorizar vagaId={vagaId} idioma={idioma} sugerido={curriculo} faltam={faltam} />}
+      {podeAutorizar && <Autorizar vagaId={vagaId} idioma={idioma} sugerido={curriculo} faltam={faltam} link={link} />}
     </>
   );
 }

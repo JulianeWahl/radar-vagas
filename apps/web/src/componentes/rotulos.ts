@@ -3,7 +3,7 @@ import { PAIS_NAO_INFORMADO, type IdiomaTexto, type Modelo, type Status } from '
 export const NOME_DO_IDIOMA: Record<IdiomaTexto, string> = { pt: 'Português', en: 'Inglês' };
 
 export const NOME_DO_STATUS: Record<Status, string> = {
-  autorizada: 'Autorizada',
+  autorizada: 'Falta enviar',
   enviada: 'Enviada',
   respondeu: 'Respondeu',
   teste: 'Teste',

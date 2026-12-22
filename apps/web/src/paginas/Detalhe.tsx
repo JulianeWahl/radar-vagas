@@ -92,7 +92,7 @@ export function Detalhe() {
                 Respostas
               </h2>
               {vaga.candidaturaId === null ? (
-                <Respostas vagaId={vaga.id} podeAutorizar={vaga.situacao === 'nova'} />
+                <Respostas vagaId={vaga.id} podeAutorizar={vaga.situacao === 'nova'} link={vaga.urlCandidatura ?? vaga.url} />
               ) : (
                 <p>
                   Você autorizou esta vaga. As respostas que você enviou estão guardadas na{' '}

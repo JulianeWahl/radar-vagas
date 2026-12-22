@@ -5,8 +5,10 @@ import { useId, useRef } from 'react';
 import { Link } from 'react-router';
 import { buscarTop, desfazerPulo, pularVaga } from '../api/vagas';
 import { useAvisoGlobal } from '../componentes/AvisoGlobal';
+import { AutorizarEAbrir } from '../componentes/AutorizarEAbrir';
 import { BotaoPular } from '../componentes/BotaoPular';
 import { DetalhesDaVaga, EmpresaEData, Nota } from '../componentes/DetalhesDaVaga';
+import { FaltaEnviar } from '../componentes/FaltaEnviar';
 import { JaMeCandidatei } from '../componentes/JaMeCandidatei';
 import { mensagemDoErro } from '../componentes/mensagemDoErro';
 import { formatarData } from '../componentes/rotulos';
@@ -58,6 +60,7 @@ export function Top() {
             : 'As melhores vagas do dia, de todas as fontes.'
         }
       />
+      <FaltaEnviar />
       <div aria-live="polite">
         {top.isPending && <Esqueleto rotulo="Escolhendo as vagas de hoje..." quantidade={3} />}
         {top.isError && <Aviso tom="perigo">{mensagemDoErro(top.error)}</Aviso>}
@@ -133,9 +136,7 @@ function CartaoTop({ vaga, posicao, ocupada, aoDescartar }: PropsCartao) {
         <Link to={`/vagas/${vaga.id}`} className={estiloDeBotao({ variante: 'secundario' })}>
           Ver detalhes<span className="sr-only"> de {vaga.titulo}</span>
         </Link>
-        <Link to={`/vagas/${vaga.id}#respostas`} className={estiloDeBotao({ variante: 'principal' })}>
-          Autorizar<span className="sr-only"> {vaga.titulo}</span>
-        </Link>
+        <AutorizarEAbrir vaga={vaga} />
         <JaMeCandidatei vaga={vaga} />
         <BotaoPular titulo={vaga.titulo} ocupada={ocupada} aoPular={aoDescartar} rotulo="Descartar" />
       </div>

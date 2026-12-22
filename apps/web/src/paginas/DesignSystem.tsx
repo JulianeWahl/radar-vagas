@@ -225,7 +225,7 @@ const SECOES: { id: string; titulo: string; descricao: string; exemplo: (tema: T
     descricao: 'Etiqueta curta. O texto diz o que é; a cor só reforça.',
     exemplo: () => (
       <div className="flex flex-wrap gap-2">
-        <Badge>Autorizada</Badge>
+        <Badge>Falta enviar</Badge>
         <Badge tom="info">Enviada</Badge>
         <Badge tom="destaque">Entrevista</Badge>
         <Badge tom="sucesso">Oferta</Badge>
