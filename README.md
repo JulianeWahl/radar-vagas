@@ -2,6 +2,8 @@
 
 [![CI](https://github.com/JulianeWahl/radar-vagas/actions/workflows/ci.yml/badge.svg)](https://github.com/JulianeWahl/radar-vagas/actions/workflows/ci.yml)
 
+**[Ver demonstração](https://radar-vagas-psi.vercel.app/)**: o radar funcionando com dados fictícios, direto no navegador.
+
 Sistema pessoal que reúne vagas júnior de desenvolvimento, dá uma nota para cada uma, prepara as respostas da candidatura e guarda o histórico. **O sistema prepara, a pessoa autoriza: nada é enviado sem o clique dela.**
 
 Roda só no seu computador. Feito com React, TypeScript, Express, PostgreSQL e Prisma.
@@ -10,7 +12,7 @@ Roda só no seu computador. Feito com React, TypeScript, Express, PostgreSQL e P
 
 *As imagens usam dados fictícios, os mesmos do `npm run demo`.*
 
-**Demonstração pública:** _o link entra aqui depois da publicação na Vercel._ Ela roda no navegador, sem API e sem banco, com os dados fictícios da Juliane Demo. Dá para navegar por todas as telas e testar as ações, que valem só até recarregar a página. Gmail, Telegram, a busca de vagas, a leitura de prints e a extensão ficam desligados.
+**[Demonstração pública](https://radar-vagas-psi.vercel.app/):** roda no navegador, sem API e sem banco, com os dados fictícios da Juliane Demo. Dá para navegar por todas as telas e testar as ações, que valem só até recarregar a página. Gmail, Telegram, a busca de vagas, a leitura de prints e a extensão ficam desligados.
 
 ## O que ele faz
 
