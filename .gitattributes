@@ -1,1 +1,3 @@
 * text=auto eol=lf
+# O cmd do Windows lê .bat com LF de um jeito que pode quebrar o goto.
+*.bat text eol=crlf
