@@ -5,13 +5,16 @@ import { mesmoLink } from '../vagas/gravar-soltas';
 import { dadosDoAnuncio } from '../vagas/repositorio';
 import type { VagaColetada } from '../../fontes/fonte';
 
+/** Uma vaga analisada pode não ter link. */
+export type VagaParaGuardar = Omit<VagaColetada, 'url'> & { url: string | null };
+
 export type VagaNoRadar = { id: number; titulo: string; situacao: string; fonte: string };
 
 export type RepositorioAnalise = {
   /** A mesma vaga já no radar: pelo link, ou pela empresa e título. */
   buscarMesma(link: string | null, empresa: string | null, titulo: string): Promise<VagaNoRadar | null>;
   /** Cria a vaga, ou, se ela já existe, guarda só mais uma origem. */
-  salvar(vaga: VagaColetada, agora?: Date): Promise<{ vagaId: number; jaExistia: boolean }>;
+  salvar(vaga: VagaParaGuardar, agora?: Date): Promise<{ vagaId: number; jaExistia: boolean }>;
 };
 
 async function procurar(tx: Prisma.TransactionClient, link: string | null, empresa: string | null, titulo: string): Promise<VagaNoRadar | null> {

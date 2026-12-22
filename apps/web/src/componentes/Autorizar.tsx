@@ -16,7 +16,8 @@ type Props = {
   sugerido: Curriculo | null;
   faltam: number;
   /** O site da candidatura, ou o anúncio. Abre em outra aba no mesmo clique. */
-  link: string;
+  /** Null na vaga sem link: autoriza sem abrir aba. */
+  link: string | null;
 };
 
 export function Autorizar({ vagaId, idioma, sugerido, faltam, link }: Props) {
@@ -74,7 +75,7 @@ export function Autorizar({ vagaId, idioma, sugerido, faltam, link }: Props) {
             evento.preventDefault();
             if (envio.isPending) return;
             // Abre dentro do clique: depois de esperar a API, o navegador bloquearia a aba nova.
-            window.open(link, '_blank', 'noopener,noreferrer');
+            if (link) window.open(link, '_blank', 'noopener,noreferrer');
             envio.mutate(curriculoId);
           }}
         >
@@ -103,8 +104,8 @@ export function Autorizar({ vagaId, idioma, sugerido, faltam, link }: Props) {
           )}
           <div>
             <Botao type="submit" variante="principal" aria-disabled={envio.isPending}>
-              {envio.isPending ? 'Autorizando...' : 'Autorizar e abrir'}
-              <span className="sr-only"> (o site da vaga abre em nova aba)</span>
+              {envio.isPending ? 'Autorizando...' : link ? 'Autorizar e abrir' : 'Autorizar'}
+              {link && <span className="sr-only"> (o site da vaga abre em nova aba)</span>}
             </Botao>
           </div>
         </form>

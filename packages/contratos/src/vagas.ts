@@ -11,7 +11,8 @@ export type Modelo = z.infer<typeof esquemaModelo>;
 export const esquemaVaga = z.object({
   id: z.number().int(),
   fonte: z.string(),
-  url: z.string(),
+  /** Null nas vagas analisadas à mão sem link. O detalhe deixa colar depois. */
+  url: z.string().nullable(),
   /** O site em que a candidatura é feita, quando o anúncio informa. */
   urlCandidatura: z.string().nullable(),
   titulo: z.string(),
@@ -37,10 +38,10 @@ export const esquemaVaga = z.object({
   grupo: z.string(),
   /** A vaga que entrou antes no radar e parece ser a mesma. */
   repetidaDe: z
-    .object({ titulo: z.string(), fonte: z.string(), url: z.string(), situacao: esquemaSituacao })
+    .object({ titulo: z.string(), fonte: z.string(), url: z.string().nullable(), situacao: esquemaSituacao })
     .nullable(),
   /** Outras fontes que anunciaram a mesma vaga, além de fonte e url. */
-  origens: z.array(z.object({ fonte: z.string(), url: z.string() })),
+  origens: z.array(z.object({ fonte: z.string(), url: z.string().nullable() })),
   ...esquemaAvaliacao.shape,
 });
 
@@ -64,6 +65,10 @@ export const esquemaEdicaoVaga = esquemaNovaVaga
   .refine((dados) => Object.values(dados).some((v) => v !== undefined), 'Envie pelo menos um campo para mudar.');
 
 export type EdicaoVaga = z.infer<typeof esquemaEdicaoVaga>;
+
+/** O link colado depois numa vaga que entrou sem link. */
+export const esquemaLinkDaVaga = esquemaNovaVaga.pick({ url: true });
+export type LinkDaVaga = z.infer<typeof esquemaLinkDaVaga>;
 
 export const esquemaPulo = z.object({
   motivo: z.string().trim().min(1, 'Diga por que você pulou a vaga.').max(200, 'Use até 200 caracteres.'),

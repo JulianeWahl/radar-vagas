@@ -92,10 +92,14 @@ export function DetalhesDaVaga({ vaga }: { vaga: SemContagem }) {
           {vaga.origens.map((origem, i) => (
             <span key={origem.fonte}>
               {i > 0 && ', '}
-              <a href={origem.url} target="_blank" rel="noopener noreferrer" className="font-medium text-destaque underline underline-offset-4">
-                {nomeDaFonte(origem.fonte)}
-                <span className="sr-only"> (nova aba)</span>
-              </a>
+              {origem.url ? (
+                <a href={origem.url} target="_blank" rel="noopener noreferrer" className="font-medium text-destaque underline underline-offset-4">
+                  {nomeDaFonte(origem.fonte)}
+                  <span className="sr-only"> (nova aba)</span>
+                </a>
+              ) : (
+                nomeDaFonte(origem.fonte)
+              )}
             </span>
           ))}
         </p>
@@ -116,10 +120,14 @@ export function DetalhesDaVaga({ vaga }: { vaga: SemContagem }) {
             {vaga.repetidaDe && (
               <li>
                 Possível repetida{vaga.repetidaDe.situacao === 'pulada' && ' de uma vaga que você pulou'}:{' '}
-                <a href={vaga.repetidaDe.url} target="_blank" rel="noopener noreferrer" className="underline">
-                  {vaga.repetidaDe.titulo}, {nomeDaFonte(vaga.repetidaDe.fonte)}
-                  <span className="sr-only"> (nova aba)</span>
-                </a>
+                {vaga.repetidaDe.url ? (
+                  <a href={vaga.repetidaDe.url} target="_blank" rel="noopener noreferrer" className="underline">
+                    {vaga.repetidaDe.titulo}, {nomeDaFonte(vaga.repetidaDe.fonte)}
+                    <span className="sr-only"> (nova aba)</span>
+                  </a>
+                ) : (
+                  `${vaga.repetidaDe.titulo}, ${nomeDaFonte(vaga.repetidaDe.fonte)}`
+                )}
               </li>
             )}
             {outros.map((aviso) => (

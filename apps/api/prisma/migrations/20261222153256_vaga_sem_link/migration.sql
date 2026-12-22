@@ -1,0 +1,5 @@
+-- AlterTable
+ALTER TABLE "OrigemVaga" ALTER COLUMN "url" DROP NOT NULL;
+
+-- AlterTable
+ALTER TABLE "Vaga" ALTER COLUMN "url" DROP NOT NULL;

@@ -40,7 +40,8 @@ export const esquemaVagaParaSalvar = z.object({
   titulo: z.string().trim().min(1, 'Escreva o título da vaga.').max(200, 'Use até 200 caracteres.'),
   empresa: z.string().trim().max(200, 'Use até 200 caracteres.').nullable(),
   local: z.string().trim().max(200, 'Use até 200 caracteres.').nullable(),
-  link: linkHttp,
+  /** Opcional: sem link, a vaga aparece como "Sem link" e a repetida é achada pela empresa e título. */
+  link: linkHttp.nullable(),
   descricao: z.string().trim().min(1, 'A descrição está vazia.').max(50_000, 'Use até 50 mil caracteres.'),
 });
 export type VagaParaSalvar = z.infer<typeof esquemaVagaParaSalvar>;

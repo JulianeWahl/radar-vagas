@@ -11,6 +11,7 @@ const vagasFalsas: Dependencias['vagas'] = {
   listar: naoUsar,
   detalhar: naoUsar,
   editar: naoUsar,
+  colarLink: naoUsar,
   pular: naoUsar,
   desfazerPulo: naoUsar,
 };
@@ -307,6 +308,12 @@ describe('analisar vaga', () => {
     const resposta = await chamar('/api/analisar/salvar', json, {}, JSON.stringify(salvar));
     expect(resposta.status).toBe(400);
     expect(JSON.stringify(resposta.corpo)).toContain('http://');
+  });
+
+  it('aceita salvar sem link', async () => {
+    const corpo = JSON.stringify({ titulo: 'Dev', empresa: null, local: null, link: null, descricao: 'x' });
+    const analise = { analisar: naoUsar, lerImagem: naoUsar, salvar: () => Promise.resolve({ vagaId: 1, jaExistia: false }) };
+    expect((await chamar('/api/analisar/salvar', json, { analise }, corpo)).status).toBe(201);
   });
 
   it('responde 201 para vaga nova e 200 para vaga que já existia', async () => {

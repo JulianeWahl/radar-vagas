@@ -79,6 +79,12 @@ describe('salvar', () => {
     expect(avaliar).toHaveBeenCalled();
   });
 
+  it('sem link, grava com um id próprio e o link vazio', async () => {
+    const { servico, repositorio } = montar();
+    await servico.salvar({ titulo: 'Dev React Jr', empresa: 'Loja Fictícia', local: null, link: null, descricao: 'Vaga remota.' });
+    expect(repositorio.salvar).toHaveBeenCalledWith(expect.objectContaining({ url: null, idExterno: expect.stringMatching(/^sem-link:/) as string }));
+  });
+
   it('vaga que já existia só ganha origem, sem recalcular', async () => {
     const { servico, avaliar } = montar({ mesma: { id: 4, titulo: 'x', situacao: 'nova', fonte: 'manual' } });
     expect(await servico.salvar({ titulo: 'Dev', empresa: null, local: null, link: 'https://exemplo.test/a', descricao: 'x' })).toEqual({ vagaId: 9, jaExistia: true });

@@ -17,7 +17,7 @@ export const INCLUIR = {
 export type VagaLida = Vaga & {
   repetidaDe: Pick<Vaga, 'titulo' | 'fonte' | 'url' | 'situacao'> | null;
   candidatura: { id: number } | null;
-  origens: { fonte: string; url: string }[];
+  origens: { fonte: string; url: string | null }[];
 };
 
 export type RepositorioVagas = {
@@ -181,7 +181,8 @@ async function nuloSeRepetida(gravacao: Promise<Vaga>): Promise<Vaga | null> {
   }
 }
 
-type Anuncio = Omit<VagaColetada, 'idExterno'>;
+/** As vagas analisadas à mão podem entrar sem link; as coletadas sempre têm. */
+type Anuncio = Omit<VagaColetada, 'idExterno' | 'url'> & { url: string | null };
 
 export function dadosDoAnuncio(vaga: Anuncio): Anuncio {
   const { url, urlCandidatura, titulo, empresa, local, modelo, niveis, tags, descricao, resumida, publicadaEm } = vaga;

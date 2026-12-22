@@ -1,3 +1,4 @@
+import { randomUUID } from 'node:crypto';
 import type { Analise, TextoLido, VagaParaSalvar, VagaSalvaPelaAnalise } from '@radar/contratos';
 import { detectarModelo, detectarNiveis } from '../../dominio/classificacao';
 import { extrairVagas } from '../../dominio/extrair';
@@ -51,13 +52,14 @@ export function criarServicoAnalise(
     },
 
     async salvar(dados) {
-      const url = normalizarLink(dados.link);
+      const url = dados.link === null ? null : normalizarLink(dados.link);
       const titulo = limparTexto(dados.titulo);
       const descricao = limparTexto(dados.descricao);
       const local = dados.local ? limparTexto(dados.local) || null : null;
       const doTexto = detectarNiveis(descricao);
       const salva = await repositorio.salvar({
-        idExterno: url,
+        // Sem link, um id próprio: a vaga repetida já foi procurada pela empresa e título.
+        idExterno: url ?? `sem-link:${randomUUID()}`,
         url,
         urlCandidatura: null,
         titulo,

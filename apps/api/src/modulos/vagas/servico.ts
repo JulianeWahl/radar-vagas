@@ -19,6 +19,8 @@ export type ServicoVagas = {
   listar(filtro: FiltroVagas): Promise<ListaVagas>;
   detalhar(id: number): Promise<VagaContrato>;
   editar(id: number, edicao: EdicaoVaga): Promise<VagaContrato>;
+  /** Cola o link numa vaga que entrou sem ele. */
+  colarLink(id: number, url: string): Promise<VagaContrato>;
   pular(id: number, motivo: string): Promise<VagaContrato>;
   desfazerPulo(id: number): Promise<VagaContrato>;
 };
@@ -67,16 +69,26 @@ export function criarServicoVagas(
         throw new ErroApi(409, 'VAGA_NAO_EDITAVEL', 'Só dá para editar vagas que você adicionou. As coletadas seguem o anúncio.');
       }
       const url = edicao.url === undefined ? atual.url : normalizarLink(edicao.url);
-      if (url !== atual.url && (await repositorio.buscarPorUrl(url))) throw vagaRepetida();
+      if (url !== null && url !== atual.url && (await repositorio.buscarPorUrl(url))) throw vagaRepetida();
 
       const editada = await repositorio.editar(id, {
-        ...lerLink(url),
+        ...(url !== null && lerLink(url)),
         ...(edicao.titulo !== undefined && lerTitulo(edicao.titulo)),
         ...(edicao.empresa !== undefined && { empresa: limparTexto(edicao.empresa) || null }),
         ...(edicao.descricao !== undefined && { descricao: limparTexto(edicao.descricao) }),
       });
       if (!editada) throw vagaRepetida();
       await avaliar();
+      return paraContrato(await exigir(id));
+    },
+
+    async colarLink(id, link) {
+      const atual = await exigir(id);
+      if (atual.url !== null) throw new ErroApi(409, 'VAGA_JA_TEM_LINK', 'Esta vaga já tem link.');
+      const url = normalizarLink(link);
+      if (await repositorio.buscarPorUrl(url)) throw vagaRepetida();
+      // Só o link muda: o idExterno da vaga sem link continua o mesmo.
+      if (!(await repositorio.editar(id, { url }))) throw vagaRepetida();
       return paraContrato(await exigir(id));
     },
 

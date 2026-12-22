@@ -91,6 +91,26 @@ describe('editar', () => {
   });
 });
 
+describe('colar link', () => {
+  async function semLink() {
+    const { id } = await servico.adicionar(nova);
+    vagas.set(id, { ...(vagas.get(id) as VagaLida), url: null, fonte: 'analisada' });
+    return id;
+  }
+
+  it('cola o link normalizado numa vaga sem link', async () => {
+    const id = await semLink();
+    expect((await servico.colarLink(id, 'https://vagas.exemplo.test/jobs/7?utm_source=x')).url).toBe('https://vagas.exemplo.test/jobs/7');
+  });
+
+  it('recusa link de outra vaga e vaga que já tem link', async () => {
+    const id = await semLink();
+    const outra = await servico.adicionar({ ...nova, url: 'https://vagas.exemplo.test/jobs/8' });
+    await expect(servico.colarLink(id, 'https://vagas.exemplo.test/jobs/8')).rejects.toMatchObject({ codigo: 'VAGA_REPETIDA' });
+    await expect(servico.colarLink(outra.id, 'https://vagas.exemplo.test/jobs/9')).rejects.toMatchObject({ codigo: 'VAGA_JA_TEM_LINK' });
+  });
+});
+
 describe('pular e desfazer', () => {
   it('guarda o motivo, e desfazer devolve a vaga à fila', async () => {
     const { id } = await servico.adicionar(nova);
