@@ -143,7 +143,7 @@ Uma extensão do Chrome que preenche o formulário da vaga com os seus dados. Vo
 2. Em `chrome://extensions`, ligue o **Modo do desenvolvedor**, clique em **Carregar sem compactação** e escolha a pasta `apps/extensao/dist`.
 3. No radar, clique em **Autorizar e abrir** numa vaga. Na página do formulário, clique no ícone do radar.
 
-O painel lateral mostra o que foi preenchido, com borda verde na página, e o que ficou para você, com borda amarela. Se o link da página não bater com nenhuma candidatura em Falta enviar, o painel deixa você escolher. Se você mudou o `PORTA_API`, ajuste a porta em **Configurações**.
+O painel lateral mostra o que foi preenchido, com borda verde na página, e o que ficou para você, com borda amarela. O currículo escolhido ao autorizar é anexado quando o campo do site aceita o formato. Se o link da página não bater com nenhuma candidatura em Falta enviar, o painel deixa você escolher. Se você mudou o `PORTA_API`, ajuste a porta em **Configurações**.
 
 A extensão só age quando você clica no ícone, e só na aba aberta. Não clica em Enviar, Próximo nem Candidatar-se, não mexe em login, senha nem captcha e não troca o que você já escreveu. Só conversa com a API em `127.0.0.1`. Não funciona no LinkedIn, e a Gupy ainda não está liberada.
 

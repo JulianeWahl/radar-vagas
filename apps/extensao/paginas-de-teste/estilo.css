@@ -6,3 +6,4 @@ textarea { min-height: 5rem; }
 button { margin-top: 1.5rem; padding: 0.5rem 1rem; }
 ul { list-style: none; padding: 0; }
 fieldset { margin-top: 1.5rem; }
+.botao-arquivo { display: inline-block; margin-top: 0.25rem; padding: 0.4rem 0.8rem; border: 1px solid #888; border-radius: 4px; cursor: pointer; }

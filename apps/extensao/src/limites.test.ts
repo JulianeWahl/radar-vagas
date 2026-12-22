@@ -15,7 +15,7 @@ describe('limites da extensão', () => {
     ['simular mouse, teclado ou envio', /new\s+(Mouse|Pointer|Keyboard|Submit)Event/],
     ['navegar', /location\.(assign|replace|href\s*=)|window\.open\s*\(|chrome\.tabs\.(create|update)\s*\(/],
     ['ler cookie ou senha', /document\.cookie|chrome\.cookies|type\s*===?\s*['"]password['"]\s*\)?\s*\.value/],
-    ['falar com outro servidor', /fetch\(\s*['"`](?!http:\/\/127\.0\.0\.1)/],
+    ['falar com outro servidor', /fetch\(\s*['"`](?!http:\/\/127\.0\.0\.1:)/],
   ])('nunca %s', (_regra, proibido) => {
     const achados = codigo.filter(({ texto }) => proibido.test(texto)).map(({ nome }) => nome);
     expect(achados).toEqual([]);
@@ -23,6 +23,6 @@ describe('limites da extensão', () => {
 
   it('o único fetch vai para 127.0.0.1', () => {
     const chamadas = codigo.flatMap(({ texto }) => texto.match(/fetch\(\s*[^,)]+/g) ?? []);
-    expect(chamadas).toEqual(['fetch(`http://127.0.0.1:${porta}/api/extensao/preenchimento`']);
+    expect(chamadas).toEqual(['fetch(`http://127.0.0.1:${porta}${caminho}`']);
   });
 });

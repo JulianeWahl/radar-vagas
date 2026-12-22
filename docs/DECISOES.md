@@ -370,3 +370,11 @@ Regra: o radar nunca envia nem navega sozinho. Preencher só acontece no clique 
 | O estado de cada aba fica em `chrome.storage.session` | `chrome.storage.local` | Some quando a aba ou o navegador fecha. |
 | O script que preenche a página sai num build separado, em um arquivo só (IIFE) | Um build só | O Chrome injeta esse arquivo como script comum, sem `import`. |
 | `@types/chrome` como dependência de desenvolvimento | Escrever os tipos à mão | São só os tipos da API de extensões; nada disso vai para dentro da extensão. |
+
+### Etapa 2: currículo
+
+| Decisão | Alternativa | Motivo |
+| --- | --- | --- |
+| O service worker baixa da API local o currículo escolhido ao autorizar, e a página recebe o arquivo pelo próprio campo (`DataTransfer`) | Pedir para você anexar sempre | É o mesmo arquivo que ficou guardado na candidatura. |
+| Só campo de arquivo que diz "currículo", "resume" ou "CV" recebe o arquivo, mesmo escondido atrás de um botão do site | Qualquer campo de arquivo | Carta de apresentação e foto são outra coisa. Sites costumam esconder o campo de arquivo atrás de um botão próprio; nesse caso a borda vai para o rótulo. |
+| Formato que o campo não aceita, site que limpa o campo e erro ao baixar deixam o campo amarelo com o motivo, e o resto é preenchido | Parar o preenchimento | Um problema no anexo não deve impedir o resto. |

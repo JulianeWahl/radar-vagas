@@ -1,5 +1,7 @@
-import { buscarPreenchimento, ErroDoRadar } from './api';
+import type { Preenchimento } from '@radar/contratos';
+import { baixarCurriculo, buscarPreenchimento, ErroDoRadar } from './api';
 import { chaveDaAba, esquemaMensagem, esquemaResultado, type Estado } from './estado';
+import type { ArquivoParaAnexar } from './preencher';
 import { bloqueioDoSite } from './sites';
 
 /*
@@ -62,13 +64,19 @@ async function preencherAba(aba: number, url: string | undefined, candidaturaId?
     return;
   }
 
+  // Sem o arquivo, o resto ainda é preenchido: o campo do currículo fica amarelo com o motivo.
+  const arquivo: ArquivoParaAnexar = await baixarCurriculo(preenchimento.curriculo).catch((erro: unknown) => {
+    if (!(erro instanceof ErroDoRadar)) registrar(erro);
+    return { erro: erro instanceof ErroDoRadar ? erro.message : 'Não consegui baixar o currículo do radar.' };
+  });
+
   let lido: unknown;
   try {
     await chrome.scripting.executeScript({ target: { tabId: aba }, files: ['preencher.js'] });
     const [execucao] = await chrome.scripting.executeScript({
       target: { tabId: aba },
-      func: (dados) => globalThis.radarPreencher?.(dados) ?? null,
-      args: [preenchimento],
+      func: (dados: Preenchimento, anexo: ArquivoParaAnexar) => globalThis.radarPreencher?.(dados, anexo) ?? null,
+      args: [preenchimento, arquivo],
     });
     lido = execucao?.result;
   } catch (erro) {

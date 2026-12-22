@@ -1,6 +1,6 @@
 import type { Preenchimento } from '@radar/contratos';
 
-/** O que o radar sabe preencher. Currículo é marcado, mas ainda não é anexado. */
+/** O que o radar sabe preencher. */
 export type Chave =
   | 'nome'
   | 'primeiroNome'
@@ -45,6 +45,8 @@ const AUTOCOMPLETE: Partial<Record<string, Chave>> = {
   'address-level2': 'cidade',
   url: 'portfolio',
 };
+
+const CURRICULO = /resume|curriculo|curriculum|\bcv\b/;
 
 type Regra = { chave: Chave; regra: RegExp; exceto?: RegExp };
 
@@ -106,7 +108,8 @@ export function reconhecerCampo(d: Descritor): Reconhecimento {
 
   if ([...visiveis, ...tecnicos].some((t) => PROIBIDO.test(t))) return 'proibido';
   if (autocomplete.some((a) => AUTOCOMPLETE_PROIBIDO.has(a))) return 'proibido';
-  if (d.tipo === 'file') return 'curriculo';
+  // Campo de arquivo só recebe o currículo quando diz que é currículo: carta e foto ficam para você.
+  if (d.tipo === 'file') return [...visiveis, ...tecnicos].some((t) => CURRICULO.test(t)) ? 'curriculo' : null;
 
   for (const a of autocomplete) {
     const chave = AUTOCOMPLETE[a];

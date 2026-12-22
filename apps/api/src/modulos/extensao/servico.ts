@@ -48,6 +48,7 @@ function montar(c: CandidaturaFaltaEnviar, perfil: Perfil): Preenchimento {
     cargo: c.cargo,
     empresa: c.empresa,
     idioma: c.respostas.idioma,
+    curriculo: c.curriculo,
     contato: {
       nome: perfil.nome,
       email: perfil.email,

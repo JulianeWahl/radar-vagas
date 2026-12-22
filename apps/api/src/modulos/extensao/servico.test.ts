@@ -38,6 +38,7 @@ function candidatura(id: number, url: string, urlCandidatura: string | null = nu
     cargo: `Vaga ${id}`,
     empresa: 'Loja Exemplo',
     autorizadaEm: new Date('2026-12-20T12:00:00Z'),
+    curriculo: { id: 7, nome: 'curriculo-juliane-demo.pdf', formato: 'pdf' },
     vaga,
     respostas: {
       idioma: 'pt',
@@ -66,6 +67,7 @@ describe('servico da extensão', () => {
     const busca = await servico(lista).buscar({ url: 'https://form.example.com/loja/1/apply' });
     expect(busca.preenchimento?.candidaturaId).toBe(1);
     expect(busca.preenchimento?.contato.email).toBe('juliane.demo@example.com');
+    expect(busca.preenchimento?.curriculo).toEqual({ id: 7, nome: 'curriculo-juliane-demo.pdf', formato: 'pdf' });
     expect(busca.preenchimento?.respostas.map((r) => r.pergunta)).toEqual(['apresentacao']);
     expect(busca.faltaEnviar.map((c) => c.id)).toEqual([2, 1]);
   });

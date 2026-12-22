@@ -21,6 +21,8 @@ export const esquemaPreenchimento = z.object({
     github: z.string().nullable(),
     portfolio: z.string().nullable(),
   }),
+  /** O currículo escolhido ao autorizar. A extensão baixa o arquivo da API local para anexar. */
+  curriculo: z.object({ id: z.number().int(), nome: z.string(), formato: z.enum(['pdf', 'docx']) }),
   /** As respostas como ficaram ao autorizar. Só as que têm texto. */
   respostas: z.array(z.object({ pergunta: z.string(), titulo: z.string(), texto: z.string() })),
 });

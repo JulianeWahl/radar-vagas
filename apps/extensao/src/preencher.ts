@@ -1,4 +1,5 @@
 import type { Preenchimento } from '@radar/contratos';
+import type { ArquivoDoCurriculo } from './api';
 import type { CampoDoResultado, ResultadoDoPreenchimento } from './estado';
 import { reconhecerCampo, valoresDoPreenchimento, type Descritor } from './reconhecer';
 
@@ -31,10 +32,13 @@ const AMARELO = '#a16207';
 
 type Campo = HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement;
 
-// O que o radar escreveu em cada campo. Se você mudar o texto, o campo passa a ser seu.
+/** O currículo baixado da API, ou o motivo de não ter vindo. */
+export type ArquivoParaAnexar = ArquivoDoCurriculo | { erro: string };
+
+// O que o radar escreveu em cada campo (no de arquivo, o nome). Se você mudar, o campo passa a ser seu.
 const escritosPeloRadar = new WeakMap<Campo, string>();
 
-function preencherPagina(dados: Preenchimento): ResultadoDoPreenchimento {
+function preencherPagina(dados: Preenchimento, arquivo: ArquivoParaAnexar): ResultadoDoPreenchimento {
   const valores = valoresDoPreenchimento(dados);
   const resultado: ResultadoDoPreenchimento = { preenchidos: [], faltando: [], jaEscritos: 0 };
 
@@ -45,12 +49,16 @@ function preencherPagina(dados: Preenchimento): ResultadoDoPreenchimento {
     if (chave === 'proibido') continue;
     const item = (motivo: string | null = null): CampoDoResultado => ({ rotulo: nomeVisivel(descritor), motivo });
 
+    // Sites costumam esconder o campo de arquivo atrás de um botão próprio: o do currículo vale mesmo escondido.
     if (campo instanceof HTMLInputElement && campo.type === 'file') {
-      if (campo.files?.length) continue;
-      marcar(campo, AMARELO);
-      resultado.faltando.push(item('Anexe o currículo à mão.'));
+      if (chave === 'curriculo') anexar(campo, arquivo, item, resultado);
+      else if (visivel(campo) && !campo.files?.length) {
+        marcar(campo, AMARELO);
+        resultado.faltando.push(item('O radar só anexa o currículo. Anexe este arquivo à mão.'));
+      }
       continue;
     }
+    if (!visivel(campo)) continue;
     if (campo.value.trim() !== '') {
       if (escritosPeloRadar.get(campo) === campo.value) {
         resultado.preenchidos.push(item());
@@ -89,9 +97,72 @@ function preencherPagina(dados: Preenchimento): ResultadoDoPreenchimento {
 function podeMexer(campo: Campo): boolean {
   if (campo instanceof HTMLInputElement && IGNORADOS.has(campo.type)) return false;
   if (campo.disabled || ('readOnly' in campo && campo.readOnly)) return false;
-  if (campo.getClientRects().length === 0 || getComputedStyle(campo).visibility === 'hidden') return false;
   // Formulário com senha é de login ou cadastro: o radar não mexe em nenhum campo dele.
   return !campo.form?.querySelector('input[type="password"]');
+}
+
+function visivel(elemento: Element): boolean {
+  return elemento.getClientRects().length > 0 && getComputedStyle(elemento).visibility !== 'hidden';
+}
+
+function anexar(
+  campo: HTMLInputElement,
+  arquivo: ArquivoParaAnexar,
+  item: (motivo?: string | null) => CampoDoResultado,
+  resultado: ResultadoDoPreenchimento,
+): void {
+  const alvo = alvoVisivel(campo);
+  const atual = campo.files?.[0];
+  if (atual) {
+    if (escritosPeloRadar.get(campo) === atual.name) resultado.preenchidos.push(item(`Anexado: ${atual.name}`));
+    else {
+      desmarcar(alvo);
+      resultado.jaEscritos += 1;
+    }
+    return;
+  }
+  const faltou = (motivo: string) => {
+    marcar(alvo, AMARELO);
+    resultado.faltando.push(item(motivo));
+  };
+  if ('erro' in arquivo) return faltou(arquivo.erro);
+  if (!aceita(campo.accept, arquivo)) {
+    return faltou(`O campo não aceita o arquivo ${arquivo.nome}. Anexe outro formato à mão.`);
+  }
+  try {
+    const bytes = Uint8Array.from(atob(arquivo.base64), (letra) => letra.charCodeAt(0));
+    const transferencia = new DataTransfer();
+    transferencia.items.add(new File([bytes], arquivo.nome, { type: arquivo.tipo }));
+    campo.files = transferencia.files;
+  } catch (erro) {
+    console.warn('Preencher com o radar: o site não deixou anexar.', erro);
+    return faltou('O site não deixou anexar. Anexe o currículo à mão.');
+  }
+  campo.dispatchEvent(new Event('input', { bubbles: true }));
+  campo.dispatchEvent(new Event('change', { bubbles: true }));
+  // Alguns sites limpam o campo ao validar o arquivo.
+  if (campo.files?.[0]?.name !== arquivo.nome) return faltou('O site não aceitou o arquivo. Anexe o currículo à mão.');
+  escritosPeloRadar.set(campo, arquivo.nome);
+  marcar(alvo, VERDE);
+  resultado.preenchidos.push(item(`Anexado: ${arquivo.nome}`));
+}
+
+// O accept do campo diz os formatos: .pdf, application/pdf, application/*...
+function aceita(accept: string, { nome, tipo }: ArquivoDoCurriculo): boolean {
+  const formatos = accept.split(',').map((f) => f.trim().toLowerCase()).filter(Boolean);
+  if (formatos.length === 0) return true;
+  const extensao = nome.slice(nome.lastIndexOf('.')).toLowerCase();
+  return formatos.some((f) => f === extensao || f === tipo || f === '*/*' || (f.endsWith('/*') && tipo.startsWith(f.slice(0, -1))));
+}
+
+// Campo escondido não mostra borda: a marca vai para o rótulo ou para o primeiro pai visível.
+function alvoVisivel(campo: HTMLInputElement): HTMLElement {
+  if (visivel(campo)) return campo;
+  const rotulo = campo.labels?.[0];
+  if (rotulo && visivel(rotulo)) return rotulo;
+  let pai = campo.parentElement;
+  while (pai && !visivel(pai)) pai = pai.parentElement;
+  return pai ?? campo;
 }
 
 function descrever(campo: Campo): Descritor {
@@ -134,13 +205,13 @@ function escrever(campo: HTMLInputElement | HTMLTextAreaElement, valor: string):
   campo.dispatchEvent(new Event('change', { bubbles: true }));
 }
 
-function marcar(campo: Campo, cor: string): void {
+function marcar(campo: HTMLElement, cor: string): void {
   campo.style.setProperty('outline', `3px solid ${cor}`, 'important');
   campo.style.setProperty('outline-offset', '2px', 'important');
   campo.dataset.radar = cor === VERDE ? 'preenchido' : 'falta';
 }
 
-function desmarcar(campo: Campo): void {
+function desmarcar(campo: HTMLElement): void {
   if (!campo.dataset.radar) return;
   campo.style.removeProperty('outline');
   campo.style.removeProperty('outline-offset');
@@ -148,7 +219,7 @@ function desmarcar(campo: Campo): void {
 }
 
 declare global {
-  var radarPreencher: ((dados: Preenchimento) => ResultadoDoPreenchimento) | undefined;
+  var radarPreencher: ((dados: Preenchimento, arquivo: ArquivoParaAnexar) => ResultadoDoPreenchimento) | undefined;
 }
 
 // O Chrome injeta o arquivo a cada clique. Fica a primeira versão, que lembra o que o radar já escreveu na página.

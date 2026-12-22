@@ -55,6 +55,8 @@ describe('reconhecerCampo', () => {
     [{ autocomplete: 'section-a tel-national' }, 'telefone'],
     [{ tipo: 'email', name: 'campo3' }, 'email'],
     [{ tipo: 'file', rotulo: 'Resume/CV' }, 'curriculo'],
+    [{ tipo: 'file', name: 'resume' }, 'curriculo'],
+    [{ tipo: 'file', rotulo: 'Anexe seu currículo' }, 'curriculo'],
   ] as const)('%o é %s', (parcial, esperado) => {
     expect(reconhecerCampo(campo(parcial))).toBe(esperado);
   });
@@ -81,6 +83,8 @@ describe('reconhecerCampo', () => {
     { rotulo: 'Nome social' },
     { rotulo: 'How did you hear about us?' },
     { rotulo: 'CPF' },
+    { tipo: 'file', rotulo: 'Cover letter' },
+    { tipo: 'file', rotulo: 'Foto' },
   ])('deixa para você: %o', (parcial) => {
     expect(reconhecerCampo(campo(parcial))).toBeNull();
   });
@@ -96,6 +100,7 @@ describe('valoresDoPreenchimento', () => {
     cargo: 'Dev Front-end Júnior',
     empresa: 'Loja Exemplo',
     idioma: 'pt',
+    curriculo: { id: 1, nome: 'curriculo-juliane-demo.pdf', formato: 'pdf' },
     contato: {
       nome: 'Juliane  Demo Exemplo',
       email: 'juliane.demo@example.com',

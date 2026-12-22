@@ -6,6 +6,7 @@ export type CandidaturaFaltaEnviar = {
   cargo: string;
   empresa: string | null;
   autorizadaEm: Date;
+  curriculo: { id: number; nome: string; formato: 'pdf' | 'docx' };
   vaga: CopiaVaga;
   respostas: CopiaRespostas;
 };
@@ -21,7 +22,15 @@ export function criarRepositorioExtensao(prisma: PrismaClient): RepositorioExten
       const lidas = await prisma.candidatura.findMany({
         where: { status: 'autorizada' },
         orderBy: [{ autorizadaEm: 'desc' }, { id: 'desc' }],
-        select: { id: true, cargo: true, empresa: true, autorizadaEm: true, copiaVaga: true, copiaRespostas: true },
+        select: {
+          id: true,
+          cargo: true,
+          empresa: true,
+          autorizadaEm: true,
+          copiaVaga: true,
+          copiaRespostas: true,
+          curriculo: { select: { id: true, nome: true, formato: true } },
+        },
       });
       return lidas.map(({ copiaVaga, copiaRespostas, ...c }) => ({
         ...c,
