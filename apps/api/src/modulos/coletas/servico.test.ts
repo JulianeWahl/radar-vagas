@@ -1,4 +1,4 @@
-import { afterEach, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { FonteDeVagas, VagaColetada } from '../../fontes/fonte';
 import type { RepositorioVagas } from '../vagas/repositorio';
 import { ErroFonte } from '../../infra/http';
@@ -92,4 +92,40 @@ it('na coleta suspeita, avisa e não encerra; a próxima, comparada com ela, con
   const [segunda] = await servico.coletar();
   expect(segunda).toMatchObject({ aviso: null });
   expect(gravar).toHaveBeenLastCalledWith('cinco', expect.anything(), true);
+});
+
+describe('leitura dos alertas por e-mail', () => {
+  const doEmail = {
+    fonte: 'email', iniciadaEm: new Date(0), terminadaEm: new Date(0), resultado: 'sucesso' as const,
+    novas: 3, atualizadas: 0, semMudanca: 0, recebidas: 3, erro: null, aviso: null,
+  };
+  function comEmail(ler: () => Promise<typeof doEmail | null>) {
+    const registrar = vi.fn(() => Promise.resolve());
+    const servico = criarServicoColetas(
+      [boa],
+      vagas,
+      { registrar, ultimas: () => Promise.resolve([]), recebidasAntes: () => Promise.resolve(null) },
+      () => Promise.resolve(0),
+      { ler },
+    );
+    return { servico, registrar };
+  }
+
+  it('entra junto com as fontes quando nenhuma é pedida, ou quando email é pedido', async () => {
+    expect((await comEmail(() => Promise.resolve(doEmail)).servico.coletar()).map((c) => c.fonte)).toEqual(['boa', 'email']);
+    expect((await comEmail(() => Promise.resolve(doEmail)).servico.coletar(['email'])).map((c) => c.fonte)).toEqual(['email']);
+    const ler = vi.fn(() => Promise.resolve(doEmail));
+    expect((await comEmail(ler).servico.coletar(['boa'])).map((c) => c.fonte)).toEqual(['boa']);
+    expect(ler).not.toHaveBeenCalled();
+  });
+
+  it('com o Gmail desconectado, não registra nada para o e-mail', async () => {
+    const { servico, registrar } = comEmail(() => Promise.resolve(null));
+    expect((await servico.coletar()).map((c) => c.fonte)).toEqual(['boa']);
+    expect(registrar).toHaveBeenCalledWith([expect.objectContaining({ fonte: 'boa' })]);
+  });
+
+  it('sem o leitor, email é fonte desconhecida', async () => {
+    await expect(criar().servico.coletar(['email'])).rejects.toMatchObject({ codigo: 'FONTE_DESCONHECIDA' });
+  });
 });

@@ -39,6 +39,8 @@ export const esquemaVaga = z.object({
   repetidaDe: z
     .object({ titulo: z.string(), fonte: z.string(), url: z.string(), situacao: esquemaSituacao })
     .nullable(),
+  /** Outras fontes que anunciaram a mesma vaga, além de fonte e url. */
+  origens: z.array(z.object({ fonte: z.string(), url: z.string() })),
   ...esquemaAvaliacao.shape,
 });
 

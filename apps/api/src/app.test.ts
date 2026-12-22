@@ -57,6 +57,7 @@ async function chamar(
     empresas: { listar: () => Promise.resolve([]), acompanhar: naoUsar },
     candidaturas: candidaturasFalsas,
     gmail: { situacao: naoUsar, iniciar: naoUsar, concluir: naoUsar, desconectar: naoUsar, tokenDeAcesso: naoUsar },
+    alertas: { resumo: naoUsar },
     ...dependencias,
   }).listen(0, '127.0.0.1');
   servidor = aberto;

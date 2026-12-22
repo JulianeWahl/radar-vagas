@@ -1,5 +1,7 @@
 import { resolve } from 'node:path';
 import { criarApp } from './app';
+import { criarRepositorioAlertas } from './modulos/alertas/repositorio';
+import { criarLeitorDeAlertas } from './modulos/alertas/servico';
 import { fontes } from './fontes';
 import { carregarConfig } from './infra/config';
 import { registrarErro } from './infra/logs';
@@ -47,17 +49,19 @@ const gmail = criarServicoGmail({
   redirectUri: `http://127.0.0.1:${config.portaSite}/api/gmail/retorno`,
   contaEsperada: config.contaGmail,
 });
+const alertas = criarLeitorDeAlertas(gmail, clienteGoogle, criarRepositorioAlertas(prisma));
 
 const app = criarApp({
   verificarBanco: () => prisma.$queryRaw`SELECT 1`,
   vagas,
-  coletas: criarServicoColetas(fontes, repositorioVagas, criarRepositorioColetas(prisma), avaliar),
+  coletas: criarServicoColetas(fontes, repositorioVagas, criarRepositorioColetas(prisma), avaliar, alertas),
   perfil: criarServicoPerfil(perfis, avaliar),
   respostas,
   curriculos,
   candidaturas,
   empresas: criarServicoEmpresas(listasDeEmpresas, vagas, candidaturas),
   gmail,
+  alertas,
 }, config.portaSite);
 
 app.listen(config.porta, '127.0.0.1', (erro) => {

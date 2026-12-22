@@ -29,3 +29,16 @@ export const RESULTADOS_DA_CONEXAO = [
   'falha',
 ] as const;
 export type ResultadoDaConexao = (typeof RESULTADOS_DA_CONEXAO)[number];
+
+export const esquemaResumoAlertas = z.object({
+  ultimaLeitura: z.iso.datetime().nullable(),
+  lidos: z.number().int(),
+  /** Alertas de formato desconhecido: nada foi inventado, e a pessoa confere no Gmail. */
+  naoReconhecidos: z.array(
+    z.object({ fonte: z.string().nullable(), remetente: z.string(), assunto: z.string(), recebidoEm: z.iso.datetime() }),
+  ),
+});
+export type ResumoAlertas = z.infer<typeof esquemaResumoAlertas>;
+
+/** O id da leitura de e-mails na lista de coletas. */
+export const FONTE_EMAIL = 'email';

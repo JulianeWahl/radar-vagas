@@ -7,12 +7,17 @@ import { FONTE_MANUAL } from './fonte-manual';
 export type ResumoGravacao = { novas: number; atualizadas: number; semMudanca: number };
 
 const REPETIDA = { select: { titulo: true, fonte: true, url: true, situacao: true } } as const;
-const INCLUIR = { repetidaDe: REPETIDA, candidatura: { select: { id: true } } } as const;
+const INCLUIR = {
+  repetidaDe: REPETIDA,
+  candidatura: { select: { id: true } },
+  origens: { select: { fonte: true, url: true }, orderBy: { id: 'asc' } },
+} as const;
 
 /** A vaga com a que ela parece repetir. */
 export type VagaLida = Vaga & {
   repetidaDe: Pick<Vaga, 'titulo' | 'fonte' | 'url' | 'situacao'> | null;
   candidatura: { id: number } | null;
+  origens: { fonte: string; url: string }[];
 };
 
 export type RepositorioVagas = {
@@ -176,11 +181,11 @@ async function nuloSeRepetida(gravacao: Promise<Vaga>): Promise<Vaga | null> {
 
 type Anuncio = Omit<VagaColetada, 'idExterno'>;
 
-function dadosDoAnuncio(vaga: Anuncio): Anuncio {
+export function dadosDoAnuncio(vaga: Anuncio): Anuncio {
   const { url, urlCandidatura, titulo, empresa, local, modelo, niveis, tags, descricao, resumida, publicadaEm } = vaga;
   return { url, urlCandidatura, titulo, empresa, local, modelo, niveis, tags, descricao, resumida, publicadaEm };
 }
 
-function mudou(atual: Vaga, coletada: VagaColetada): boolean {
+export function mudou(atual: Vaga, coletada: VagaColetada): boolean {
   return JSON.stringify(dadosDoAnuncio(atual)) !== JSON.stringify(dadosDoAnuncio(coletada));
 }

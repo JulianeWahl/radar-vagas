@@ -131,6 +131,7 @@ function paraResumo(vaga: Omit<VagaLida, 'descricao'>): Omit<VagaContrato, 'desc
     resumida: vaga.resumida,
     grupo: vaga.grupo,
     repetidaDe: vaga.repetidaDe,
+    origens: vaga.origens,
     situacao: vaga.situacao,
     candidaturaId: vaga.candidatura?.id ?? null,
     motivoPulo: vaga.motivoPulo,

@@ -1,4 +1,4 @@
-import type { Coleta as ColetaContrato } from '@radar/contratos';
+import { FONTE_EMAIL, type Coleta as ColetaContrato } from '@radar/contratos';
 import type { FonteDeVagas } from '../../fontes/fonte';
 import { ErroApi } from '../../infra/erros';
 import { ErroFonte } from '../../infra/http';
@@ -17,6 +17,8 @@ export function criarServicoColetas(
   vagas: Pick<RepositorioVagas, 'gravarColetadas'>,
   coletas: RepositorioColetas,
   avaliar: AvaliarVagas,
+  // Opcional: sem ele, a coleta é só das fontes do GitHub.
+  alertas?: { ler(): Promise<NovaColeta | null> },
 ): ServicoColetas {
   // Trata o próprio erro: uma fonte fora do ar não derruba as outras.
   async function coletarFonte(fonte: FonteDeVagas): Promise<NovaColeta> {
@@ -37,13 +39,16 @@ export function criarServicoColetas(
 
   return {
     async coletar(ids) {
-      const desconhecida = ids?.find((id) => !fontes.some((f) => f.id === id));
+      const ehEmail = (id: string) => alertas !== undefined && id === FONTE_EMAIL;
+      const desconhecida = ids?.find((id) => !ehEmail(id) && !fontes.some((f) => f.id === id));
       if (desconhecida !== undefined) {
-        const conhecidas = fontes.map((f) => f.id).join(', ');
+        const conhecidas = [...fontes.map((f) => f.id), ...(alertas ? [FONTE_EMAIL] : [])].join(', ');
         throw new ErroApi(400, 'FONTE_DESCONHECIDA', `Não conheço a fonte "${desconhecida}". Use: ${conhecidas}.`);
       }
       const escolhidas = ids ? fontes.filter((f) => ids.includes(f.id)) : fontes;
-      const resultados = await Promise.all(escolhidas.map(coletarFonte));
+      const lerEmail = alertas && (!ids || ids.includes(FONTE_EMAIL)) ? alertas.ler() : Promise.resolve(null);
+      const [doEmail, ...dasFontes] = await Promise.all([lerEmail, ...escolhidas.map(coletarFonte)]);
+      const resultados = doEmail ? [...dasFontes, doEmail] : dasFontes;
       await coletas.registrar(resultados);
       await avaliar();
       return resultados.map(paraContrato);

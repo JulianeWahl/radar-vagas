@@ -2,6 +2,8 @@ import express, { type Express } from 'express';
 import { rotaNaoEncontrada, tratarErros } from './infra/erros';
 import { exigirJson } from './infra/json';
 import { exigirOrigemLocal } from './infra/origem';
+import { rotaAlertas } from './modulos/alertas/rota';
+import type { LeitorDeAlertas } from './modulos/alertas/servico';
 import { rotaAutorizar, rotaCandidaturas, rotaLocalizador } from './modulos/candidaturas/rota';
 import type { ServicoCandidaturas } from './modulos/candidaturas/servico';
 import { rotaColetas } from './modulos/coletas/rota';
@@ -30,6 +32,7 @@ export type Dependencias = {
   empresas: ServicoEmpresas;
   candidaturas: ServicoCandidaturas;
   gmail: ServicoGmail;
+  alertas: Pick<LeitorDeAlertas, 'resumo'>;
 };
 
 export function criarApp(servicos: Dependencias, portaSite = 5173): Express {
@@ -50,6 +53,7 @@ export function criarApp(servicos: Dependencias, portaSite = 5173): Express {
   app.use('/api/coletas', rotaColetas(servicos.coletas));
   app.use('/api/empresas', rotaEmpresas(servicos.empresas));
   app.use('/api/gmail', rotaGmail(servicos.gmail));
+  app.use('/api/alertas', rotaAlertas(servicos.alertas));
   app.use(rotaNaoEncontrada);
   app.use(tratarErros);
   return app;
