@@ -302,22 +302,24 @@ enum TipoEvento {
 
 // As cópias registram o que foi enviado e nunca são atualizadas.
 model Candidatura {
-  id             Int               @id @default(autoincrement())
-  vagaId         Int               @unique
-  vaga           Vaga              @relation(fields: [vagaId], references: [id], onDelete: Restrict)
+  id                 Int               @id @default(autoincrement())
+  vagaId             Int               @unique
+  vaga               Vaga              @relation(fields: [vagaId], references: [id], onDelete: Restrict)
   // O currículo usado não pode ser apagado.
-  curriculoId    Int
-  curriculo      Curriculo         @relation(fields: [curriculoId], references: [id], onDelete: Restrict)
-  empresa        String?
-  cargo          String
-  status         StatusCandidatura @default(autorizada)
-  copiaVaga      Json
-  copiaRespostas Json
-  anotacoes      String            @default("")
-  autorizadaEm   DateTime          @default(now()) @db.Timestamptz(3)
-  enviadaEm      DateTime?         @db.Timestamptz(3)
+  curriculoId        Int
+  curriculo          Curriculo         @relation(fields: [curriculoId], references: [id], onDelete: Restrict)
+  empresa            String?
+  cargo              String
+  status             StatusCandidatura @default(autorizada)
+  copiaVaga          Json
+  copiaRespostas     Json
+  // O que estava no formulário quando você clicou em Enviei no painel da extensão. Null fora da extensão.
+  copiaPreenchimento Json?
+  anotacoes          String            @default("")
+  autorizadaEm       DateTime          @default(now()) @db.Timestamptz(3)
+  enviadaEm          DateTime?         @db.Timestamptz(3)
   // Data do evento mais recente. Guardada para o filtro de cobrança ser uma consulta simples.
-  ultimoEventoEm DateTime          @default(now()) @db.Timestamptz(3)
+  ultimoEventoEm     DateTime          @default(now()) @db.Timestamptz(3)
 
   eventos EventoCandidatura[]
 

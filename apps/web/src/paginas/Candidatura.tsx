@@ -68,6 +68,26 @@ export function Candidatura() {
                 Respostas
               </h2>
               <RespostasEnviadas copia={candidatura.respostas} />
+              {candidatura.preenchimento && (
+                <section aria-labelledby="formulario-enviado" className="mt-8">
+                  <h2 id="formulario-enviado" className="text-xl font-semibold">
+                    Formulário enviado
+                  </h2>
+                  <p className="text-sm text-texto-suave">Como estava quando você clicou em Enviei no painel da extensão.</p>
+                  {candidatura.preenchimento.length === 0 ? (
+                    <p className="mt-2">A extensão não achou campos preenchidos na página.</p>
+                  ) : (
+                    <dl className="mt-3 grid gap-3">
+                      {candidatura.preenchimento.map((campo, indice) => (
+                        <div key={indice}>
+                          <dt className="font-medium wrap-anywhere">{campo.rotulo}</dt>
+                          <dd className="whitespace-pre-line wrap-anywhere text-texto-suave">{campo.valor}</dd>
+                        </div>
+                      ))}
+                    </dl>
+                  )}
+                </section>
+              )}
             </Cartao>
 
             <Cartao className="grid content-start gap-8">

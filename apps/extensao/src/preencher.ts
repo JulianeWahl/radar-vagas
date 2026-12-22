@@ -1,4 +1,4 @@
-import type { Preenchimento } from '@radar/contratos';
+import type { CampoPreenchido, Preenchimento } from '@radar/contratos';
 import type { ArquivoDoCurriculo } from './api';
 import type { CampoDoResultado, ResultadoDoPreenchimento } from './estado';
 import {
@@ -106,6 +106,30 @@ function preencherPagina(dados: Preenchimento, arquivo: ArquivoParaAnexar): Resu
     resultado.preenchidos.push(item());
   }
   return resultado;
+}
+
+// Lê o formulário para a cópia do Enviei. Mesmas regras: nada de senha, login, captcha ou formulário com senha.
+function lerFormulario(): CampoPreenchido[] {
+  const lidos: CampoPreenchido[] = [];
+  for (const campo of document.querySelectorAll<Campo>('input, textarea, select')) {
+    if (campo instanceof HTMLInputElement && ['hidden', 'submit', 'button', 'reset', 'image', 'password'].includes(campo.type)) continue;
+    if (campo.form?.querySelector('input[type="password"]')) continue;
+    const descritor = descrever(campo);
+    if (reconhecerCampo(descritor) === 'proibido') continue;
+    const valor = valorParaCopia(campo);
+    if (valor === '') continue;
+    lidos.push({ rotulo: nomeVisivel(descritor).slice(0, 300), valor: valor.slice(0, 5000) });
+    if (lidos.length === 300) break;
+  }
+  return lidos;
+}
+
+function valorParaCopia(campo: Campo): string {
+  if (campo instanceof HTMLInputElement && campo.type === 'file') return [...(campo.files ?? [])].map((f) => f.name).join(', ');
+  if (!visivel(campo)) return '';
+  if (campo instanceof HTMLInputElement && (campo.type === 'checkbox' || campo.type === 'radio')) return campo.checked ? 'Marcado' : '';
+  if (campo instanceof HTMLSelectElement) return campo.value === '' ? '' : [...campo.selectedOptions].map((o) => o.text.trim()).join(', ');
+  return campo.value.trim();
 }
 
 function podeMexer(campo: Campo): boolean {
@@ -233,8 +257,10 @@ function desmarcar(campo: HTMLElement): void {
 }
 
 declare global {
+  var radarLerFormulario: (() => CampoPreenchido[]) | undefined;
   var radarPreencher: ((dados: Preenchimento, arquivo: ArquivoParaAnexar) => ResultadoDoPreenchimento) | undefined;
 }
 
 // O Chrome injeta o arquivo a cada clique. Fica a primeira versão, que lembra o que o radar já escreveu na página.
 globalThis.radarPreencher ??= preencherPagina;
+globalThis.radarLerFormulario ??= lerFormulario;

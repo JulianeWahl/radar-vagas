@@ -9,6 +9,8 @@ export const ID_DA_EXTENSAO = 'dlmpaijghbbgppggfkffbpfljmmpfkem';
 
 export const esquemaPreenchimento = z.object({
   candidaturaId: z.number().int(),
+  /** Para conferir, no Enviei, se já houve envio para a mesma empresa. */
+  vagaId: z.number().int(),
   cargo: z.string(),
   empresa: z.string().nullable(),
   idioma: esquemaIdiomaTexto,

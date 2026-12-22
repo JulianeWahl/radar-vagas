@@ -1,6 +1,6 @@
 import './estilo.css';
 import { esquemaNovaRespostaSalva } from '@radar/contratos';
-import { ErroDoRadar, salvarResposta } from './api';
+import { buscarRecentes, ErroDoRadar, salvarResposta } from './api';
 import { chaveDaAba, esquemaEstado, type CampoDoResultado, type Estado, type Mensagem } from './estado';
 
 // Painel de uma aba só: o service worker abre com ?aba=<id> e grava o estado dela.
@@ -65,7 +65,10 @@ function resumo(estado: Estado | null): string {
       return estado.mensagem;
     case 'escolher':
       return 'Não achei a candidatura desta página. Escolha uma na lista.';
+    case 'enviada':
+      return `Registrei como Enviada. Guardei uma cópia de ${contar(estado.campos, 'campo', 'campos')}.`;
     case 'pronto':
+      if (estado.erroAoEnviar) return estado.erroAoEnviar;
       return `Preenchi ${contar(estado.resultado.preenchidos.length, 'campo', 'campos')}. ${contar(estado.resultado.faltando.length, 'campo ficou', 'campos ficaram')} para você.`;
   }
 }
@@ -88,6 +91,8 @@ function desenhar(estado: Estado | null): Node[] {
       return desenharEscolha(estado.faltaEnviar, false);
     case 'pronto':
       return desenharResultado(estado);
+    case 'enviada':
+      return desenharEnviada(estado);
   }
 }
 
@@ -95,7 +100,7 @@ function desenharResultado(estado: Extract<Estado, { tipo: 'pronto' }>): Node[] 
   const { candidatura, resultado } = estado;
   const titulo = elemento('h2', { tabIndex: -1 }, candidatura.cargo);
   const empresa = paragrafo(candidatura.empresa ?? 'Empresa não informada', 'suave');
-  const feito = paragrafo(resumo(estado));
+  const feito = paragrafo(`Preenchi ${contar(resultado.preenchidos.length, 'campo', 'campos')}. ${contar(resultado.faltando.length, 'campo ficou', 'campos ficaram')} para você.`);
 
   const faltando = elemento('section', { className: 'bloco' });
   faltando.append(elemento('h3', {}, `Falta preencher (${resultado.faltando.length})`));
@@ -121,9 +126,13 @@ function desenharResultado(estado: Extract<Estado, { tipo: 'pronto' }>): Node[] 
     partes.push(paragrafo(n === 1 ? '1 campo já tinha texto seu e ficou como estava.' : `${n} campos já tinham texto seu e ficaram como estavam.`, 'suave'));
   }
   partes.push(
-    caixa('info', 'Você envia', 'Confira cada campo na página. O radar não clica em Enviar, Próximo nem Candidatar-se.'),
+    caixa('info', 'Você envia', 'Confira cada campo na página e envie no site. O radar não clica em Enviar, Próximo nem Candidatar-se. Depois de enviar, clique em Enviei.'),
+  );
+  if (estado.erroAoEnviar) partes.push(caixa('perigo', 'Não registrei o envio', estado.erroAoEnviar));
+  partes.push(
     acoes(
-      botao('Preencher de novo', () => pedir(candidatura.id), 'principal'),
+      botao('Enviei', (origem) => confirmarEnvio(estado, origem), 'principal'),
+      botao('Preencher de novo', () => pedir(candidatura.id), 'secundario'),
       botao('Usar outra candidatura', () => {
         escolhendo = true;
         mostrar(ultimoEstado);
@@ -171,6 +180,91 @@ function desenharEscolha(faltaEnviar: Extract<Estado, { tipo: 'escolher' }>['fal
     }, 'secundario'));
   }
   return partes;
+}
+
+function desenharEnviada(estado: Extract<Estado, { tipo: 'enviada' }>): Node[] {
+  const { candidatura, campos, daPagina, enviadaEm } = estado;
+  return [
+    elemento('h2', { tabIndex: -1 }, 'Candidatura enviada'),
+    paragrafo(`${candidatura.cargo} · ${candidatura.empresa ?? 'Empresa não informada'}`, 'suave'),
+    paragrafo(`Registrei como Enviada em ${data(enviadaEm)}, com a cópia de ${contar(campos, 'campo', 'campos')} do formulário.`),
+    ...(daPagina ? [] : [paragrafo('O formulário não estava mais na página, então a cópia é a do último preenchimento.', 'suave')]),
+    paragrafo('Veja a candidatura e a cópia em Candidaturas, no radar.'),
+  ];
+}
+
+let conferindoEnvio = false;
+
+// Igual ao Enviei do site: se você já enviou para a mesma empresa nos últimos 30 dias, pergunta antes.
+function confirmarEnvio(estado: Extract<Estado, { tipo: 'pronto' }>, origem: HTMLButtonElement): void {
+  if (conferindoEnvio) return;
+  conferindoEnvio = true;
+  origem.setAttribute('aria-disabled', 'true');
+  origem.textContent = 'Conferindo...';
+  const enviar = () => chrome.runtime.sendMessage({ tipo: 'enviei', aba, candidaturaId: estado.candidatura.id } satisfies Mensagem);
+  buscarRecentes(estado.candidatura.vagaId)
+    .then(({ recentes }) => recentes.filter((c) => c.id !== estado.candidatura.id && c.enviadaEm !== null))
+    .then(
+      (enviadas) => {
+        if (enviadas.length === 0) return enviar();
+        perguntar(
+          'Você já enviou candidatura para esta empresa nos últimos 30 dias:',
+          enviadas.map((c) => `${c.cargo}, enviada em ${data(c.enviadaEm ?? c.autorizadaEm)}`),
+          estado,
+          enviar,
+          origem,
+        );
+        return undefined;
+      },
+      (erro: unknown) => {
+        if (!(erro instanceof ErroDoRadar)) registrar(erro);
+        perguntar('Não deu para conferir se você já enviou para esta empresa nos últimos 30 dias.', [], estado, enviar, origem);
+      },
+    )
+    .catch(registrar)
+    .finally(() => {
+      conferindoEnvio = false;
+    });
+}
+
+function perguntar(
+  aviso: string,
+  itens: string[],
+  estado: Extract<Estado, { tipo: 'pronto' }>,
+  enviar: () => Promise<unknown>,
+  origem: HTMLButtonElement,
+): void {
+  const dialogo = elemento('dialog', { className: 'dialogo' });
+  dialogo.setAttribute('aria-labelledby', 'titulo-dialogo');
+  const lista = elemento('ul', { className: 'lista' });
+  lista.append(...itens.map((item) => elemento('li', {}, item)));
+  const fechar = () => {
+    dialogo.close();
+    dialogo.remove();
+    origem.removeAttribute('aria-disabled');
+    origem.textContent = 'Enviei';
+    origem.focus();
+  };
+  dialogo.append(
+    elemento('h2', { id: 'titulo-dialogo' }, 'Enviei'),
+    caixa('alerta', 'Atenção', aviso),
+    ...(itens.length > 0 ? [lista] : []),
+    paragrafo(`Registrar o envio de ${estado.candidatura.cargo} mesmo assim?`),
+    acoes(
+      botao('Registrar envio', () => {
+        dialogo.close();
+        dialogo.remove();
+        enviar().catch(registrar);
+      }, 'principal'),
+      botao('Cancelar', fechar, 'secundario'),
+    ),
+  );
+  dialogo.addEventListener('cancel', (evento) => {
+    evento.preventDefault();
+    fechar();
+  });
+  document.body.append(dialogo);
+  dialogo.showModal();
 }
 
 // Pequenos construtores de elementos. Texto sempre por textContent: nada da página vira HTML aqui.
@@ -265,9 +359,13 @@ function caixa(tom: 'perigo' | 'alerta' | 'info', titulo: string, texto: string)
   return div;
 }
 
-function botao(texto: string, acao: () => void, estilo: 'principal' | 'secundario'): HTMLButtonElement {
+function botao(
+  texto: string,
+  acao: (botao: HTMLButtonElement) => void,
+  estilo: 'principal' | 'secundario',
+): HTMLButtonElement {
   const criado = elemento('button', { type: 'button', className: `botao ${estilo}` }, texto);
-  criado.addEventListener('click', acao);
+  criado.addEventListener('click', () => acao(criado));
   return criado;
 }
 

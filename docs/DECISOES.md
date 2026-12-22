@@ -389,3 +389,14 @@ Regra: o radar nunca envia nem navega sozinho. Preencher só acontece no clique 
 | Primeiro vale o que o radar sabe do perfil; a resposta salva preenche o que ele não sabe | A resposta salva antes | O perfil é a fonte principal. A resposta salva cobre as perguntas que o perfil não tem. |
 | Ao salvar, o painel preenche de novo a mesma página | Só salvar | Você vê a resposta entrar no campo na hora. |
 | A seção "Respostas salvas pela extensão" fica no Perfil, com editar e apagar | Uma tela nova | É dado do perfil, e o pedido foi uma seção nova no Perfil. |
+
+### Etapa 4: Enviei no painel
+
+| Decisão | Alternativa | Motivo |
+| --- | --- | --- |
+| O Enviei do painel muda a candidatura para Enviada, com a data, e guarda a cópia do formulário numa coluna nova, `copiaPreenchimento` | Só mudar o status | O pedido foi guardar o que foi preenchido. A cópia aparece na página da candidatura, em "Formulário enviado". |
+| A cópia é lida da página no clique em Enviei; se o formulário não estiver mais lá, vale a cópia feita logo depois de preencher | Ler só no clique | Depois de enviar, o site costuma trocar de página. O painel avisa quando a cópia veio do último preenchimento. |
+| A cópia segue as mesmas regras do preenchimento: nada de senha, login, captcha ou formulário com senha; do arquivo, só o nome | Copiar tudo | A cópia fica no banco local e não pode guardar o que o radar nem toca. |
+| Só registra se a candidatura ainda estiver em Falta enviar | Registrar de novo | Evita trocar uma cópia já guardada ou registrar duas vezes. |
+| Antes de registrar, o painel confere as candidaturas enviadas para a mesma empresa nos últimos 30 dias e pergunta, como o Enviei do site | Registrar direto | O mesmo cuidado nos dois lugares. Se a conferência falhar, pergunta também. |
+| A confirmação usa `<dialog>` nativo | Uma caixa dentro do painel | O foco fica preso nela, e Esc cancela e devolve o foco ao botão. |

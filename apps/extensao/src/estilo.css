@@ -197,6 +197,19 @@ textarea {
   cursor: progress;
 }
 
+.dialogo {
+  max-width: 22rem;
+  padding: 1rem;
+  border: 1px solid var(--borda);
+  border-radius: 0.75rem;
+  background: var(--superficie);
+  color: var(--texto);
+}
+
+.dialogo::backdrop {
+  background: rgb(0 0 0 / 0.45);
+}
+
 fieldset {
   margin: 0;
   padding: 0;

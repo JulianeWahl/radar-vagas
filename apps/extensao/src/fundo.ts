@@ -1,6 +1,6 @@
-import type { Preenchimento } from '@radar/contratos';
-import { baixarCurriculo, buscarPreenchimento, ErroDoRadar } from './api';
-import { chaveDaAba, esquemaMensagem, esquemaResultado, type Estado } from './estado';
+import { esquemaEnvioPelaExtensao, type CampoPreenchido, type Preenchimento } from '@radar/contratos';
+import { baixarCurriculo, buscarPreenchimento, ErroDoRadar, registrarEnvio } from './api';
+import { chaveDaAba, esquemaEstado, esquemaMensagem, esquemaResultado, type Estado } from './estado';
 import type { ArquivoParaAnexar } from './preencher';
 import { bloqueioDoSite } from './sites';
 
@@ -23,7 +23,12 @@ chrome.runtime.onMessage.addListener((mensagem: unknown, remetente) => {
   if (remetente.id !== chrome.runtime.id) return;
   const pedido = esquemaMensagem.safeParse(mensagem);
   if (!pedido.success) return;
-  const { aba, candidaturaId } = pedido.data;
+  const { aba } = pedido.data;
+  if (pedido.data.tipo === 'enviei') {
+    registrarEnvioDaAba(aba, pedido.data.candidaturaId).catch(registrar);
+    return;
+  }
+  const { candidaturaId } = pedido.data;
   chrome.tabs
     .get(aba)
     .then((lida) => preencherAba(aba, lida.url, candidaturaId))
@@ -92,9 +97,56 @@ async function preencherAba(aba: number, url: string | undefined, candidaturaId?
   }
   await gravar(aba, {
     tipo: 'pronto',
-    candidatura: { id: preenchimento.candidaturaId, cargo: preenchimento.cargo, empresa: preenchimento.empresa },
+    candidatura: {
+      id: preenchimento.candidaturaId,
+      vagaId: preenchimento.vagaId,
+      cargo: preenchimento.cargo,
+      empresa: preenchimento.empresa,
+    },
     resultado: resultado.data,
     faltaEnviar,
+    copia: (await lerFormulario(aba)) ?? [],
+    erroAoEnviar: null,
+  });
+}
+
+// Null quando o Chrome não deixa ler a página, como depois de ela mudar de site.
+async function lerFormulario(aba: number): Promise<CampoPreenchido[] | null> {
+  try {
+    await chrome.scripting.executeScript({ target: { tabId: aba }, files: ['preencher.js'] });
+    const [execucao] = await chrome.scripting.executeScript({
+      target: { tabId: aba },
+      func: () => globalThis.radarLerFormulario?.() ?? null,
+    });
+    return esquemaEnvioPelaExtensao.shape.campos.safeParse(execucao?.result).data ?? null;
+  } catch (erro) {
+    console.warn('Não deu para ler o formulário:', erro);
+    return null;
+  }
+}
+
+// Você clicou em Enviei no painel, depois de enviar no site: marca como enviada e guarda a cópia do formulário.
+async function registrarEnvioDaAba(aba: number, candidaturaId: number): Promise<void> {
+  const lido = (await chrome.storage.session.get(chaveDaAba(aba)))[chaveDaAba(aba)];
+  const atual = esquemaEstado.safeParse(lido).data;
+  if (atual?.tipo !== 'pronto' || atual.candidatura.id !== candidaturaId) return;
+  // Depois de enviar, o site costuma trocar de página: aí vale a cópia feita logo depois de preencher.
+  const daPagina = await lerFormulario(aba);
+  const campos = daPagina && daPagina.length > 0 ? daPagina : atual.copia;
+  try {
+    await registrarEnvio(candidaturaId, campos);
+  } catch (erro) {
+    if (!(erro instanceof ErroDoRadar)) registrar(erro);
+    const mensagem = erro instanceof ErroDoRadar ? erro.message : 'Não consegui registrar o envio. Tente de novo.';
+    await gravar(aba, { ...atual, erroAoEnviar: mensagem });
+    return;
+  }
+  await gravar(aba, {
+    tipo: 'enviada',
+    candidatura: atual.candidatura,
+    enviadaEm: new Date().toISOString(),
+    campos: campos.length,
+    daPagina: campos !== atual.copia,
   });
 }
 

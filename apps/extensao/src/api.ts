@@ -1,9 +1,13 @@
 import {
   esquemaBuscaDaExtensao,
+  esquemaCandidatura,
+  esquemaCandidaturasRecentes,
   esquemaErro,
   esquemaRespostaSalva,
   TAMANHO_MAXIMO_CURRICULO,
   type BuscaDaExtensao,
+  type CampoPreenchido,
+  type CandidaturasRecentes,
   type NovaRespostaSalva,
   type PedidoDaExtensao,
   type Preenchimento,
@@ -87,4 +91,16 @@ export async function salvarResposta(nova: NovaRespostaSalva): Promise<void> {
   if (!esquemaRespostaSalva.safeParse(await enviarJson('/api/respostas-salvas', 'POST', nova)).success) {
     throw new ErroDoRadar(VERSAO_DIFERENTE);
   }
+}
+
+/** Para avisar, antes do Enviei, se já houve envio para a mesma empresa. */
+export async function buscarRecentes(vagaId: number): Promise<CandidaturasRecentes> {
+  const lida = esquemaCandidaturasRecentes.safeParse(await (await pedir(`/api/vagas/${vagaId}/candidaturas-recentes`)).json());
+  if (!lida.success) throw new ErroDoRadar(VERSAO_DIFERENTE);
+  return lida.data;
+}
+
+export async function registrarEnvio(candidaturaId: number, campos: CampoPreenchido[]): Promise<void> {
+  const lida = esquemaCandidatura.safeParse(await enviarJson(`/api/candidaturas/${candidaturaId}/enviei`, 'POST', { campos }));
+  if (!lida.success) throw new ErroDoRadar(VERSAO_DIFERENTE);
 }

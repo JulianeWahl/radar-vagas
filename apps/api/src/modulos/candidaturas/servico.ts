@@ -20,6 +20,8 @@ import {
   type ResumoCandidatura,
   type Status,
   type Vaga,
+  esquemaEnvioPelaExtensao,
+  type EnvioPelaExtensao,
 } from '@radar/contratos';
 import { diasDesde } from '../../dominio/idade';
 import { localizar } from '../../dominio/localizador';
@@ -35,6 +37,8 @@ export type ServicoCandidaturas = {
   listar(filtro: FiltroCandidaturas): Promise<ListaCandidaturas>;
   detalhar(id: number): Promise<CandidaturaContrato>;
   mudarStatus(id: number, mudanca: MudancaStatus): Promise<CandidaturaContrato>;
+  /** Enviei do painel da extensão: marca como enviada e guarda a cópia do formulário. */
+  registrarEnvioPelaExtensao(id: number, envio: EnvioPelaExtensao): Promise<CandidaturaContrato>;
   cobrar(id: number, cobranca: Cobranca): Promise<CandidaturaContrato>;
   anotar(id: number, anotacoes: string): Promise<CandidaturaContrato>;
   /** "Quem me respondeu?": até 3 candidaturas parecidas com o texto colado. */
@@ -187,6 +191,21 @@ export function criarServicoCandidaturas(
       });
     },
 
+    async registrarEnvioPelaExtensao(id, { campos }) {
+      const atual = await exigir(id);
+      if (atual.status !== 'autorizada') {
+        throw new ErroApi(409, 'NAO_ESTA_EM_FALTA_ENVIAR', `A candidatura já está como "${NOME_DO_STATUS[atual.status]}".`);
+      }
+      return registrar(atual, {
+        tipo: 'mudanca_status',
+        deStatus: 'autorizada',
+        paraStatus: 'enviada',
+        observacao: 'Enviada pelo painel da extensão.',
+        ocorridoEm: quando(undefined, agora(), atual.ultimoEventoEm),
+        copiaPreenchimento: campos,
+      });
+    },
+
     async cobrar(id, { observacao, data }) {
       const atual = await exigir(id);
       if (!STATUS_QUE_ESPERAM_RETORNO.includes(atual.status)) {
@@ -280,6 +299,7 @@ function paraContrato(c: CandidaturaLida, hoje: Date): CandidaturaContrato {
     // O formato foi conferido ao gravar. Ler de novo avisa se um dado antigo ficou diferente.
     vaga: esquemaCopiaVaga.parse(c.copiaVaga),
     respostas: esquemaCopiaRespostas.parse(c.copiaRespostas),
+    preenchimento: c.copiaPreenchimento === null ? null : esquemaEnvioPelaExtensao.shape.campos.parse(c.copiaPreenchimento),
     eventos: c.eventos.map((e) => ({
       id: e.id,
       tipo: e.tipo,

@@ -104,6 +104,7 @@ describe('reconhecerCampo', () => {
 describe('valoresDoPreenchimento', () => {
   const base: Preenchimento = {
     candidaturaId: 1,
+    vagaId: 1,
     cargo: 'Dev Front-end Júnior',
     empresa: 'Loja Exemplo',
     idioma: 'pt',

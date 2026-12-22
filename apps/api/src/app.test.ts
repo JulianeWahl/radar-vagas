@@ -33,6 +33,7 @@ const candidaturasFalsas: Dependencias['candidaturas'] = {
   registrarDireta: naoUsar,
   desfazerDireta: naoUsar,
   recentesNaEmpresa: naoUsar,
+  registrarEnvioPelaExtensao: naoUsar,
 };
 
 let servidor: Server | undefined;

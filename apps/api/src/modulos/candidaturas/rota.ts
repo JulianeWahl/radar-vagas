@@ -3,6 +3,7 @@ import {
   esquemaAutorizacao,
   esquemaCandidaturaDireta,
   esquemaCobranca,
+  esquemaEnvioPelaExtensao,
   esquemaFiltroCandidaturas,
   esquemaMudancaStatus,
   esquemaPedidoLocalizador,
@@ -24,6 +25,9 @@ export function rotaCandidaturas(servico: ServicoCandidaturas): Router {
   });
   rota.post('/:id/status', async (req, res) => {
     res.status(201).json(await servico.mudarStatus(lerId(req), validar(esquemaMudancaStatus, req.body)));
+  });
+  rota.post('/:id/enviei', async (req, res) => {
+    res.status(201).json(await servico.registrarEnvioPelaExtensao(lerId(req), validar(esquemaEnvioPelaExtensao, req.body)));
   });
   rota.post('/:id/desfazer', async (req, res) => {
     await servico.desfazerDireta(lerId(req));

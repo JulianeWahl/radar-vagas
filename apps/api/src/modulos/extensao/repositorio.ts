@@ -3,6 +3,7 @@ import type { PrismaClient } from '../../gerado/prisma/client';
 
 export type CandidaturaFaltaEnviar = {
   id: number;
+  vagaId: number;
   cargo: string;
   empresa: string | null;
   autorizadaEm: Date;
@@ -24,6 +25,7 @@ export function criarRepositorioExtensao(prisma: PrismaClient): RepositorioExten
         orderBy: [{ autorizadaEm: 'desc' }, { id: 'desc' }],
         select: {
           id: true,
+          vagaId: true,
           cargo: true,
           empresa: true,
           autorizadaEm: true,

@@ -51,6 +51,7 @@ function daPagina({ vaga }: CandidaturaFaltaEnviar, url: string): boolean {
 function montar(c: CandidaturaFaltaEnviar, perfil: Perfil, respostasSalvas: Preenchimento['respostasSalvas']): Preenchimento {
   return {
     candidaturaId: c.id,
+    vagaId: c.vagaId,
     cargo: c.cargo,
     empresa: c.empresa,
     idioma: c.respostas.idioma,

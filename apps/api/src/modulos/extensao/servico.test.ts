@@ -35,6 +35,7 @@ function candidatura(id: number, url: string, urlCandidatura: string | null = nu
   };
   return {
     id,
+    vagaId: id + 100,
     cargo: `Vaga ${id}`,
     empresa: 'Loja Exemplo',
     autorizadaEm: new Date('2026-12-20T12:00:00Z'),
