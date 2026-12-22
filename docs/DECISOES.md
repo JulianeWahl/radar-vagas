@@ -252,3 +252,16 @@ O botão "Autorizar" entra na Fase 6, junto com a cópia da vaga e das respostas
 | A vitrine usa os componentes de verdade, inclusive o card de vaga com dados fictícios | Desenhos dos componentes | O que aparece ali é o que as telas usam: se um componente quebrar, a vitrine quebra junto. |
 | Cabeçalho de página aceita `nivel={3}` | Duplicar o componente para a vitrine | A página precisa de um só h1. |
 | Link da tela Design System no rodapé | Item no menu principal | É vitrine do portfólio, não tela de uso diário. Fora do menu, o cabeçalho volta a caber numa linha a 1200 px. |
+
+## Fase 11: Top 10 do dia
+
+| Decisão | Alternativa | Motivo |
+| --- | --- | --- |
+| Login do Google com `fetch`, PKCE e `state` | Pacotes `googleapis` e `@google-cloud/local-auth` | São dois endereços oficiais (autorização e token). Sem biblioteca nova, o fluxo inteiro cabe em poucos arquivos e dá para explicar cada passo. |
+| O Google volta para `127.0.0.1:<porta do site>/api/gmail/retorno`, e o site repassa para a API | Abrir um servidor temporário numa porta qualquer | O navegador fica numa origem só, e a proteção de Host e Origin da API continua valendo. Cliente "App para computador" aceita qualquer endereço local. |
+| Depois do login, a API confere que o escopo é só `gmail.readonly` e que a conta é a do `GMAIL_CONTA` | Confiar no que foi pedido | Na tela do Google dá para entrar com outra conta. Se algo não bater, o token é revogado na hora e nada é guardado. |
+| Só o token de renovação vai para `dados/gmail-token.json`; o token de acesso fica na memória | Guardar os dois | O de acesso vence em uma hora. Guardar menos é expor menos. |
+| O pedido de login fica na memória, vale 10 minutos e uma vez só | Guardar no banco | Se a API reiniciar no meio, basta clicar de novo. Um retorno repetido ou atrasado é recusado. |
+| A volta para a tela Sistema leva só um código (`?gmail=conectado`), e o texto fica no site | Mandar a mensagem no endereço | Um link de fora não consegue pôr uma frase inventada na tela. |
+| Decodificador de e-mail (MIME) próprio | Biblioteca como `mailparser` | Os alertas só precisam de cabeçalhos, partes de texto, base64 e quoted-printable. Os testes cobrem cada caso. |
+| Um comando salva um alerta real de cada fonte em `dados/amostras/`, fora do Git | Escrever os leitores a partir de suposições | O formato de cada alerta vem do e-mail real. Os testes copiam só a estrutura, com dados fictícios, e as amostras são apagadas quando os leitores ficam prontos. |
