@@ -10,3 +10,4 @@ export * from './saude';
 export * from './vagas';
 export * from './localizador';
 export * from './gmail';
+export * from './extensao';

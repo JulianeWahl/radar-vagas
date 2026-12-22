@@ -18,6 +18,8 @@ import { criarArquivoEmpresas } from './modulos/empresas/arquivo';
 import { criarServicoEmpresas } from './modulos/empresas/servico';
 import { criarArquivosGmail } from './modulos/gmail/arquivos';
 import { clienteGoogle } from './modulos/gmail/google';
+import { criarRepositorioExtensao } from './modulos/extensao/repositorio';
+import { criarServicoExtensao } from './modulos/extensao/servico';
 import { criarServicoGmail } from './modulos/gmail/servico';
 import { criarRepositorioPerfil } from './modulos/perfil/repositorio';
 import { criarServicoPerfil } from './modulos/perfil/servico';
@@ -68,6 +70,7 @@ const app = criarApp({
   gmail,
   alertas,
   top: criarServicoTop(criarRepositorioTop(prisma)),
+  extensao: criarServicoExtensao(criarRepositorioExtensao(prisma), perfis),
 }, config.portaSite);
 
 app.listen(config.porta, '127.0.0.1', (erro) => {

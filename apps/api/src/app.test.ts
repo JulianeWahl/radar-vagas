@@ -1,6 +1,6 @@
 import { request, type Server } from 'node:http';
 import type { AddressInfo } from 'node:net';
-import { esquemaErro, esquemaSaude, TAMANHO_MAXIMO_CURRICULO } from '@radar/contratos';
+import { esquemaErro, esquemaSaude, ID_DA_EXTENSAO, TAMANHO_MAXIMO_CURRICULO } from '@radar/contratos';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { criarApp, type Dependencias } from './app';
 import { ErroApi } from './infra/erros';
@@ -62,6 +62,7 @@ async function chamar(
     gmail: { situacao: naoUsar, iniciar: naoUsar, concluir: naoUsar, desconectar: naoUsar, tokenDeAcesso: naoUsar },
     alertas: { resumo: naoUsar },
     top: { hoje: naoUsar },
+    extensao: { buscar: naoUsar },
     ...dependencias,
   }).listen(0, '127.0.0.1');
   servidor = aberto;
@@ -107,7 +108,12 @@ describe('proteção de origem', () => {
     expect(esquemaErro.parse(corpo).erro.codigo).toBe('HOST_NAO_PERMITIDO');
   });
 
-  it.each(['https://malicioso.example', 'http://localhost:5173.malicioso.example', 'null'])(
+  it.each([
+    'https://malicioso.example',
+    'http://localhost:5173.malicioso.example',
+    'null',
+    'chrome-extension://abcdefghijklmnopabcdefghijklmnop',
+  ])(
     'recusa a origem %s',
     async (origin) => {
       const { status, corpo } = await chamar('/saude', { origin });
@@ -118,6 +124,10 @@ describe('proteção de origem', () => {
 
   it('aceita o próprio site', async () => {
     expect((await chamar('/saude', { origin: 'http://localhost:5173' })).status).toBe(200);
+  });
+
+  it('aceita a extensão do radar, e só ela', async () => {
+    expect((await chamar('/saude', { origin: `chrome-extension://${ID_DA_EXTENSAO}` })).status).toBe(200);
   });
 });
 
