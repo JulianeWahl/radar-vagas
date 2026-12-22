@@ -1,0 +1,11 @@
+# Gerado ou baixado: não formatar.
+**/dist/
+**/dist-demo/
+**/coverage/
+apps/api/src/gerado/
+apps/api/prisma/migrations/
+package-lock.json
+# Dados: fora do Git ou escritos à mão, uma empresa por linha.
+dados/
+empresas.json
+apps/web/src/demo/fotografia.json
