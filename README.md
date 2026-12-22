@@ -145,7 +145,7 @@ Uma extensão do Chrome que preenche o formulário da vaga com os seus dados. Vo
 
 O painel lateral mostra o que foi preenchido, com borda verde na página, e o que ficou para você, com borda amarela. O currículo escolhido ao autorizar é anexado quando o campo do site aceita o formato. Para uma pergunta que o radar não sabe responder, **Salvar no meu perfil** guarda a sua resposta, e ela é preenchida sozinha nas próximas vagas; as respostas salvas ficam no Perfil, onde você edita ou apaga. Depois de enviar no site, **Enviei** no painel marca a candidatura como Enviada e guarda uma cópia do formulário, que aparece na página da candidatura. Se o link da página não bater com nenhuma candidatura em Falta enviar, o painel deixa você escolher. Se você mudou o `PORTA_API`, ajuste a porta em **Configurações**.
 
-A extensão só age quando você clica no ícone, e só na aba aberta. Não clica em Enviar, Próximo nem Candidatar-se, não mexe em login, senha nem captcha e não troca o que você já escreveu. Só conversa com a API em `127.0.0.1`. Não funciona no LinkedIn, e a Gupy ainda não está liberada.
+A extensão só age quando você clica no ícone, e só na aba aberta. Não clica em Enviar, Próximo nem Candidatar-se, não mexe em login, senha nem captcha e não troca o que você já escreveu. Só conversa com a API em `127.0.0.1`. Nunca funciona no LinkedIn. Na Gupy, funciona com as mesmas regras, e dá para desligar em **Configurações** da extensão ("Preencher também na Gupy"); desligada, a extensão não preenche nada lá.
 
 ## Segurança e privacidade
 

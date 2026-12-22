@@ -2,6 +2,7 @@ import { esquemaEnvioPelaExtensao, type CampoPreenchido, type Preenchimento } fr
 import { baixarCurriculo, buscarPreenchimento, ErroDoRadar, registrarEnvio } from './api';
 import { chaveDaAba, esquemaEstado, esquemaMensagem, esquemaResultado, type Estado } from './estado';
 import type { ArquivoParaAnexar } from './preencher';
+import { lerGupyLigada } from './configuracoes';
 import { bloqueioDoSite } from './sites';
 
 /*
@@ -48,7 +49,7 @@ async function preencherAba(aba: number, url: string | undefined, candidaturaId?
     await gravar(aba, { tipo: 'aviso', mensagem: PERDEU_PERMISSAO });
     return;
   }
-  const bloqueio = bloqueioDoSite(url);
+  const bloqueio = bloqueioDoSite(url, { gupyLigada: await lerGupyLigada() });
   if (bloqueio) {
     await gravar(aba, { tipo: 'aviso', mensagem: bloqueio });
     return;

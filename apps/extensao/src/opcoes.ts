@@ -1,15 +1,17 @@
 import './estilo.css';
-import { esquemaPorta, gravarPorta, lerPorta } from './configuracoes';
+import { esquemaPorta, gravarConfiguracoes, lerGupyLigada, lerPorta } from './configuracoes';
 
 const formulario = document.querySelector('form');
 const campo = document.querySelector<HTMLInputElement>('#porta');
+const gupy = document.querySelector<HTMLInputElement>('#gupy');
 const erro = document.querySelector('#erro-porta');
 const salvo = document.querySelector('#salvo');
-if (!formulario || !campo || !erro || !salvo) throw new Error('Falta um elemento nas configurações.');
+if (!formulario || !campo || !gupy || !erro || !salvo) throw new Error('Falta um elemento nas configurações.');
 
-lerPorta()
-  .then((porta) => {
+Promise.all([lerPorta(), lerGupyLigada()])
+  .then(([porta, gupyLigada]) => {
     campo.value = String(porta);
+    gupy.checked = gupyLigada;
   })
   .catch((motivo: unknown) => console.error('Preencher com o radar:', motivo));
 
@@ -25,7 +27,7 @@ formulario.addEventListener('submit', (evento) => {
   }
   erro.textContent = '';
   campo.removeAttribute('aria-invalid');
-  gravarPorta(porta.data)
+  gravarConfiguracoes(porta.data, gupy.checked)
     .then(() => {
       salvo.textContent = 'Salvo.';
     })

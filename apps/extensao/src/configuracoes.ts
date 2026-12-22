@@ -13,6 +13,13 @@ export async function lerPorta(): Promise<number> {
   return esquemaPorta.safeParse(porta).data ?? PORTA_PADRAO;
 }
 
-export async function gravarPorta(porta: number): Promise<void> {
-  await chrome.storage.local.set({ porta });
+
+/** Preencher também na Gupy. Ligado por padrão; desligado, a Gupy fica bloqueada como o LinkedIn. */
+export async function lerGupyLigada(): Promise<boolean> {
+  const { gupyLigada } = await chrome.storage.local.get('gupyLigada');
+  return typeof gupyLigada === 'boolean' ? gupyLigada : true;
+}
+
+export async function gravarConfiguracoes(porta: number, gupyLigada: boolean): Promise<void> {
+  await chrome.storage.local.set({ porta, gupyLigada });
 }

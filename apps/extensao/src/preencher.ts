@@ -219,7 +219,25 @@ function rotuloDe(campo: Campo): string {
   const ids = campo.getAttribute('aria-labelledby')?.split(/\s+/) ?? [];
   const porAria = ids.map((id) => textoSemCampos(document.getElementById(id))).join(' ');
   const label = campo.labels?.[0] ?? null;
-  return (porAria.trim() || textoSemCampos(label)).replace(/[*✱]/g, '').replace(/\s+/g, ' ').trim().slice(0, 200);
+  const texto = porAria.trim() || textoSemCampos(label).trim() || textoVizinho(campo);
+  return texto.replace(/[*✱]/g, '').replace(/\s+/g, ' ').trim().slice(0, 200);
+}
+
+const CAMPOS = 'input, select, textarea';
+
+// Sem label nem aria: muitos formulários, como os da Gupy, mostram a pergunta como texto logo antes do campo.
+// Olha os irmãos anteriores do campo e de até dois pais, e para no primeiro texto curto.
+function textoVizinho(campo: Campo): string {
+  let atual: Element | null = campo;
+  for (let nivel = 0; atual && nivel < 3; nivel += 1, atual = atual.parentElement) {
+    for (let irmao = atual.previousElementSibling; irmao; irmao = irmao.previousElementSibling) {
+      // Outro campo, ou o rótulo de outro campo, no caminho: o texto acima é dele, não deste.
+      if (irmao.matches(CAMPOS) || irmao.querySelector(CAMPOS) || (irmao instanceof HTMLLabelElement && irmao.htmlFor !== '')) return '';
+      const texto = textoSemCampos(irmao).replace(/\s+/g, ' ').trim();
+      if (texto) return texto.length <= 200 ? texto : '';
+    }
+  }
+  return '';
 }
 
 // Um label que envolve um select traria o texto de todas as opções junto.

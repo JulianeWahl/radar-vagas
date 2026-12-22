@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head><meta charset="utf-8" /><title>Candidatura - Loja Exemplo (imitação da Gupy)</title><link rel="stylesheet" href="estilo.css" /></head>
+  <body>
+    <p class="aviso">Imitação fictícia de um formulário no estilo da Gupy, para testar a extensão. As perguntas aparecem como texto, sem rótulo ligado ao campo.</p>
+
+    <div role="dialog" aria-label="Entrar" class="caixa-login">
+      <form id="login">
+        <div class="MuiFormControl-root"><label for="login-email">E-mail</label><input id="login-email" name="email" type="email" /></div>
+        <div class="MuiFormControl-root"><label for="login-senha">Senha</label><input id="login-senha" name="password" type="password" /></div>
+        <button type="submit">Entrar</button>
+      </form>
+    </div>
+
+    <h1>Desenvolvedora Front-end Júnior</h1>
+    <ol class="etapas"><li>Dados pessoais</li><li aria-current="step">Perguntas da empresa</li><li>Revisão</li></ol>
+
+    <form id="candidatura">
+      <div class="MuiFormControl-root">
+        <label class="MuiInputLabel-root" for="nome-completo">Nome completo</label>
+        <div class="MuiInputBase-root"><input id="nome-completo" name="name" class="MuiInputBase-input" /></div>
+      </div>
+      <div class="MuiFormControl-root">
+        <label class="MuiInputLabel-root" for="celular">Celular</label>
+        <div class="MuiInputBase-root"><input id="celular" name="mobileNumber" class="MuiInputBase-input" /></div>
+      </div>
+
+      <section class="perguntas">
+        <h2>Perguntas da empresa</h2>
+        <div class="pergunta" data-testid="question-1">
+          <p class="enunciado">Qual a sua pretensão salarial?</p>
+          <div class="MuiInputBase-root"><input name="answers[0]" class="MuiInputBase-input" /></div>
+        </div>
+        <div class="pergunta" data-testid="question-2">
+          <p class="enunciado">Por que você quer trabalhar na Loja Exemplo?</p>
+          <div class="MuiInputBase-root"><textarea name="answers[1]" class="MuiInputBase-input"></textarea></div>
+        </div>
+        <div class="pergunta" data-testid="question-3">
+          <p class="enunciado">Você tem disponibilidade para trabalhar presencialmente às sextas?</p>
+          <label><input type="radio" name="answers[2]" value="sim" /> Sim</label>
+          <label><input type="radio" name="answers[2]" value="nao" /> Não</label>
+        </div>
+        <div class="pergunta" data-testid="question-4">
+          <p class="enunciado">Conte uma situação em que você resolveu um problema difícil.</p>
+          <div class="MuiInputBase-root"><textarea name="answers[3]" class="MuiInputBase-input"></textarea></div>
+        </div>
+        <div class="pergunta">
+          <label for="sem-par">Cidade</label>
+          <input id="sem-par" name="answers[4]" />
+          <input name="answers[5]" />
+        </div>
+      </section>
+
+      <button type="button">Voltar</button>
+      <button type="submit">Salvar e continuar</button>
+    </form>
+    <script src="comum.js"></script>
+  </body>
+</html>

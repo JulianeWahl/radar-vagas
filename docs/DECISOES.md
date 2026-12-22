@@ -400,3 +400,13 @@ Regra: o radar nunca envia nem navega sozinho. Preencher só acontece no clique 
 | Só registra se a candidatura ainda estiver em Falta enviar | Registrar de novo | Evita trocar uma cópia já guardada ou registrar duas vezes. |
 | Antes de registrar, o painel confere as candidaturas enviadas para a mesma empresa nos últimos 30 dias e pergunta, como o Enviei do site | Registrar direto | O mesmo cuidado nos dois lugares. Se a conferência falhar, pergunta também. |
 | A confirmação usa `<dialog>` nativo | Uma caixa dentro do painel | O foco fica preso nela, e Esc cancela e devolve o foco ao botão. |
+
+### Etapa 5: Gupy
+
+| Decisão | Alternativa | Motivo |
+| --- | --- | --- |
+| A Gupy fica ligada por padrão, com a opção "Preencher também na Gupy" nas configurações da extensão; desligada, ela é bloqueada como o LinkedIn | Desligada por padrão | Decisão da Juliane: a Gupy entra com uma opção para desligar. O LinkedIn continua sempre bloqueado, sem opção. |
+| Na Gupy valem as mesmas regras dos outros sites, no mesmo código: só no clique, sem clicar em Enviar, Próximo ou "Salvar e continuar", sem mexer em login, senha ou captcha e sem trocar o que já foi escrito | Um preenchimento próprio para a Gupy | Um código só para todos os sites. O teste de limites continua valendo para a Gupy. |
+| Sem label nem aria, o rótulo do campo é o texto curto logo antes dele (irmãos anteriores do campo e de até dois pais) | Seletores próprios da Gupy | Formulários como os da Gupy mostram a pergunta como texto solto. Seletores de um site quebram quando o site muda, e não dá para testar com a Gupy de verdade. |
+| A busca do texto para quando encontra outro campo ou o rótulo de outro campo | Pegar o primeiro texto que aparecer | Senão, um campo sem rótulo logo depois de "Cidade" receberia a cidade. Ele fica amarelo, sem o botão de salvar. |
+| Teste com uma imitação fictícia (`paginas-de-teste/gupy.html`), sem acessar a Gupy | Testar no site | A regra do projeto proíbe automação na Gupy. Só a Juliane abre a Gupy, no próprio clique. |

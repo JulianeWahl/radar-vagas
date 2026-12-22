@@ -210,6 +210,10 @@ textarea {
   background: rgb(0 0 0 / 0.45);
 }
 
+fieldset.grupo {
+  margin-top: 1rem;
+}
+
 fieldset {
   margin: 0;
   padding: 0;
