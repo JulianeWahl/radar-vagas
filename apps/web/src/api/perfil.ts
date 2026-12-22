@@ -9,6 +9,7 @@ import {
   type Perfil,
   type PerfilSalvo,
 } from '@radar/contratos';
+import { DEMO } from '../demo/modo';
 import { chamar } from './cliente';
 
 export const lerPerfil = (): Promise<{ perfil: Perfil | null }> => chamar('GET', '/api/perfil', esquemaRespostaPerfil);
@@ -24,4 +25,5 @@ export const enviarCurriculo = ({ arquivo, idioma }: { arquivo: File; idioma: Id
 export const apagarCurriculo = (id: number): Promise<Curriculo> =>
   chamar('DELETE', `/api/curriculos/${id}`, esquemaCurriculo);
 
-export const linkDoCurriculo = (id: number): string => `/api/curriculos/${id}/arquivo`;
+// Na demonstração, o PDF fictício fica em publico-demo/.
+export const linkDoCurriculo = (id: number): string => (DEMO ? '/curriculo-juliane-demo.pdf' : `/api/curriculos/${id}/arquivo`);
