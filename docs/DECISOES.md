@@ -329,3 +329,17 @@ O botão "Autorizar" entra na Fase 6, junto com a cópia da vaga e das respostas
 | O `.bat` fica com fim de linha CRLF, fixado no `.gitattributes` | Seguir o `eol=lf` do resto | O `cmd` pode errar o `goto` em arquivo com LF. |
 | A coleta automática roda dentro da API: confere ao subir e a cada 30 minutos, e coleta se a última, de qualquer fonte, tem 6 horas ou mais | Agendador do Windows | Não precisa configurar nada no sistema. Um computador que dormiu coleta logo ao acordar. A busca pelo botão conta, então as duas não se repetem. |
 | `COLETA_AUTOMATICA=nao` desliga | Sem opção | Na demonstração e em testes, a coleta não pode ler o Gmail de verdade para dentro de outro banco. |
+
+## Consultas simultâneas na mesma conexão
+
+| Decisão | Alternativa | Motivo |
+| --- | --- | --- |
+| Dentro de transação interativa, só consultas sem `include`. O Top do dia escolhe os ids na transação e carrega as vagas completas depois | Deixar o `include` na transação | Com `include`, o Prisma busca as relações em paralelo na mesma conexão da transação. O pg 8 avisa e o pg 9 vai recusar. |
+| A lista da fila usa `Promise.all` em vez de `$transaction([...])` | Consultas uma a uma dentro da transação | Fora da transação, cada consulta usa uma conexão do pool, sem disputa. A contagem pode diferir da página se uma coleta gravar no mesmo instante, e se acerta no próximo carregamento. |
+| Um teste de banco em arquivo próprio escuta os avisos do processo | Confiar na leitura do código | O pg avisa só uma vez por processo. Num arquivo próprio, o teste é o primeiro a consultar e pega o aviso se ele voltar. |
+
+## Perfil da demonstração
+
+| Decisão | Alternativa | Motivo |
+| --- | --- | --- |
+| O perfil da demonstração se chama Juliane Demo | Ana Demo | Pedido da Juliane. Empresas, vagas, e-mail e telefone continuam fictícios. |
