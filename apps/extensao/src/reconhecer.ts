@@ -157,3 +157,13 @@ export function valoresDoPreenchimento({ contato, respostas }: Preenchimento): M
   }
   return valores;
 }
+
+/** O texto que identifica a pergunta para o "Salvar no meu perfil". Nome técnico não serve: muda de site para site. */
+export function perguntaDoCampo(d: Descritor): string {
+  return d.rotulo || d.ariaLabel || d.placeholder;
+}
+
+/** As respostas salvas, pela pergunta normalizada: "Você tem CNH? *" e "voce tem cnh" são a mesma. */
+export function respostasPorPergunta(salvas: Preenchimento['respostasSalvas']): Map<string, string> {
+  return new Map(salvas.map(({ pergunta, texto }) => [normalizar(pergunta), texto]));
+}

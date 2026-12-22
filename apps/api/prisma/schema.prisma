@@ -340,3 +340,13 @@ model EventoCandidatura {
 
   @@index([candidaturaId, ocorridoEm])
 }
+
+// Respostas que a usuária escreveu no painel da extensão, para a mesma pergunta em outras vagas.
+// Fica só no banco local, como o perfil.
+model RespostaSalva {
+  id           Int      @id @default(autoincrement())
+  // O rótulo do campo, como apareceu no formulário. A extensão compara sem acento, maiúscula ou símbolo.
+  pergunta     String   @unique
+  texto        String
+  atualizadaEm DateTime @default(now()) @updatedAt @db.Timestamptz(3)
+}

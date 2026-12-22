@@ -3,6 +3,7 @@ import { lerPerfil, salvarPerfil } from '../api/perfil';
 import { mensagemDoErro } from '../componentes/mensagemDoErro';
 import { Curriculos } from '../componentes/perfil/Curriculos';
 import { FormularioPerfil } from '../componentes/perfil/FormularioPerfil';
+import { RespostasSalvas } from '../componentes/perfil/RespostasSalvas';
 import { Aviso } from '../componentes/ui/Aviso';
 import { CabecalhoPagina } from '../componentes/ui/CabecalhoPagina';
 import { Esqueleto } from '../componentes/ui/Esqueleto';
@@ -36,6 +37,7 @@ export function Perfil() {
           aoSalvar={(dados, aoFalhar) => envio.mutate(dados, { onError: aoFalhar })}
         />
       )}
+      <RespostasSalvas />
     </>
   );
 }

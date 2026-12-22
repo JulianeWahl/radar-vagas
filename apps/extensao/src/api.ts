@@ -1,8 +1,10 @@
 import {
   esquemaBuscaDaExtensao,
   esquemaErro,
+  esquemaRespostaSalva,
   TAMANHO_MAXIMO_CURRICULO,
   type BuscaDaExtensao,
+  type NovaRespostaSalva,
   type PedidoDaExtensao,
   type Preenchimento,
 } from '@radar/contratos';
@@ -78,4 +80,11 @@ function paraBase64(bytes: Uint8Array): string {
     texto += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
   }
   return btoa(texto);
+}
+
+/** Guarda no radar a resposta para a pergunta; nas próximas vagas, ela é preenchida sozinha. */
+export async function salvarResposta(nova: NovaRespostaSalva): Promise<void> {
+  if (!esquemaRespostaSalva.safeParse(await enviarJson('/api/respostas-salvas', 'POST', nova)).success) {
+    throw new ErroDoRadar(VERSAO_DIFERENTE);
+  }
 }

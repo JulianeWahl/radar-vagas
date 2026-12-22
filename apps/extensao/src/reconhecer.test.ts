@@ -1,6 +1,13 @@
 import type { Preenchimento } from '@radar/contratos';
 import { describe, expect, it } from 'vitest';
-import { normalizar, reconhecerCampo, valoresDoPreenchimento, type Descritor } from './reconhecer';
+import {
+  normalizar,
+  perguntaDoCampo,
+  reconhecerCampo,
+  respostasPorPergunta,
+  valoresDoPreenchimento,
+  type Descritor,
+} from './reconhecer';
 
 const campo = (parcial: Partial<Descritor>): Descritor => ({
   tipo: 'text',
@@ -114,6 +121,7 @@ describe('valoresDoPreenchimento', () => {
       { pergunta: 'apresentacao', titulo: 'Apresentação', texto: 'Sou dev front-end.' },
       { pergunta: 'experiencia:React', titulo: 'Experiência com React', texto: 'Fiz dois projetos.' },
     ],
+    respostasSalvas: [],
   };
 
   it('separa o nome e deixa de fora o que está vazio', () => {
@@ -132,5 +140,18 @@ describe('valoresDoPreenchimento', () => {
   it('nome de uma palavra só fica sem sobrenome', () => {
     const valores = valoresDoPreenchimento({ ...base, contato: { ...base.contato, nome: 'Juliane' } });
     expect(valores.has('sobrenome')).toBe(false);
+  });
+});
+
+describe('respostas salvas', () => {
+  it('acha a mesma pergunta sem acento, maiúscula ou asterisco', () => {
+    const salvas = respostasPorPergunta([{ pergunta: 'Você tem CNH?', texto: 'Sim, categoria B.' }]);
+    expect(salvas.get(normalizar('voce tem cnh *'))).toBe('Sim, categoria B.');
+  });
+
+  it('a pergunta vem do que a pessoa vê, nunca do nome técnico', () => {
+    expect(perguntaDoCampo(campo({ rotulo: 'Pode viajar?', name: 'q1' }))).toBe('Pode viajar?');
+    expect(perguntaDoCampo(campo({ placeholder: 'Sua cidade' }))).toBe('Sua cidade');
+    expect(perguntaDoCampo(campo({ name: 'cards[a1][field0]' }))).toBe('');
   });
 });

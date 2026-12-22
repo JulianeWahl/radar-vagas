@@ -1,4 +1,6 @@
 import './estilo.css';
+import { esquemaNovaRespostaSalva } from '@radar/contratos';
+import { ErroDoRadar, salvarResposta } from './api';
 import { chaveDaAba, esquemaEstado, type CampoDoResultado, type Estado, type Mensagem } from './estado';
 
 // Painel de uma aba só: o service worker abre com ?aba=<id> e grava o estado dela.
@@ -102,7 +104,7 @@ function desenharResultado(estado: Extract<Estado, { tipo: 'pronto' }>): Node[] 
   } else {
     faltando.append(
       paragrafo('Estes campos estão com borda amarela na página.', 'suave'),
-      lista(resultado.faltando, 'falta'),
+      lista(resultado.faltando, 'falta', (campo, li) => abrirSalvar(campo, li, candidatura.id)),
     );
   }
 
@@ -186,14 +188,75 @@ function paragrafo(texto: string, classe = ''): HTMLParagraphElement {
   return elemento('p', { className: classe }, texto);
 }
 
-function lista(campos: CampoDoResultado[], classe: string): HTMLUListElement {
+function lista(
+  campos: CampoDoResultado[],
+  classe: string,
+  aoSalvar?: (campo: CampoDoResultado, li: HTMLLIElement) => void,
+): HTMLUListElement {
   const ul = elemento('ul', { className: `lista ${classe}` });
-  for (const { rotulo, motivo } of campos) {
-    const li = elemento('li', {}, rotulo);
-    if (motivo) li.append(elemento('span', { className: 'detalhe' }, motivo));
+  for (const campo of campos) {
+    const li = elemento('li', {}, campo.rotulo);
+    if (campo.motivo) li.append(elemento('span', { className: 'detalhe' }, campo.motivo));
+    if (aoSalvar && campo.podeSalvar) {
+      const abrir = elemento('button', { type: 'button', className: 'link pequeno' }, 'Salvar no meu perfil');
+      abrir.append(elemento('span', { className: 'so-leitor' }, `: ${campo.rotulo}`));
+      abrir.addEventListener('click', () => aoSalvar(campo, li));
+      li.append(abrir);
+    }
     ul.append(li);
   }
   return ul;
+}
+
+let formularios = 0;
+
+// Você escreve a resposta uma vez: ela vai para o Perfil do radar e é preenchida agora e nas próximas vagas.
+function abrirSalvar({ rotulo }: CampoDoResultado, li: HTMLLIElement, candidaturaId: number): void {
+  const aberto = li.querySelector<HTMLTextAreaElement>('form textarea');
+  if (aberto) {
+    aberto.focus();
+    return;
+  }
+  const id = `resposta-${++formularios}`;
+  const formulario = elemento('form', { className: 'salvar', noValidate: true });
+  const texto = elemento('textarea', { id, name: 'texto', rows: 4, maxLength: 5000 });
+  const dica = elemento('p', { id: `${id}-dica`, className: 'dica' }, 'Fica no Perfil do radar, onde você pode editar ou apagar.');
+  const erro = elemento('p', { id: `${id}-erro`, className: 'erro-campo' });
+  texto.setAttribute('aria-describedby', `${dica.id} ${erro.id}`);
+  const salvar = elemento('button', { type: 'submit', className: 'botao principal' }, 'Salvar e preencher');
+  const cancelar = botao('Cancelar', () => {
+    formulario.remove();
+    li.querySelector<HTMLButtonElement>('button')?.focus();
+  }, 'secundario');
+  formulario.append(elemento('label', { htmlFor: id, className: 'campo' }, `Sua resposta para "${rotulo}"`), texto, dica, erro, acoes(salvar, cancelar));
+  formulario.addEventListener('submit', (evento) => {
+    evento.preventDefault();
+    if (salvar.getAttribute('aria-disabled') === 'true') return;
+    const nova = esquemaNovaRespostaSalva.safeParse({ pergunta: rotulo, texto: texto.value });
+    if (!nova.success) {
+      erro.textContent = nova.error.issues[0]?.message ?? 'Confira a resposta.';
+      texto.setAttribute('aria-invalid', 'true');
+      texto.focus();
+      return;
+    }
+    salvar.setAttribute('aria-disabled', 'true');
+    salvar.textContent = 'Salvando...';
+    salvarResposta(nova.data)
+      .then(() => {
+        situacao.textContent = 'Resposta salva no seu perfil. Preenchendo de novo.';
+        devolverFoco = true;
+        pedir(candidaturaId);
+      })
+      .catch((motivo: unknown) => {
+        if (!(motivo instanceof ErroDoRadar)) registrar(motivo);
+        erro.textContent = motivo instanceof ErroDoRadar ? motivo.message : 'Não consegui salvar. Tente de novo.';
+        salvar.removeAttribute('aria-disabled');
+        salvar.textContent = 'Salvar e preencher';
+        texto.focus();
+      });
+  });
+  li.append(formulario);
+  texto.focus();
 }
 
 function caixa(tom: 'perigo' | 'alerta' | 'info', titulo: string, texto: string): HTMLElement {

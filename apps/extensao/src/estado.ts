@@ -5,6 +5,8 @@ const esquemaCampo = z.object({
   rotulo: z.string(),
   /** Por que ficou sem resposta, quando não é só falta de dado. */
   motivo: z.string().nullable(),
+  /** Pergunta de texto sem resposta: o painel oferece "Salvar no meu perfil". */
+  podeSalvar: z.boolean(),
 });
 export type CampoDoResultado = z.infer<typeof esquemaCampo>;
 

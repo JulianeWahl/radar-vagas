@@ -171,6 +171,32 @@ summary {
   cursor: pointer;
 }
 
+.link.pequeno {
+  display: block;
+  margin-top: 0.125rem;
+  padding: 0.25rem 0;
+  font-size: 0.875rem;
+}
+
+form.salvar {
+  margin: 0.5rem 0 0.75rem;
+}
+
+textarea {
+  width: 100%;
+  padding: 0.5rem;
+  border: 1px solid var(--borda-forte);
+  border-radius: 0.5rem;
+  background: var(--superficie);
+  color: var(--texto);
+  font: inherit;
+}
+
+[aria-disabled='true'] {
+  opacity: 0.7;
+  cursor: progress;
+}
+
 fieldset {
   margin: 0;
   padding: 0;

@@ -25,6 +25,8 @@ export const esquemaPreenchimento = z.object({
   curriculo: z.object({ id: z.number().int(), nome: z.string(), formato: z.enum(['pdf', 'docx']) }),
   /** As respostas como ficaram ao autorizar. Só as que têm texto. */
   respostas: z.array(z.object({ pergunta: z.string(), titulo: z.string(), texto: z.string() })),
+  /** As respostas que você salvou pelo painel, para as perguntas que o radar não sabia responder. */
+  respostasSalvas: z.array(z.object({ pergunta: z.string(), texto: z.string() })),
 });
 export type Preenchimento = z.infer<typeof esquemaPreenchimento>;
 

@@ -8,8 +8,13 @@ export type ServicoExtensao = {
 };
 
 type LerPerfil = { ler(): Promise<Perfil | null> };
+type ListarRespostasSalvas = { listar(): Promise<{ pergunta: string; texto: string }[]> };
 
-export function criarServicoExtensao(repositorio: RepositorioExtensao, perfis: LerPerfil): ServicoExtensao {
+export function criarServicoExtensao(
+  repositorio: RepositorioExtensao,
+  perfis: LerPerfil,
+  respostasSalvas: ListarRespostasSalvas,
+): ServicoExtensao {
   return {
     async buscar({ url, candidaturaId }) {
       const faltaEnviar = await repositorio.faltaEnviar();
@@ -22,7 +27,8 @@ export function criarServicoExtensao(repositorio: RepositorioExtensao, perfis: L
       if (escolhida) {
         const perfil = await perfis.ler();
         if (!perfil) throw new ErroApi(409, 'PERFIL_VAZIO', 'Preencha o seu perfil no radar antes de usar a extensão.');
-        preenchimento = montar(escolhida, perfil);
+        const salvas = await respostasSalvas.listar();
+        preenchimento = montar(escolhida, perfil, salvas.map(({ pergunta, texto }) => ({ pergunta, texto })));
       }
       return {
         preenchimento,
@@ -42,7 +48,7 @@ function daPagina({ vaga }: CandidaturaFaltaEnviar, url: string): boolean {
   return [vaga.urlCandidatura, vaga.url].some((link) => link !== null && mesmaPagina(url, link));
 }
 
-function montar(c: CandidaturaFaltaEnviar, perfil: Perfil): Preenchimento {
+function montar(c: CandidaturaFaltaEnviar, perfil: Perfil, respostasSalvas: Preenchimento['respostasSalvas']): Preenchimento {
   return {
     candidaturaId: c.id,
     cargo: c.cargo,
@@ -62,5 +68,6 @@ function montar(c: CandidaturaFaltaEnviar, perfil: Perfil): Preenchimento {
     respostas: c.respostas.respostas
       .filter((r) => r.texto.trim() !== '')
       .map(({ pergunta, titulo, texto }) => ({ pergunta, titulo, texto })),
+    respostasSalvas,
   };
 }

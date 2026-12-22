@@ -49,6 +49,7 @@ async function chamar(
   cabecalhos: Record<string, string> = {},
   dependencias: Partial<Dependencias> = {},
   corpo?: string | Buffer,
+  metodo?: string,
 ): Promise<{ status: number | undefined; corpo: unknown; destino: string | undefined }> {
   const aberto = criarApp({
     verificarBanco: () => Promise.resolve(),
@@ -63,13 +64,14 @@ async function chamar(
     alertas: { resumo: naoUsar },
     top: { hoje: naoUsar },
     extensao: { buscar: naoUsar },
+    respostasSalvas: { listar: naoUsar, salvar: naoUsar, editar: naoUsar, apagar: naoUsar },
     ...dependencias,
   }).listen(0, '127.0.0.1');
   servidor = aberto;
   await new Promise((pronto) => aberto.once('listening', pronto));
   const { port } = aberto.address() as AddressInfo;
   return new Promise((resolver, rejeitar) => {
-    const method = corpo === undefined ? 'GET' : 'POST';
+    const method = metodo ?? (corpo === undefined ? 'GET' : 'POST');
     request({ host: '127.0.0.1', port, path: caminho, method, headers: cabecalhos, agent: false }, (res) => {
       let texto = '';
       res.setEncoding('utf8');
@@ -128,6 +130,23 @@ describe('proteção de origem', () => {
 
   it('aceita a extensão do radar, e só ela', async () => {
     expect((await chamar('/saude', { origin: `chrome-extension://${ID_DA_EXTENSAO}` })).status).toBe(200);
+  });
+});
+
+describe('respostas salvas', () => {
+  const json = { 'content-type': 'application/json' };
+
+  it('valida a resposta antes de salvar', async () => {
+    const { status, corpo } = await chamar('/api/respostas-salvas', json, {}, JSON.stringify({ pergunta: 'Pode viajar?', texto: '  ' }));
+    expect(status).toBe(400);
+    expect(esquemaErro.parse(corpo).erro.campos?.texto).toEqual(['Escreva a resposta.']);
+  });
+
+  it('resposta que sumiu dá 404 no formato único', async () => {
+    const respostasSalvas = { listar: naoUsar, salvar: naoUsar, editar: () => Promise.resolve(null), apagar: () => Promise.resolve(false) };
+    const { status, corpo } = await chamar('/api/respostas-salvas/9', json, { respostasSalvas }, JSON.stringify({ texto: 'Sim.' }), 'PATCH');
+    expect(status).toBe(404);
+    expect(esquemaErro.parse(corpo).erro.codigo).toBe('RESPOSTA_NAO_ENCONTRADA');
   });
 });
 

@@ -378,3 +378,14 @@ Regra: o radar nunca envia nem navega sozinho. Preencher só acontece no clique 
 | O service worker baixa da API local o currículo escolhido ao autorizar, e a página recebe o arquivo pelo próprio campo (`DataTransfer`) | Pedir para você anexar sempre | É o mesmo arquivo que ficou guardado na candidatura. |
 | Só campo de arquivo que diz "currículo", "resume" ou "CV" recebe o arquivo, mesmo escondido atrás de um botão do site | Qualquer campo de arquivo | Carta de apresentação e foto são outra coisa. Sites costumam esconder o campo de arquivo atrás de um botão próprio; nesse caso a borda vai para o rótulo. |
 | Formato que o campo não aceita, site que limpa o campo e erro ao baixar deixam o campo amarelo com o motivo, e o resto é preenchido | Parar o preenchimento | Um problema no anexo não deve impedir o resto. |
+
+### Etapa 3: Salvar no meu perfil
+
+| Decisão | Alternativa | Motivo |
+| --- | --- | --- |
+| Tabela própria `RespostaSalva`, com a pergunta como aparece no formulário e o texto | Guardar dentro do perfil | São respostas soltas, que crescem com o uso. Ficam no banco local, como o perfil. |
+| A extensão compara a pergunta sem acento, maiúscula ou símbolo; salvar a mesma pergunta de novo troca o texto | Guardar uma chave calculada na API | A regra de comparação fica num lugar só, a extensão. "Você tem CNH? *" e "voce tem cnh" são a mesma pergunta. |
+| O botão aparece só em pergunta de texto com rótulo, placeholder ou `aria-label` | Em todo campo amarelo | Nome técnico muda de site para site, e lista de opções e arquivo não têm resposta em texto. |
+| Primeiro vale o que o radar sabe do perfil; a resposta salva preenche o que ele não sabe | A resposta salva antes | O perfil é a fonte principal. A resposta salva cobre as perguntas que o perfil não tem. |
+| Ao salvar, o painel preenche de novo a mesma página | Só salvar | Você vê a resposta entrar no campo na hora. |
+| A seção "Respostas salvas pela extensão" fica no Perfil, com editar e apagar | Uma tela nova | É dado do perfil, e o pedido foi uma seção nova no Perfil. |

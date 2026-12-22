@@ -1,7 +1,14 @@
 import type { Preenchimento } from '@radar/contratos';
 import type { ArquivoDoCurriculo } from './api';
 import type { CampoDoResultado, ResultadoDoPreenchimento } from './estado';
-import { reconhecerCampo, valoresDoPreenchimento, type Descritor } from './reconhecer';
+import {
+  normalizar,
+  perguntaDoCampo,
+  reconhecerCampo,
+  respostasPorPergunta,
+  valoresDoPreenchimento,
+  type Descritor,
+} from './reconhecer';
 
 /*
  * Roda na página da vaga, só depois do seu clique no ícone, no "mundo isolado" da extensão: o site não vê estas
@@ -40,6 +47,7 @@ const escritosPeloRadar = new WeakMap<Campo, string>();
 
 function preencherPagina(dados: Preenchimento, arquivo: ArquivoParaAnexar): ResultadoDoPreenchimento {
   const valores = valoresDoPreenchimento(dados);
+  const salvas = respostasPorPergunta(dados.respostasSalvas);
   const resultado: ResultadoDoPreenchimento = { preenchidos: [], faltando: [], jaEscritos: 0 };
 
   for (const campo of document.querySelectorAll<Campo>('input, textarea, select')) {
@@ -47,7 +55,12 @@ function preencherPagina(dados: Preenchimento, arquivo: ArquivoParaAnexar): Resu
     const descritor = descrever(campo);
     const chave = reconhecerCampo(descritor);
     if (chave === 'proibido') continue;
-    const item = (motivo: string | null = null): CampoDoResultado => ({ rotulo: nomeVisivel(descritor), motivo });
+    const pergunta = perguntaDoCampo(descritor);
+    const item = (motivo: string | null = null, podeSalvar = false): CampoDoResultado => ({
+      rotulo: nomeVisivel(descritor),
+      motivo,
+      podeSalvar,
+    });
 
     // Sites costumam esconder o campo de arquivo atrás de um botão próprio: o do currículo vale mesmo escondido.
     if (campo instanceof HTMLInputElement && campo.type === 'file') {
@@ -74,10 +87,11 @@ function preencherPagina(dados: Preenchimento, arquivo: ArquivoParaAnexar): Resu
       resultado.faltando.push(item('Escolha uma opção.'));
       continue;
     }
-    const valor = chave ? valores.get(chave) : undefined;
+    // Primeiro o que o radar sabe; depois o que você salvou para esta pergunta.
+    const valor = (chave ? valores.get(chave) : undefined) ?? (pergunta ? salvas.get(normalizar(pergunta)) : undefined);
     if (valor === undefined) {
       marcar(campo, AMARELO);
-      resultado.faltando.push(item());
+      resultado.faltando.push(item(null, pergunta !== ''));
       continue;
     }
     // Cortar a resposta mudaria o sentido dela.

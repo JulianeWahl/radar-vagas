@@ -54,6 +54,7 @@ function servico(lista: CandidaturaFaltaEnviar[], comPerfil = true) {
   return criarServicoExtensao(
     { faltaEnviar: () => Promise.resolve(lista) },
     { ler: () => Promise.resolve(comPerfil ? perfil : null) },
+    { listar: () => Promise.resolve([{ pergunta: 'Você tem CNH?', texto: 'Sim, categoria B.' }]) },
   );
 }
 
@@ -70,6 +71,7 @@ describe('servico da extensão', () => {
     expect(busca.preenchimento?.curriculo).toEqual({ id: 7, nome: 'curriculo-juliane-demo.pdf', formato: 'pdf' });
     expect(busca.preenchimento?.respostas.map((r) => r.pergunta)).toEqual(['apresentacao']);
     expect(busca.faltaEnviar.map((c) => c.id)).toEqual([2, 1]);
+    expect(busca.preenchimento?.respostasSalvas).toEqual([{ pergunta: 'Você tem CNH?', texto: 'Sim, categoria B.' }]);
   });
 
   it('acha também pelo link da vaga', async () => {
