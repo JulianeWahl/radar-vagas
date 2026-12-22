@@ -8,8 +8,12 @@ coverage/
 .env.*
 !.env.example
 
-# Dados pessoais: currículos e perfil real nunca entram no Git
+# Dados pessoais: currículos e perfil real nunca entram no Git.
+# Inclui dados/telegram, com a sessão do Telegram, que dá acesso total à conta.
 dados/
+*.sqlite
+*.sqlite-*
+*.session
 *.pdf
 *.docx
 

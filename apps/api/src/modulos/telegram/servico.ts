@@ -1,4 +1,4 @@
-import { FONTE_TELEGRAM, fonteDoGrupo, type SituacaoTelegram } from '@radar/contratos';
+import { FONTE_TELEGRAM, fonteDoGrupo, type DesconexaoTelegram, type SituacaoTelegram } from '@radar/contratos';
 import { extrairVagas } from '../../dominio/extrair';
 import type { VagaColetada } from '../../fontes/fonte';
 import { ErroApi } from '../../infra/erros';
@@ -15,7 +15,8 @@ export type ServicoTelegram = {
   /** Busca no Telegram a lista dos grupos em que você está. */
   atualizarGrupos(): Promise<SituacaoTelegram>;
   escolher(ids: string[]): Promise<SituacaoTelegram>;
-  desconectar(): Promise<SituacaoTelegram>;
+  /** Encerra a sessão no Telegram e apaga o arquivo dela, mesmo se o Telegram não responder. */
+  desconectar(): Promise<DesconexaoTelegram>;
   /** Lê as mensagens novas dos grupos escolhidos. Null quando o Telegram não está conectado. */
   ler(): Promise<NovaColeta | null>;
 };
@@ -69,12 +70,17 @@ export function criarServicoTelegram(
     },
 
     async desconectar() {
+      let encerradaNoTelegram = true;
       if (arquivos.temSessao()) {
         // Encerra no Telegram também. Se não der (sem internet, sessão já encerrada), apaga a cópia local mesmo assim.
-        await cliente.usar((sessao) => sessao.sair()).catch((erro: unknown) => registrarErro('Encerrar a sessão do Telegram', erro));
+        // No log vai só a mensagem do erro, nunca o objeto inteiro.
+        await cliente.usar((sessao) => sessao.sair()).catch((erro: unknown) => {
+          encerradaNoTelegram = false;
+          registrarErro('Encerrar a sessão do Telegram', erro instanceof Error ? erro.message : 'erro desconhecido');
+        });
         await arquivos.apagarSessao();
       }
-      return situacao();
+      return { ...(await situacao()), encerradaNoTelegram };
     },
 
     async ler() {

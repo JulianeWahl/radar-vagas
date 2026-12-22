@@ -17,6 +17,12 @@ function arquivos(pasta: string): string[] {
 }
 
 describe('limites do Telegram', () => {
+  it('a sessão e as chaves ficam em dados/, fora do Git', () => {
+    const ignorados = readFileSync(join(RAIZ, '../../../.gitignore'), 'utf8').split(/\r?\n/);
+    expect(ignorados).toContain('dados/');
+    expect(ignorados).toContain('*.sqlite');
+  });
+
   it('só dois arquivos importam o mtcute', () => {
     const importam = arquivos(RAIZ)
       .filter((arquivo) => /from '@mtcute\//.test(readFileSync(arquivo, 'utf8')))

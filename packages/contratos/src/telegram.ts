@@ -21,6 +21,10 @@ export const esquemaSituacaoTelegram = z.object({
 });
 export type SituacaoTelegram = z.infer<typeof esquemaSituacaoTelegram>;
 
+/** Depois de desconectar: o arquivo da sessão sempre é apagado; encerrar no Telegram pode falhar sem internet. */
+export const esquemaDesconexaoTelegram = esquemaSituacaoTelegram.extend({ encerradaNoTelegram: z.boolean() });
+export type DesconexaoTelegram = z.infer<typeof esquemaDesconexaoTelegram>;
+
 export const esquemaEscolhaDeGrupos = z.object({
   ids: z.array(z.string().regex(/^-?\d{1,20}$/, 'Grupo inválido.')).max(500),
 });

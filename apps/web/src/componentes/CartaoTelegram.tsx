@@ -22,6 +22,7 @@ export function CartaoTelegram() {
   const atualizar = useMutation({ mutationFn: atualizarGruposTelegram, onSuccess: guardar });
   const desconectar = useMutation({ mutationFn: desconectarTelegram, onSuccess: guardar });
   const [salvos, setSalvos] = useState(false);
+  const [confirmando, setConfirmando] = useState(false);
 
   return (
     <Cartao como="section" aria-labelledby={titulo} className="mt-8">
@@ -40,7 +41,15 @@ export function CartaoTelegram() {
         {atualizar.isError && <Aviso tom="perigo">{mensagemDoErro(atualizar.error)}</Aviso>}
         {desconectar.isError && <Aviso tom="perigo">{mensagemDoErro(desconectar.error)}</Aviso>}
         {salvos && <Aviso tom="sucesso">Grupos salvos. A próxima leitura usa esta escolha.</Aviso>}
-        {desconectar.isSuccess && <Aviso tom="sucesso">Telegram desconectado. A sessão foi encerrada e apagada deste computador.</Aviso>}
+        {desconectar.data?.encerradaNoTelegram === true && (
+          <Aviso tom="sucesso">Telegram desconectado. A sessão foi encerrada no Telegram e o arquivo dela foi apagado deste computador.</Aviso>
+        )}
+        {desconectar.data?.encerradaNoTelegram === false && (
+          <Aviso tom="alerta">
+            Apaguei o arquivo da sessão deste computador, mas não consegui encerrar a sessão no Telegram. No app do Telegram, abra
+            Configurações, Dispositivos, e encerre a sessão do radar.
+          </Aviso>
+        )}
       </div>
 
       {situacao.isSuccess && situacao.data.estado !== 'conectado' && <Passos semChaves={situacao.data.estado === 'sem_chaves'} />}
@@ -58,16 +67,32 @@ export function CartaoTelegram() {
             >
               {atualizar.isPending ? 'Buscando os grupos...' : 'Atualizar lista'}
             </Botao>
-            <Botao
-              variante="fantasma"
-              aria-disabled={desconectar.isPending}
-              onClick={() => {
-                if (!desconectar.isPending) desconectar.mutate();
-              }}
-            >
-              {desconectar.isPending ? 'Desconectando...' : 'Desconectar'}
+            <Botao variante="fantasma" aria-expanded={confirmando} onClick={() => setConfirmando((aberto) => !aberto)}>
+              Desconectar Telegram
             </Botao>
           </div>
+          {confirmando && (
+            <div className="mt-3 rounded-campo border border-perigo p-4">
+              <p>
+                A sessão dá acesso total à sua conta, não só leitura. Desconectar encerra a sessão do radar no Telegram e apaga o
+                arquivo dela deste computador. Para voltar a ler os grupos, rode <code>npm run telegram:entrar</code> de novo.
+              </p>
+              <div className="mt-3 flex flex-wrap gap-3">
+                <Botao
+                  variante="perigo"
+                  aria-disabled={desconectar.isPending}
+                  onClick={() => {
+                    if (!desconectar.isPending) desconectar.mutate(undefined, { onSettled: () => setConfirmando(false) });
+                  }}
+                >
+                  {desconectar.isPending ? 'Desconectando...' : 'Sim, desconectar'}
+                </Botao>
+                <Botao variante="fantasma" onClick={() => setConfirmando(false)}>
+                  Cancelar
+                </Botao>
+              </div>
+            </div>
+          )}
           <p className="mt-3 text-sm">
             {situacao.data.ultimaLeitura
               ? `Última leitura em ${formatarData(situacao.data.ultimaLeitura)}.`

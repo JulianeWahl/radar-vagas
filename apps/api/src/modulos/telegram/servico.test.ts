@@ -141,7 +141,17 @@ describe('grupos', () => {
   it('desconectar apaga a sessão mesmo se o Telegram não responder', async () => {
     const { servico, arquivos } = montar({ sessao: { sair: () => Promise.reject(new Error('sem rede')) } });
     vi.spyOn(console, 'error').mockImplementation(() => undefined);
-    await servico.desconectar();
+    const erro = vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    expect(await servico.desconectar()).toMatchObject({ encerradaNoTelegram: false });
+    expect(arquivos.apagarSessao).toHaveBeenCalled();
+    expect(erro.mock.calls.flat().every((parte) => typeof parte === 'string')).toBe(true);
+  });
+
+  it('desconectar encerra a sessão no Telegram antes de apagar o arquivo', async () => {
+    const sair = vi.fn(() => Promise.resolve());
+    const { servico, arquivos } = montar({ sessao: { sair } });
+    expect(await servico.desconectar()).toMatchObject({ encerradaNoTelegram: true });
+    expect(sair).toHaveBeenCalled();
     expect(arquivos.apagarSessao).toHaveBeenCalled();
   });
 });
