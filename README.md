@@ -6,7 +6,7 @@ Sistema pessoal que reúne vagas júnior de desenvolvimento, dá uma nota para c
 
 Roda só no seu computador. Feito com React, TypeScript, Express, PostgreSQL e Prisma.
 
-![Fila de vagas com a nota de cada uma e os motivos](docs/imagens/fila.png)
+![Top 10 de hoje: as melhores vagas do dia, com nota, motivos e o bloco Falta enviar](docs/imagens/top.png)
 
 *As imagens usam dados fictícios, os mesmos do `npm run demo`.*
 
@@ -14,18 +14,21 @@ Roda só no seu computador. Feito com React, TypeScript, Express, PostgreSQL e P
 
 | | |
 | --- | --- |
+| **Top 10 de hoje** | A tela inicial: as 10 melhores vagas do dia, de todas as fontes, com no máximo uma por empresa. "Autorizar e abrir" abre o site da vaga com as respostas prontas para copiar. |
 | **Fila de vagas** | Busca vagas em repositórios do GitHub, ou você cola uma vaga, e mostra da maior nota para a menor. Cada nota diz de onde veio cada ponto. |
 | **Respostas prontas** | Monta apresentação, motivo e experiência a partir do seu perfil, em português ou inglês. O que falta aparece como "Você precisa preencher", nunca inventado. |
 | **Candidaturas** | Ao autorizar, guarda uma cópia da vaga, das respostas e do currículo usado. Linha do tempo de status e aviso para cobrar depois de 7 dias sem novidade. |
 | **Quem me respondeu?** | Você cola a mensagem da empresa e ele acha a candidatura, com o motivo. Na dúvida, mostra até 3 e deixa você escolher. Avisa se a mensagem parece golpe. |
 
-![Página de uma vaga: nota com motivos, descrição e respostas](docs/imagens/vaga.png)
+| Fila completa | Página de uma vaga |
+| --- | --- |
+| ![Fila de vagas com a nota de cada uma e os motivos](docs/imagens/fila.png) | ![Página de uma vaga: nota com motivos, descrição e respostas](docs/imagens/vaga.png) |
 
 | Candidatura com linha do tempo | Quem me respondeu, com alerta de golpe |
 | --- | --- |
 | ![Respostas enviadas, currículo e linha do tempo](docs/imagens/candidatura.png) | ![Mensagem que pede taxa pelo Pix gera alerta de golpe](docs/imagens/quem-respondeu.png) |
 
-<img src="docs/imagens/celular-escuro.png" alt="Fila no celular, com tema escuro" width="240" align="right">
+<img src="docs/imagens/celular-escuro.png" alt="Top 10 no celular, com tema escuro" width="240" align="right">
 
 Funciona com teclado, a partir de 360 px de largura e nos temas claro e escuro, que seguem o do sistema.
 
