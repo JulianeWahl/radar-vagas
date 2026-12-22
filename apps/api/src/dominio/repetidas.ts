@@ -24,7 +24,8 @@ export function relacionarVagas(vagas: VagaParaComparar[]): Map<number, Relacao>
   for (const vaga of [...vagas].sort((a, b) => a.id - b.id)) {
     const empresa = normalizarEmpresa(vaga.empresa);
     const chaves = [vaga.url, vaga.urlCandidatura].flatMap((link) => (link ? [`link:${normalizarLink(link)}`] : []));
-    if (empresa) chaves.push(`cargo:${empresa}|${normalizar(vaga.titulo)}`);
+    const cargo = chaveDoCargo(vaga.empresa, vaga.titulo);
+    if (cargo) chaves.push(`cargo:${cargo}`);
 
     const original = chaves.map((chave) => primeiraCom.get(chave)).find((id) => id !== undefined) ?? vaga.id;
     originalDe.set(vaga.id, original);
@@ -40,6 +41,12 @@ export function relacionarVagas(vagas: VagaParaComparar[]): Map<number, Relacao>
       return [vaga.id, { repetidaDeId: original === vaga.id ? null : original, grupo: empresa || `vaga ${original}` }];
     }),
   );
+}
+
+/** Mesma empresa e mesmo título dão a mesma chave. Sem empresa, não há chave: o título sozinho é comum demais. */
+export function chaveDoCargo(empresa: string | null, titulo: string): string | null {
+  const nome = normalizarEmpresa(empresa);
+  return nome ? `${nome}|${normalizar(titulo)}` : null;
 }
 
 function normalizar(texto: string): string {
