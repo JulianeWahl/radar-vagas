@@ -52,7 +52,7 @@ const curriculos = criarServicoCurriculos(
 const respostas = criarServicoRespostas(criarRepositorioRespostas(prisma), vagas, perfis, curriculos);
 const candidaturas = criarServicoCandidaturas(criarRepositorioCandidaturas(prisma), vagas, respostas, curriculos);
 const listasDeEmpresas = {
-  curada: criarArquivoEmpresas(resolve(import.meta.dirname, '../../../empresas.json')),
+  curada: criarArquivoEmpresas(config.arquivoEmpresas),
   acompanhadas: criarArquivoEmpresas(resolve(config.pastaDados, 'empresas-acompanhadas.json'), { opcional: true }),
 };
 

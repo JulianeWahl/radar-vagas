@@ -14,6 +14,8 @@ const esquemaConfig = z.object({
   TELEGRAM_GRUPOS_INICIAIS: z.string().max(2000).optional(),
   // Outra pasta de dados, para a demonstração e os testes não tocarem nos seus arquivos de verdade.
   PASTA_DADOS: z.preprocess((valor) => (valor === '' ? undefined : valor), z.string().optional()),
+  // Outra lista curada de empresas: a demonstração usa empresas fictícias (apps/api/demo/empresas.json).
+  EMPRESAS_CURADAS: z.preprocess((valor) => (valor === '' ? undefined : valor), z.string().optional()),
 });
 
 const RAIZ = resolve(import.meta.dirname, '../../../..');
@@ -30,6 +32,8 @@ export type Config = {
   gruposIniciaisTelegram: string[];
   /** Currículos, tokens do Gmail, sessão do Telegram: tudo fora do Git. Padrão: dados/ na raiz do projeto. */
   pastaDados: string;
+  /** A lista curada de empresas. Padrão: empresas.json na raiz do projeto. */
+  arquivoEmpresas: string;
 };
 
 export function lerConfig(ambiente: Record<string, string | undefined>): Config {
@@ -39,7 +43,7 @@ export function lerConfig(ambiente: Record<string, string | undefined>): Config 
     const nomes = [...new Set(resultado.error.issues.map((i) => i.path.join('.')))].join(', ');
     throw new Error(`Configuração ausente ou inválida no .env: ${nomes}. Compare com o .env.example.`);
   }
-  const { DATABASE_URL, PORTA_API, PORTA_SITE, GMAIL_CONTA, COLETA_AUTOMATICA, TELEGRAM_GRUPOS_INICIAIS, PASTA_DADOS } = resultado.data;
+  const { DATABASE_URL, PORTA_API, PORTA_SITE, GMAIL_CONTA, COLETA_AUTOMATICA, TELEGRAM_GRUPOS_INICIAIS, PASTA_DADOS, EMPRESAS_CURADAS } = resultado.data;
   return {
     urlBanco: DATABASE_URL,
     porta: PORTA_API,
@@ -48,6 +52,7 @@ export function lerConfig(ambiente: Record<string, string | undefined>): Config 
     coletaAutomatica: COLETA_AUTOMATICA === 'sim',
     gruposIniciaisTelegram: (TELEGRAM_GRUPOS_INICIAIS ?? '').split(';').map((nome) => nome.trim()).filter((nome) => nome !== ''),
     pastaDados: resolve(RAIZ, PASTA_DADOS ?? 'dados'),
+    arquivoEmpresas: resolve(RAIZ, EMPRESAS_CURADAS ?? 'empresas.json'),
   };
 }
 
