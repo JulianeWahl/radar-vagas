@@ -1,47 +1,116 @@
 @import 'tailwindcss';
+@import './fontes.css';
 
+/*
+ * Tokens do design system. Cada cor tem um nome de uso e os dois valores, claro e escuro, no mesmo lugar:
+ * light-dark() escolhe pelo color-scheme do elemento. O sistema decide o tema da página inteira, e
+ * data-tema="claro" ou "escuro" força um trecho (a tela Design System mostra os dois lado a lado).
+ * Os pares de texto e fundo passam de 4,5:1 nos dois temas; bordas de campo e o anel da nota, de 3:1.
+ */
 :root {
   color-scheme: light dark;
-  --fundo: #f6f7f8;
-  --superficie: #ffffff;
-  --texto: #1b2126;
-  --texto-suave: #4d5963;
-  --borda: #c9d0d6;
-  --contorno: #6f7c87;
-  --destaque: #0b5c7a;
-  --sucesso: #1c6b3c;
-  --perigo: #a52822;
-  --aviso: #7a4b00;
+
+  --fundo: light-dark(#faf6f0, #1a1512);
+  --superficie: light-dark(#fffdf9, #241e19);
+  --superficie-suave: light-dark(#f3ece2, #2f2721);
+  --texto: light-dark(#2b2118, #f5ede3);
+  --texto-suave: light-dark(#6b5a4a, #c4b4a2);
+  --borda: light-dark(#e6dccd, #3d332a);
+  --borda-forte: light-dark(#8c7a66, #8a7763);
+  --destaque: light-dark(#9a3412, #fdba74);
+  --destaque-texto: light-dark(#ffffff, #2b1408);
+  --destaque-suave: light-dark(#fbeadf, #3d2617);
+  --sucesso: light-dark(#3f6212, #bef264);
+  --sucesso-suave: light-dark(#ecf7d4, #1f2e0b);
+  --alerta: light-dark(#854d0e, #fcd34d);
+  --alerta-suave: light-dark(#fdf1cf, #3a2407);
+  --perigo: light-dark(#b42318, #fca5a5);
+  --perigo-suave: light-dark(#fde6e3, #3d1714);
+  --info: light-dark(#0c4a6e, #bae6fd);
+  --info-suave: light-dark(#e1f0fa, #0b2a3d);
+
+  --sombra-cartao: 0 1px 0 light-dark(rgb(60 40 20 / 0.04), transparent),
+    0 10px 24px -14px light-dark(rgb(60 40 20 / 0.3), rgb(0 0 0 / 0.6));
+  --sombra-elevada: 0 2px 4px light-dark(rgb(60 40 20 / 0.06), rgb(0 0 0 / 0.3)),
+    0 18px 40px -12px light-dark(rgb(60 40 20 / 0.35), rgb(0 0 0 / 0.7));
+
+  --duracao-rapida: 120ms;
+  --duracao-media: 200ms;
+  --duracao-lenta: 320ms;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --fundo: #14181b;
-    --superficie: #1d2327;
-    --texto: #e8ecef;
-    --texto-suave: #a9b4bd;
-    --borda: #3b454d;
-    --contorno: #82909b;
-    --destaque: #7cc4e0;
-    --sucesso: #7fd19b;
-    --perigo: #f2a09a;
-    --aviso: #f0c674;
-  }
+[data-tema='claro'] {
+  color-scheme: light;
 }
 
-/* Os componentes usam só estes nomes: bg-superficie, text-texto-suave, border-borda... */
+[data-tema='escuro'] {
+  color-scheme: dark;
+}
+
+/*
+ * Liga os tokens ao Tailwind: bg-superficie, text-texto-suave, rounded-cartao, shadow-cartao...
+ * --color-*: initial tira a paleta padrão (blue-500, gray-200...): uma cor fixa numa tela nem compila em classe.
+ */
 @theme inline {
+  --color-*: initial;
   --color-fundo: var(--fundo);
   --color-superficie: var(--superficie);
+  --color-superficie-suave: var(--superficie-suave);
   --color-texto: var(--texto);
   --color-texto-suave: var(--texto-suave);
   --color-borda: var(--borda);
-  --color-contorno: var(--contorno);
+  --color-borda-forte: var(--borda-forte);
   --color-destaque: var(--destaque);
+  --color-destaque-texto: var(--destaque-texto);
+  --color-destaque-suave: var(--destaque-suave);
   --color-sucesso: var(--sucesso);
+  --color-sucesso-suave: var(--sucesso-suave);
+  --color-alerta: var(--alerta);
+  --color-alerta-suave: var(--alerta-suave);
   --color-perigo: var(--perigo);
-  --color-aviso: var(--aviso);
-  --font-sans: system-ui, 'Segoe UI', sans-serif;
+  --color-perigo-suave: var(--perigo-suave);
+  --color-info: var(--info);
+  --color-info-suave: var(--info-suave);
+
+  /* A nota usa as cores de estado: a faixa também aparece no número e no texto, não só na cor. */
+  --color-nota-alta: var(--sucesso);
+  --color-nota-media: var(--alerta);
+  --color-nota-baixa: var(--texto-suave);
+
+  --shadow-cartao: var(--sombra-cartao);
+  --shadow-elevada: var(--sombra-elevada);
+}
+
+@theme {
+  --font-sans: 'Source Sans 3 Variable', system-ui, 'Segoe UI', sans-serif;
+  --font-titulo: 'Fraunces Variable', Georgia, 'Times New Roman', serif;
+
+  /* Escala de 1,2 a partir de 16 px, cada tamanho com a sua altura de linha. */
+  --text-xs: 0.8125rem;
+  --text-xs--line-height: 1.4;
+  --text-sm: 0.875rem;
+  --text-sm--line-height: 1.45;
+  --text-base: 1rem;
+  --text-base--line-height: 1.55;
+  --text-lg: 1.1875rem;
+  --text-lg--line-height: 1.4;
+  --text-xl: 1.4375rem;
+  --text-xl--line-height: 1.3;
+  --text-2xl: 1.75rem;
+  --text-2xl--line-height: 1.2;
+  --text-3xl: 2.125rem;
+  --text-3xl--line-height: 1.15;
+
+  /* Espaçamento: toda medida é múltiplo de 4 px (p-2 = 8 px, gap-6 = 24 px). */
+  --spacing: 0.25rem;
+
+  --radius-campo: 0.625rem;
+  --radius-cartao: 0.875rem;
+  --radius-pilula: 9999px;
+
+  --ease-padrao: cubic-bezier(0.2, 0, 0, 1);
+  --default-transition-duration: var(--duracao-rapida);
+  --default-transition-timing-function: var(--ease-padrao);
 }
 
 @layer base {
@@ -51,11 +120,30 @@
   }
 
   body {
-    @apply bg-fundo text-texto font-sans leading-normal;
+    @apply bg-fundo text-texto font-sans text-base;
+  }
+
+  h1,
+  h2,
+  h3 {
+    @apply font-titulo;
+    font-optical-sizing: auto;
   }
 
   :focus-visible {
     outline: 3px solid var(--destaque);
     outline-offset: 2px;
+  }
+
+  /* Quem pediu ao sistema para reduzir movimento não vê animação nem transição. */
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
   }
 }

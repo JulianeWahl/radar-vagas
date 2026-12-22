@@ -2,9 +2,11 @@ import { esquemaIdiomaTexto, TAMANHO_MAXIMO_CURRICULO, type Curriculo } from '@r
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useRef, useState, type SyntheticEvent } from 'react';
 import { apagarCurriculo, enviarCurriculo, linkDoCurriculo, listarCurriculos } from '../../api/perfil';
-import { Campo } from '../Campo';
-import { botaoPrincipal, mensagemDoErro } from '../estilos';
+import { Campo } from '../ui/Campo';
+import { mensagemDoErro } from '../mensagemDoErro';
 import { formatarData, NOME_DO_IDIOMA } from '../rotulos';
+import { Botao } from '../ui/Botao';
+import { Select } from '../ui/Select';
 
 export function Curriculos() {
   const cliente = useQueryClient();
@@ -66,18 +68,18 @@ export function Curriculos() {
         </Campo>
         <Campo nome="idiomaCurriculo" rotulo="Idioma do currículo">
           {(a) => (
-            <select {...a}>
+            <Select {...a}>
               {esquemaIdiomaTexto.options.map((idioma) => (
                 <option key={idioma} value={idioma}>
                   {NOME_DO_IDIOMA[idioma]}
                 </option>
               ))}
-            </select>
+            </Select>
           )}
         </Campo>
-        <button type="submit" aria-disabled={envio.isPending} className={botaoPrincipal}>
+        <Botao variante="principal" type="submit" aria-disabled={envio.isPending}>
           {envio.isPending ? 'Enviando...' : 'Guardar cópia'}
-        </button>
+        </Botao>
       </form>
 
       <div aria-live="polite" className="mt-2">
@@ -91,7 +93,7 @@ export function Curriculos() {
 
       <ul className="mt-3 grid gap-2">
         {lista.data?.curriculos.map((c) => (
-          <li key={c.id} className="flex flex-wrap items-baseline gap-x-4 rounded border border-borda bg-superficie px-4 py-2">
+          <li key={c.id} className="flex flex-wrap items-baseline gap-x-4 rounded-cartao border border-borda bg-superficie px-4 py-3 shadow-cartao">
             <a href={linkDoCurriculo(c.id)} className="text-destaque underline wrap-anywhere">
               {c.nome}
             </a>

@@ -4,8 +4,17 @@ import { useId } from 'react';
 import { Link, useSearchParams } from 'react-router';
 import { listarCandidaturas } from '../api/candidaturas';
 import { AvisoDeCobranca, Etiqueta } from '../componentes/candidatura/Etiqueta';
-import { botaoSecundario, entrada, mensagemDoErro } from '../componentes/estilos';
+import { mensagemDoErro } from '../componentes/mensagemDoErro';
 import { formatarData, NOME_DO_STATUS, tempoDesde } from '../componentes/rotulos';
+import { Botao } from '../componentes/ui/Botao';
+import { estiloDeEntrada } from '../componentes/ui/Campo';
+import { Select } from '../componentes/ui/Select';
+import { Send } from 'lucide-react';
+import { Aviso } from '../componentes/ui/Aviso';
+import { CabecalhoPagina } from '../componentes/ui/CabecalhoPagina';
+import { Cartao } from '../componentes/ui/Cartao';
+import { Esqueleto } from '../componentes/ui/Esqueleto';
+import { EstadoVazio } from '../componentes/ui/EstadoVazio';
 
 export function Candidaturas() {
   const id = useId();
@@ -30,17 +39,17 @@ export function Candidaturas() {
   return (
     <>
       <title>Candidaturas - Radar de Vagas</title>
-      <h1 className="text-2xl font-semibold">Candidaturas</h1>
+      <CabecalhoPagina titulo="Candidaturas" />
 
       {dados && dados.paraCobrar > 0 && !parametros.has('cobrar') && (
-        <p className="mt-3 border-l-4 border-aviso pl-3">
+        <Aviso tom="alerta">
           {dados.paraCobrar === 1
             ? '1 candidatura está há 7 dias ou mais sem novidade.'
             : `${dados.paraCobrar} candidaturas estão há 7 dias ou mais sem novidade.`}{' '}
-          <button type="button" onClick={() => mudar('cobrar', '1')} className="cursor-pointer text-destaque underline">
+          <button type="button" onClick={() => mudar('cobrar', '1')} className="cursor-pointer font-semibold underline underline-offset-4">
             Ver só essas
           </button>
-        </p>
+        </Aviso>
       )}
 
       <form
@@ -57,11 +66,11 @@ export function Candidaturas() {
           <label htmlFor={`${id}-status`} className="text-sm">
             Status
           </label>
-          <select
+          <Select
             id={`${id}-status`}
             value={parametros.get('status') ?? ''}
             onChange={(evento) => mudar('status', evento.target.value)}
-            className={`mt-1 ${entrada}`}
+            className={`mt-1 ${estiloDeEntrada()}`}
           >
             <option value="">Todos{dados && ` (${total})`}</option>
             {esquemaStatus.options.map((status) => (
@@ -70,7 +79,7 @@ export function Candidaturas() {
                 {dados && ` (${dados.totais[status]})`}
               </option>
             ))}
-          </select>
+          </Select>
         </div>
         <div>
           <label htmlFor={`${id}-busca`} className="text-sm">
@@ -83,12 +92,12 @@ export function Candidaturas() {
             maxLength={100}
             defaultValue={parametros.get('busca') ?? ''}
             key={parametros.get('busca') ?? ''}
-            className={`mt-1 ${entrada}`}
+            className={`mt-1 ${estiloDeEntrada()}`}
           />
         </div>
-        <button type="submit" className={botaoSecundario}>
+        <Botao variante="secundario" type="submit">
           Buscar
-        </button>
+        </Botao>
         <label className="flex items-center gap-2 sm:col-span-3">
           <input
             type="checkbox"
@@ -100,28 +109,32 @@ export function Candidaturas() {
       </form>
 
       <div aria-live="polite" className="mt-4">
-        {consulta.isPending && <p>Carregando as candidaturas...</p>}
-        {consulta.isError && <p className="text-perigo">{mensagemDoErro(consulta.error)}</p>}
-        {dados && (
+        {consulta.isPending && <Esqueleto rotulo="Carregando as candidaturas..." />}
+        {consulta.isError && <Aviso tom="perigo">{mensagemDoErro(consulta.error)}</Aviso>}
+        {dados && dados.itens.length === 0 && !filtrando && (
+          <EstadoVazio icone={Send} titulo="Nenhuma candidatura ainda.">
+            Autorize uma vaga na tela de detalhe dela.
+          </EstadoVazio>
+        )}
+        {dados && (dados.itens.length > 0 || filtrando) && (
           <p>
-            {dados.itens.length === 0 && !filtrando && 'Nenhuma candidatura ainda. Autorize uma vaga na tela de detalhe dela.'}
             {dados.itens.length === 0 && filtrando && 'Nenhuma candidatura com esses filtros.'}
             {dados.itens.length === 1 && '1 candidatura, da novidade mais recente para a mais antiga.'}
             {dados.itens.length > 1 && `${dados.itens.length} candidaturas, da novidade mais recente para a mais antiga.`}
           </p>
         )}
         {filtrando && (
-          <button type="button" onClick={() => setParametros({}, { replace: true })} className="cursor-pointer text-destaque underline">
+          <Botao variante="link" onClick={() => setParametros({}, { replace: true })}>
             Limpar filtros
-          </button>
+          </Botao>
         )}
       </div>
 
       {dados && dados.itens.length > 0 && (
-        <ul className="mt-4 grid gap-3">
+        <ul className="mt-4 grid gap-4">
           {dados.itens.map((candidatura) => (
             <li key={candidatura.id}>
-              <Cartao candidatura={candidatura} />
+              <CartaoCandidatura candidatura={candidatura} />
             </li>
           ))}
         </ul>
@@ -130,13 +143,16 @@ export function Candidaturas() {
   );
 }
 
-function Cartao({ candidatura }: { candidatura: ResumoCandidatura }) {
+function CartaoCandidatura({ candidatura }: { candidatura: ResumoCandidatura }) {
   return (
-    <article className="rounded border border-borda bg-superficie p-4">
+    <Cartao como="article">
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div className="min-w-0">
-          <h2 className="text-lg font-semibold wrap-anywhere">
-            <Link to={`/candidaturas/${candidatura.id}`} className="text-destaque underline underline-offset-4">
+          <h2 className="text-xl font-semibold wrap-anywhere">
+            <Link
+              to={`/candidaturas/${candidatura.id}`}
+              className="underline decoration-borda-forte decoration-1 underline-offset-4 transition-colors hover:text-destaque hover:decoration-destaque"
+            >
               {candidatura.cargo}
             </Link>
           </h2>
@@ -148,6 +164,6 @@ function Cartao({ candidatura }: { candidatura: ResumoCandidatura }) {
         Autorizada em {formatarData(candidatura.autorizadaEm)}. Última novidade {tempoDesde(candidatura.ultimoEventoEm)}.
       </p>
       {candidatura.cobrar && <AvisoDeCobranca dias={candidatura.diasSemNovidade} />}
-    </article>
+    </Cartao>
   );
 }

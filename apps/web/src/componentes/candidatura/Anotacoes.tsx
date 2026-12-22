@@ -3,7 +3,9 @@ import { useMutation } from '@tanstack/react-query';
 import { useId, useState } from 'react';
 import { salvarAnotacoes } from '../../api/candidaturas';
 import { useAvisoAoFechar } from '../avisoDeSaida';
-import { botaoSecundario, entrada, mensagemDoErro } from '../estilos';
+import { mensagemDoErro } from '../mensagemDoErro';
+import { Botao } from '../ui/Botao';
+import { estiloDeEntrada } from '../ui/Campo';
 
 type Props = { candidatura: Candidatura; aoMudar: (nova: Candidatura) => void };
 
@@ -37,12 +39,12 @@ export function Anotacoes({ candidatura, aoMudar }: Props) {
         value={texto}
         maxLength={10_000}
         onChange={(evento) => setRascunho(evento.target.value)}
-        className={`field-sizing-content min-h-24 ${entrada}`}
+        className={`field-sizing-content min-h-24 ${estiloDeEntrada()}`}
       />
       <div className="mt-2 flex flex-wrap items-center gap-3">
-        <button type="submit" aria-disabled={envio.isPending || !mudou} className={botaoSecundario}>
+        <Botao variante="secundario" type="submit" aria-disabled={envio.isPending || !mudou}>
           Salvar anotações
-        </button>
+        </Botao>
         <span aria-live="polite" className="text-sm">
           {envio.isPending && 'Salvando...'}
           {envio.isError && <span className="text-perigo">Não foram salvas. {mensagemDoErro(envio.error)}</span>}

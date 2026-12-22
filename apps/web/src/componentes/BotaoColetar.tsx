@@ -1,7 +1,9 @@
 import type { Coleta } from '@radar/contratos';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { coletar, ultimasColetas } from '../api/vagas';
-import { botaoPrincipal, mensagemDoErro } from './estilos';
+import { RefreshCw } from 'lucide-react';
+import { mensagemDoErro } from './mensagemDoErro';
+import { Botao } from './ui/Botao';
 import { formatarData, nomeDaFonte } from './rotulos';
 
 export function BotaoColetar() {
@@ -21,19 +23,15 @@ export function BotaoColetar() {
 
   return (
     <div>
-      <button
-        type="button"
-        aria-disabled={coleta.isPending}
-        onClick={() => !coleta.isPending && coleta.mutate()}
-        className={botaoPrincipal}
-      >
+      <Botao variante="principal" aria-disabled={coleta.isPending} onClick={() => !coleta.isPending && coleta.mutate()}>
+        <RefreshCw aria-hidden="true" className={`size-4 ${coleta.isPending ? 'animate-spin' : ''}`} />
         {coleta.isPending ? 'Buscando...' : 'Buscar vagas novas'}
-      </button>
+      </Botao>
       <div aria-live="polite" className="mt-2 max-w-md text-sm">
         {coleta.isError && <p className="text-perigo">{mensagemDoErro(coleta.error)}</p>}
         {ultimas.isError && <p className="text-perigo">{mensagemDoErro(ultimas.error)}</p>}
         {mostradas.map((c) => (
-          <p key={c.fonte} className={c.resultado === 'falha' ? 'text-perigo' : c.aviso ? 'text-aviso' : 'text-texto-suave'}>
+          <p key={c.fonte} className={c.resultado === 'falha' ? 'text-perigo' : c.aviso ? 'text-alerta' : 'text-texto-suave'}>
             {descrever(c)}
           </p>
         ))}

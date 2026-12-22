@@ -37,6 +37,7 @@ const rotas = createBrowserRouter(
         <Route path="quem-respondeu" lazy={tela(() => import('./paginas/QuemRespondeu').then((m) => m.QuemRespondeu))} />
         <Route path="vagas/:id" lazy={tela(() => import('./paginas/Detalhe').then((m) => m.Detalhe))} />
         <Route path="vagas/:id/editar" lazy={tela(() => import('./paginas/EditarVaga').then((m) => m.EditarVaga))} />
+        <Route path="design-system" lazy={tela(() => import('./paginas/DesignSystem').then((m) => m.DesignSystem))} />
         <Route path="sistema" lazy={tela(() => import('./paginas/Sistema').then((m) => m.Sistema))} />
         <Route path="*" lazy={tela(() => import('./paginas/NaoEncontrada').then((m) => m.NaoEncontrada))} />
       </Route>

@@ -3,8 +3,12 @@ import { useMutation } from '@tanstack/react-query';
 import { useId, useRef, type SyntheticEvent } from 'react';
 import { mudarStatus, registrarCobranca } from '../../api/candidaturas';
 import { ErroDaApi } from '../../api/cliente';
-import { botaoPrincipal, botaoSecundario, entrada, mensagemDoErro } from '../estilos';
+import { mensagemDoErro } from '../mensagemDoErro';
 import { NOME_DO_STATUS } from '../rotulos';
+import { Botao, estiloDeBotao } from '../ui/Botao';
+import { estiloDeEntrada } from '../ui/Campo';
+import { Select } from '../ui/Select';
+import { Cartao } from '../ui/Cartao';
 
 type Props = { candidatura: Candidatura; aoMudar: (nova: Candidatura) => void };
 type Registro = { tipo: 'status'; status: Exclude<Status, 'autorizada'> } | { tipo: 'cobranca' };
@@ -48,8 +52,8 @@ export function Andamento({ candidatura, aoMudar }: Props) {
   const campos = envio.error instanceof ErroDaApi ? envio.error.campos : {};
 
   return (
-    <section aria-labelledby={`${id}-titulo`} className="mt-6 rounded border border-borda bg-superficie p-4">
-      <h2 id={`${id}-titulo`} className="text-lg font-semibold">
+    <Cartao como="section" aria-labelledby={`${id}-titulo`} className="mt-6">
+      <h2 id={`${id}-titulo`} className="text-xl font-semibold">
         Andamento
       </h2>
       <div ref={aviso} tabIndex={-1} aria-live="polite">
@@ -69,13 +73,13 @@ export function Andamento({ candidatura, aoMudar }: Props) {
             Ainda não enviada. Abra o site da vaga, cole as respostas abaixo e depois marque como enviada.
           </p>
           <div className="mt-3 flex flex-wrap gap-3">
-            <a href={link} target="_blank" rel="noopener noreferrer" className={botaoSecundario}>
+            <a href={link} target="_blank" rel="noopener noreferrer" className={estiloDeBotao({ variante: 'secundario' })}>
               Abrir site da vaga<span className="sr-only"> (nova aba)</span>
             </a>
             <form onSubmit={(evento) => enviar(evento, { tipo: 'status', status: 'enviada' })}>
-              <button type="submit" aria-disabled={envio.isPending} className={botaoPrincipal}>
+              <Botao variante="principal" type="submit" aria-disabled={envio.isPending}>
                 Marcar como enviada
-              </button>
+              </Botao>
             </form>
           </div>
         </>
@@ -86,7 +90,7 @@ export function Andamento({ candidatura, aoMudar }: Props) {
           <label htmlFor={`${id}-status`} className="font-medium">
             Novo status
           </label>
-          <select id={`${id}-status`} name="status" required defaultValue="" className={`mt-1 ${entrada}`}>
+          <Select id={`${id}-status`} name="status" required defaultValue="" className={`mt-1 ${estiloDeEntrada()}`}>
             <option value="" disabled>
               Escolha
             </option>
@@ -95,13 +99,13 @@ export function Andamento({ candidatura, aoMudar }: Props) {
                 {NOME_DO_STATUS[status]}
               </option>
             ))}
-          </select>
+          </Select>
         </div>
         <CamposComuns id={`${id}-mudanca`} minimo={candidatura.ultimoEventoEm} />
         <div className="sm:col-span-2">
-          <button type="submit" aria-disabled={envio.isPending} className={botaoSecundario}>
+          <Botao variante="secundario" type="submit" aria-disabled={envio.isPending}>
             Registrar status
-          </button>
+          </Botao>
         </div>
       </form>
 
@@ -112,13 +116,13 @@ export function Andamento({ candidatura, aoMudar }: Props) {
           </p>
           <CamposComuns id={`${id}-cobranca`} minimo={candidatura.ultimoEventoEm} />
           <div className="sm:col-span-2">
-            <button type="submit" aria-disabled={envio.isPending} className={botaoSecundario}>
+            <Botao variante="secundario" type="submit" aria-disabled={envio.isPending}>
               Registrar cobrança
-            </button>
+            </Botao>
           </div>
         </form>
       )}
-    </section>
+    </Cartao>
   );
 }
 
@@ -136,7 +140,7 @@ function CamposComuns({ id, minimo }: { id: string; minimo: string }) {
           min={new Date(minimo).toLocaleDateString('sv-SE')}
           max={hojeLocal()}
           aria-describedby={`${id}-dica`}
-          className={`mt-1 ${entrada}`}
+          className={`mt-1 ${estiloDeEntrada()}`}
         />
         <p id={`${id}-dica`} className="text-sm text-texto-suave">
           Em branco, vale hoje. Não pode ser antes do último registro.
@@ -146,7 +150,7 @@ function CamposComuns({ id, minimo }: { id: string; minimo: string }) {
         <label htmlFor={`${id}-observacao`} className="font-medium">
           Observação (opcional)
         </label>
-        <input id={`${id}-observacao`} name="observacao" maxLength={1000} autoComplete="off" className={`mt-1 ${entrada}`} />
+        <input id={`${id}-observacao`} name="observacao" maxLength={1000} autoComplete="off" className={`mt-1 ${estiloDeEntrada()}`} />
       </div>
     </>
   );

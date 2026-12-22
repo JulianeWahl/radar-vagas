@@ -42,3 +42,12 @@ export function tempoDesde(iso: string, agora = new Date()): string {
 }
 
 export const formatarPontos = (pontos: number): string => (pontos > 0 ? `+${pontos}` : String(pontos));
+
+export type Faixa = 'alta' | 'media' | 'baixa';
+
+/** A faixa da nota: muda a cor do anel e vai escrita junto, para não depender só da cor. */
+export function faixaDaNota(nota: number): { faixa: Faixa; nome: string } {
+  if (nota >= 80) return { faixa: 'alta', nome: 'ótima' };
+  if (nota >= 60) return { faixa: 'media', nome: 'boa' };
+  return { faixa: 'baixa', nome: 'baixa' };
+}

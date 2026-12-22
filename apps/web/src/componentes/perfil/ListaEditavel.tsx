@@ -1,6 +1,6 @@
 import { useRef, type ReactNode } from 'react';
 import { flushSync } from 'react-dom';
-import { botaoSecundario } from '../estilos';
+import { Botao } from '../ui/Botao';
 
 type Props<T> = {
   /** Também é o começo do id dos campos: "habilidades.0.nome". */
@@ -40,7 +40,7 @@ export function ListaEditavel<T extends { chave: string; nome: string }>(props: 
       <ul className="mt-3 grid gap-3">
         {itens.map((item, i) => (
           <li key={item.chave}>
-            <fieldset className="grid min-w-0 gap-3 rounded border border-borda bg-superficie p-4">
+            <fieldset className="grid min-w-0 gap-3 rounded-cartao border border-borda bg-superficie p-5 shadow-cartao">
               <legend className="sr-only">{item.nome || `Item ${i + 1}, sem nome`}</legend>
               {children(item, `${nome}.${i}`, (parte) =>
                 aoMudar(itens.map((outro) => (outro.chave === item.chave ? { ...outro, ...parte } : outro))),
@@ -56,9 +56,9 @@ export function ListaEditavel<T extends { chave: string; nome: string }>(props: 
           </li>
         ))}
       </ul>
-      <button ref={botao} type="button" onClick={adicionar} className={`mt-3 ${botaoSecundario}`}>
+      <Botao variante="secundario" ref={botao} onClick={adicionar} className="mt-3">
         {textoDoBotao}
-      </button>
+      </Botao>
     </section>
   );
 }

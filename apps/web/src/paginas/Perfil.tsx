@@ -1,8 +1,11 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { lerPerfil, salvarPerfil } from '../api/perfil';
-import { mensagemDoErro } from '../componentes/estilos';
+import { mensagemDoErro } from '../componentes/mensagemDoErro';
 import { Curriculos } from '../componentes/perfil/Curriculos';
 import { FormularioPerfil } from '../componentes/perfil/FormularioPerfil';
+import { Aviso } from '../componentes/ui/Aviso';
+import { CabecalhoPagina } from '../componentes/ui/CabecalhoPagina';
+import { Esqueleto } from '../componentes/ui/Esqueleto';
 
 export function Perfil() {
   const cliente = useQueryClient();
@@ -17,12 +20,11 @@ export function Perfil() {
   return (
     <>
       <title>Perfil - Radar de Vagas</title>
-      <h1 className="text-2xl font-semibold">Perfil</h1>
-      <p className="mt-1 text-texto-suave">Fica só no banco da sua máquina. As respostas usam apenas o que está aqui.</p>
+      <CabecalhoPagina titulo="Perfil" descricao="Fica só no banco da sua máquina. As respostas usam apenas o que está aqui." />
       <Curriculos />
       <div aria-live="polite" className="mt-10">
-        {perfil.isPending && <p>Carregando o perfil...</p>}
-        {perfil.isError && <p className="text-perigo">{mensagemDoErro(perfil.error)}</p>}
+        {perfil.isPending && <Esqueleto rotulo="Carregando o perfil..." forma="linhas" quantidade={8} />}
+        {perfil.isError && <Aviso tom="perigo">{mensagemDoErro(perfil.error)}</Aviso>}
         {perfil.data?.perfil === null && <p>Você ainda não tem perfil. Só o nome é obrigatório.</p>}
       </div>
       {perfil.data && (

@@ -4,9 +4,15 @@ import { useRef } from 'react';
 import { Link, useSearchParams } from 'react-router';
 import { desfazerPulo, listarVagas, pularVaga } from '../api/vagas';
 import { BotaoColetar } from '../componentes/BotaoColetar';
-import { botaoSecundario, mensagemDoErro } from '../componentes/estilos';
+import { mensagemDoErro } from '../componentes/mensagemDoErro';
 import { Filtros } from '../componentes/Filtros';
 import { GrupoDeVagas } from '../componentes/GrupoDeVagas';
+import { Botao } from '../componentes/ui/Botao';
+import { CabecalhoPagina } from '../componentes/ui/CabecalhoPagina';
+import { Inbox, SearchX } from 'lucide-react';
+import { Aviso } from '../componentes/ui/Aviso';
+import { Esqueleto } from '../componentes/ui/Esqueleto';
+import { EstadoVazio } from '../componentes/ui/EstadoVazio';
 
 const LISTAS: { lista: Lista; nome: string }[] = [
   { lista: 'fila', nome: 'Para decidir' },
@@ -29,7 +35,7 @@ export function Fila() {
   const filtrando = ['notaMin', 'dias', 'modelo', 'pais', 'fonte'].some((nome) => parametros.has(nome));
 
   const cliente = useQueryClient();
-  const resumo = useRef<HTMLParagraphElement>(null);
+  const resumo = useRef<HTMLDivElement>(null);
   const vagas = useQuery({
     queryKey: ['vagas', parametros.toString()],
     queryFn: () => listarVagas(parametros.toString()),
@@ -63,18 +69,15 @@ export function Fila() {
   return (
     <>
       <title>Fila - Radar de Vagas</title>
-      <div className="flex flex-wrap items-start justify-between gap-4">
-        <h1 className="text-2xl font-semibold">Fila de vagas</h1>
-        <BotaoColetar />
-      </div>
+      <CabecalhoPagina titulo="Fila de vagas" acoes={<BotaoColetar />} />
 
-      <nav aria-label="Listas" className="mt-4 flex flex-wrap gap-x-5 gap-y-1 border-b border-borda">
+      <nav aria-label="Listas" className="flex flex-wrap gap-x-6 gap-y-1 border-b border-borda">
         {LISTAS.map((opcao) => (
           <Link
             key={opcao.lista}
             to={opcao.lista === 'fila' ? '/' : `/?lista=${opcao.lista}`}
             aria-current={lista === opcao.lista ? 'page' : undefined}
-            className="border-b-2 border-transparent py-2 text-destaque aria-[current=page]:border-destaque aria-[current=page]:font-semibold"
+            className="-mb-px border-b-2 border-transparent py-2 font-medium text-texto-suave transition-colors hover:text-texto aria-[current=page]:border-destaque aria-[current=page]:text-destaque"
           >
             {opcao.nome}
             {dados && ` (${dados.totais[opcao.lista]})`}
@@ -87,36 +90,42 @@ export function Fila() {
       )}
 
       <div aria-live="polite" className="mt-4">
-        {decisao.isError && <p className="text-perigo">{mensagemDoErro(decisao.error)}</p>}
+        {decisao.isError && (
+          <Aviso tom="perigo" className="mb-3">
+            {mensagemDoErro(decisao.error)}
+          </Aviso>
+        )}
         {feita && (
-          <p className="text-sucesso">
+          <Aviso tom="sucesso" className="mb-3">
             {feita.motivo === null ? 'De volta à fila' : 'Vaga pulada'}: {feita.titulo}.{' '}
             {feita.motivo !== null && (
               <button
                 type="button"
                 onClick={() => decisao.mutate({ ...feita, motivo: null })}
-                className="cursor-pointer text-destaque underline"
+                className="cursor-pointer font-semibold underline underline-offset-4"
               >
                 Desfazer
               </button>
             )}
-          </p>
+          </Aviso>
         )}
-        {vagas.isPending && <p>Carregando as vagas...</p>}
-        {vagas.isError && <p className="text-perigo">{mensagemDoErro(vagas.error)}</p>}
+        {vagas.isPending && <Esqueleto rotulo="Carregando as vagas..." />}
+        {vagas.isError && <Aviso tom="perigo">{mensagemDoErro(vagas.error)}</Aviso>}
         {dados && (
-          <p ref={resumo} tabIndex={-1} className="text-texto-suave">
-            {dados.total === 0 && (filtrando ? 'Nenhuma vaga passa nesses filtros.' : VAZIO[lista])}
+          <div ref={resumo} tabIndex={-1} className="text-texto-suave">
+            {dados.total === 0 && (
+              <EstadoVazio icone={filtrando ? SearchX : Inbox} titulo={filtrando ? 'Nenhuma vaga passa nesses filtros.' : VAZIO[lista]} />
+            )}
             {dados.total > 0 && `${dados.total} ${dados.total === 1 ? 'vaga' : 'vagas'}${lista === 'descartadas' ? '.' : ', da maior nota para a menor.'}`}
             {dados.total > 0 && lista === 'fila' && ' As possivelmente encerradas ficam no fim.'}
-          </p>
+          </div>
         )}
         {dados && dados.antigas > 0 && (
           <p>
             {dados.antigas === 1 ? 'Uma vaga mais antiga está escondida.' : `${dados.antigas} vagas mais antigas estão escondidas.`}{' '}
-            <button type="button" onClick={() => mudar('dias', 'todas')} className="cursor-pointer text-destaque underline">
+            <Botao variante="link" onClick={() => mudar('dias', 'todas')}>
               Mostrar todas
-            </button>
+            </Botao>
           </p>
         )}
       </div>
@@ -127,7 +136,7 @@ export function Fila() {
       )}
 
       {dados && dados.itens.length > 0 && (
-        <ul className="mt-4 grid gap-4">
+        <ul className="mt-4 grid gap-5">
           {dados.itens.map((vaga) => (
             <li key={vaga.id}>
               <GrupoDeVagas
@@ -144,17 +153,13 @@ export function Fila() {
       {dados && dados.paginas > 1 && (
         <nav aria-label="Páginas" className="mt-6 flex items-center gap-4">
           {pagina > 1 && (
-            <button type="button" onClick={() => irPara(pagina - 1)} className={botaoSecundario}>
-              Anterior
-            </button>
+            <Botao onClick={() => irPara(pagina - 1)}>Anterior</Botao>
           )}
           <span>
             Página {pagina} de {dados.paginas}
           </span>
           {pagina < dados.paginas && (
-            <button type="button" onClick={() => irPara(pagina + 1)} className={botaoSecundario}>
-              Próxima
-            </button>
+            <Botao onClick={() => irPara(pagina + 1)}>Próxima</Botao>
           )}
         </nav>
       )}

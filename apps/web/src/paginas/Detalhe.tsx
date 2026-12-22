@@ -1,12 +1,17 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useRef } from 'react';
+import { ArrowLeft } from 'lucide-react';
 import { Link, useParams } from 'react-router';
 import { buscarVaga, desfazerPulo, pularVaga } from '../api/vagas';
 import { AcoesDaVaga } from '../componentes/AcoesDaVaga';
 import { AcompanharEmpresa } from '../componentes/AcompanharEmpresa';
 import { DetalhesDaVaga, EmpresaEData, Nota } from '../componentes/DetalhesDaVaga';
-import { mensagemDoErro } from '../componentes/estilos';
+import { mensagemDoErro } from '../componentes/mensagemDoErro';
 import { Respostas } from '../componentes/Respostas';
+import { CabecalhoPagina } from '../componentes/ui/CabecalhoPagina';
+import { Cartao } from '../componentes/ui/Cartao';
+import { Aviso } from '../componentes/ui/Aviso';
+import { Esqueleto } from '../componentes/ui/Esqueleto';
 
 export function Detalhe() {
   const { id = '' } = useParams();
@@ -27,26 +32,33 @@ export function Detalhe() {
   return (
     <>
       <title>{`${vaga?.titulo ?? 'Vaga'} - Radar de Vagas`}</title>
-      <Link to="/" className="text-destaque underline">
+      <Link to="/" className="inline-flex items-center gap-1.5 font-medium text-destaque underline underline-offset-4">
+        <ArrowLeft aria-hidden="true" className="size-4" />
         Voltar para a fila
       </Link>
       <div aria-live="polite">
-        {consulta.isPending && <p className="mt-4">Carregando a vaga...</p>}
-        {consulta.isError && <p className="mt-4 text-perigo">{mensagemDoErro(consulta.error)}</p>}
+        {consulta.isPending && (
+          <div className="mt-6">
+            <Esqueleto rotulo="Carregando a vaga..." forma="linhas" quantidade={6} />
+          </div>
+        )}
+        {consulta.isError && (
+          <Aviso tom="perigo" className="mt-4">
+            {mensagemDoErro(consulta.error)}
+          </Aviso>
+        )}
       </div>
       {vaga && (
         <>
-          <div className="mt-3 flex items-start justify-between gap-4">
-            <div className="min-w-0">
-              <h1 className="text-2xl font-semibold wrap-anywhere">{vaga.titulo}</h1>
+          <div className="mt-4">
+            <CabecalhoPagina titulo={vaga.titulo} acoes={<Nota vaga={vaga} tamanho="grande" />}>
               <EmpresaEData vaga={vaga} />
-            </div>
-            <Nota vaga={vaga} />
+            </CabecalhoPagina>
           </div>
-          <div ref={aviso} tabIndex={-1} aria-live="polite" className="mt-2">
-            {decisao.isError && <p className="text-perigo">{mensagemDoErro(decisao.error)}</p>}
+          <div ref={aviso} tabIndex={-1} aria-live="polite" className="-mt-2">
+            {decisao.isError && <Aviso tom="perigo">{mensagemDoErro(decisao.error)}</Aviso>}
             {decisao.isSuccess && (
-              <p className="text-sucesso">{vaga.situacao === 'pulada' ? 'Vaga pulada.' : 'De volta à fila.'}</p>
+              <Aviso tom="sucesso">{vaga.situacao === 'pulada' ? 'Vaga pulada.' : 'De volta à fila.'}</Aviso>
             )}
           </div>
           <DetalhesDaVaga vaga={vaga} />
@@ -61,15 +73,15 @@ export function Detalhe() {
             Ir para as respostas
           </a>
 
-          <div className="mt-6 grid gap-8 lg:grid-cols-2">
-            <section aria-labelledby="descricao" className="min-w-0">
-              <h2 id="descricao" className="text-lg font-semibold">
+          <div className="mt-8 grid items-start gap-6 lg:grid-cols-2">
+            <Cartao como="section" aria-labelledby="descricao" className="min-w-0">
+              <h2 id="descricao" className="text-xl font-semibold">
                 Descrição
               </h2>
-              <p className="mt-2 whitespace-pre-wrap wrap-anywhere">{vaga.descricao}</p>
-            </section>
-            <section aria-labelledby="respostas" className="min-w-0">
-              <h2 id="respostas" tabIndex={-1} className="mb-2 text-lg font-semibold">
+              <p className="mt-3 whitespace-pre-wrap wrap-anywhere">{vaga.descricao}</p>
+            </Cartao>
+            <Cartao como="section" aria-labelledby="respostas" className="min-w-0">
+              <h2 id="respostas" tabIndex={-1} className="mb-3 text-xl font-semibold">
                 Respostas
               </h2>
               {vaga.candidaturaId === null ? (
@@ -83,7 +95,7 @@ export function Detalhe() {
                   .
                 </p>
               )}
-            </section>
+            </Cartao>
           </div>
         </>
       )}

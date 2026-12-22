@@ -4,8 +4,11 @@ import { useId, useState } from 'react';
 import { Link, useNavigate } from 'react-router';
 import { autorizar } from '../api/candidaturas';
 import { listarCurriculos } from '../api/perfil';
-import { botaoPrincipal, entrada, mensagemDoErro } from './estilos';
+import { mensagemDoErro } from './mensagemDoErro';
+import { Botao } from './ui/Botao';
 import { NOME_DO_IDIOMA } from './rotulos';
+import { estiloDeEntrada } from './ui/Campo';
+import { Select } from './ui/Select';
 
 type Props = { vagaId: number; idioma: IdiomaTexto; sugerido: Curriculo | null; faltam: number };
 
@@ -35,7 +38,7 @@ export function Autorizar({ vagaId, idioma, sugerido, faltam }: Props) {
 
   const lista = curriculos.data?.curriculos ?? [];
   return (
-    <section aria-labelledby={`${id}-titulo`} className="mt-8 rounded border border-borda bg-superficie p-4">
+    <section aria-labelledby={`${id}-titulo`} className="mt-8 rounded-cartao bg-superficie-suave p-4">
       <h3 id={`${id}-titulo`} className="text-lg font-semibold">
         Autorizar candidatura
       </h3>
@@ -47,7 +50,7 @@ export function Autorizar({ vagaId, idioma, sugerido, faltam }: Props) {
       {curriculos.isPending && <p className="mt-3">Carregando os currículos...</p>}
       {curriculos.isError && <p className="mt-3 text-perigo">{mensagemDoErro(curriculos.error)}</p>}
       {curriculos.isSuccess && lista.length === 0 && (
-        <p className="mt-3 text-aviso">
+        <p className="mt-3 text-alerta">
           Envie um currículo antes de autorizar.{' '}
           <Link to="/perfil#curriculos" className="underline">
             Abrir o perfil
@@ -67,29 +70,29 @@ export function Autorizar({ vagaId, idioma, sugerido, faltam }: Props) {
             <label htmlFor={`${id}-curriculo`} className="font-medium">
               Currículo que você vai enviar
             </label>
-            <select
+            <Select
               id={`${id}-curriculo`}
               value={curriculoId}
               onChange={(evento) => setEscolhido(Number(evento.target.value))}
-              className={`mt-1 ${entrada}`}
+              className={`mt-1 ${estiloDeEntrada()}`}
             >
               {lista.map((c) => (
                 <option key={c.id} value={c.id}>
                   {c.nome} ({NOME_DO_IDIOMA[c.idioma]})
                 </option>
               ))}
-            </select>
+            </Select>
           </div>
           {faltam > 0 && (
-            <p className="text-aviso">
+            <p className="text-alerta">
               {faltam === 1 ? '1 resposta ainda precisa' : `${faltam} respostas ainda precisam`} de você. A cópia guarda o texto
               como está agora.
             </p>
           )}
           <div>
-            <button type="submit" aria-disabled={envio.isPending} className={botaoPrincipal}>
+            <Botao type="submit" variante="principal" aria-disabled={envio.isPending}>
               {envio.isPending ? 'Autorizando...' : 'Autorizar candidatura'}
-            </button>
+            </Botao>
           </div>
         </form>
       )}

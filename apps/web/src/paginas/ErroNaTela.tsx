@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 import { useRouteError } from 'react-router';
-import { botaoSecundario } from '../componentes/estilos';
+import { Botao } from '../componentes/ui/Botao';
+import { CabecalhoPagina } from '../componentes/ui/CabecalhoPagina';
 
 /** Aparece no lugar da tela quando ela não abre, por exemplo se o arquivo da tela não baixou. O menu continua. */
 export function ErroNaTela() {
@@ -10,15 +11,15 @@ export function ErroNaTela() {
 
   return (
     <div role="alert">
-      <h1 className="text-2xl font-semibold">Não consegui abrir esta tela</h1>
-      <p className="mt-2">
+      <CabecalhoPagina titulo="Não consegui abrir esta tela" />
+      <p>
         {naoBaixou
           ? 'O arquivo da tela não chegou. Confira se o npm run dev está rodando e tente de novo.'
           : 'Algo deu errado ao montar a tela. O detalhe está no console do navegador.'}
       </p>
-      <button type="button" className={`${botaoSecundario} mt-4`} onClick={() => window.location.reload()}>
+      <Botao variante="secundario" className="mt-4" onClick={() => window.location.reload()}>
         Recarregar a página
-      </button>
+      </Botao>
     </div>
   );
 }

@@ -6,8 +6,9 @@ import { linkDoCurriculo } from '../api/perfil';
 import { prepararRespostas, salvarResposta } from '../api/respostas';
 import { Autorizar } from './Autorizar';
 import { useAvisoAoFechar } from './avisoDeSaida';
-import { entrada, mensagemDoErro } from './estilos';
+import { mensagemDoErro } from './mensagemDoErro';
 import { formatarData, NOME_DO_IDIOMA } from './rotulos';
+import { estiloDeEntrada } from './ui/Campo';
 
 export function Respostas({ vagaId, podeAutorizar }: { vagaId: number; podeAutorizar: boolean }) {
   // O idioma fica no endereço só quando é diferente do idioma da vaga.
@@ -58,7 +59,7 @@ export function Respostas({ vagaId, podeAutorizar }: { vagaId: number; podeAutor
 
       <CurriculoSugerido curriculo={curriculo} idioma={idioma} />
 
-      <p role="status" className={`mt-4 ${faltam > 0 ? 'text-aviso' : 'text-sucesso'}`}>
+      <p role="status" className={`mt-4 ${faltam > 0 ? 'text-alerta' : 'text-sucesso'}`}>
         {faltam === 0 && 'Todas as respostas estão completas.'}
         {faltam === 1 && '1 resposta precisa de você.'}
         {faltam > 1 && `${faltam} respostas precisam de você.`}
@@ -93,7 +94,7 @@ function CurriculoSugerido({ curriculo, idioma }: { curriculo: Curriculo | null;
           , enviado em {formatarData(curriculo.enviadoEm)}
         </>
       ) : (
-        <span className="text-aviso">
+        <span className="text-alerta">
           você ainda não enviou um em {NOME_DO_IDIOMA[idioma].toLowerCase()}.{' '}
           <Link to="/perfil#curriculos" className="underline">
             Enviar
@@ -134,7 +135,7 @@ function CampoResposta({ vagaId, idioma, resposta, aoSalvar }: PropsDoCampo) {
         {resposta.titulo}
       </label>
       {resposta.falta && (
-        <p id={`${id}-falta`} className="text-sm text-aviso">
+        <p id={`${id}-falta`} className="text-sm text-alerta">
           <strong>{resposta.texto ? 'Incompleta' : 'Você precisa preencher'}:</strong> {resposta.falta}
         </p>
       )}
@@ -151,7 +152,7 @@ function CampoResposta({ vagaId, idioma, resposta, aoSalvar }: PropsDoCampo) {
         aria-describedby={descricoes.join(' ') || undefined}
         onChange={(evento) => setRascunho(evento.target.value)}
         onBlur={() => mudou && envio.mutate(texto)}
-        className={`mt-1 field-sizing-content min-h-20 ${entrada}`}
+        className={`mt-1 field-sizing-content min-h-20 ${estiloDeEntrada()}`}
       />
       <div className="mt-1 flex flex-wrap items-center gap-x-4 text-sm">
         <span aria-live="polite">

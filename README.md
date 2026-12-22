@@ -31,6 +31,12 @@ Funciona com teclado, a partir de 360 px de largura e nos temas claro e escuro, 
 
 <br clear="right">
 
+### Design system
+
+As cores, fontes, medidas e sombras são tokens em variáveis CSS ligadas ao Tailwind, com o tema claro e o escuro saindo do mesmo token. As telas usam só componentes próprios (Botão, Campo, Card, Selo de nota, Modal e outros), sem biblioteca pronta. A tela **Design System** mostra cada um nos dois temas, lado a lado.
+
+![Tela Design System: botões e campos nos temas claro e escuro](docs/imagens/design-system.png)
+
 ## Como rodar
 
 Você precisa do [Node.js 24](https://nodejs.org) (24.11 ou mais novo) e do [Docker Desktop](https://www.docker.com/products/docker-desktop/) aberto.
@@ -127,7 +133,7 @@ O botão grava a empresa com a cidade e, se a vaga tiver link de candidatura, a 
 
 ```
 apps/api         API em Express. dominio/ tem as regras puras (nota, respostas, localizador), sem banco nem HTTP
-apps/web         Site em React
+apps/web         Site em React. componentes/ui/ tem o design system; os tokens ficam em estilos/index.css
 packages/contratos  Esquemas Zod usados pela API e pelo site
 docs/DECISOES.md    Cada escolha técnica, a alternativa e o motivo
 ```

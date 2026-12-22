@@ -1,8 +1,12 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Link, useParams } from 'react-router';
 import { buscarVaga, editarVaga } from '../api/vagas';
-import { mensagemDoErro } from '../componentes/estilos';
+import { mensagemDoErro } from '../componentes/mensagemDoErro';
 import { FormularioVaga } from '../componentes/FormularioVaga';
+import { ArrowLeft } from 'lucide-react';
+import { Aviso } from '../componentes/ui/Aviso';
+import { CabecalhoPagina } from '../componentes/ui/CabecalhoPagina';
+import { Esqueleto } from '../componentes/ui/Esqueleto';
 
 export function EditarVaga() {
   const { id = '' } = useParams();
@@ -17,13 +21,18 @@ export function EditarVaga() {
   return (
     <>
       <title>Editar vaga - Radar de Vagas</title>
-      <h1 className="text-2xl font-semibold">Editar vaga</h1>
-      <Link to="/" className="text-destaque underline">
-        Voltar para a fila
-      </Link>
+      <CabecalhoPagina
+        titulo="Editar vaga"
+        antes={
+          <Link to="/" className="inline-flex items-center gap-1.5 font-medium text-destaque underline underline-offset-4">
+            <ArrowLeft aria-hidden="true" className="size-4" />
+            Voltar para a fila
+          </Link>
+        }
+      />
       <div aria-live="polite">
-        {vaga.isPending && <p className="mt-4">Carregando a vaga...</p>}
-        {vaga.isError && <p className="mt-4 text-perigo">{mensagemDoErro(vaga.error)}</p>}
+        {vaga.isPending && <Esqueleto rotulo="Carregando a vaga..." forma="linhas" quantidade={6} />}
+        {vaga.isError && <Aviso tom="perigo">{mensagemDoErro(vaga.error)}</Aviso>}
       </div>
       {vaga.data && vaga.data.fonte !== 'manual' && (
         <p className="mt-4">Só dá para editar vagas que você adicionou. As coletadas seguem o anúncio.</p>

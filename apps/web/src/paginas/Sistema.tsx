@@ -1,5 +1,12 @@
 import { useQuery } from '@tanstack/react-query';
 import { buscarSaude } from '../api/saude';
+import { RefreshCw } from 'lucide-react';
+import { Aviso } from '../componentes/ui/Aviso';
+import { Badge } from '../componentes/ui/Badge';
+import { Botao } from '../componentes/ui/Botao';
+import { CabecalhoPagina } from '../componentes/ui/CabecalhoPagina';
+import { Esqueleto } from '../componentes/ui/Esqueleto';
+import { Tabela } from '../componentes/ui/Tabela';
 
 export function Sistema() {
   const saude = useQuery({ queryKey: ['saude'], queryFn: buscarSaude });
@@ -7,32 +14,47 @@ export function Sistema() {
   return (
     <>
       <title>Estado do sistema - Radar de Vagas</title>
-      <h1 className="text-2xl font-semibold">Estado do sistema</h1>
-      <div aria-live="polite" className="mt-4 rounded border border-borda bg-superficie p-4">
-        {saude.isPending && <p>Verificando a API e o banco...</p>}
+      <CabecalhoPagina titulo="Estado do sistema" />
+      <div aria-live="polite">
+        {saude.isPending && <Esqueleto rotulo="Verificando a API e o banco..." forma="linhas" quantidade={2} />}
         {saude.isError && (
-          <p className="text-perigo">
+          <Aviso tom="perigo">
             A API não respondeu como esperado. Confira o terminal do <code>npm run dev</code>.
-          </p>
+          </Aviso>
         )}
         {saude.isSuccess && (
-          <dl className="grid grid-cols-[auto_1fr] gap-x-6 gap-y-2">
-            <dt className="text-texto-suave">API</dt>
-            <dd className="text-sucesso">Funcionando</dd>
-            <dt className="text-texto-suave">Banco</dt>
-            <dd className={saude.data.banco === 'ok' ? 'text-sucesso' : 'text-perigo'}>
-              {saude.data.banco === 'ok' ? 'Conectado' : 'Fora do ar. Confira se o Docker está aberto.'}
-            </dd>
-          </dl>
+          <Tabela legenda="Partes do radar" legendaEscondida>
+            <thead>
+              <tr>
+                <th scope="col">Parte</th>
+                <th scope="col">Situação</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th scope="row">API</th>
+                <td>
+                  <Badge tom="sucesso">Funcionando</Badge>
+                </td>
+              </tr>
+              <tr>
+                <th scope="row">Banco</th>
+                <td>
+                  {saude.data.banco === 'ok' ? (
+                    <Badge tom="sucesso">Conectado</Badge>
+                  ) : (
+                    <span className="text-perigo">Fora do ar. Confira se o Docker está aberto.</span>
+                  )}
+                </td>
+              </tr>
+            </tbody>
+          </Tabela>
         )}
       </div>
-      <button
-        type="button"
-        onClick={() => void saude.refetch()}
-        className="mt-4 cursor-pointer rounded border border-destaque px-4 py-2 text-destaque"
-      >
+      <Botao className="mt-5" onClick={() => void saude.refetch()}>
+        <RefreshCw aria-hidden="true" className="size-4" />
         Verificar de novo
-      </button>
+      </Botao>
     </>
   );
 }

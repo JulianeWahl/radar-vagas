@@ -1,6 +1,7 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { adicionarVaga } from '../api/vagas';
 import { FormularioVaga } from '../componentes/FormularioVaga';
+import { CabecalhoPagina } from '../componentes/ui/CabecalhoPagina';
 
 export function AdicionarVaga() {
   const cliente = useQueryClient();
@@ -12,8 +13,7 @@ export function AdicionarVaga() {
   return (
     <>
       <title>Adicionar vaga - Radar de Vagas</title>
-      <h1 className="text-2xl font-semibold">Adicionar vaga</h1>
-      <p className="mt-1 text-texto-suave">Cole aqui uma vaga do LinkedIn, da Gupy ou de qualquer site.</p>
+      <CabecalhoPagina titulo="Adicionar vaga" descricao="Cole aqui uma vaga do LinkedIn, da Gupy ou de qualquer site." />
       <FormularioVaga
         textoDoBotao="Salvar vaga"
         salvando={envio.isPending}

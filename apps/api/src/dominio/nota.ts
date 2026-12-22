@@ -65,6 +65,10 @@ function listarAvisos(vaga: VagaParaNota, frases: Frase[], perfil: Perfil): stri
   const grupo = lerGrupoAfirmativo(vaga.titulo, frases);
   if (grupo) avisos.push(`Vaga afirmativa para ${grupo}`);
   if (!vaga.niveis.includes('estagio') && pedeMatricula(frases)) avisos.push('Cita curso em andamento: confira se aceita formados');
+  // O resumo nem sempre traz os requisitos. Se não citou matrícula, o desconto não pegou: fica o aviso para conferir.
+  if (vaga.resumida && vaga.niveis.includes('estagio') && perfil.cursoConcluido && !pedeMatricula(frases)) {
+    avisos.push('Confira se exige matrícula');
+  }
 
   const local = vaga.local?.toLowerCase();
   const perto = perfil.cidadesProximas.some((cidade) => local?.includes(cidade.toLowerCase()));
