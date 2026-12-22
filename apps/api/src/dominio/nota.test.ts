@@ -6,8 +6,8 @@ import { avaliarVaga, type VagaParaNota } from './nota';
 import { PESOS, somaDosBonusMaximos } from './pesos';
 import { detectarTecnologias } from './tecnologias';
 
-const ana = esquemaPerfil.parse({
-  nome: 'Ana Demo',
+const juliane = esquemaPerfil.parse({
+  nome: 'Juliane Demo',
   anosExperiencia: 1,
   cursoConcluido: true,
   cidadesProximas: ['Recife'],
@@ -21,11 +21,11 @@ const ana = esquemaPerfil.parse({
   idiomas: [{ nome: 'Inglês', nivel: 'intermediario' }],
 });
 
-function avaliar(vaga: Partial<VagaParaNota>, perfil = ana) {
+function avaliar(vaga: Partial<VagaParaNota>, perfil = juliane) {
   const padrao = { descricao: 'Vaga para trabalhar com a equipe.', local: null, modelo: null, niveis: [], tags: [], resumida: false, idade: null };
   return avaliarVaga({ titulo: 'Desenvolvedor', colada: false, ...padrao, ...vaga }, perfil);
 }
-const pontos = (vaga: Partial<VagaParaNota>, texto: string, perfil = ana) =>
+const pontos = (vaga: Partial<VagaParaNota>, texto: string, perfil = juliane) =>
   avaliar(vaga, perfil).motivos.find((m) => m.texto.includes(texto))?.pontos;
 
 describe('nota', () => {
@@ -67,7 +67,7 @@ describe('nota', () => {
       idade: { dias: 1, publicada: true },
     });
     const soma = perfeita.motivos.reduce((total, m) => total + m.pontos, 0);
-    // O perfil da Ana tem só duas tecnologias principais: falta uma para o máximo de três.
+    // O perfil da Juliane tem só duas tecnologias principais: falta uma para o máximo de três.
     expect(soma).toBe(100 - PESOS.tecnologiaPrincipal.cada);
     expect(perfeita.nota).toBe(soma);
   });
@@ -178,7 +178,7 @@ describe('experiência e idiomas', () => {
   });
 
   it('não desconta anos quando o perfil não informa a experiência', () => {
-    const semAnos = { ...ana, anosExperiencia: null };
+    const semAnos = { ...juliane, anosExperiencia: null };
     expect(pontos({ descricao: 'Pede 5 anos de experiência.' }, 'não está no perfil', semAnos)).toBe(0);
   });
 });
@@ -236,7 +236,7 @@ describe('estágio e curso', () => {
   const descricao = 'Requisitos\n- Graduação em andamento em Computação.';
   it('desconta estágio que exige matrícula de quem já concluiu', () => {
     expect(pontos({ niveis: ['estagio'], descricao }, 'matrícula')).toBe(PESOS.estagioExigeMatricula);
-    expect(pontos({ niveis: ['estagio'], descricao }, 'matrícula', { ...ana, cursoConcluido: false })).toBeUndefined();
+    expect(pontos({ niveis: ['estagio'], descricao }, 'matrícula', { ...juliane, cursoConcluido: false })).toBeUndefined();
   });
   it.each([
     ['Graduação em curso em Computação.', PESOS.estagioExigeMatricula],
@@ -264,7 +264,7 @@ describe('estágio e curso', () => {
   });
   it('o aviso não aparece no júnior com nota parcial, nem para quem ainda está no curso', () => {
     expect(avaliar({ niveis: ['junior'], resumida: true }).avisos).not.toContain('Confira se exige matrícula');
-    const cursando = esquemaPerfil.parse({ ...ana, cursoConcluido: false });
+    const cursando = esquemaPerfil.parse({ ...juliane, cursoConcluido: false });
     expect(avaliar({ niveis: ['estagio'], resumida: true }, cursando).avisos).not.toContain('Confira se exige matrícula');
   });
 });
@@ -296,7 +296,7 @@ describe('anúncio em outro idioma', () => {
   });
 
   it('não tira de quem tem o idioma, nem de resumo', () => {
-    const fluente = { ...ana, idiomas: [{ nome: 'Espanhol', nivel: 'fluente' as const }] };
+    const fluente = { ...juliane, idiomas: [{ nome: 'Espanhol', nivel: 'fluente' as const }] };
     expect(pontos({ descricao: ESPANHOL }, 'Anúncio em', fluente)).toBe(0);
     expect(pontos({ descricao: ESPANHOL, resumida: true }, 'Anúncio em')).toBeUndefined();
   });
@@ -360,4 +360,44 @@ it('lerPais usa o local e, sem ele, o idioma', () => {
   expect(lerPais({ local: null, descricao: 'Vaga para trabalhar com a equipe de produto' })).toBe('Brasil');
   expect(lerPais({ local: 'Joinville/SC', descricao: 'You will work with the team' })).toBe('Brasil');
   expect(lerPais({ local: null, descricao: 'You will work with the team' })).toBeNull();
+});
+
+describe('vaga afirmativa', () => {
+  const mulher = { ...juliane, gruposAfirmativos: ['mulheres' as const] };
+  const ETIQUETA = 'Vaga afirmativa para mulheres, você se encaixa';
+
+  it.each([
+    'Esta é uma vaga afirmativa para mulheres.',
+    'Vaga exclusiva para mulheres.',
+    'Processo aberto para mulheres cis e trans.',
+    'This position is women only.',
+    'A junior role for women in tech.',
+    'Only candidates who self-identify as female will be evaluated.',
+  ])('reconhece: %s', (descricao) => {
+    expect(avaliar({ descricao }, mulher).afirmativaParaVoce).toBe(ETIQUETA);
+  });
+
+  it('com o grupo marcado, ganha a etiqueta, sai o aviso e a nota não muda', () => {
+    const descricao = 'Vaga afirmativa para mulheres.';
+    const marcada = avaliar({ descricao }, mulher);
+    const semMarcar = avaliar({ descricao });
+    expect(marcada.afirmativaParaVoce).toBe(ETIQUETA);
+    expect(marcada.avisos).toEqual([]);
+    expect(marcada.nota).toBe(semMarcar.nota);
+    expect(marcada.motivos).toEqual(semMarcar.motivos);
+  });
+
+  it('grupo que você não marcou continua só no aviso', () => {
+    const vaga = avaliar({ descricao: 'Vaga exclusiva para pessoas negras.' }, mulher);
+    expect(vaga.afirmativaParaVoce).toBeNull();
+    expect(vaga.avisos).toEqual(['Vaga afirmativa para pessoas negras']);
+  });
+
+  it('vaga só aberta também para mulheres não conta', () => {
+    expect(avaliar({ descricao: 'Incentivamos a candidatura de mulheres.' }, mulher).afirmativaParaVoce).toBeNull();
+  });
+
+  it('a soma máxima continua até 100', () => {
+    expect(somaDosBonusMaximos()).toBeLessThanOrEqual(100);
+  });
 });

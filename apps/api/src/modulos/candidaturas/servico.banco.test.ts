@@ -19,10 +19,10 @@ const prisma = criarPrisma(urlBancoDeTeste());
 const perfis = criarRepositorioPerfil(prisma);
 const vagas = criarServicoVagas(criarRepositorioVagas(prisma), () => Promise.resolve(0));
 const perfil = esquemaPerfil.parse({
-  nome: 'Ana Demo',
+  nome: 'Juliane Demo',
   anosExperiencia: 1,
   idiomas: [],
-  apresentacaoPt: 'Sou a Ana.',
+  apresentacaoPt: 'Sou a Juliane.',
   habilidades: [{ nome: 'React', grupo: 'principal' }],
   experiencias: [{ tipo: 'projeto_pessoal', nome: 'Loja', descricaoPt: 'Telas.', habilidades: ['React'] }],
 });
@@ -76,7 +76,7 @@ describe('autorizar', () => {
       respostas: { idioma: 'pt' },
       eventos: [{ tipo: 'mudanca_status', deStatus: null, paraStatus: 'autorizada' }],
     });
-    expect(criada.respostas.respostas.find((r) => r.pergunta === 'apresentacao')?.texto).toBe('Sou a Ana.');
+    expect(criada.respostas.respostas.find((r) => r.pergunta === 'apresentacao')?.texto).toBe('Sou a Juliane.');
     expect(await vagas.detalhar(vagaId)).toMatchObject({ situacao: 'autorizada', candidaturaId: criada.id });
   });
 
@@ -205,5 +205,76 @@ it('quem me respondeu: acha pela empresa guardada na cópia e traz o resumo', as
     certeza: 'clara',
     candidatas: [{ candidatura: { id, empresa: 'Acme', status: 'autorizada' }, motivos: ['Cita o link da vaga', 'Cita a empresa Acme'] }],
     alertas: [],
+  });
+});
+
+describe('já me candidatei', () => {
+  const direta = (id = vagaId) => candidaturas.registrarDireta(id, { curriculoId });
+
+  it('cria a candidatura já como enviada, com a data de hoje e a cópia da vaga, e tira a vaga da fila', async () => {
+    const criada = await direta();
+    expect(criada).toMatchObject({
+      status: 'enviada',
+      enviadaEm: agora.toISOString(),
+      autorizadaEm: agora.toISOString(),
+      curriculo: { id: curriculoId },
+      vaga: { titulo: 'Dev Júnior', url: 'https://exemplo.com/1' },
+      respostas: { idioma: 'pt', respostas: [] },
+      eventos: [{ tipo: 'mudanca_status', deStatus: null, paraStatus: 'enviada', observacao: 'Candidatura feita direto no site, sem autorizar antes.' }],
+    });
+    expect(await vagas.detalhar(vagaId)).toMatchObject({ situacao: 'autorizada', candidaturaId: criada.id });
+  });
+
+  it('recusa vaga que já tem candidatura, vaga pulada e dois cliques ao mesmo tempo', async () => {
+    const resultados = await Promise.allSettled([direta(), direta()]);
+    expect(resultados.filter((r) => r.status === 'fulfilled')).toHaveLength(1);
+    await expect(direta()).rejects.toMatchObject({ status: 409, codigo: 'JA_AUTORIZADA' });
+    const outra = await vagas.adicionar({ url: 'https://exemplo.com/2', titulo: 'Dev', descricao: 'Vaga.' });
+    await vagas.pular(outra.id, 'Não quero');
+    await expect(direta(outra.id)).rejects.toMatchObject({ status: 409, codigo: 'VAGA_PULADA' });
+  });
+
+  it('desfazer apaga a candidatura e devolve a vaga à fila', async () => {
+    const criada = await direta();
+    agora = new Date(agora.getTime() + 5 * 60 * 1000);
+    await candidaturas.desfazerDireta(criada.id);
+    expect(await prisma.candidatura.count()).toBe(0);
+    expect(await vagas.detalhar(vagaId)).toMatchObject({ situacao: 'nova', candidaturaId: null });
+  });
+
+  it('não desfaz depois de 10 minutos, depois de outro registro, nem uma candidatura autorizada', async () => {
+    const criada = await direta();
+    agora = new Date(agora.getTime() + 11 * 60 * 1000);
+    await expect(candidaturas.desfazerDireta(criada.id)).rejects.toMatchObject({ codigo: 'NAO_DA_PARA_DESFAZER' });
+
+    await prisma.candidatura.deleteMany();
+    await prisma.vaga.update({ where: { id: vagaId }, data: { situacao: 'nova' } });
+    const outra = await direta();
+    await candidaturas.mudarStatus(outra.id, { status: 'respondeu' });
+    await expect(candidaturas.desfazerDireta(outra.id)).rejects.toMatchObject({ codigo: 'NAO_DA_PARA_DESFAZER' });
+
+    const segunda = await vagas.adicionar({ url: 'https://exemplo.com/3', titulo: 'Dev Pleno', descricao: 'Vaga.' });
+    const autorizada = await autorizar(segunda.id);
+    await expect(candidaturas.desfazerDireta(autorizada.id)).rejects.toMatchObject({ codigo: 'NAO_DA_PARA_DESFAZER' });
+    expect(await prisma.candidatura.count()).toBe(2);
+  });
+
+  it('lista candidaturas na mesma empresa dos últimos 30 dias, ignorando acento e maiúsculas', async () => {
+    await direta();
+    const mesma = await vagas.adicionar({ url: 'https://exemplo.com/4', titulo: 'Dev Front', empresa: 'ACME', descricao: 'Vaga.' });
+    const outraEmpresa = await vagas.adicionar({ url: 'https://exemplo.com/5', titulo: 'Dev', empresa: 'Outra', descricao: 'Vaga.' });
+    expect((await candidaturas.recentesNaEmpresa(mesma.id)).recentes).toMatchObject([{ cargo: 'Dev Júnior', empresa: 'Acme', status: 'enviada' }]);
+    expect((await candidaturas.recentesNaEmpresa(outraEmpresa.id)).recentes).toEqual([]);
+    agora = dia(1 + 31);
+    expect((await candidaturas.recentesNaEmpresa(mesma.id)).recentes).toEqual([]);
+  });
+
+  it('autorizada há mais de 30 dias, mas enviada há pouco, ainda conta', async () => {
+    const antiga = await vagas.adicionar({ url: 'https://exemplo.com/6', titulo: 'Dev Web', empresa: 'Acme', descricao: 'Vaga.' });
+    const candidatura = await autorizar(antiga.id);
+    agora = dia(1 + 40);
+    await candidaturas.mudarStatus(candidatura.id, { status: 'enviada' });
+    const mesma = await vagas.adicionar({ url: 'https://exemplo.com/7', titulo: 'Dev Back', empresa: 'Acme', descricao: 'Vaga.' });
+    expect((await candidaturas.recentesNaEmpresa(mesma.id)).recentes).toMatchObject([{ cargo: 'Dev Web', status: 'enviada', enviadaEm: dia(1 + 40).toISOString() }]);
   });
 });

@@ -7,12 +7,19 @@ export class ErroFonte extends Error {
     readonly tipo: TipoErroFonte,
     mensagem: string,
     causa?: unknown,
+    /** Status HTTP, quando a fonte chegou a responder. */
+    readonly status?: number,
   ) {
     super(mensagem, { cause: causa });
   }
 }
 
-type Opcoes = { cabecalhos?: Record<string, string>; tempoLimiteMs?: number };
+type Opcoes = {
+  cabecalhos?: Record<string, string>;
+  tempoLimiteMs?: number;
+  /** Envia um POST com o formulário no corpo, como pede o servidor de login do Google. */
+  formulario?: URLSearchParams;
+};
 
 export async function buscarJson<T>(url: string, esquema: z.ZodType<T>, opcoes: Opcoes = {}): Promise<T> {
   let resposta: Response;
@@ -20,6 +27,7 @@ export async function buscarJson<T>(url: string, esquema: z.ZodType<T>, opcoes: 
   try {
     resposta = await fetch(url, {
       headers: opcoes.cabecalhos ?? {},
+      ...(opcoes.formulario && { method: 'POST', body: opcoes.formulario }),
       signal: AbortSignal.timeout(opcoes.tempoLimiteMs ?? 15_000),
     });
     texto = await resposta.text();
@@ -50,8 +58,8 @@ function erroDeStatus({ status, headers }: Response): ErroFonte {
   if (status === 429 || (status === 403 && headers.get('x-ratelimit-remaining') === '0')) {
     const volta = Number(headers.get('x-ratelimit-reset'));
     const quando = volta ? ` Tente depois de ${new Date(volta * 1000).toLocaleTimeString('pt-BR')}.` : '';
-    return new ErroFonte('limite', `O limite de consultas da fonte acabou.${quando}`);
+    return new ErroFonte('limite', `O limite de consultas da fonte acabou.${quando}`, undefined, status);
   }
-  if (status >= 500) return new ErroFonte('5xx', `A fonte está com problemas (status ${status}).`);
-  return new ErroFonte('4xx', `A fonte recusou a consulta (status ${status}).`);
+  if (status >= 500) return new ErroFonte('5xx', `A fonte está com problemas (status ${status}).`, undefined, status);
+  return new ErroFonte('4xx', `A fonte recusou a consulta (status ${status}).`, undefined, status);
 }

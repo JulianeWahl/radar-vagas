@@ -6,7 +6,7 @@ Sistema pessoal que reúne vagas júnior de desenvolvimento, dá uma nota para c
 
 Roda só no seu computador. Feito com React, TypeScript, Express, PostgreSQL e Prisma.
 
-![Fila de vagas com a nota de cada uma e os motivos](docs/imagens/fila.png)
+![Top 10 de hoje: as melhores vagas do dia, com nota, motivos e o bloco Falta enviar](docs/imagens/top.png)
 
 *As imagens usam dados fictícios, os mesmos do `npm run demo`.*
 
@@ -14,18 +14,21 @@ Roda só no seu computador. Feito com React, TypeScript, Express, PostgreSQL e P
 
 | | |
 | --- | --- |
+| **Top 10 de hoje** | A tela inicial: as 10 melhores vagas do dia, de todas as fontes, com no máximo uma por empresa. "Autorizar e abrir" abre o site da vaga com as respostas prontas para copiar. |
 | **Fila de vagas** | Busca vagas em repositórios do GitHub, ou você cola uma vaga, e mostra da maior nota para a menor. Cada nota diz de onde veio cada ponto. |
 | **Respostas prontas** | Monta apresentação, motivo e experiência a partir do seu perfil, em português ou inglês. O que falta aparece como "Você precisa preencher", nunca inventado. |
 | **Candidaturas** | Ao autorizar, guarda uma cópia da vaga, das respostas e do currículo usado. Linha do tempo de status e aviso para cobrar depois de 7 dias sem novidade. |
 | **Quem me respondeu?** | Você cola a mensagem da empresa e ele acha a candidatura, com o motivo. Na dúvida, mostra até 3 e deixa você escolher. Avisa se a mensagem parece golpe. |
 
-![Página de uma vaga: nota com motivos, descrição e respostas](docs/imagens/vaga.png)
+| Fila completa | Página de uma vaga |
+| --- | --- |
+| ![Fila de vagas com a nota de cada uma e os motivos](docs/imagens/fila.png) | ![Página de uma vaga: nota com motivos, descrição e respostas](docs/imagens/vaga.png) |
 
 | Candidatura com linha do tempo | Quem me respondeu, com alerta de golpe |
 | --- | --- |
 | ![Respostas enviadas, currículo e linha do tempo](docs/imagens/candidatura.png) | ![Mensagem que pede taxa pelo Pix gera alerta de golpe](docs/imagens/quem-respondeu.png) |
 
-<img src="docs/imagens/celular-escuro.png" alt="Fila no celular, com tema escuro" width="240" align="right">
+<img src="docs/imagens/celular-escuro.png" alt="Top 10 no celular, com tema escuro" width="240" align="right">
 
 Funciona com teclado, a partir de 360 px de largura e nos temas claro e escuro, que seguem o do sistema.
 
@@ -59,7 +62,13 @@ Você precisa do [Node.js 24](https://nodejs.org) (24.11 ou mais novo) e do [Doc
 
 `Ctrl+C` encerra a API e o site. O banco continua no Docker; para pará-lo, use `npm run banco:parar`.
 
-O `npm run demo` cria a Ana Demo, 11 vagas, um currículo e 3 candidaturas, tudo fictício. Ele só roda num banco vazio, para não misturar com dados seus. Para usar o sistema de verdade, pule esse passo e preencha a tela **Perfil**.
+### Abrir com dois cliques
+
+No Windows, depois do primeiro `npm install`, dê dois cliques em `iniciar-radar.bat`. Ele confere o Docker Desktop, sobe o banco, a API e o site e abre o navegador quando tudo responde. Se o radar já estiver aberto, ele só abre o navegador. Fechar a janela desliga a API e o site.
+
+Com a API aberta, o radar busca vagas do GitHub e e-mails novos sozinho, no máximo a cada 6 horas, contando também as buscas pelo botão. Para buscar só pelo botão, ponha `COLETA_AUTOMATICA=nao` no `.env`.
+
+O `npm run demo` cria a Juliane Demo, 11 vagas, um currículo e 3 candidaturas, tudo fictício. Ele só roda num banco vazio, para não misturar com dados seus. Para usar o sistema de verdade, pule esse passo e preencha a tela **Perfil**.
 
 ### Se algo der errado
 
@@ -89,7 +98,9 @@ O [CI](.github/workflows/ci.yml) roda lint, tipos, os dois grupos de testes e o 
 
 ### Coletar vagas
 
-Na tela inicial, clique em "Buscar vagas novas". As fontes são issues abertas de quatro repositórios: frontendbr/vagas, backend-br/vagas, pydevbr/vagas e velrino/jobs. Só o GitHub é consultado, nunca o site da vaga. Vagas do LinkedIn, da Gupy e de outros sites entram pela tela **Adicionar vaga**, colando o texto.
+Na tela **Fila**, clique em "Buscar vagas novas". As fontes são issues abertas de quatro repositórios: frontendbr/vagas, backend-br/vagas, pydevbr/vagas e velrino/jobs. Só o GitHub é consultado, nunca o site da vaga. Vagas do LinkedIn, da Gupy e de outros sites entram pela tela **Adicionar vaga**, colando o texto.
+
+A tela inicial é o **Top 10 de hoje**: as vagas de nota 60 ou mais que você ainda não viu, de todas as fontes, com no máximo uma por empresa e quatro por fonte. A lista é escolhida na primeira abertura do dia e fica igual até a meia-noite. Se você descartar uma, a próxima entra no lugar.
 
 Se uma fonte falhar, as outras continuam, e a tela mostra qual falhou. Se uma coleta trouxer menos da metade das vagas da anterior, nenhuma vaga é marcada como encerrada, e a tela avisa "Coleta suspeita".
 
@@ -105,7 +116,7 @@ Abra uma vaga pela fila para ver a descrição, o currículo sugerido e as respo
 
 ### Candidaturas
 
-No fim das respostas, escolha o currículo e clique em **Autorizar candidatura**. Nada é enviado: o radar guarda as cópias e abre a página da candidatura, com um botão para copiar cada resposta. Depois de enviar pelo site da empresa, clique em **Marcar como enviada**.
+No fim das respostas, escolha o currículo e clique em **Autorizar e abrir** (também no cartão do Top 10). Nada é enviado: o radar guarda as cópias, abre o site da vaga em outra aba e mostra a página da candidatura, com um botão para copiar cada resposta. A candidatura fica em **Falta enviar**, listada no topo do Top 10, até você clicar em **Enviei**. Para vagas por e-mail, **Abrir e-mail** abre o seu programa de e-mail com destinatário, assunto e texto prontos; você anexa o currículo e envia.
 
 Cada mudança de status entra na linha do tempo com a data. Quando uma candidatura enviada, respondida, em teste ou em entrevista passa 7 dias sem novidade, a lista avisa que é hora de cobrar. Registrar a cobrança recomeça a contagem.
 

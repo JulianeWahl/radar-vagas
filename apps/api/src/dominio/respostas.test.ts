@@ -4,11 +4,11 @@ import { lerIdioma } from './leitura';
 import { gerarRespostas } from './respostas';
 
 const dados = {
-  nome: 'Ana Demo',
+  nome: 'Juliane Demo',
   anosExperiencia: null,
   email: 'ana@example.com',
   github: 'https://example.com/ana',
-  apresentacaoPt: 'Sou a Ana.',
+  apresentacaoPt: 'Sou a Juliane.',
   habilidades: [
     { nome: 'React', grupo: 'principal' as const, foco: true },
     { nome: 'Python', grupo: 'complementar' as const },
@@ -32,17 +32,17 @@ const dados = {
     { tipo: 'curso' as const, nome: 'Curso X', descricaoPt: 'Introdução.', habilidades: ['Python'] },
   ],
 };
-const ana = esquemaPerfil.parse(dados);
+const juliane = esquemaPerfil.parse(dados);
 const vaga = { titulo: 'Dev React', tags: ['Java'], descricao: 'Usamos Python, Docker e Kotlin.' };
 
-function responder(pergunta: string, idioma: 'pt' | 'en' = 'pt', perfil = ana, alvo = vaga) {
+function responder(pergunta: string, idioma: 'pt' | 'en' = 'pt', perfil = juliane, alvo = vaga) {
   const resposta = gerarRespostas(alvo, perfil, idioma).find((r) => r.pergunta === pergunta);
   if (!resposta) throw new Error(`Sem a pergunta ${pergunta}`);
   return { texto: resposta.texto, falta: resposta.falta };
 }
 
 it('faz as perguntas padrão e uma por tecnologia citada', () => {
-  expect(gerarRespostas(vaga, ana, 'pt').map((r) => r.titulo)).toEqual([
+  expect(gerarRespostas(vaga, juliane, 'pt').map((r) => r.titulo)).toEqual([
     'Apresentação',
     'Por que esta vaga',
     'Experiência com React',
@@ -69,14 +69,14 @@ describe('dado ausente fica em branco e diz o que falta', () => {
   });
 
   it('não supõe o nível de inglês', () => {
-    expect(responder('ingles', 'pt', { ...ana, idiomas: [] })).toEqual({
+    expect(responder('ingles', 'pt', { ...juliane, idiomas: [] })).toEqual({
       texto: '',
       falta: 'O perfil não diz o seu nível de inglês.',
     });
   });
 
   it('um perfil vazio não gera nenhum texto', () => {
-    const vazio = esquemaPerfil.parse({ nome: 'Ana', anosExperiencia: null, habilidades: [], idiomas: [] });
+    const vazio = esquemaPerfil.parse({ nome: 'Juliane', anosExperiencia: null, habilidades: [], idiomas: [] });
     const respostas = gerarRespostas(vaga, vazio, 'pt');
     expect(respostas.every((r) => r.texto === '' && r.falta !== null)).toBe(true);
   });
@@ -115,19 +115,19 @@ describe('por que esta vaga', () => {
       'Esta vaga envolve React, tecnologia com que quero trabalhar. Já usei essa tecnologia em: Loja (emprego) e Agenda (projeto pessoal).',
     );
     const python = { ...vaga, titulo: 'Dev', tags: [], descricao: 'Python' };
-    expect(responder('motivo', 'en', ana, python).texto).toBe(
+    expect(responder('motivo', 'en', juliane, python).texto).toBe(
       'This role involves Python. I have used it in: Curso X (course).',
     );
   });
 
   it('com várias tecnologias, não diz que todas foram usadas em cada lugar', () => {
-    const perfil = { ...ana, habilidades: ana.habilidades.map((h) => ({ ...h, foco: true })) };
+    const perfil = { ...juliane, habilidades: juliane.habilidades.map((h) => ({ ...h, foco: true })) };
     const { texto } = responder('motivo', 'pt', perfil, { titulo: 'Dev', tags: [], descricao: 'React e Java' });
     expect(texto).toContain('Já usei uma ou mais delas em: Loja (emprego) e Agenda (projeto pessoal).');
   });
 
   it('fica em branco se a vaga não cita nada do perfil', () => {
-    expect(responder('motivo', 'pt', ana, { titulo: 'Dev PHP', tags: [], descricao: '' }).texto).toBe('');
+    expect(responder('motivo', 'pt', juliane, { titulo: 'Dev PHP', tags: [], descricao: '' }).texto).toBe('');
   });
 });
 

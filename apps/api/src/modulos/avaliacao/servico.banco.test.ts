@@ -10,7 +10,7 @@ const perfis = criarRepositorioPerfil(prisma);
 const avaliar = criarAvaliarVagas(prisma, perfis);
 
 const perfil = esquemaPerfil.parse({
-  nome: 'Ana Demo',
+  nome: 'Juliane Demo',
   anosExperiencia: null,
   cursoConcluido: false,
   cidadesProximas: [],

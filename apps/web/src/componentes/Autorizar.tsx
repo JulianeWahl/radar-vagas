@@ -10,9 +10,16 @@ import { NOME_DO_IDIOMA } from './rotulos';
 import { estiloDeEntrada } from './ui/Campo';
 import { Select } from './ui/Select';
 
-type Props = { vagaId: number; idioma: IdiomaTexto; sugerido: Curriculo | null; faltam: number };
+type Props = {
+  vagaId: number;
+  idioma: IdiomaTexto;
+  sugerido: Curriculo | null;
+  faltam: number;
+  /** O site da candidatura, ou o anúncio. Abre em outra aba no mesmo clique. */
+  link: string;
+};
 
-export function Autorizar({ vagaId, idioma, sugerido, faltam }: Props) {
+export function Autorizar({ vagaId, idioma, sugerido, faltam, link }: Props) {
   const id = useId();
   const cliente = useQueryClient();
   const navegar = useNavigate();
@@ -32,6 +39,7 @@ export function Autorizar({ vagaId, idioma, sugerido, faltam }: Props) {
       await cliente.invalidateQueries({ queryKey: ['vagas'] });
       await cliente.invalidateQueries({ queryKey: ['vaga', String(vagaId)] });
       await cliente.invalidateQueries({ queryKey: ['candidaturas'] });
+      await cliente.invalidateQueries({ queryKey: ['top'] });
       await navegar(`/candidaturas/${candidatura.id}`);
     },
   });
@@ -44,7 +52,8 @@ export function Autorizar({ vagaId, idioma, sugerido, faltam }: Props) {
       </h3>
       <p className="mt-1 text-sm text-texto-suave">
         Autorizar não envia nada. O radar guarda uma cópia da vaga e destas respostas em{' '}
-        {NOME_DO_IDIOMA[idioma].toLowerCase()} e abre a página da candidatura, com um botão para copiar cada resposta.
+        {NOME_DO_IDIOMA[idioma].toLowerCase()}, abre o site da vaga em outra aba e mostra as respostas, com um botão para
+        copiar cada uma. A candidatura fica em Falta enviar até você clicar em Enviei.
       </p>
 
       {curriculos.isPending && <p className="mt-3">Carregando os currículos...</p>}
@@ -63,7 +72,10 @@ export function Autorizar({ vagaId, idioma, sugerido, faltam }: Props) {
           className="mt-3 grid gap-3"
           onSubmit={(evento) => {
             evento.preventDefault();
-            if (!envio.isPending) envio.mutate(curriculoId);
+            if (envio.isPending) return;
+            // Abre dentro do clique: depois de esperar a API, o navegador bloquearia a aba nova.
+            window.open(link, '_blank', 'noopener,noreferrer');
+            envio.mutate(curriculoId);
           }}
         >
           <div>
@@ -91,7 +103,8 @@ export function Autorizar({ vagaId, idioma, sugerido, faltam }: Props) {
           )}
           <div>
             <Botao type="submit" variante="principal" aria-disabled={envio.isPending}>
-              {envio.isPending ? 'Autorizando...' : 'Autorizar candidatura'}
+              {envio.isPending ? 'Autorizando...' : 'Autorizar e abrir'}
+              <span className="sr-only"> (o site da vaga abre em nova aba)</span>
             </Botao>
           </div>
         </form>

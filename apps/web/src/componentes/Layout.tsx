@@ -1,8 +1,10 @@
 import { Radar } from 'lucide-react';
 import { NavLink, Link, Outlet } from 'react-router';
+import { ProvedorDeAvisos } from './AvisoGlobal';
 
 const PAGINAS = [
-  { para: '/', nome: 'Fila' },
+  { para: '/', nome: 'Top 10' },
+  { para: '/fila', nome: 'Fila' },
   { para: '/adicionar', nome: 'Adicionar vaga' },
   { para: '/candidaturas', nome: 'Candidaturas' },
   { para: '/quem-respondeu', nome: 'Quem me respondeu?' },
@@ -13,7 +15,7 @@ const PAGINAS = [
 
 export function Layout() {
   return (
-    <>
+    <ProvedorDeAvisos>
       <a
         href="#conteudo"
         className="sr-only focus:not-sr-only focus:absolute focus:bg-superficie focus:p-3 focus:text-destaque"
@@ -52,6 +54,6 @@ export function Layout() {
           </NavLink>
         </div>
       </footer>
-    </>
+    </ProvedorDeAvisos>
   );
 }

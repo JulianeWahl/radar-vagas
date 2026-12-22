@@ -1,4 +1,4 @@
-// Preenche um banco vazio com dados fictícios: o perfil da Ana Demo, vagas, um currículo e candidaturas.
+// Preenche um banco vazio com dados fictícios: o perfil da Juliane Demo, vagas, um currículo e candidaturas.
 // Serve para conhecer o sistema e para as imagens do README. Não roda num banco que já tem dados.
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
@@ -44,7 +44,7 @@ const atras = (dias: number, hora = 10) => {
 const PDF = Buffer.from(
   '%PDF-1.4\n1 0 obj<</Type/Catalog/Pages 2 0 R>>endobj 2 0 obj<</Type/Pages/Kids[3 0 R]/Count 1>>endobj ' +
     '3 0 obj<</Type/Page/Parent 2 0 R/MediaBox[0 0 300 100]/Contents 4 0 R/Resources<</Font<</F1 5 0 R>>>>>>endobj ' +
-    '4 0 obj<</Length 52>>stream\nBT /F1 14 Tf 20 50 Td (Curriculo ficticio da Ana Demo) Tj ET\nendstream endobj ' +
+    '4 0 obj<</Length 64>>stream\nBT /F1 14 Tf 20 50 Td (Curriculo ficticio da Juliane Demo) Tj ET\nendstream endobj ' +
     '5 0 obj<</Type/Font/Subtype/Type1/BaseFont/Helvetica>>endobj\ntrailer<</Root 1 0 R>>\n%%EOF\n',
 );
 
@@ -81,7 +81,7 @@ try {
     });
     await avaliar();
 
-    const curriculo = await curriculos.enviar({ nome: 'curriculo-ana-demo.pdf', idioma: 'pt' }, PDF);
+    const curriculo = await curriculos.enviar({ nome: 'curriculo-juliane-demo.pdf', idioma: 'pt' }, PDF);
     const porTitulo = async (titulo: string) => {
       const vaga = await prisma.vaga.findFirstOrThrow({ where: { titulo } });
       return vaga.id;
@@ -103,7 +103,7 @@ try {
       }
     }
     await vagas.pular(await porTitulo('Desenvolvedor Front-end Pleno'), 'Nível acima do meu');
-    console.log('Demonstração pronta: perfil da Ana Demo, 11 vagas, 1 currículo e 3 candidaturas. Rode npm run dev.');
+    console.log('Demonstração pronta: perfil da Juliane Demo, 11 vagas, 1 currículo e 3 candidaturas. Rode npm run dev.');
   }
 } finally {
   await prisma.$disconnect();

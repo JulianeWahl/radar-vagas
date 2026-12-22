@@ -1,6 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { buscarSaude } from '../api/saude';
 import { RefreshCw } from 'lucide-react';
+import { CartaoGmail } from '../componentes/CartaoGmail';
 import { Aviso } from '../componentes/ui/Aviso';
 import { Badge } from '../componentes/ui/Badge';
 import { Botao } from '../componentes/ui/Botao';
@@ -55,6 +56,7 @@ export function Sistema() {
         <RefreshCw aria-hidden="true" className="size-4" />
         Verificar de novo
       </Botao>
+      <CartaoGmail />
     </>
   );
 }

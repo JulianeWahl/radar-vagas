@@ -113,7 +113,7 @@ function paraContrato(vaga: VagaLida): VagaContrato {
   return { ...paraResumo(vaga), descricao: vaga.descricao };
 }
 
-function paraResumo(vaga: Omit<VagaLida, 'descricao'>): Omit<VagaContrato, 'descricao'> {
+export function paraResumo(vaga: Omit<VagaLida, 'descricao'>): Omit<VagaContrato, 'descricao'> {
   return {
     id: vaga.id,
     fonte: vaga.fonte,
@@ -131,6 +131,7 @@ function paraResumo(vaga: Omit<VagaLida, 'descricao'>): Omit<VagaContrato, 'desc
     resumida: vaga.resumida,
     grupo: vaga.grupo,
     repetidaDe: vaga.repetidaDe,
+    origens: vaga.origens,
     situacao: vaga.situacao,
     candidaturaId: vaga.candidatura?.id ?? null,
     motivoPulo: vaga.motivoPulo,
@@ -141,6 +142,7 @@ function paraResumo(vaga: Omit<VagaLida, 'descricao'>): Omit<VagaContrato, 'desc
       motivos: vaga.motivos,
       avisos: vaga.avisos,
       descarte: vaga.descarte,
+      afirmativaParaVoce: vaga.afirmativaParaVoce,
     }),
   };
 }

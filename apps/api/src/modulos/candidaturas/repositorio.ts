@@ -37,6 +37,12 @@ export type RepositorioCandidaturas = {
   /** Devolve false se o status não era mais o esperado. */
   registrarEvento(candidatura: Candidatura, evento: NovoEvento): Promise<boolean>;
   anotar(id: number, anotacoes: string): Promise<boolean>;
+  /** Já como enviada: a candidatura foi feita direto no site. Devolve null se a vaga não estava mais na fila. */
+  registrarDireta(dados: Omit<NovaCandidatura, 'copiaRespostas'> & { copiaRespostas: CopiaRespostas; observacao: string }): Promise<number | null>;
+  /** Apaga a candidatura e devolve a vaga à fila. Devolve false se ela já mudou. */
+  desfazerDireta(id: number, vagaId: number): Promise<boolean>;
+  /** Autorizadas ou enviadas a partir da data. */
+  desde(data: Date): Promise<Candidatura[]>;
 };
 
 const INCLUIR = {
@@ -71,6 +77,45 @@ export function criarRepositorioCandidaturas(prisma: PrismaClient): RepositorioC
           },
         });
         return criada.id;
+      }),
+
+    registrarDireta: ({ vagaId, curriculoId, empresa, cargo, copiaVaga, copiaRespostas, agora, observacao }) =>
+      prisma.$transaction(async (tx) => {
+        const { count } = await tx.vaga.updateMany({ where: { id: vagaId, situacao: 'nova' }, data: { situacao: 'autorizada' } });
+        if (count !== 1) return null;
+        const criada = await tx.candidatura.create({
+          data: {
+            vagaId,
+            curriculoId,
+            empresa,
+            cargo,
+            copiaVaga,
+            copiaRespostas,
+            status: 'enviada',
+            autorizadaEm: agora,
+            enviadaEm: agora,
+            ultimoEventoEm: agora,
+            eventos: { create: { tipo: 'mudanca_status', paraStatus: 'enviada', observacao, ocorridoEm: agora } },
+          },
+        });
+        return criada.id;
+      }),
+
+    desfazerDireta: (id, vagaId) =>
+      prisma.$transaction(async (tx) => {
+        // Só a candidatura que ainda tem um evento: se você já registrou outra coisa, não some nada.
+        const eventos = await tx.eventoCandidatura.count({ where: { candidaturaId: id } });
+        if (eventos !== 1) return false;
+        const { count } = await tx.candidatura.deleteMany({ where: { id, vagaId, status: 'enviada' } });
+        if (count !== 1) return false;
+        await tx.vaga.updateMany({ where: { id: vagaId, situacao: 'autorizada' }, data: { situacao: 'nova' } });
+        return true;
+      }),
+
+    desde: (data) =>
+      prisma.candidatura.findMany({
+        where: { OR: [{ autorizadaEm: { gte: data } }, { enviadaEm: { gte: data } }] },
+        orderBy: { autorizadaEm: 'desc' },
       }),
 
     buscar: (id) => prisma.candidatura.findUnique({ where: { id }, include: INCLUIR }),

@@ -78,6 +78,7 @@ const VAGA_DEMO: VagaResumo = {
   pais: 'Brasil',
   grupo: 'loja-exemplo',
   repetidaDe: null,
+  origens: [],
   nota: 82,
   motivos: [
     { texto: 'Ponto de partida', pontos: 26 },
@@ -90,6 +91,7 @@ const VAGA_DEMO: VagaResumo = {
   ],
   avisos: ['Vaga fictícia, só para mostrar o card'],
   descarte: null,
+  afirmativaParaVoce: null,
   maisNoGrupo: 0,
 };
 
@@ -187,7 +189,7 @@ const SECOES: { id: string; titulo: string; descricao: string; exemplo: (tema: T
     exemplo: (tema) => (
       <div className="grid gap-4">
         <Campo nome={`ds-${tema}-nome`} rotulo="Nome" ajuda="Como aparece nas respostas.">
-          {(atributos) => <input {...atributos} type="text" defaultValue="Ana Demo" autoComplete="off" />}
+          {(atributos) => <input {...atributos} type="text" defaultValue="Juliane Demo" autoComplete="off" />}
         </Campo>
         <Campo nome={`ds-${tema}-email`} rotulo="E-mail" erro="Confira o e-mail: falta o @.">
           {(atributos) => <input {...atributos} type="email" defaultValue="ana.exemplo.com" autoComplete="off" />}
@@ -223,7 +225,7 @@ const SECOES: { id: string; titulo: string; descricao: string; exemplo: (tema: T
     descricao: 'Etiqueta curta. O texto diz o que é; a cor só reforça.',
     exemplo: () => (
       <div className="flex flex-wrap gap-2">
-        <Badge>Autorizada</Badge>
+        <Badge>Falta enviar</Badge>
         <Badge tom="info">Enviada</Badge>
         <Badge tom="destaque">Entrevista</Badge>
         <Badge tom="sucesso">Oferta</Badge>
@@ -372,7 +374,7 @@ export function DesignSystem() {
       ))}
       <p className="mt-12 text-sm text-texto-suave">
         Os componentes ficam em <code>apps/web/src/componentes/ui</code> e os tokens em <code>apps/web/src/estilos/index.css</code>.{' '}
-        <Link to="/" className="text-destaque underline underline-offset-4">
+        <Link to="/fila" className="text-destaque underline underline-offset-4">
           Voltar para a fila
         </Link>
       </p>

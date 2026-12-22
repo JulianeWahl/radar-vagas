@@ -3,7 +3,7 @@ import { PAIS_NAO_INFORMADO, type IdiomaTexto, type Modelo, type Status } from '
 export const NOME_DO_IDIOMA: Record<IdiomaTexto, string> = { pt: 'Português', en: 'Inglês' };
 
 export const NOME_DO_STATUS: Record<Status, string> = {
-  autorizada: 'Autorizada',
+  autorizada: 'Falta enviar',
   enviada: 'Enviada',
   respondeu: 'Respondeu',
   teste: 'Teste',
@@ -19,11 +19,18 @@ export const NOME_DO_MODELO: Record<Modelo, string> = {
 };
 
 const FONTES: Record<string, string> = {
-  frontendbr: 'frontendbr/vagas',
-  'backend-br': 'backend-br/vagas',
-  pydevbr: 'pydevbr/vagas',
-  velrino: 'velrino/jobs',
+  frontendbr: 'GitHub · frontendbr/vagas',
+  'backend-br': 'GitHub · backend-br/vagas',
+  pydevbr: 'GitHub · pydevbr/vagas',
+  velrino: 'GitHub · velrino/jobs',
   manual: 'Adicionada por você',
+  indeed: 'Indeed',
+  linkedin: 'LinkedIn',
+  gupy: 'Gupy',
+  programathor: 'ProgramaThor',
+  coodesh: 'Coodesh',
+  remotar: 'Remotar',
+  email: 'Alertas por e-mail',
 };
 
 // Uma fonte nova aparece com o próprio id até ganhar um nome aqui.

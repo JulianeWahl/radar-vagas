@@ -1,11 +1,13 @@
 import {
   esquemaColetas,
   esquemaListaVagas,
+  esquemaTop,
   esquemaVaga,
   type Coletas,
   type EdicaoVaga,
   type ListaVagas,
   type NovaVaga,
+  type Top,
   type Vaga,
 } from '@radar/contratos';
 import { chamar } from './cliente';
@@ -30,3 +32,5 @@ export const desfazerPulo = (id: number): Promise<Vaga> =>
 export const ultimasColetas = (): Promise<Coletas> => chamar('GET', '/api/coletas/ultimas', esquemaColetas);
 
 export const coletar = (): Promise<Coletas> => chamar('POST', '/api/coletas', esquemaColetas);
+
+export const buscarTop = (): Promise<Top> => chamar('GET', '/api/top', esquemaTop);

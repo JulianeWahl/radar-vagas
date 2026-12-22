@@ -24,7 +24,7 @@ export function EditarVaga() {
       <CabecalhoPagina
         titulo="Editar vaga"
         antes={
-          <Link to="/" className="inline-flex items-center gap-1.5 font-medium text-destaque underline underline-offset-4">
+          <Link to="/fila" className="inline-flex items-center gap-1.5 font-medium text-destaque underline underline-offset-4">
             <ArrowLeft aria-hidden="true" className="size-4" />
             Voltar para a fila
           </Link>

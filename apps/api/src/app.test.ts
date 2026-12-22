@@ -30,6 +30,9 @@ const candidaturasFalsas: Dependencias['candidaturas'] = {
   cobrar: naoUsar,
   anotar: naoUsar,
   localizar: naoUsar,
+  registrarDireta: naoUsar,
+  desfazerDireta: naoUsar,
+  recentesNaEmpresa: naoUsar,
 };
 
 let servidor: Server | undefined;
@@ -46,7 +49,7 @@ async function chamar(
   cabecalhos: Record<string, string> = {},
   dependencias: Partial<Dependencias> = {},
   corpo?: string | Buffer,
-): Promise<{ status: number | undefined; corpo: unknown }> {
+): Promise<{ status: number | undefined; corpo: unknown; destino: string | undefined }> {
   const aberto = criarApp({
     verificarBanco: () => Promise.resolve(),
     vagas: vagasFalsas,
@@ -56,6 +59,9 @@ async function chamar(
     curriculos: curriculosFalsos,
     empresas: { listar: () => Promise.resolve([]), acompanhar: naoUsar },
     candidaturas: candidaturasFalsas,
+    gmail: { situacao: naoUsar, iniciar: naoUsar, concluir: naoUsar, desconectar: naoUsar, tokenDeAcesso: naoUsar },
+    alertas: { resumo: naoUsar },
+    top: { hoje: naoUsar },
     ...dependencias,
   }).listen(0, '127.0.0.1');
   servidor = aberto;
@@ -67,7 +73,9 @@ async function chamar(
       let texto = '';
       res.setEncoding('utf8');
       res.on('data', (parte: string) => (texto += parte));
-      res.on('end', () => resolver({ status: res.statusCode, corpo: JSON.parse(texto) as unknown }));
+      // Redirecionamento responde texto, não JSON.
+      const destino = res.headers.location;
+      res.on('end', () => resolver({ status: res.statusCode, corpo: destino ? texto : (JSON.parse(texto) as unknown), destino }));
     })
       .on('error', rejeitar)
       .end(corpo);
@@ -201,5 +209,44 @@ describe('acompanhar empresa', () => {
 
   it.each(['{}', '{"vagaId":"7"}', '{"vagaId":7,"empresa":"x"}'])('recusa o corpo %s', async (corpo) => {
     expect((await chamar('/api/empresas/acompanhar', json, {}, corpo)).status).toBe(400);
+  });
+});
+
+describe('conexão com o Gmail', () => {
+  const gmail = (servico: Partial<Dependencias['gmail']>): Partial<Dependencias> => ({
+    gmail: { situacao: naoUsar, iniciar: naoUsar, concluir: naoUsar, desconectar: naoUsar, tokenDeAcesso: naoUsar, ...servico },
+  });
+
+  it('manda o navegador para o login do Google', async () => {
+    const url = 'https://accounts.google.com/o/oauth2/v2/auth?state=x';
+    const { status, destino } = await chamar('/api/gmail/conectar', {}, gmail({ iniciar: () => Promise.resolve({ url }) }));
+    expect(status).toBe(302);
+    expect(destino).toBe(url);
+  });
+
+  it('sem configuração, volta para a tela Sistema com o motivo', async () => {
+    const { destino } = await chamar('/api/gmail/conectar', {}, gmail({ iniciar: () => Promise.resolve({ falha: 'sem_conta' }) }));
+    expect(destino).toBe('/sistema?gmail=sem_conta');
+  });
+
+  it('repassa só code, state e error ao serviço e volta com o resultado', async () => {
+    const concluir = vi.fn(() => Promise.resolve('conectado' as const));
+    const { destino } = await chamar('/api/gmail/retorno?code=c1&state=s1&scope=x&extra=y', {}, gmail({ concluir }));
+    expect(concluir).toHaveBeenCalledWith({ code: 'c1', state: 's1' });
+    expect(destino).toBe('/sistema?gmail=conectado');
+  });
+
+  it('se o Google não responder, registra o erro e volta com falha', async () => {
+    const log = vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    const { destino } = await chamar('/api/gmail/retorno?code=c1&state=s1', {}, gmail({ concluir: () => Promise.reject(new Error('sem rede')) }));
+    expect(destino).toBe('/sistema?gmail=falha');
+    expect(log).toHaveBeenCalledOnce();
+  });
+
+  it('recusa retorno repetindo o mesmo campo', async () => {
+    const concluir = vi.fn();
+    const { destino } = await chamar('/api/gmail/retorno?code=a&code=b&state=s1', {}, gmail({ concluir }));
+    expect(destino).toBe('/sistema?gmail=pedido_invalido');
+    expect(concluir).not.toHaveBeenCalled();
   });
 });

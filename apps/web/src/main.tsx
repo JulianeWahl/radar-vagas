@@ -28,7 +28,8 @@ const rotas = createBrowserRouter(
     <Route element={<Layout />} HydrateFallback={AbrindoTela}>
       {/* Sem caminho: só põe a tela de erro em volta das telas, para o menu continuar visível. */}
       <Route ErrorBoundary={ErroNaTela}>
-        <Route index lazy={tela(() => import('./paginas/Fila').then((m) => m.Fila))} />
+        <Route index lazy={tela(() => import('./paginas/Top').then((m) => m.Top))} />
+        <Route path="fila" lazy={tela(() => import('./paginas/Fila').then((m) => m.Fila))} />
         <Route path="adicionar" lazy={tela(() => import('./paginas/AdicionarVaga').then((m) => m.AdicionarVaga))} />
         <Route path="candidaturas" lazy={tela(() => import('./paginas/Candidaturas').then((m) => m.Candidaturas))} />
         <Route path="candidaturas/:id" lazy={tela(() => import('./paginas/Candidatura').then((m) => m.Candidatura))} />

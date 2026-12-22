@@ -1,4 +1,4 @@
-import { esquemaPerfil, type Perfil } from '@radar/contratos';
+import { esquemaGrupoAfirmativo, esquemaPerfil, NOME_DO_GRUPO_AFIRMATIVO, type GrupoAfirmativo, type Perfil } from '@radar/contratos';
 import { useState, type SyntheticEvent } from 'react';
 import { ErroDaApi } from '../../api/cliente';
 import { useAvisoAoSair } from '../avisoDeSaida';
@@ -126,6 +126,24 @@ export function FormularioPerfil({ perfil, salvando, erro, sucesso, aoSalvar }: 
             />
             Já concluí a graduação
           </label>
+          <fieldset className="sm:col-span-2">
+            <legend className="font-medium">Vagas afirmativas em que me encaixo</legend>
+            <p className="text-sm text-texto-suave">
+              A vaga afirmativa para um grupo marcado ganha uma etiqueta e vem antes no Top 10. A nota não muda. Fica só neste computador.
+            </p>
+            <div className="mt-2 grid gap-1.5 sm:grid-cols-2">
+              {esquemaGrupoAfirmativo.options.map((grupo) => (
+                <label key={grupo} className="flex items-center gap-2">
+                  <input
+                    type="checkbox"
+                    checked={dados.gruposAfirmativos.includes(grupo)}
+                    onChange={(e) => mudar({ gruposAfirmativos: alternar(dados.gruposAfirmativos, grupo, e.target.checked) })}
+                  />
+                  {primeiraMaiuscula(NOME_DO_GRUPO_AFIRMATIVO[grupo])}
+                </label>
+              ))}
+            </div>
+          </fieldset>
         </div>
       </section>
 
@@ -189,3 +207,10 @@ function lerErrosDaApi(erro: Error | null): Erros {
     Object.entries(erro.campos).flatMap(([campo, [message]]) => (message ? [{ path: [campo], message }] : [])),
   );
 }
+
+// Mantém a ordem das opções, para o perfil salvo não mudar só pela ordem dos cliques.
+function alternar(lista: GrupoAfirmativo[], grupo: GrupoAfirmativo, marcado: boolean): GrupoAfirmativo[] {
+  return esquemaGrupoAfirmativo.options.filter((g) => (g === grupo ? marcado : lista.includes(g)));
+}
+
+const primeiraMaiuscula = (texto: string) => texto.charAt(0).toUpperCase() + texto.slice(1);

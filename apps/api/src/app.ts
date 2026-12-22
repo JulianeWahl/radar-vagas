@@ -2,6 +2,8 @@ import express, { type Express } from 'express';
 import { rotaNaoEncontrada, tratarErros } from './infra/erros';
 import { exigirJson } from './infra/json';
 import { exigirOrigemLocal } from './infra/origem';
+import { rotaAlertas } from './modulos/alertas/rota';
+import type { LeitorDeAlertas } from './modulos/alertas/servico';
 import { rotaAutorizar, rotaCandidaturas, rotaLocalizador } from './modulos/candidaturas/rota';
 import type { ServicoCandidaturas } from './modulos/candidaturas/servico';
 import { rotaColetas } from './modulos/coletas/rota';
@@ -10,11 +12,15 @@ import { rotaCurriculos } from './modulos/curriculos/rota';
 import type { ServicoCurriculos } from './modulos/curriculos/servico';
 import { rotaEmpresas } from './modulos/empresas/rota';
 import type { ServicoEmpresas } from './modulos/empresas/servico';
+import { rotaGmail } from './modulos/gmail/rota';
+import type { ServicoGmail } from './modulos/gmail/servico';
 import { rotaPerfil } from './modulos/perfil/rota';
 import type { ServicoPerfil } from './modulos/perfil/servico';
 import { rotaRespostas } from './modulos/respostas/rota';
 import type { ServicoRespostas } from './modulos/respostas/servico';
 import { rotaSaude, type VerificarBanco } from './modulos/saude/rota';
+import { rotaTop } from './modulos/top/rota';
+import type { ServicoTop } from './modulos/top/servico';
 import { rotaVagas } from './modulos/vagas/rota';
 import type { ServicoVagas } from './modulos/vagas/servico';
 
@@ -27,6 +33,9 @@ export type Dependencias = {
   curriculos: ServicoCurriculos;
   empresas: ServicoEmpresas;
   candidaturas: ServicoCandidaturas;
+  gmail: ServicoGmail;
+  alertas: Pick<LeitorDeAlertas, 'resumo'>;
+  top: ServicoTop;
 };
 
 export function criarApp(servicos: Dependencias, portaSite = 5173): Express {
@@ -46,6 +55,9 @@ export function criarApp(servicos: Dependencias, portaSite = 5173): Express {
   app.use('/api/perfil', rotaPerfil(servicos.perfil));
   app.use('/api/coletas', rotaColetas(servicos.coletas));
   app.use('/api/empresas', rotaEmpresas(servicos.empresas));
+  app.use('/api/gmail', rotaGmail(servicos.gmail));
+  app.use('/api/alertas', rotaAlertas(servicos.alertas));
+  app.use('/api/top', rotaTop(servicos.top));
   app.use(rotaNaoEncontrada);
   app.use(tratarErros);
   return app;

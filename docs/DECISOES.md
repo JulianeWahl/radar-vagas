@@ -252,3 +252,94 @@ O botão "Autorizar" entra na Fase 6, junto com a cópia da vaga e das respostas
 | A vitrine usa os componentes de verdade, inclusive o card de vaga com dados fictícios | Desenhos dos componentes | O que aparece ali é o que as telas usam: se um componente quebrar, a vitrine quebra junto. |
 | Cabeçalho de página aceita `nivel={3}` | Duplicar o componente para a vitrine | A página precisa de um só h1. |
 | Link da tela Design System no rodapé | Item no menu principal | É vitrine do portfólio, não tela de uso diário. Fora do menu, o cabeçalho volta a caber numa linha a 1200 px. |
+
+## Fase 11: Top 10 do dia
+
+| Decisão | Alternativa | Motivo |
+| --- | --- | --- |
+| Login do Google com `fetch`, PKCE e `state` | Pacotes `googleapis` e `@google-cloud/local-auth` | São dois endereços oficiais (autorização e token). Sem biblioteca nova, o fluxo inteiro cabe em poucos arquivos e dá para explicar cada passo. |
+| O Google volta para `127.0.0.1:<porta do site>/api/gmail/retorno`, e o site repassa para a API | Abrir um servidor temporário numa porta qualquer | O navegador fica numa origem só, e a proteção de Host e Origin da API continua valendo. Cliente "App para computador" aceita qualquer endereço local. |
+| Depois do login, a API confere que o escopo é só `gmail.readonly` e que a conta é a do `GMAIL_CONTA` | Confiar no que foi pedido | Na tela do Google dá para entrar com outra conta. Se algo não bater, o token é revogado na hora e nada é guardado. |
+| Só o token de renovação vai para `dados/gmail-token.json`; o token de acesso fica na memória | Guardar os dois | O de acesso vence em uma hora. Guardar menos é expor menos. |
+| O pedido de login fica na memória, vale 10 minutos e uma vez só | Guardar no banco | Se a API reiniciar no meio, basta clicar de novo. Um retorno repetido ou atrasado é recusado. |
+| A volta para a tela Sistema leva só um código (`?gmail=conectado`), e o texto fica no site | Mandar a mensagem no endereço | Um link de fora não consegue pôr uma frase inventada na tela. |
+| Decodificador de e-mail (MIME) próprio | Biblioteca como `mailparser` | Os alertas só precisam de cabeçalhos, partes de texto, base64 e quoted-printable. Os testes cobrem cada caso. |
+| Um comando salva um alerta real de cada fonte em `dados/amostras/`, fora do Git | Escrever os leitores a partir de suposições | O formato de cada alerta vem do e-mail real. Os testes copiam só a estrutura, com dados fictícios, e as amostras são apagadas quando os leitores ficam prontos. |
+| Os alertas chegam por encaminhamento automático, e a busca no Gmail usa o remetente original (`from:(indeed.com OR …)`) | Buscar pelo texto do e-mail | As amostras mostraram que o encaminhamento automático mantém o From do site. Procurar o nome do site no texto pega newsletters, que citam linkedin.com no rodapé. |
+| O leitor do Indeed lê a parte em texto do e-mail, em blocos | Ler o HTML | O texto vem organizado: título, "Empresa - Local", linhas opcionais, idade e link. O HTML muda de layout com mais frequência. |
+| A vaga do e-mail guarda o link de rastreio como veio | Seguir o link até o anúncio | Abrir páginas do Indeed é proibido. O id da vaga sai da empresa, do título e do local, porque o link de rastreio muda a cada e-mail. |
+| E-mail lido e vagas dele gravados na mesma transação, em `EmailLido` | Marcar os e-mails como lidos no Gmail | O acesso é só de leitura. Uma falha no meio não deixa e-mail marcado sem as vagas, e a próxima leitura continua de onde parou. |
+| Formato desconhecido vira `reconhecido = false`, sem vaga, e aparece na tela Sistema | Tentar adivinhar os campos | Nada é inventado: a pessoa abre o e-mail no Gmail. Um site conhecido ainda sem leitor cai no mesmo caso. |
+| Mesma empresa e mesmo título de outra fonte vira uma linha em `OrigemVaga`, não uma vaga nova | Marcar como repetida, como nas coletas do GitHub | Assim a vaga aparece uma vez só, com todas as origens. A chave é a mesma da fila (`chaveDoCargo`). |
+| A leitura de e-mails acontece junto com "Buscar vagas novas" e aparece na lista de coletas como `email` | Um botão separado | É mais uma fonte. Com o Gmail desconectado, não registra nada. |
+
+## Já me candidatei
+
+| Decisão | Alternativa | Motivo |
+| --- | --- | --- |
+| "Já me candidatei" cria a candidatura direto como Enviada, com um evento só e a observação "feita direto no site" | Criar como Autorizada e mudar para Enviada | A candidatura não passou pelo radar. A linha do tempo mostra o que aconteceu de fato. |
+| A cópia das respostas fica vazia, no idioma do currículo escolhido | Gerar as respostas do perfil | O que foi escrito ficou no site da vaga. Guardar respostas que não foram enviadas seria inventar histórico. |
+| Desfazer apaga a candidatura e devolve a vaga à fila, só nos primeiros 10 minutos e só se ela ainda tiver aquele único evento | Desfazer a qualquer momento | Serve para o clique sem querer. Depois de outro registro, apagar perderia histórico. |
+| O aviso com "Desfazer" fica no layout, num lugar só, e some em 10 segundos, mas para enquanto o mouse ou o foco estão nele | Aviso dentro do cartão, que não some | O cartão sai da fila na hora e levaria o aviso junto. Parar o tempo no foco dá a quem usa teclado ou leitor de tela o tempo que precisar. |
+| Candidatura na mesma empresa nos últimos 30 dias é conferida pelo nome da empresa normalizado, antes de confirmar | Bloquear | Pode haver motivo para se candidatar de novo. O aviso mostra cargo, status e data, e você decide. |
+
+## Top 10 de hoje
+
+| Decisão | Alternativa | Motivo |
+| --- | --- | --- |
+| A lista do dia fica gravada no banco (`TopDoDia` e `ItemDoTop`), escolhida na primeira abertura | Recalcular a cada abertura | Uma coleta no meio do dia mudaria a ordem. Gravada, a lista fica igual ao recarregar, como foi pedido. |
+| O dia é o do relógio do computador, não o de Greenwich | Usar UTC | Em UTC a lista viraria às 21h no Brasil. |
+| A escolha é uma função pura (`escolherTop`): em ordem de nota, pula a empresa que já entrou e a fonte que já tem 4 | Montar a regra numa consulta SQL | A regra fica testável sem banco e fácil de explicar. São poucas vagas, então filtrar no Node custa pouco. |
+| Uma vaga que sai é reposta pela próxima que respeita os limites, sempre no fim, sem passar do tamanho da primeira escolha | Escolher a lista de novo | As vagas que você já viu não mudam de lugar. A que saiu não volta como reposição. Se o descarte for desfeito, ela volta ao lugar dela. |
+| Nota mínima de 60. Com menos de 10 vagas boas, a lista fica menor | Completar até 10 | Foi pedido assim: nunca completar com vaga ruim. |
+| A escolha roda numa transação `serializable`, com até 3 tentativas em conflito | Sem transação | Duas abas abertas na virada do dia poderiam gravar duas listas. |
+| "Descartar" no Top 10 é o mesmo "Pular" da fila, com motivo e Desfazer | Criar outro estado de vaga | Uma ação só, com o mesmo histórico. Só o nome do botão muda. |
+| Por enquanto, "Autorizar" leva às respostas no detalhe da vaga | Autorizar e abrir o site num clique | Autorizar e abrir com as respostas para copiar é a etapa 3. |
+| O Top 10 virou a tela inicial e a fila passou para `/fila` | Deixar a fila no início | É a tela que você quer ver ao abrir o radar de manhã. |
+| As fontes do GitHub aparecem como "GitHub · repositório" | Só o nome do repositório | A origem fica clara ao lado de LinkedIn e Indeed. |
+
+## Vagas afirmativas
+
+| Decisão | Alternativa | Motivo |
+| --- | --- | --- |
+| A vaga afirmativa para um grupo do perfil ganha etiqueta e prioridade no Top 10, sem bônus na nota | Bônus de +5 | Os bônus máximos já somam 100. Um bônus a mais obrigaria a tirar pontos de outro critério e mudaria a nota de todas as vagas. Você escolheu manter os pesos. |
+| No Top 10, as afirmativas em que você se encaixa vêm antes, ainda com nota 60 ou mais e com os limites por empresa e por fonte | Usar só no desempate | Foi pedido assim. Na mesma empresa, a afirmativa fica com a vaga da empresa, mesmo com nota menor. |
+| Os grupos ficam numa lista fechada, no perfil do banco local | Texto livre | A leitura do anúncio já conhece esses seis grupos, e uma lista fechada é validada pelo Zod. |
+| Grupo que você não marcou continua como aviso | Esconder | Você ainda vê que a vaga é reservada e decide. |
+| "Mulheres cis" e "for women" contam sozinhas como reserva. As outras frases precisam de "exclusiva", "afirmativa", "somente" ou "only" | Qualquer menção a mulheres | "Incentivamos a candidatura de mulheres" não é vaga reservada. |
+
+## Autorizar e enviar sem erro
+
+| Decisão | Alternativa | Motivo |
+| --- | --- | --- |
+| "Autorizar e abrir" abre o site com `window.open` no próprio clique e só depois chama a API | Abrir depois de autorizar | Depois de esperar a API, o navegador bloqueia a aba nova. A aba abre com `noopener` e `noreferrer`, então o site da vaga não controla a aba do radar. |
+| No Top 10, "Autorizar e abrir" abre uma janela com currículo, aviso de respostas incompletas e link para revisar | Autorizar direto do cartão | A cópia das respostas fica fixa ao autorizar. A janela mostra o que falta antes, sem sair da lista. |
+| O status "autorizada" aparece como **Falta enviar** | Criar um status novo | O status já significava isso. Só o nome na tela mudou, sem migração. |
+| "Enviei" confere candidaturas **enviadas** na mesma empresa nos últimos 30 dias, pela data de envio | Pela data de autorização | O aviso é sobre o que chegou à empresa. Uma autorizada há 40 dias e enviada ontem conta. Se a conferência falhar, o radar pergunta em vez de registrar sem conferir. |
+| "Abrir e-mail" é um link `mailto` com o primeiro e-mail do anúncio, o cargo no assunto e a apresentação no texto | Enviar e-mail pelo radar | O radar nunca envia. `mailto` não anexa arquivo, então você anexa o PDF e envia. Sem e-mail no anúncio, o destinatário fica em branco. |
+
+## Abrir com dois cliques
+
+| Decisão | Alternativa | Motivo |
+| --- | --- | --- |
+| `iniciar-radar.bat` confere Node, Docker, `.env` e dependências, e chama o mesmo `npm run dev` de sempre | Um script separado que repete os passos | Um caminho só para subir o radar: o que funciona no terminal funciona no clique. |
+| O Docker fechado é detectado com `docker info` antes de tudo, com uma mensagem que diz o que fazer | Deixar o erro do Docker Compose aparecer | O erro do Compose fala em "daemon" e "pipe", o que não ajuda. |
+| O navegador abre só quando `/saude`, pelo site, responde | Abrir na hora | Pelo site, `/saude` só responde com a API e o banco de pé. Abrir antes mostraria uma página de erro. |
+| Com o radar já aberto, o `.bat` só abre o navegador | Subir de novo | O Vite recusa um segundo site na mesma pasta, e a API daria erro de porta em uso. |
+| O `.bat` fica com fim de linha CRLF, fixado no `.gitattributes` | Seguir o `eol=lf` do resto | O `cmd` pode errar o `goto` em arquivo com LF. |
+| A coleta automática roda dentro da API: confere ao subir e a cada 30 minutos, e coleta se a última, de qualquer fonte, tem 6 horas ou mais | Agendador do Windows | Não precisa configurar nada no sistema. Um computador que dormiu coleta logo ao acordar. A busca pelo botão conta, então as duas não se repetem. |
+| `COLETA_AUTOMATICA=nao` desliga | Sem opção | Na demonstração e em testes, a coleta não pode ler o Gmail de verdade para dentro de outro banco. |
+
+## Consultas simultâneas na mesma conexão
+
+| Decisão | Alternativa | Motivo |
+| --- | --- | --- |
+| Dentro de transação interativa, só consultas sem `include`. O Top do dia escolhe os ids na transação e carrega as vagas completas depois | Deixar o `include` na transação | Com `include`, o Prisma busca as relações em paralelo na mesma conexão da transação. O pg 8 avisa e o pg 9 vai recusar. |
+| A lista da fila usa `Promise.all` em vez de `$transaction([...])` | Consultas uma a uma dentro da transação | Fora da transação, cada consulta usa uma conexão do pool, sem disputa. A contagem pode diferir da página se uma coleta gravar no mesmo instante, e se acerta no próximo carregamento. |
+| Um teste de banco em arquivo próprio escuta os avisos do processo | Confiar na leitura do código | O pg avisa só uma vez por processo. Num arquivo próprio, o teste é o primeiro a consultar e pega o aviso se ele voltar. |
+
+## Perfil da demonstração
+
+| Decisão | Alternativa | Motivo |
+| --- | --- | --- |
+| O perfil da demonstração se chama Juliane Demo | Ana Demo | Pedido da Juliane. Empresas, vagas, e-mail e telefone continuam fictícios. |

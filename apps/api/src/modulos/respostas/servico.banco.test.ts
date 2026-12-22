@@ -17,9 +17,9 @@ const prisma = criarPrisma(urlBancoDeTeste());
 const perfis = criarRepositorioPerfil(prisma);
 const vagas = criarServicoVagas(criarRepositorioVagas(prisma), () => Promise.resolve(0));
 const perfil = esquemaPerfil.parse({
-  nome: 'Ana Demo',
+  nome: 'Juliane Demo',
   anosExperiencia: 1,
-  apresentacaoPt: 'Sou a Ana.',
+  apresentacaoPt: 'Sou a Juliane.',
   habilidades: [
     { nome: 'React', grupo: 'principal' },
     { nome: 'Git', grupo: 'complementar' },
@@ -72,17 +72,17 @@ describe('respostas', () => {
   });
 
   it('a edição vale só para um idioma e sobrevive a uma mudança no perfil', async () => {
-    const edicao = { idioma: 'pt' as const, pergunta: 'apresentacao', texto: 'Oi, sou a Ana.' };
-    expect(await respostas.salvar(vagaId, edicao)).toMatchObject({ texto: 'Oi, sou a Ana.', editada: true, falta: null });
-    await perfis.salvar({ ...perfil, apresentacaoPt: 'Outro texto.', apresentacaoEn: 'I am Ana.' });
-    expect(await ler('apresentacao')).toMatchObject({ texto: 'Oi, sou a Ana.', editada: true });
-    expect(await ler('apresentacao', 'en')).toMatchObject({ texto: 'I am Ana.', editada: false });
+    const edicao = { idioma: 'pt' as const, pergunta: 'apresentacao', texto: 'Oi, sou a Juliane.' };
+    expect(await respostas.salvar(vagaId, edicao)).toMatchObject({ texto: 'Oi, sou a Juliane.', editada: true, falta: null });
+    await perfis.salvar({ ...perfil, apresentacaoPt: 'Outro texto.', apresentacaoEn: 'I am Juliane.' });
+    expect(await ler('apresentacao')).toMatchObject({ texto: 'Oi, sou a Juliane.', editada: true });
+    expect(await ler('apresentacao', 'en')).toMatchObject({ texto: 'I am Juliane.', editada: false });
     // Null volta ao gerado, já com o perfil novo.
     expect(await respostas.salvar(vagaId, { ...edicao, texto: null })).toMatchObject({ texto: 'Outro texto.', editada: false });
   });
 
   it('texto igual ao gerado não conta como edição', async () => {
-    await respostas.salvar(vagaId, { idioma: 'pt', pergunta: 'apresentacao', texto: 'Sou a Ana.\r\n' });
+    await respostas.salvar(vagaId, { idioma: 'pt', pergunta: 'apresentacao', texto: 'Sou a Juliane.\r\n' });
     expect(await prisma.respostaEditada.count()).toBe(0);
   });
 

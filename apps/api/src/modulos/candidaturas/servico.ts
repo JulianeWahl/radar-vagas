@@ -4,7 +4,12 @@ import {
   esquemaCopiaVaga,
   esquemaStatus,
   STATUS_QUE_ESPERAM_RETORNO,
+  chaveDaEmpresa,
+  DIAS_MESMA_EMPRESA,
+  MINUTOS_PARA_DESFAZER,
   type Autorizacao,
+  type CandidaturaDireta,
+  type CandidaturasRecentes,
   type Candidatura as CandidaturaContrato,
   type Cobranca,
   type CopiaVaga,
@@ -34,6 +39,11 @@ export type ServicoCandidaturas = {
   anotar(id: number, anotacoes: string): Promise<CandidaturaContrato>;
   /** "Quem me respondeu?": até 3 candidaturas parecidas com o texto colado. */
   localizar(texto: string): Promise<ResultadoLocalizador>;
+  /** "Já me candidatei": cria a candidatura já como enviada, com a data de hoje. */
+  registrarDireta(vagaId: number, dados: CandidaturaDireta): Promise<CandidaturaContrato>;
+  desfazerDireta(id: number): Promise<void>;
+  /** Candidaturas na mesma empresa da vaga nos últimos 30 dias, para avisar antes de confirmar. */
+  recentesNaEmpresa(vagaId: number): Promise<CandidaturasRecentes>;
 };
 
 const NOME_DO_STATUS: Record<Status, string> = {
@@ -94,6 +104,61 @@ export function criarServicoCandidaturas(
       });
       if (id === null) throw new ErroApi(409, 'JA_AUTORIZADA', 'Esta vaga saiu da fila enquanto você autorizava. Recarregue a página.');
       return detalhar(id);
+    },
+
+    async registrarDireta(vagaId, { curriculoId }) {
+      const vaga = await vagas.detalhar(vagaId);
+      if (vaga.situacao === 'autorizada') {
+        throw new ErroApi(409, 'JA_AUTORIZADA', 'Esta vaga já tem candidatura. Veja em Candidaturas.');
+      }
+      if (vaga.situacao === 'pulada') throw new ErroApi(409, 'VAGA_PULADA', 'Devolva a vaga à fila antes de registrar a candidatura.');
+      const curriculo = await curriculos.buscar(curriculoId);
+      if (!curriculo) {
+        throw new ErroApi(400, 'DADOS_INVALIDOS', 'Confira os campos indicados.', {
+          curriculoId: ['Esse currículo não existe mais. Escolha outro.'],
+        });
+      }
+      const id = await repositorio.registrarDireta({
+        vagaId,
+        curriculoId,
+        empresa: vaga.empresa,
+        cargo: vaga.titulo,
+        copiaVaga: copiar(vaga),
+        // O radar não preparou respostas: o que foi escrito ficou no site da vaga.
+        copiaRespostas: { idioma: curriculo.idioma, respostas: [] },
+        observacao: 'Candidatura feita direto no site, sem autorizar antes.',
+        agora: agora(),
+      });
+      if (id === null) throw new ErroApi(409, 'JA_AUTORIZADA', 'Esta vaga saiu da fila enquanto você registrava. Recarregue a página.');
+      return detalhar(id);
+    },
+
+    async desfazerDireta(id) {
+      const atual = await exigir(id);
+      const [evento] = atual.eventos;
+      const direta = atual.eventos.length === 1 && evento?.paraStatus === 'enviada';
+      const noPrazo = agora().getTime() - atual.autorizadaEm.getTime() <= MINUTOS_PARA_DESFAZER * 60 * 1000;
+      if (!direta || !noPrazo || !(await repositorio.desfazerDireta(id, atual.vagaId))) {
+        throw new ErroApi(409, 'NAO_DA_PARA_DESFAZER', 'Não dá mais para desfazer. Se precisar, mude o status na página da candidatura.');
+      }
+    },
+
+    async recentesNaEmpresa(vagaId) {
+      const { empresa } = await vagas.detalhar(vagaId);
+      if (!empresa) return { recentes: [] };
+      const chave = chaveDaEmpresa(empresa);
+      const desde = new Date(agora().getTime() - DIAS_MESMA_EMPRESA * 24 * 60 * 60 * 1000);
+      const recentes = (await repositorio.desde(desde)).filter((c) => c.empresa !== null && chaveDaEmpresa(c.empresa) === chave);
+      return {
+        recentes: recentes.map(({ id, cargo, empresa: nome, status, autorizadaEm, enviadaEm }) => ({
+          id,
+          cargo,
+          empresa: nome,
+          status,
+          autorizadaEm: autorizadaEm.toISOString(),
+          enviadaEm: enviadaEm?.toISOString() ?? null,
+        })),
+      };
     },
 
     async listar(filtro) {

@@ -57,14 +57,16 @@ model Vaga {
   situacao       Situacao  @default(nova)
   motivoPulo     String?
 
-  nota     Int?
+  nota               Int?
   // [{ texto, pontos }]
-  motivos  Json     @default("[]")
-  avisos   String[]
-  descarte String?
+  motivos            Json     @default("[]")
+  avisos             String[]
+  // Etiqueta quando a vaga é afirmativa para um grupo do perfil. Dá prioridade no Top 10.
+  afirmativaParaVoce String?
+  descarte           String?
   // Lidos do texto do anúncio.
-  salario  String?
-  pais     String?
+  salario            String?
+  pais               String?
 
   // Vagas da mesma empresa têm o mesmo grupo.
   grupo        String @default("")
@@ -74,10 +76,60 @@ model Vaga {
 
   respostasEditadas RespostaEditada[]
   candidatura       Candidatura?
+  // Outras fontes que anunciaram a mesma vaga. A primeira fica em fonte e url.
+  origens           OrigemVaga[]
+  noTop             ItemDoTop[]
 
   @@unique([fonte, idExterno])
   @@index([url])
   @@index([situacao, nota])
+}
+
+model OrigemVaga {
+  id      Int      @id @default(autoincrement())
+  vagaId  Int
+  vaga    Vaga     @relation(fields: [vagaId], references: [id], onDelete: Cascade)
+  fonte   String
+  url     String
+  vistaEm DateTime @default(now()) @db.Timestamptz(3)
+
+  @@unique([vagaId, fonte])
+}
+
+// A lista do Top 10 de cada dia: fica igual ao recarregar, e só ganha vaga para repor uma que saiu.
+model TopDoDia {
+  dia     DateTime    @id @db.Date
+  // Quantas vagas entraram na primeira escolha do dia. A reposição nunca passa disso.
+  tamanho Int
+  itens   ItemDoTop[]
+}
+
+model ItemDoTop {
+  dia     DateTime @db.Date
+  top     TopDoDia @relation(fields: [dia], references: [dia], onDelete: Cascade)
+  vagaId  Int
+  vaga    Vaga     @relation(fields: [vagaId], references: [id], onDelete: Cascade)
+  posicao Int
+
+  @@id([dia, vagaId])
+}
+
+// Cada e-mail de alerta lido, para não processar de novo. O corpo não é guardado.
+model EmailLido {
+  id          Int      @id @default(autoincrement())
+  gmailId     String   @unique
+  // Nulo quando o remetente não é de um site conhecido.
+  fonte       String?
+  // Só o domínio do remetente.
+  remetente   String
+  assunto     String
+  recebidoEm  DateTime @db.Timestamptz(3)
+  // Falso quando o formato não foi reconhecido: a tela Sistema avisa.
+  reconhecido Boolean
+  vagas       Int
+  lidoEm      DateTime @default(now()) @db.Timestamptz(3)
+
+  @@index([reconhecido, recebidoEm])
 }
 
 enum ResultadoColeta {
@@ -117,11 +169,13 @@ enum GrupoHabilidade {
 }
 
 model Perfil {
-  id              Int      @id
-  nome            String
-  anosExperiencia Int?
-  cursoConcluido  Boolean  @default(false)
-  cidadesProximas String[]
+  id                Int      @id
+  nome              String
+  anosExperiencia   Int?
+  cursoConcluido    Boolean  @default(false)
+  cidadesProximas   String[]
+  // Grupos de vaga afirmativa em que a usuária se encaixa.
+  gruposAfirmativos String[] @default([])
 
   email     String?
   telefone  String?

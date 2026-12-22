@@ -1,4 +1,4 @@
-import type { Avaliacao, Modelo, Motivo, Nivel, NivelIdioma, Perfil } from '@radar/contratos';
+import { NOME_DO_GRUPO_AFIRMATIVO, type Avaliacao, type GrupoAfirmativo, type Modelo, type Motivo, type Nivel, type NivelIdioma, type Perfil } from '@radar/contratos';
 import {
   aceitaBrasil,
   anosPedidos,
@@ -43,7 +43,7 @@ const NOME_DO_NIVEL: Record<Nivel, string> = {
 
 export function avaliarVaga(vaga: VagaParaNota, perfil: Perfil, pesos: Pesos = PESOS): Avaliacao {
   const descarte = vaga.colada ? null : motivoDeDescarte(vaga);
-  if (descarte) return { nota: null, motivos: [], avisos: [], descarte };
+  if (descarte) return { nota: null, motivos: [], avisos: [], descarte, afirmativaParaVoce: null };
 
   const frases = separarFrases(vaga.descricao);
   const motivos = [
@@ -57,13 +57,21 @@ export function avaliarVaga(vaga: VagaParaNota, perfil: Perfil, pesos: Pesos = P
     ...avaliarIdade(vaga, pesos),
   ];
   const soma = motivos.reduce((total, m) => total + m.pontos, 0);
-  return { nota: Math.min(100, Math.max(0, soma)), motivos, avisos: listarAvisos(vaga, frases, perfil), descarte: null };
+  // Afirmativa para um grupo do perfil: etiqueta e prioridade no Top 10, sem mudar a nota.
+  const grupo = lerGrupoAfirmativo(vaga.titulo, frases);
+  const seEncaixa = grupo !== null && perfil.gruposAfirmativos.includes(grupo);
+  return {
+    nota: Math.min(100, Math.max(0, soma)),
+    motivos,
+    avisos: listarAvisos(vaga, frases, perfil, seEncaixa ? null : grupo),
+    descarte: null,
+    afirmativaParaVoce: seEncaixa ? `Vaga afirmativa para ${NOME_DO_GRUPO_AFIRMATIVO[grupo]}, você se encaixa` : null,
+  };
 }
 
-function listarAvisos(vaga: VagaParaNota, frases: Frase[], perfil: Perfil): string[] {
+function listarAvisos(vaga: VagaParaNota, frases: Frase[], perfil: Perfil, grupo: GrupoAfirmativo | null): string[] {
   const avisos = vaga.resumida ? ['Confira inglês e anos de experiência no site'] : [];
-  const grupo = lerGrupoAfirmativo(vaga.titulo, frases);
-  if (grupo) avisos.push(`Vaga afirmativa para ${grupo}`);
+  if (grupo) avisos.push(`Vaga afirmativa para ${NOME_DO_GRUPO_AFIRMATIVO[grupo]}`);
   if (!vaga.niveis.includes('estagio') && pedeMatricula(frases)) avisos.push('Cita curso em andamento: confira se aceita formados');
   // O resumo nem sempre traz os requisitos. Se não citou matrícula, o desconto não pegou: fica o aviso para conferir.
   if (vaga.resumida && vaga.niveis.includes('estagio') && perfil.cursoConcluido && !pedeMatricula(frases)) {

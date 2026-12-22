@@ -9,6 +9,8 @@ export const esquemaAvaliacao = z.object({
   /** Pontos de atenção que não mudam a nota. */
   avisos: z.array(z.string()),
   descarte: z.string().nullable(),
+  /** Etiqueta da vaga afirmativa para um grupo que a usuária marcou no perfil. Não muda a nota. */
+  afirmativaParaVoce: z.string().nullable(),
 });
 
 export type Motivo = z.infer<typeof esquemaMotivo>;

@@ -1,4 +1,4 @@
-import type { Perfil } from '@radar/contratos';
+import { esquemaGrupoAfirmativo, type Perfil } from '@radar/contratos';
 import type { PrismaClient } from '../../gerado/prisma/client';
 
 // O sistema tem uma usuária só, então o perfil é sempre a linha 1.
@@ -25,6 +25,8 @@ export function criarRepositorioPerfil(prisma: PrismaClient): RepositorioPerfil 
       return (
         perfil && {
           ...perfil,
+          // O banco guarda texto: um grupo que saiu da lista é ignorado.
+          gruposAfirmativos: perfil.gruposAfirmativos.flatMap((g) => esquemaGrupoAfirmativo.safeParse(g).data ?? []),
           experiencias: perfil.experiencias.map((e) => ({ ...e, habilidades: e.habilidades.map((h) => h.nome) })),
         }
       );
