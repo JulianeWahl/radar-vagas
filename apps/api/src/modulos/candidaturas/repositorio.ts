@@ -41,6 +41,7 @@ export type RepositorioCandidaturas = {
   registrarDireta(dados: Omit<NovaCandidatura, 'copiaRespostas'> & { copiaRespostas: CopiaRespostas; observacao: string }): Promise<number | null>;
   /** Apaga a candidatura e devolve a vaga à fila. Devolve false se ela já mudou. */
   desfazerDireta(id: number, vagaId: number): Promise<boolean>;
+  /** Autorizadas ou enviadas a partir da data. */
   desde(data: Date): Promise<Candidatura[]>;
 };
 
@@ -111,7 +112,11 @@ export function criarRepositorioCandidaturas(prisma: PrismaClient): RepositorioC
         return true;
       }),
 
-    desde: (data) => prisma.candidatura.findMany({ where: { autorizadaEm: { gte: data } }, orderBy: { autorizadaEm: 'desc' } }),
+    desde: (data) =>
+      prisma.candidatura.findMany({
+        where: { OR: [{ autorizadaEm: { gte: data } }, { enviadaEm: { gte: data } }] },
+        orderBy: { autorizadaEm: 'desc' },
+      }),
 
     buscar: (id) => prisma.candidatura.findUnique({ where: { id }, include: INCLUIR }),
 

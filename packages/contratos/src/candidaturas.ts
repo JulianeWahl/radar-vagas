@@ -129,7 +129,14 @@ export const MINUTOS_PARA_DESFAZER = 10;
 
 export const esquemaCandidaturasRecentes = z.object({
   recentes: z.array(
-    z.object({ id: z.number().int(), cargo: z.string(), empresa: z.string().nullable(), status: esquemaStatus, autorizadaEm: z.iso.datetime() }),
+    z.object({
+      id: z.number().int(),
+      cargo: z.string(),
+      empresa: z.string().nullable(),
+      status: esquemaStatus,
+      autorizadaEm: z.iso.datetime(),
+      enviadaEm: z.iso.datetime().nullable(),
+    }),
   ),
 });
 export type CandidaturasRecentes = z.infer<typeof esquemaCandidaturasRecentes>;

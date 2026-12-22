@@ -268,4 +268,13 @@ describe('já me candidatei', () => {
     agora = dia(1 + 31);
     expect((await candidaturas.recentesNaEmpresa(mesma.id)).recentes).toEqual([]);
   });
+
+  it('autorizada há mais de 30 dias, mas enviada há pouco, ainda conta', async () => {
+    const antiga = await vagas.adicionar({ url: 'https://exemplo.com/6', titulo: 'Dev Web', empresa: 'Acme', descricao: 'Vaga.' });
+    const candidatura = await autorizar(antiga.id);
+    agora = dia(1 + 40);
+    await candidaturas.mudarStatus(candidatura.id, { status: 'enviada' });
+    const mesma = await vagas.adicionar({ url: 'https://exemplo.com/7', titulo: 'Dev Back', empresa: 'Acme', descricao: 'Vaga.' });
+    expect((await candidaturas.recentesNaEmpresa(mesma.id)).recentes).toMatchObject([{ cargo: 'Dev Web', status: 'enviada', enviadaEm: dia(1 + 40).toISOString() }]);
+  });
 });

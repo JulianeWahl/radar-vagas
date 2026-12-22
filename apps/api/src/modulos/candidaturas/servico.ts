@@ -150,7 +150,14 @@ export function criarServicoCandidaturas(
       const desde = new Date(agora().getTime() - DIAS_MESMA_EMPRESA * 24 * 60 * 60 * 1000);
       const recentes = (await repositorio.desde(desde)).filter((c) => c.empresa !== null && chaveDaEmpresa(c.empresa) === chave);
       return {
-        recentes: recentes.map(({ id, cargo, empresa: nome, status, autorizadaEm }) => ({ id, cargo, empresa: nome, status, autorizadaEm: autorizadaEm.toISOString() })),
+        recentes: recentes.map(({ id, cargo, empresa: nome, status, autorizadaEm, enviadaEm }) => ({
+          id,
+          cargo,
+          empresa: nome,
+          status,
+          autorizadaEm: autorizadaEm.toISOString(),
+          enviadaEm: enviadaEm?.toISOString() ?? null,
+        })),
       };
     },
 
