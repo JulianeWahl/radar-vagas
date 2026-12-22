@@ -462,3 +462,22 @@ A sessão em `dados/telegram/sessao.sqlite` dá acesso total à conta do Telegra
 | --- | --- | --- |
 | `migrate dev`, `migrate reset`, `migrate resolve`, `db push` e `db execute` se recusam a rodar quando o `DATABASE_URL` aponta para o `radar_vagas`. Nele, só `migrate deploy` aplica migrações; `generate`, `status` e `validate` não mexem no banco e continuam livres | Confiar em lembrar | Na fase 13, um `migrate dev --create-only` rodou com o `.env` do banco real. Só gerou o arquivo, mas poderia ter pedido um reset. |
 | A trava fica no `prisma.config.ts` | Só nos scripts do npm | O Prisma carrega esse arquivo antes de qualquer comando, também no `npx prisma`. Um teste roda o Prisma de verdade com `migrate reset` apontado para o `radar_vagas` numa porta fechada e confere a recusa. |
+
+## Fase 15: notebook e PC
+
+A Juliane escolheu, entre três propostas, o pacote criptografado. As outras eram o notebook acessar o radar do PC por um túnel, e o banco num serviço na nuvem.
+
+| Decisão | Alternativa | Motivo |
+| --- | --- | --- |
+| Um pacote `.radar` exportado num computador e importado no outro, levado por pasta do Google Drive ou pen drive | Túnel até o PC; banco na nuvem | Os dados continuam só com você: na nuvem fica um arquivo que ninguém abre sem a senha. Cada computador funciona sem o outro ligado. |
+| AES-256-GCM, com a chave de 256 bits tirada da senha pelo scrypt (N = 2^17, r = 8, p = 1), sal de 16 bytes e IV de 12 bytes novos a cada pacote | AES-CBC com HMAC; PBKDF2; Argon2 | O GCM cifra e autentica: uma senha errada ou um byte mudado fazem o pacote recusar. O scrypt vem no Node, sem biblioteca, e torna caro testar senhas. Esses parâmetros são o mínimo recomendado pela OWASP. O Argon2 pediria uma biblioteca nativa. |
+| O cabeçalho, com versão, parâmetros do scrypt, sal e IV, entra como dado autenticado | Só cifrar o conteúdo | Ninguém consegue trocar os parâmetros do arquivo sem invalidar o pacote. Na abertura, parâmetros fora do limite são recusados antes de gastar memória. |
+| A senha nunca é guardada: nem no `.env`, nem em `dados/`, nem no navegador. Mínimo de 12 caracteres, digitada duas vezes ao exportar | Lembrar a senha | Uma senha gravada ao lado do pacote anularia a criptografia. Esquecer a senha perde só aquele pacote, não o banco. |
+| A lista de arquivos é fechada: os currículos que o banco usa e `empresas-acompanhadas.json`. Ao importar, qualquer outro caminho faz recusar o pacote inteiro | Copiar a pasta `dados/` | A sessão do Telegram, os tokens do Gmail, o `.env` e o cache do OCR nunca vão, nem por engano. Um teste confere isso com arquivos falsos de segredo. |
+| O banco vai inteiro, tabela por tabela, em JSON, e volta numa transação com `TRUNCATE`, inclusões das tabelas mães antes das filhas e ajuste das sequências | `pg_dump` | Não depende do Docker nem do `pg_dump` no PATH, e funciona pelo botão da tela. O pacote só é aceito com as mesmas migrações dos dois lados. |
+| "Mudou" quer dizer: os seus dados mudaram. A impressão (SHA-256) cobre perfil, currículos, candidaturas, respostas, vagas que você pulou, autorizou, adicionou ou analisou, grupos escolhidos e empresas acompanhadas. A coleta não conta | Comparar o banco inteiro | Senão a coleta automática faria o importar recusar sempre. As vagas coletadas são refeitas pela próxima coleta. Um teste exige que cada tabela nova seja classificada. |
+| O importar recusa sem "Descartar as mudanças deste computador" quando: este computador mudou desde a última sincronização, nunca sincronizou e já tem dados, ou o pacote é mais antigo que a última sincronização | Sempre trocar | Ninguém perde trabalho por esquecer de exportar. A mensagem diz qual dos dois é o mais novo. |
+| Backup automático, criptografado com a mesma senha, em `dados/backups` antes de toda importação. Ficam os 10 mais novos | Sem backup | Mesmo descartando, dá para voltar. |
+| O aviso no topo aparece com mudança sua e mais de 1 dia desde a última exportação ou importação | Contar só a exportação | Depois de importar no notebook, a referência é a importação: o que mudou desde ela não foi exportado. |
+| O nome do pacote leva data e hora até os segundos, sem o nome do computador | Nome do computador no arquivo | Duas exportações seguidas não gravam uma por cima da outra, e o nome do arquivo, visível no Drive, não diz nada sobre você. |
+| A sessão do Telegram nunca entra no pacote, como decidido na fase 13 | | Ela dá acesso total à conta. Cada computador faz o próprio `npm run telegram:entrar`. |

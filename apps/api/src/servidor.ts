@@ -34,6 +34,9 @@ import { criarArquivosTelegram } from './modulos/telegram/arquivos';
 import { criarClienteTelegram } from './modulos/telegram/cliente';
 import { criarRepositorioTelegram } from './modulos/telegram/repositorio';
 import { criarServicoTelegram } from './modulos/telegram/servico';
+import { criarBancoDaSincronizacao } from './modulos/sincronizacao/banco';
+import { criarArquivoDeEstado } from './modulos/sincronizacao/estado';
+import { criarServicoSincronizacao } from './modulos/sincronizacao/servico';
 import { criarRepositorioTop } from './modulos/top/repositorio';
 import { criarServicoTop } from './modulos/top/servico';
 import { criarRepositorioVagas } from './modulos/vagas/repositorio';
@@ -94,6 +97,12 @@ const app = criarApp({
   extensao: criarServicoExtensao(criarRepositorioExtensao(prisma), perfis, respostasSalvas),
   respostasSalvas,
   telegram,
+  sincronizacao: criarServicoSincronizacao({
+    banco: criarBancoDaSincronizacao(prisma),
+    arquivoDeEstado: criarArquivoDeEstado(config.pastaDados),
+    pastaDados: config.pastaDados,
+    pasta: config.pastaSincronizacao,
+  }),
   analise: criarServicoAnalise(criarRepositorioAnalise(prisma), perfis, avaliar, criarLeitorDeImagem(resolve(config.pastaDados, 'ocr'))),
 }, config.portaSite);
 

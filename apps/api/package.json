@@ -13,7 +13,9 @@
     "gmail:amostras": "node --import tsx src/scripts/amostras-gmail.ts",
     "typecheck": "tsc -p .",
     "telegram:entrar": "node --import tsx src/scripts/telegram-entrar.ts",
-    "demo:fotografar": "node --import tsx src/scripts/fotografar-demo.ts"
+    "demo:fotografar": "node --import tsx src/scripts/fotografar-demo.ts",
+    "sincronizar:exportar": "node --import tsx src/scripts/sincronizar.ts exportar",
+    "sincronizar:importar": "node --import tsx src/scripts/sincronizar.ts importar"
   },
   "dependencies": {
     "@mtcute/node": "0.32.9",

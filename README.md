@@ -93,6 +93,8 @@ O `npm run demo` cria a Juliane Demo, 11 vagas, um currículo e 3 candidaturas, 
 | `npm run build:demo` | Gera a demonstração pública em `apps/web/dist-demo`, sem API e sem banco |
 | `npm run demo:conferir` | Procura os seus dados reais (nome, e-mails, telefone e links do perfil) no build da demonstração, sem mostrá-los |
 | `npm run demo:fotografar -w @radar/api -- http://127.0.0.1:3334` | Atualiza os dados fictícios da demonstração a partir de uma API rodando no banco do `npm run demo` |
+| `npm run sincronizar:exportar` | Grava os seus dados num pacote criptografado em `PASTA_SINCRONIZACAO`, para levar ao outro computador |
+| `npm run sincronizar:importar` | Traz o pacote mais novo da pasta, ou um arquivo: `npm run sincronizar:importar -- CAMINHO`. Recusa trocar mudanças daqui sem `-- --substituir` |
 | `npm run telegram:entrar` | Conecta o radar à sua conta do Telegram, só para leitura (você digita o código no terminal) |
 | `npm run lint` | Procura problemas no código |
 | `npm run typecheck` | Confere os tipos |
@@ -155,6 +157,17 @@ A tela **Empresas** lista as páginas de carreiras que não entram na coleta, co
 
 O botão grava a empresa com a cidade e, se a vaga tiver link de candidatura, a página de vagas. Nomes iguais com diferença de maiúscula ou acento contam como a mesma empresa, e o botão vira "Já acompanha". Se a empresa estiver nas duas listas, a tela mostra uma vez só, com os dados de `empresas.json`.
 
+### Notebook e PC
+
+O radar roda em cada computador, com o próprio banco. Para levar os seus dados de um para o outro, use o cartão **Sincronização** da tela Sistema, ou os comandos `npm run sincronizar:exportar` e `npm run sincronizar:importar`.
+
+- **O que vai:** o banco inteiro (perfil, vagas, candidaturas, respostas), os currículos e as empresas que você acompanha. Tudo num arquivo `.radar`, criptografado com AES-256-GCM e uma senha que você escolhe. A senha não fica guardada: sem ela, ninguém abre o pacote, nem você.
+- **O que nunca vai:** a sessão do Telegram, o token e a credencial do Gmail e o `.env`. Em cada computador, conecte o Gmail e rode `npm run telegram:entrar` de novo.
+- **Proteção:** o importar recusa trocar um banco que mudou desde a última exportação ou importação, e diz qual dos dois é o mais novo. Só a coleta automática não conta como mudança. Para trocar mesmo assim, marque "Descartar as mudanças deste computador". Antes de qualquer importação, o banco atual vai para um backup criptografado em `dados/backups` (os 10 mais novos ficam).
+- **Aviso:** com mudanças suas sem exportar há mais de 1 dia, aparece no topo "Você tem mudanças não exportadas".
+- **Com o Google Drive:** instale o Google Drive para computador nos dois computadores, crie uma pasta, como `Radar de Vagas`, e ponha o caminho dela no `.env` de cada um: `PASTA_SINCRONIZACAO=G:/Meu Drive/Radar de Vagas`. No fim do uso, exporte; ao chegar no outro computador, espere o Drive sincronizar e importe.
+- **Para voltar um backup:** importe o arquivo de `dados/backups` com a mesma senha, marcando "Descartar as mudanças deste computador".
+
 ### Extensão: Preencher com o radar
 
 Uma extensão do Chrome que preenche o formulário da vaga com os seus dados. Você confere, completa o que faltar e envia.
@@ -182,6 +195,7 @@ Antes de publicar, rode `npm run build:demo` e `npm run demo:conferir`. A public
 - Toda entrada é validada com Zod. Descrições de vaga viram texto puro no servidor, e só links `http` e `https` são aceitos.
 - Não há raspagem de sites nem login automático: as fontes são APIs públicas do GitHub, os alertas do Gmail e a API oficial do Telegram, só para leitura, com o login feito por você no terminal.
 - O OCR dos prints roda no seu computador, com os idiomas instalados pelo npm. Nada é enviado para fora, e a imagem não é guardada.
+- O pacote da sincronização é criptografado com AES-256-GCM, com a chave tirada da senha pelo scrypt. A sessão do Telegram, os tokens do Gmail e o `.env` nunca entram nele.
 - Para demonstração e testes, `PASTA_DADOS` aponta para outra pasta, e o radar não lê seus tokens nem sua sessão do Telegram.
 
 ## Estrutura

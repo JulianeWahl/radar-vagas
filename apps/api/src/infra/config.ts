@@ -16,6 +16,8 @@ const esquemaConfig = z.object({
   PASTA_DADOS: z.preprocess((valor) => (valor === '' ? undefined : valor), z.string().optional()),
   // Outra lista curada de empresas: a demonstração usa empresas fictícias (apps/api/demo/empresas.json).
   EMPRESAS_CURADAS: z.preprocess((valor) => (valor === '' ? undefined : valor), z.string().optional()),
+  // A pasta dos pacotes da sincronização entre computadores, como uma pasta do Google Drive.
+  PASTA_SINCRONIZACAO: z.preprocess((valor) => (valor === '' ? undefined : valor), z.string().optional()),
 });
 
 const RAIZ = resolve(import.meta.dirname, '../../../..');
@@ -34,6 +36,8 @@ export type Config = {
   pastaDados: string;
   /** A lista curada de empresas. Padrão: empresas.json na raiz do projeto. */
   arquivoEmpresas: string;
+  /** Onde exportar e procurar os pacotes de sincronização. Null quando não foi configurada. */
+  pastaSincronizacao: string | null;
 };
 
 export function lerConfig(ambiente: Record<string, string | undefined>): Config {
@@ -43,7 +47,8 @@ export function lerConfig(ambiente: Record<string, string | undefined>): Config 
     const nomes = [...new Set(resultado.error.issues.map((i) => i.path.join('.')))].join(', ');
     throw new Error(`Configuração ausente ou inválida no .env: ${nomes}. Compare com o .env.example.`);
   }
-  const { DATABASE_URL, PORTA_API, PORTA_SITE, GMAIL_CONTA, COLETA_AUTOMATICA, TELEGRAM_GRUPOS_INICIAIS, PASTA_DADOS, EMPRESAS_CURADAS } = resultado.data;
+  const { DATABASE_URL, PORTA_API, PORTA_SITE, GMAIL_CONTA, COLETA_AUTOMATICA, TELEGRAM_GRUPOS_INICIAIS, PASTA_DADOS, EMPRESAS_CURADAS, PASTA_SINCRONIZACAO } =
+    resultado.data;
   return {
     urlBanco: DATABASE_URL,
     porta: PORTA_API,
@@ -53,6 +58,7 @@ export function lerConfig(ambiente: Record<string, string | undefined>): Config 
     gruposIniciaisTelegram: (TELEGRAM_GRUPOS_INICIAIS ?? '').split(';').map((nome) => nome.trim()).filter((nome) => nome !== ''),
     pastaDados: resolve(RAIZ, PASTA_DADOS ?? 'dados'),
     arquivoEmpresas: resolve(RAIZ, EMPRESAS_CURADAS ?? 'empresas.json'),
+    pastaSincronizacao: PASTA_SINCRONIZACAO ? resolve(RAIZ, PASTA_SINCRONIZACAO) : null,
   };
 }
 

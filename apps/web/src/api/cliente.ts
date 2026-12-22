@@ -5,6 +5,8 @@ export class ErroDaApi extends Error {
   constructor(
     mensagem: string,
     readonly campos: Record<string, string[]> = {},
+    /** O código da API, como MUDANCAS_LOCAIS. Vazio quando a API nem respondeu. */
+    readonly codigo = '',
   ) {
     super(mensagem);
   }
@@ -25,7 +27,7 @@ export async function chamar<T>(
     try {
       return esquema.parse(responder(metodo, caminho, corpo instanceof Blob ? null : corpo));
     } catch (erro) {
-      if (erro instanceof ErroDemo) throw new ErroDaApi(erro.message, erro.campos);
+      if (erro instanceof ErroDemo) throw new ErroDaApi(erro.message, erro.campos, erro.codigo);
       throw erro;
     }
   }
@@ -52,5 +54,5 @@ export async function chamar<T>(
 
   const erro = esquemaErro.safeParse(dados);
   if (!erro.success) throw new ErroDaApi(`A API respondeu com o status ${resposta.status}.`);
-  throw new ErroDaApi(erro.data.erro.mensagem, erro.data.erro.campos);
+  throw new ErroDaApi(erro.data.erro.mensagem, erro.data.erro.campos, erro.data.erro.codigo);
 }

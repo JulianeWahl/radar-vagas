@@ -25,6 +25,8 @@ import type { RepositorioRespostasSalvas } from './modulos/respostas-salvas/repo
 import { rotaRespostasSalvas } from './modulos/respostas-salvas/rota';
 import type { ServicoRespostas } from './modulos/respostas/servico';
 import { rotaSaude, type VerificarBanco } from './modulos/saude/rota';
+import { rotaSincronizacao } from './modulos/sincronizacao/rota';
+import type { ServicoSincronizacao } from './modulos/sincronizacao/servico';
 import { rotaTelegram } from './modulos/telegram/rota';
 import type { ServicoTelegram } from './modulos/telegram/servico';
 import { rotaTop } from './modulos/top/rota';
@@ -48,6 +50,7 @@ export type Dependencias = {
   respostasSalvas: RepositorioRespostasSalvas;
   telegram: Omit<ServicoTelegram, 'ler'>;
   analise: ServicoAnalise;
+  sincronizacao: ServicoSincronizacao;
 };
 
 export function criarApp(servicos: Dependencias, portaSite = 5173): Express {
@@ -57,6 +60,8 @@ export function criarApp(servicos: Dependencias, portaSite = 5173): Express {
   // Antes de exigirJson: esta rota recebe arquivo e confere o tipo sozinha.
   app.use('/api/curriculos', rotaCurriculos(servicos.curriculos));
   app.use('/api/analisar', rotaImagemParaAnalisar(servicos.analise));
+  // Antes do leitor de JSON geral: o pacote passa dos 300 KB.
+  app.use('/api/sincronizacao', rotaSincronizacao(servicos.sincronizacao));
   app.use(exigirJson);
   app.use(express.json({ limit: '300kb' }));
   app.use('/saude', rotaSaude(servicos.verificarBanco));
