@@ -2,6 +2,7 @@ import { Radar } from 'lucide-react';
 import { NavLink, Link, Outlet } from 'react-router';
 import { DEMO } from '../demo/modo';
 import { ProvedorDeAvisos } from './AvisoGlobal';
+import { AvisoDeSincronizacao } from './AvisoDeSincronizacao';
 import { FaixaDaDemo } from './ForaDaDemo';
 
 const PAGINAS = [
@@ -43,6 +44,7 @@ export function Layout() {
           </nav>
         </div>
       </header>
+      {!DEMO && <AvisoDeSincronizacao />}
       <main id="conteudo" tabIndex={-1} className="mx-auto max-w-5xl px-4 py-8">
         <Outlet />
       </main>

@@ -2,6 +2,7 @@ import { useQuery } from '@tanstack/react-query';
 import { buscarSaude } from '../api/saude';
 import { RefreshCw } from 'lucide-react';
 import { CartaoGmail } from '../componentes/CartaoGmail';
+import { CartaoSincronizacao } from '../componentes/CartaoSincronizacao';
 import { CartaoTelegram } from '../componentes/CartaoTelegram';
 import { ForaDaDemo } from '../componentes/ForaDaDemo';
 import { DEMO } from '../demo/modo';
@@ -28,6 +29,7 @@ function SistemaNaDemo() {
     ['Grupos do Telegram', 'Lê, com a conta de quem usa, só os grupos de vagas escolhidos. Nunca envia nem responde.'],
     ['Buscar vagas novas', 'Coleta vagas de repositórios públicos do GitHub, pelo botão ou sozinho a cada 6 horas.'],
     ['Leitura de prints', 'Lê o texto de prints de vagas com o Tesseract, no próprio computador.'],
+    ['Sincronização', 'Leva os dados para outro computador num pacote criptografado com AES-256-GCM, sem a sessão do Telegram nem o token do Gmail.'],
     ['Extensão do Chrome', 'Preenche formulários de candidatura com as respostas aprovadas, só no clique, sem enviar nada.'],
   ] as const;
   return (
@@ -96,6 +98,7 @@ function SistemaLocal() {
       </Botao>
       <CartaoGmail />
       <CartaoTelegram />
+      <CartaoSincronizacao />
     </>
   );
 }
