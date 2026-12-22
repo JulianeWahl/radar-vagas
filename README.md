@@ -72,7 +72,7 @@ No Windows, depois do primeiro `npm install`, dê dois cliques em `iniciar-radar
 
 Com a API aberta, o radar busca vagas do GitHub e e-mails novos sozinho, no máximo a cada 6 horas, contando também as buscas pelo botão. Para buscar só pelo botão, ponha `COLETA_AUTOMATICA=nao` no `.env`.
 
-O `npm run demo` cria a Juliane Demo, 11 vagas, um currículo e 3 candidaturas, tudo fictício. Ele só roda num banco vazio, para não misturar com dados seus. Para usar o sistema de verdade, pule esse passo e preencha a tela **Perfil**.
+O `npm run demo` cria a Juliane Demo, 21 vagas, um currículo e 3 candidaturas, tudo fictício. Ele só roda num banco vazio, para não misturar com dados seus. Para usar o sistema de verdade, pule esse passo e preencha a tela **Perfil**.
 
 ### Se algo der errado
 
@@ -83,6 +83,31 @@ O `npm run demo` cria a Juliane Demo, 11 vagas, um currículo e 3 candidaturas, 
 | `Cannot connect to the Docker daemon` | Abra o Docker Desktop e espere ele ficar pronto. |
 | `npm warn install-scripts` no `npm install` | Pode ignorar. O npm não roda scripts de dependências sem aprovação, e o projeto não precisa deles. |
 | `Este banco já tem dados` | O `npm run demo` só roda num banco vazio. Seus dados continuam lá. |
+
+### Instalar num segundo computador
+
+Para usar o radar também no notebook, com os mesmos dados do PC:
+
+1. Instale o [Node.js 24](https://nodejs.org), o [Docker Desktop](https://www.docker.com/products/docker-desktop/) e o [Git](https://git-scm.com). Abra o Docker Desktop uma vez e espere ele ficar pronto.
+2. Clone o projeto e entre na pasta:
+
+   ```
+   git clone https://github.com/JulianeWahl/radar-vagas.git
+   cd radar-vagas
+   ```
+
+3. Copie `.env.example` para `.env` e troque a senha do banco nas duas linhas em que ela aparece. Pode ser diferente da do PC: cada computador tem o próprio banco. Preencha também:
+   - `PASTA_SINCRONIZACAO`, com a pasta dos pacotes, como `G:/Meu Drive/Radar de Vagas`;
+   - `GMAIL_CONTA` e `TELEGRAM_GRUPOS_INICIAIS`, iguais aos do PC, se for usar Gmail e Telegram aqui;
+   - `COLETA_AUTOMATICA=nao`, se preferir que só o PC busque vagas sozinho.
+4. Rode `npm install`. Não rode `npm run demo`: o banco do notebook precisa começar vazio.
+5. Dê dois cliques em `iniciar-radar.bat`. Ele cria o banco, aplica as migrações e abre o radar no navegador.
+6. No PC, exporte em **Sistema → Sincronização**. No notebook, espere o Drive baixar o arquivo, escolha "O mais novo da pasta", digite a senha e clique em **Importar**. Com o banco vazio, o importar não pede para descartar nada.
+7. Gmail e Telegram não vêm no pacote. Conecte cada um de novo neste computador:
+   - **Gmail:** a credencial `dados/gmail-credencial.json` não vai no pacote. Há dois jeitos de trazê-la. Um é copiar o arquivo do PC à mão, por pen drive, para a pasta `dados/` do notebook, e apagar a cópia do pen drive depois. O outro é criar um cliente novo no mesmo projeto do Google Cloud (APIs e serviços → Credenciais → Criar credenciais → ID do cliente OAuth → App para computador) e salvar o JSON baixado como `dados/gmail-credencial.json`. Depois, clique em **Conectar Gmail** na tela Sistema. O token criado vale só para este computador.
+   - **Telegram:** rode `npm run telegram:entrar`. As chaves de my.telegram.org são as mesmas, e o login cria uma sessão nova, só deste computador. Ela aparece no app do Telegram, em Configurações → Dispositivos.
+
+Os dois computadores precisam estar na mesma versão: antes de sincronizar, rode `git pull` nos dois.
 
 ## Comandos
 
