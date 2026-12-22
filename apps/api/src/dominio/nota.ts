@@ -1,4 +1,4 @@
-import { NOME_DO_GRUPO_AFIRMATIVO, type Avaliacao, type GrupoAfirmativo, type Modelo, type Motivo, type Nivel, type NivelIdioma, type Perfil } from '@radar/contratos';
+import { NOME_DO_GRUPO_AFIRMATIVO, PREFIXO_GOLPE, type Avaliacao, type GrupoAfirmativo, type Modelo, type Motivo, type Nivel, type NivelIdioma, type Perfil } from '@radar/contratos';
 import {
   aceitaBrasil,
   anosPedidos,
@@ -13,6 +13,7 @@ import {
   separarFrases,
   type Frase,
 } from './leitura';
+import { alertasDeGolpe } from './localizador';
 import { PESOS, type Pesos } from './pesos';
 import { citaLinguagem, cruzarComPerfil, detectarTecnologias, maisCitadas, textoDaVaga } from './tecnologias';
 
@@ -28,6 +29,8 @@ export type VagaParaNota = {
   colada: boolean;
   /** Null na vaga colada: a data dela é o dia em que foi colada, não a publicação. */
   idade: { dias: number; publicada: boolean } | null;
+  /** Mensagem de pessoa (Telegram ou analisada à mão): procura pedido de dinheiro, dados ou contato no privado. */
+  conferirGolpe?: boolean;
 };
 
 const INICIAIS: Nivel[] = ['estagio', 'trainee', 'junior', 'inicial'];
@@ -70,7 +73,8 @@ export function avaliarVaga(vaga: VagaParaNota, perfil: Perfil, pesos: Pesos = P
 }
 
 function listarAvisos(vaga: VagaParaNota, frases: Frase[], perfil: Perfil, grupo: GrupoAfirmativo | null): string[] {
-  const avisos = vaga.resumida ? ['Confira inglês e anos de experiência no site'] : [];
+  const avisos = vaga.conferirGolpe ? alertasDeGolpe(vaga.descricao).map((aviso) => `${PREFIXO_GOLPE}${aviso}`) : [];
+  if (vaga.resumida) avisos.push('Confira inglês e anos de experiência no site');
   if (grupo) avisos.push(`Vaga afirmativa para ${NOME_DO_GRUPO_AFIRMATIVO[grupo]}`);
   if (!vaga.niveis.includes('estagio') && pedeMatricula(frases)) avisos.push('Cita curso em andamento: confira se aceita formados');
   // O resumo nem sempre traz os requisitos. Se não citou matrícula, o desconto não pegou: fica o aviso para conferir.

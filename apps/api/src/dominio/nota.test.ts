@@ -106,6 +106,16 @@ describe('descarte', () => {
     expect(avaliar({ titulo, descricao, niveis: detectarNiveis(titulo) }).descarte).toBe(esperado);
   });
 
+  it('na mensagem de pessoa, avisa de golpe antes dos outros avisos', () => {
+    const descricao = 'Vaga de desenvolvedor júnior, remoto. Interessados chamem no privado e enviem o CPF.';
+    expect(avaliar({ descricao, conferirGolpe: true, resumida: true }).avisos).toEqual([
+      expect.stringMatching(/^Pode ser golpe: Pede dados pessoais/),
+      expect.stringMatching(/^Pode ser golpe: Pede contato no privado/),
+      'Confira inglês e anos de experiência no site',
+    ]);
+    expect(avaliar({ descricao }).avisos).toEqual([]);
+  });
+
   it('nunca descarta vaga colada pela usuária', () => {
     expect(avaliar({ titulo: 'Dev Sênior', niveis: ['senior'], colada: true }).nota).not.toBeNull();
   });

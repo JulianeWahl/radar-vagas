@@ -116,6 +116,11 @@ describe('golpe', () => {
     ['Please send your bank account details.', 'Pede dados bancários'],
     ['Mande uma foto do seu RG e uma selfie com o documento.', 'Pede foto de documento'],
     ["Please send a photo of your driver's license.", 'Pede foto de documento'],
+    ['Interessados chamem no privado.', 'Pede contato no privado'],
+    ['Manda mensagem no whatsapp que eu explico.', 'Pede contato no privado'],
+    ['Para participar, envie seu CPF e data de nascimento.', 'Pede dados pessoais'],
+    ['Mande fotos suas para o cadastro.', 'Pede fotos suas'],
+    ['Faça um Pix de R$ 30 para reservar a vaga.', 'Pede dinheiro'],
   ])('%s', (texto, aviso) => {
     expect(alertasDeGolpe(texto)).toEqual([expect.stringContaining(aviso)]);
   });
@@ -124,6 +129,10 @@ describe('golpe', () => {
     const resultado = localizar('Acme Tecnologia aqui. Pague a taxa de cadastro e mande foto do CPF.', candidaturas);
     expect(resultado.alertas).toHaveLength(2);
     expect(resultado.candidatas[0]?.id).toBe(1);
+  });
+
+  it('não alerta em vaga de banco que pede experiência com Pix', () => {
+    expect(alertasDeGolpe('Requisitos: experiência com Pix e Open Finance. Envie o currículo pelo site.')).toEqual([]);
   });
 
   it('não alerta em mensagem normal sobre salário e documentos', () => {
