@@ -91,6 +91,7 @@ const VAGA_DEMO: VagaResumo = {
   ],
   avisos: ['Vaga fictícia, só para mostrar o card'],
   descarte: null,
+  afirmativaParaVoce: null,
   maisNoGrupo: 0,
 };
 
