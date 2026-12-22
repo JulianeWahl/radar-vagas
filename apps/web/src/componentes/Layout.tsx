@@ -1,5 +1,6 @@
 import { Radar } from 'lucide-react';
 import { NavLink, Link, Outlet } from 'react-router';
+import { ProvedorDeAvisos } from './AvisoGlobal';
 
 const PAGINAS = [
   { para: '/', nome: 'Fila' },
@@ -13,7 +14,7 @@ const PAGINAS = [
 
 export function Layout() {
   return (
-    <>
+    <ProvedorDeAvisos>
       <a
         href="#conteudo"
         className="sr-only focus:not-sr-only focus:absolute focus:bg-superficie focus:p-3 focus:text-destaque"
@@ -52,6 +53,6 @@ export function Layout() {
           </NavLink>
         </div>
       </footer>
-    </>
+    </ProvedorDeAvisos>
   );
 }

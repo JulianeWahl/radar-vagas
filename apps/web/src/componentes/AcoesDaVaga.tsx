@@ -4,9 +4,10 @@ import { Link } from 'react-router';
 import { ExternalLink } from 'lucide-react';
 import { Botao, estiloDeBotao } from './ui/Botao';
 import { estiloDeEntrada } from './ui/Campo';
+import { JaMeCandidatei } from './JaMeCandidatei';
 
 type Props = {
-  vaga: Pick<Vaga, 'id' | 'titulo' | 'url' | 'urlCandidatura' | 'situacao' | 'fonte'>;
+  vaga: Pick<Vaga, 'id' | 'titulo' | 'empresa' | 'url' | 'urlCandidatura' | 'situacao' | 'fonte'>;
   ocupada: boolean;
   aoPular: (motivo: string) => void;
   aoDesfazer: () => void;
@@ -49,6 +50,7 @@ export function AcoesDaVaga({ vaga, ocupada, aoPular, aoDesfazer }: Props) {
           {vaga.urlCandidatura ? 'Ver anúncio' : 'Abrir vaga'}
           <span className="sr-only"> {vaga.titulo} (nova aba)</span>
         </a>
+        {vaga.situacao === 'nova' && <JaMeCandidatei vaga={vaga} />}
         {vaga.situacao === 'nova' && (
           <Botao ref={botaoPular} variante="fantasma" aria-expanded={pulando} onClick={() => setPulando(!pulando)}>
             Pular<span className="sr-only"> {vaga.titulo}</span>

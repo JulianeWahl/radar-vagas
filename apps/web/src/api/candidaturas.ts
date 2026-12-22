@@ -1,9 +1,13 @@
 import {
   esquemaCandidatura,
+  esquemaCandidaturasRecentes,
+  esquemaDesfeito,
   esquemaListaCandidaturas,
   esquemaResultadoLocalizador,
   type Autorizacao,
   type Candidatura,
+  type CandidaturaDireta,
+  type CandidaturasRecentes,
   type Cobranca,
   type ListaCandidaturas,
   type MudancaStatus,
@@ -31,3 +35,13 @@ export const salvarAnotacoes = (id: number, anotacoes: string): Promise<Candidat
 
 export const localizar = (texto: string): Promise<ResultadoLocalizador> =>
   chamar('POST', '/api/localizador', esquemaResultadoLocalizador, { texto });
+
+export const registrarCandidaturaDireta = (vagaId: number, dados: CandidaturaDireta): Promise<Candidatura> =>
+  chamar('POST', `/api/vagas/${vagaId}/ja-me-candidatei`, esquemaCandidatura, dados);
+
+export const desfazerCandidaturaDireta = async (id: number): Promise<void> => {
+  await chamar('POST', `/api/candidaturas/${id}/desfazer`, esquemaDesfeito);
+};
+
+export const buscarCandidaturasRecentes = (vagaId: number): Promise<CandidaturasRecentes> =>
+  chamar('GET', `/api/vagas/${vagaId}/candidaturas-recentes`, esquemaCandidaturasRecentes);

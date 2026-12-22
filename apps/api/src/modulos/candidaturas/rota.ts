@@ -1,6 +1,7 @@
 import {
   esquemaAnotacoes,
   esquemaAutorizacao,
+  esquemaCandidaturaDireta,
   esquemaCobranca,
   esquemaFiltroCandidaturas,
   esquemaMudancaStatus,
@@ -24,6 +25,10 @@ export function rotaCandidaturas(servico: ServicoCandidaturas): Router {
   rota.post('/:id/status', async (req, res) => {
     res.status(201).json(await servico.mudarStatus(lerId(req), validar(esquemaMudancaStatus, req.body)));
   });
+  rota.post('/:id/desfazer', async (req, res) => {
+    await servico.desfazerDireta(lerId(req));
+    res.json({});
+  });
   rota.post('/:id/cobrancas', async (req, res) => {
     res.status(201).json(await servico.cobrar(lerId(req), validar(esquemaCobranca, req.body)));
   });
@@ -44,6 +49,12 @@ export function rotaAutorizar(servico: ServicoCandidaturas): Router {
   const rota = Router();
   rota.post('/:id/autorizar', async (req, res) => {
     res.status(201).json(await servico.autorizar(lerId(req), validar(esquemaAutorizacao, req.body)));
+  });
+  rota.post('/:id/ja-me-candidatei', async (req, res) => {
+    res.status(201).json(await servico.registrarDireta(lerId(req), validar(esquemaCandidaturaDireta, req.body)));
+  });
+  rota.get('/:id/candidaturas-recentes', async (req, res) => {
+    res.json(await servico.recentesNaEmpresa(lerId(req)));
   });
   return rota;
 }

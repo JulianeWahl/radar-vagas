@@ -272,3 +272,13 @@ O botão "Autorizar" entra na Fase 6, junto com a cópia da vaga e das respostas
 | Formato desconhecido vira `reconhecido = false`, sem vaga, e aparece na tela Sistema | Tentar adivinhar os campos | Nada é inventado: a pessoa abre o e-mail no Gmail. Um site conhecido ainda sem leitor cai no mesmo caso. |
 | Mesma empresa e mesmo título de outra fonte vira uma linha em `OrigemVaga`, não uma vaga nova | Marcar como repetida, como nas coletas do GitHub | Assim a vaga aparece uma vez só, com todas as origens. A chave é a mesma da fila (`chaveDoCargo`). |
 | A leitura de e-mails acontece junto com "Buscar vagas novas" e aparece na lista de coletas como `email` | Um botão separado | É mais uma fonte. Com o Gmail desconectado, não registra nada. |
+
+## Já me candidatei
+
+| Decisão | Alternativa | Motivo |
+| --- | --- | --- |
+| "Já me candidatei" cria a candidatura direto como Enviada, com um evento só e a observação "feita direto no site" | Criar como Autorizada e mudar para Enviada | A candidatura não passou pelo radar. A linha do tempo mostra o que aconteceu de fato. |
+| A cópia das respostas fica vazia, no idioma do currículo escolhido | Gerar as respostas do perfil | O que foi escrito ficou no site da vaga. Guardar respostas que não foram enviadas seria inventar histórico. |
+| Desfazer apaga a candidatura e devolve a vaga à fila, só nos primeiros 10 minutos e só se ela ainda tiver aquele único evento | Desfazer a qualquer momento | Serve para o clique sem querer. Depois de outro registro, apagar perderia histórico. |
+| O aviso com "Desfazer" fica no layout, num lugar só, e some em 10 segundos, mas para enquanto o mouse ou o foco estão nele | Aviso dentro do cartão, que não some | O cartão sai da fila na hora e levaria o aviso junto. Parar o tempo no foco dá a quem usa teclado ou leitor de tela o tempo que precisar. |
+| Candidatura na mesma empresa nos últimos 30 dias é conferida pelo nome da empresa normalizado, antes de confirmar | Bloquear | Pode haver motivo para se candidatar de novo. O aviso mostra cargo, status e data, e você decide. |

@@ -115,3 +115,24 @@ export type Cobranca = z.infer<typeof esquemaCobranca>;
 export const esquemaAnotacoes = z.object({
   anotacoes: z.string().max(10_000, 'Use até 10 mil caracteres.'),
 });
+
+/** "Já me candidatei": a candidatura foi feita direto no site, sem autorizar antes. */
+export const esquemaCandidaturaDireta = z.object({
+  curriculoId: z.number({ error: 'Escolha o currículo que você usou.' }).int().positive(),
+});
+export type CandidaturaDireta = z.infer<typeof esquemaCandidaturaDireta>;
+
+/** Janela em que uma candidatura na mesma empresa gera aviso antes de confirmar. */
+export const DIAS_MESMA_EMPRESA = 30;
+/** Por quanto tempo "Já me candidatei" pode ser desfeito. */
+export const MINUTOS_PARA_DESFAZER = 10;
+
+export const esquemaCandidaturasRecentes = z.object({
+  recentes: z.array(
+    z.object({ id: z.number().int(), cargo: z.string(), empresa: z.string().nullable(), status: esquemaStatus, autorizadaEm: z.iso.datetime() }),
+  ),
+});
+export type CandidaturasRecentes = z.infer<typeof esquemaCandidaturasRecentes>;
+
+/** Resposta de "Desfazer": não há o que devolver. */
+export const esquemaDesfeito = z.object({});
