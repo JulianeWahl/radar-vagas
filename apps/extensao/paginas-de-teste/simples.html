@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head><meta charset="utf-8" /><title>Trabalhe conosco - Loja Exemplo (formulário simples)</title><link rel="stylesheet" href="estilo.css" /></head>
+  <body>
+    <p class="aviso">Formulário fictício em português, com um login na mesma página, para testar a extensão.</p>
+
+    <form id="entrar" action="#">
+      <fieldset><legend>Já tem cadastro? Entre</legend>
+        <label for="login-email">E-mail</label><input type="email" id="login-email" name="email" />
+        <label for="login-senha">Senha</label><input type="password" id="login-senha" name="senha" />
+        <button type="submit">Entrar</button>
+      </fieldset>
+    </form>
+
+    <h1>Desenvolvedora Front-end Júnior</h1>
+    <form id="candidatura" action="#">
+      <label for="nome">Nome completo *</label><input id="nome" name="nome" />
+      <label for="email">E-mail *</label><input id="email" name="email" type="email" />
+      <label for="telefone">Telefone / WhatsApp</label><input id="telefone" name="telefone" value="(11) 91111-1111" />
+      <label for="cidade">Cidade onde mora</label><input id="cidade" name="cidade" />
+      <label for="linkedin">LinkedIn</label><input id="linkedin" name="linkedin" />
+      <label for="github">GitHub</label><input id="github" name="github" />
+      <label for="portfolio">Portfólio</label><input id="portfolio" name="portfolio" />
+      <label for="pretensao">Pretensão salarial</label><input id="pretensao" name="pretensao" />
+      <label for="salario-atual">Salário atual</label><input id="salario-atual" name="salario_atual" />
+      <label for="inicio">Quando você pode começar?</label><input id="inicio" name="inicio" />
+      <label for="sobre">Fale um pouco sobre você</label><textarea id="sobre" name="sobre" maxlength="40"></textarea>
+      <label for="motivo">Por que você quer trabalhar aqui?</label><textarea id="motivo" name="motivo"></textarea>
+      <label for="cpf">CPF</label><input id="cpf" name="cpf" />
+      <label for="captcha">Digite o código da imagem (captcha)</label><input id="captcha" name="captcha" />
+      <label><input type="checkbox" name="termos" /> Li e aceito os termos</label>
+      <button type="button" id="proximo">Próximo</button>
+      <button type="submit">Enviar candidatura</button>
+    </form>
+    <script src="comum.js"></script>
+  </body>
+</html>

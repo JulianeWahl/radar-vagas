@@ -1,0 +1,255 @@
+@import '../../web/src/estilos/fontes.css';
+@import '../../web/src/estilos/tokens.css';
+
+/* O painel segue o tema do Chrome, com as mesmas cores e fontes do site do radar. */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--fundo);
+  color: var(--texto);
+  font-family: 'Source Sans 3 Variable', system-ui, sans-serif;
+  font-size: 1rem;
+  line-height: 1.5;
+}
+
+header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.75rem 1rem;
+  border-bottom: 1px solid var(--borda);
+  background: var(--superficie);
+}
+
+main {
+  padding: 1rem;
+}
+
+h1,
+h2 {
+  font-family: 'Fraunces Variable', Georgia, serif;
+  margin: 0;
+  line-height: 1.2;
+}
+
+h1 {
+  font-size: 1.125rem;
+}
+
+h2 {
+  font-size: 1.25rem;
+}
+
+h3 {
+  font-size: 1rem;
+  margin: 0 0 0.25rem;
+}
+
+p {
+  margin: 0.25rem 0 0.75rem;
+}
+
+/* Lido pelo leitor de tela e escondido da tela: o mesmo texto já aparece no painel. */
+.so-leitor {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.suave {
+  color: var(--texto-suave);
+}
+
+.bloco {
+  margin: 1rem 0;
+  padding: 0.75rem;
+  border: 1px solid var(--borda);
+  border-radius: 0.75rem;
+  background: var(--superficie);
+}
+
+summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.lista {
+  margin: 0.25rem 0 0;
+  padding-left: 1.25rem;
+}
+
+.lista li {
+  margin: 0.25rem 0;
+}
+
+.lista .detalhe {
+  display: block;
+  font-size: 0.875rem;
+  color: var(--texto-suave);
+}
+
+/* A cor da lista repete a da borda na página, mas o título já diz o que é: a cor não é a única pista. */
+.lista.falta li::marker {
+  color: var(--alerta);
+}
+
+.lista.feito li::marker {
+  color: var(--sucesso);
+}
+
+.caixa {
+  margin: 0.75rem 0;
+  padding: 0.75rem;
+  border-radius: 0.75rem;
+  border: 1px solid currentColor;
+}
+
+.caixa p {
+  margin: 0.25rem 0 0;
+  color: var(--texto);
+}
+
+.caixa.perigo {
+  color: var(--perigo);
+  background: var(--perigo-suave);
+}
+
+.caixa.alerta {
+  color: var(--alerta);
+  background: var(--alerta-suave);
+}
+
+.caixa.info {
+  color: var(--info);
+  background: var(--info-suave);
+}
+
+.acoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 1rem;
+}
+
+.botao {
+  min-height: 2.5rem;
+  padding: 0.5rem 1rem;
+  border-radius: 999px;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.botao.principal {
+  border: 1px solid var(--destaque);
+  background: var(--destaque);
+  color: var(--destaque-texto);
+}
+
+.botao.secundario {
+  border: 1px solid var(--borda-forte);
+  background: var(--superficie);
+  color: var(--texto);
+}
+
+.link {
+  border: 0;
+  background: none;
+  padding: 0.25rem;
+  color: var(--destaque);
+  font: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+fieldset {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+legend {
+  font-weight: 600;
+  margin-bottom: 0.5rem;
+}
+
+.opcao {
+  display: flex;
+  gap: 0.5rem;
+  align-items: flex-start;
+  padding: 0.5rem;
+  border: 1px solid var(--borda);
+  border-radius: 0.75rem;
+  background: var(--superficie);
+  margin-bottom: 0.5rem;
+  cursor: pointer;
+}
+
+.opcao input {
+  margin-top: 0.3rem;
+  accent-color: var(--destaque);
+}
+
+.opcao span {
+  display: flex;
+  flex-direction: column;
+}
+
+label.campo {
+  display: block;
+  font-weight: 600;
+  margin-bottom: 0.25rem;
+}
+
+input[type='number'] {
+  width: 8rem;
+  min-height: 2.5rem;
+  padding: 0.25rem 0.5rem;
+  border: 1px solid var(--borda-forte);
+  border-radius: 0.5rem;
+  background: var(--superficie);
+  color: var(--texto);
+  font: inherit;
+}
+
+.dica {
+  font-size: 0.875rem;
+  color: var(--texto-suave);
+}
+
+.erro-campo {
+  color: var(--perigo);
+  font-size: 0.875rem;
+}
+
+:focus-visible {
+  outline: 3px solid var(--destaque);
+  outline-offset: 2px;
+}
+
+h2:focus {
+  outline: none;
+}
+
+h2:focus-visible {
+  outline: 3px solid var(--destaque);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .botao {
+    transition: filter var(--duracao-rapida);
+  }
+
+  .botao:hover {
+    filter: brightness(1.08);
+  }
+}
