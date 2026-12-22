@@ -86,6 +86,7 @@ O `npm run demo` cria a Juliane Demo, 11 vagas, um currículo e 3 candidaturas, 
 | --- | --- |
 | `npm run dev` | Sobe o banco, aplica as migrações e inicia API e site |
 | `npm run demo` | Preenche um banco vazio com dados fictícios |
+| `npm run telegram:entrar` | Conecta o radar à sua conta do Telegram, só para leitura (você digita o código no terminal) |
 | `npm run lint` | Procura problemas no código |
 | `npm run typecheck` | Confere os tipos |
 | `npm test` | Roda os testes, sem precisar do banco |
@@ -103,6 +104,16 @@ O [CI](.github/workflows/ci.yml) roda lint, tipos, os dois grupos de testes e o 
 Na tela **Fila**, clique em "Buscar vagas novas". As fontes são issues abertas de quatro repositórios: frontendbr/vagas, backend-br/vagas, pydevbr/vagas e velrino/jobs. Só o GitHub é consultado, nunca o site da vaga. Vagas do LinkedIn, da Gupy e de outros sites entram pela tela **Adicionar vaga**, colando o texto.
 
 A tela inicial é o **Top 10 de hoje**: as vagas de nota 60 ou mais que você ainda não viu, de todas as fontes, com no máximo uma por empresa e quatro por fonte. A lista é escolhida na primeira abertura do dia e fica igual até a meia-noite. Se você descartar uma, a próxima entra no lugar.
+
+### Grupos do Telegram
+
+O radar lê, com a sua conta, os grupos de vagas que você escolher, junto com "Buscar vagas novas" e com a coleta automática. Ele só lê: nunca envia, responde, entra nem sai de grupo, e não marca mensagens como lidas. Cada mensagem que parece vaga entra na fila com nota parcial e fonte "Telegram · nome do grupo"; o resto é ignorado. Mensagens que pedem contato no privado, fotos, Pix, taxa ou dados pessoais ganham o alerta de golpe.
+
+Para conectar, siga os passos do cartão **Grupos do Telegram** na tela **Sistema**: crie o api_id e o api_hash em [my.telegram.org](https://my.telegram.org), rode `npm run telegram:entrar` e digite o código que chega no app. As chaves e a sessão ficam em `dados/telegram`. Depois, clique em "Atualizar lista" e marque os grupos. Os nomes em `TELEGRAM_GRUPOS_INICIAIS` no `.env` já vêm marcados na primeira vez. Na primeira leitura, cada grupo volta 3 dias; depois, só as mensagens novas.
+
+### Analisar vaga
+
+Na tela **Analisar vaga**, cole o texto de uma ou mais vagas, ou um print (Ctrl+V, arrastar ou "Escolher imagem"). O print é lido no seu computador, com o Tesseract em português e inglês, e o texto aparece no campo para você corrigir antes de analisar; a imagem não é guardada. Cada vaga aparece com título, empresa, local, nível, link e "Combina X% com você", com os motivos, os avisos e o alerta de golpe. **Salvar na fila** guarda a vaga com a fonte "Analisada à mão", **Já me candidatei** guarda e registra a candidatura, e **Descartar** não salva nada. Se a vaga já está no radar, ela ganha só mais uma origem. Para salvar, a vaga precisa de um link; se o texto não traz, o cartão pede.
 
 Se uma fonte falhar, as outras continuam, e a tela mostra qual falhou. Se uma coleta trouxer menos da metade das vagas da anterior, nenhuma vaga é marcada como encerrada, e a tela avisa "Coleta suspeita".
 
@@ -152,7 +163,9 @@ A extensão só age quando você clica no ícone, e só na aba aberta. Não clic
 - A API ouve só em `127.0.0.1` e recusa pedidos vindos de outros sites ou de outros endereços, o que barra DNS rebinding. A única extensão aceita é a do radar, pelo ID fixo.
 - Perfil, currículos e candidaturas ficam no banco e na pasta `dados/` do seu computador. Nada disso entra no Git.
 - Toda entrada é validada com Zod. Descrições de vaga viram texto puro no servidor, e só links `http` e `https` são aceitos.
-- Não há raspagem de sites nem login automático: as fontes são APIs públicas do GitHub.
+- Não há raspagem de sites nem login automático: as fontes são APIs públicas do GitHub, os alertas do Gmail e a API oficial do Telegram, só para leitura, com o login feito por você no terminal.
+- O OCR dos prints roda no seu computador, com os idiomas instalados pelo npm. Nada é enviado para fora, e a imagem não é guardada.
+- Para demonstração e testes, `PASTA_DADOS` aponta para outra pasta, e o radar não lê seus tokens nem sua sessão do Telegram.
 
 ## Estrutura
 
