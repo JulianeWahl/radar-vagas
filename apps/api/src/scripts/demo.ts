@@ -48,7 +48,8 @@ const PDF = Buffer.from(
     '5 0 obj<</Type/Font/Subtype/Type1/BaseFont/Helvetica>>endobj\ntrailer<</Root 1 0 R>>\n%%EOF\n',
 );
 
-const prisma = criarPrisma(carregarConfig().urlBanco);
+const config = carregarConfig();
+const prisma = criarPrisma(config.urlBanco);
 try {
   if ((await prisma.perfil.count()) > 0 || (await prisma.vaga.count()) > 0) {
     console.error('Este banco já tem dados. A demonstração só roda num banco vazio, para não misturar com os seus.');
@@ -60,7 +61,7 @@ try {
     const avaliar = criarAvaliarVagas(prisma, perfis);
     const repositorioVagas = criarRepositorioVagas(prisma);
     const vagas = criarServicoVagas(repositorioVagas, avaliar);
-    const curriculos = criarServicoCurriculos(criarRepositorioCurriculos(prisma), resolve(import.meta.dirname, '../../../../dados/curriculos'));
+    const curriculos = criarServicoCurriculos(criarRepositorioCurriculos(prisma), resolve(config.pastaDados, 'curriculos'));
     const respostas = criarServicoRespostas(criarRepositorioRespostas(prisma), vagas, perfis, curriculos);
     const candidaturas = criarServicoCandidaturas(criarRepositorioCandidaturas(prisma), vagas, respostas, curriculos, () => relogio);
 

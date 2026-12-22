@@ -4,7 +4,7 @@ import { lerConfig } from './config';
 describe('lerConfig', () => {
   it('usa a porta 3333 quando ela não é informada', () => {
     const url = 'postgresql://ana:segredo@127.0.0.1:5432/demo';
-    expect(lerConfig({ DATABASE_URL: url })).toEqual({ urlBanco: url, porta: 3333, portaSite: 5173, contaGmail: null, coletaAutomatica: true });
+    expect(lerConfig({ DATABASE_URL: url })).toEqual({ urlBanco: url, porta: 3333, portaSite: 5173, contaGmail: null, coletaAutomatica: true, gruposIniciaisTelegram: [], pastaDados: expect.stringMatching(/dados$/) as string });
   });
 
   it('aceita outras portas para a API e o site', () => {
@@ -24,6 +24,17 @@ describe('lerConfig', () => {
     expect(lerConfig({ DATABASE_URL: url, COLETA_AUTOMATICA: '' }).coletaAutomatica).toBe(true);
     expect(lerConfig({ DATABASE_URL: url, COLETA_AUTOMATICA: 'nao' }).coletaAutomatica).toBe(false);
     expect(() => lerConfig({ DATABASE_URL: url, COLETA_AUTOMATICA: 'talvez' })).toThrow(/COLETA_AUTOMATICA/);
+  });
+
+  it('PASTA_DADOS troca a pasta de dados, para a demonstração não usar a sua', () => {
+    const url = 'postgresql://ana:segredo@127.0.0.1:5432/demo';
+    expect(lerConfig({ DATABASE_URL: url, PASTA_DADOS: '' }).pastaDados).toMatch(/dados$/);
+    expect(lerConfig({ DATABASE_URL: url, PASTA_DADOS: 'C:/temporario/dados-demo' }).pastaDados).toMatch(/dados-demo$/);
+  });
+
+  it('lê os grupos iniciais do Telegram, separados por ponto e vírgula', () => {
+    const url = 'postgresql://ana:segredo@127.0.0.1:5432/demo';
+    expect(lerConfig({ DATABASE_URL: url, TELEGRAM_GRUPOS_INICIAIS: ' Vagas Fictícias ; Outro Grupo;; ' }).gruposIniciaisTelegram).toEqual(['Vagas Fictícias', 'Outro Grupo']);
   });
 
   it('diz qual variável falta', () => {

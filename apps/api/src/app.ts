@@ -3,6 +3,8 @@ import { rotaNaoEncontrada, tratarErros } from './infra/erros';
 import { exigirJson } from './infra/json';
 import { exigirOrigemLocal } from './infra/origem';
 import { rotaAlertas } from './modulos/alertas/rota';
+import { rotaAnalisar, rotaImagemParaAnalisar } from './modulos/analisar/rota';
+import type { ServicoAnalise } from './modulos/analisar/servico';
 import type { LeitorDeAlertas } from './modulos/alertas/servico';
 import { rotaAutorizar, rotaCandidaturas, rotaLocalizador } from './modulos/candidaturas/rota';
 import type { ServicoCandidaturas } from './modulos/candidaturas/servico';
@@ -23,6 +25,8 @@ import type { RepositorioRespostasSalvas } from './modulos/respostas-salvas/repo
 import { rotaRespostasSalvas } from './modulos/respostas-salvas/rota';
 import type { ServicoRespostas } from './modulos/respostas/servico';
 import { rotaSaude, type VerificarBanco } from './modulos/saude/rota';
+import { rotaTelegram } from './modulos/telegram/rota';
+import type { ServicoTelegram } from './modulos/telegram/servico';
 import { rotaTop } from './modulos/top/rota';
 import type { ServicoTop } from './modulos/top/servico';
 import { rotaVagas } from './modulos/vagas/rota';
@@ -42,6 +46,8 @@ export type Dependencias = {
   top: ServicoTop;
   extensao: ServicoExtensao;
   respostasSalvas: RepositorioRespostasSalvas;
+  telegram: Omit<ServicoTelegram, 'ler'>;
+  analise: ServicoAnalise;
 };
 
 export function criarApp(servicos: Dependencias, portaSite = 5173): Express {
@@ -50,6 +56,7 @@ export function criarApp(servicos: Dependencias, portaSite = 5173): Express {
   app.use(exigirOrigemLocal(portaSite));
   // Antes de exigirJson: esta rota recebe arquivo e confere o tipo sozinha.
   app.use('/api/curriculos', rotaCurriculos(servicos.curriculos));
+  app.use('/api/analisar', rotaImagemParaAnalisar(servicos.analise));
   app.use(exigirJson);
   app.use(express.json({ limit: '300kb' }));
   app.use('/saude', rotaSaude(servicos.verificarBanco));
@@ -66,6 +73,8 @@ export function criarApp(servicos: Dependencias, portaSite = 5173): Express {
   app.use('/api/top', rotaTop(servicos.top));
   app.use('/api/extensao', rotaExtensao(servicos.extensao));
   app.use('/api/respostas-salvas', rotaRespostasSalvas(servicos.respostasSalvas));
+  app.use('/api/telegram', rotaTelegram(servicos.telegram));
+  app.use('/api/analisar', rotaAnalisar(servicos.analise));
   app.use(rotaNaoEncontrada);
   app.use(tratarErros);
   return app;

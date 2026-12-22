@@ -1,5 +1,5 @@
-import type { VagaResumo } from '@radar/contratos';
-import { BadgeCheck, Briefcase, Building2, Clock, MapPin, Rss, TriangleAlert, Wallet, type LucideIcon } from 'lucide-react';
+import { PREFIXO_GOLPE, type Motivo, type VagaResumo } from '@radar/contratos';
+import { BadgeCheck, Briefcase, Building2, Clock, MapPin, Rss, ShieldAlert, TriangleAlert, Wallet, type LucideIcon } from 'lucide-react';
 import { formatarData, formatarPontos, NOME_DO_MODELO, nomeDaFonte, tempoDesde } from './rotulos';
 import { AnelNota } from './ui/AnelNota';
 
@@ -37,7 +37,47 @@ export function Nota({ vaga, tamanho }: { vaga: SemContagem; tamanho?: 'medio' |
   );
 }
 
+/** Separa os avisos de golpe dos outros: eles aparecem antes, em vermelho. */
+export function separarAvisos(avisos: string[]): { golpe: string[]; outros: string[] } {
+  return {
+    golpe: avisos.filter((a) => a.startsWith(PREFIXO_GOLPE)).map((a) => a.slice(PREFIXO_GOLPE.length)),
+    outros: avisos.filter((a) => !a.startsWith(PREFIXO_GOLPE)),
+  };
+}
+
+export function AvisosDeGolpe({ avisos }: { avisos: string[] }) {
+  if (avisos.length === 0) return null;
+  return (
+    <div className="mt-4 flex gap-2.5 rounded-campo bg-perigo-suave px-3.5 py-2.5 text-perigo">
+      <ShieldAlert aria-hidden="true" className="mt-0.5 size-4.5 shrink-0" />
+      <div>
+        <p className="font-semibold">Cuidado: pode ser golpe</p>
+        <ul aria-label="Sinais de golpe" className="mt-1 grid gap-1">
+          {avisos.map((aviso) => (
+            <li key={aviso}>{aviso}</li>
+          ))}
+        </ul>
+      </div>
+    </div>
+  );
+}
+
+export function MotivosDaNota({ motivos }: { motivos: Motivo[] }) {
+  if (motivos.length === 0) return null;
+  return (
+    <ul aria-label="Motivos da nota" className="mt-4 flex flex-wrap gap-2">
+      {motivos.map((motivo) => (
+        <li key={motivo.texto} className="rounded-pilula border border-borda bg-superficie-suave px-3 py-0.5 text-sm">
+          <span className={`font-semibold tabular-nums ${corDosPontos(motivo.pontos)}`}>{formatarPontos(motivo.pontos)}</span>{' '}
+          {motivo.texto}
+        </li>
+      ))}
+    </ul>
+  );
+}
+
 export function DetalhesDaVaga({ vaga }: { vaga: SemContagem }) {
+  const { golpe, outros } = separarAvisos(vaga.avisos);
   return (
     <>
       <dl className="mt-3 flex flex-wrap gap-x-5 gap-y-1.5 text-sm">
@@ -67,7 +107,8 @@ export function DetalhesDaVaga({ vaga }: { vaga: SemContagem }) {
           {vaga.afirmativaParaVoce}
         </p>
       )}
-      {(vaga.avisos.length > 0 || vaga.encerradaEm || vaga.repetidaDe) && (
+      <AvisosDeGolpe avisos={golpe} />
+      {(outros.length > 0 || vaga.encerradaEm || vaga.repetidaDe) && (
         <div className="mt-4 flex gap-2.5 rounded-campo bg-alerta-suave px-3.5 py-2.5 text-alerta">
           <TriangleAlert aria-hidden="true" className="mt-0.5 size-4.5 shrink-0" />
           <ul aria-label="Avisos" className="grid gap-1">
@@ -81,7 +122,7 @@ export function DetalhesDaVaga({ vaga }: { vaga: SemContagem }) {
                 </a>
               </li>
             )}
-            {vaga.avisos.map((aviso) => (
+            {outros.map((aviso) => (
               <li key={aviso}>{aviso}</li>
             ))}
           </ul>
@@ -90,16 +131,7 @@ export function DetalhesDaVaga({ vaga }: { vaga: SemContagem }) {
       {vaga.descarte && <p className="mt-3">Descartada: {vaga.descarte}</p>}
       {vaga.motivoPulo && <p className="mt-3">Você pulou: {vaga.motivoPulo}</p>}
 
-      {vaga.motivos.length > 0 && (
-        <ul aria-label="Motivos da nota" className="mt-4 flex flex-wrap gap-2">
-          {vaga.motivos.map((motivo) => (
-            <li key={motivo.texto} className="rounded-pilula border border-borda bg-superficie-suave px-3 py-0.5 text-sm">
-              <span className={`font-semibold tabular-nums ${corDosPontos(motivo.pontos)}`}>{formatarPontos(motivo.pontos)}</span>{' '}
-              {motivo.texto}
-            </li>
-          ))}
-        </ul>
-      )}
+      <MotivosDaNota motivos={vaga.motivos} />
     </>
   );
 }

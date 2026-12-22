@@ -1,4 +1,4 @@
-import { PAIS_NAO_INFORMADO, type IdiomaTexto, type Modelo, type Status } from '@radar/contratos';
+import { PAIS_NAO_INFORMADO, type IdiomaTexto, type Modelo, type Nivel, type Status } from '@radar/contratos';
 
 export const NOME_DO_IDIOMA: Record<IdiomaTexto, string> = { pt: 'Português', en: 'Inglês' };
 
@@ -18,6 +18,16 @@ export const NOME_DO_MODELO: Record<Modelo, string> = {
   presencial: 'Presencial',
 };
 
+export const NOME_DO_NIVEL: Record<Nivel, string> = {
+  estagio: 'Estágio',
+  trainee: 'Trainee',
+  junior: 'Júnior',
+  inicial: 'Inicial',
+  pleno: 'Pleno',
+  senior: 'Sênior',
+  especialista: 'Especialista',
+};
+
 const FONTES: Record<string, string> = {
   frontendbr: 'GitHub · frontendbr/vagas',
   'backend-br': 'GitHub · backend-br/vagas',
@@ -31,6 +41,8 @@ const FONTES: Record<string, string> = {
   coodesh: 'Coodesh',
   remotar: 'Remotar',
   email: 'Alertas por e-mail',
+  telegram: 'Telegram',
+  analisada: 'Analisada à mão',
 };
 
 // Uma fonte nova aparece com o próprio id até ganhar um nome aqui.

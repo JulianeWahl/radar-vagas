@@ -13,3 +13,5 @@ export * from './gmail';
 export * from './extensao';
 export * from './respostas-salvas';
 export * from './fontes';
+export * from './telegram';
+export * from './analisar';

@@ -5,6 +5,7 @@ import { ProvedorDeAvisos } from './AvisoGlobal';
 const PAGINAS = [
   { para: '/', nome: 'Top 10' },
   { para: '/fila', nome: 'Fila' },
+  { para: '/analisar', nome: 'Analisar vaga' },
   { para: '/adicionar', nome: 'Adicionar vaga' },
   { para: '/candidaturas', nome: 'Candidaturas' },
   { para: '/quem-respondeu', nome: 'Quem me respondeu?' },

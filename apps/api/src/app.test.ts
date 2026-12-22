@@ -66,6 +66,8 @@ async function chamar(
     top: { hoje: naoUsar },
     extensao: { buscar: naoUsar },
     respostasSalvas: { listar: naoUsar, salvar: naoUsar, editar: naoUsar, apagar: naoUsar },
+    telegram: { situacao: naoUsar, atualizarGrupos: naoUsar, escolher: naoUsar, desconectar: naoUsar },
+    analise: { analisar: naoUsar, lerImagem: naoUsar, salvar: naoUsar },
     ...dependencias,
   }).listen(0, '127.0.0.1');
   servidor = aberto;
@@ -278,5 +280,46 @@ describe('conexão com o Gmail', () => {
     const { destino } = await chamar('/api/gmail/retorno?code=a&code=b&state=s1', {}, gmail({ concluir }));
     expect(destino).toBe('/sistema?gmail=pedido_invalido');
     expect(concluir).not.toHaveBeenCalled();
+  });
+});
+
+describe('analisar vaga', () => {
+  const json = { 'content-type': 'application/json' };
+  const binario = { 'content-type': 'application/octet-stream' };
+
+  it('a imagem só entra como binário, não como formulário nem JSON', async () => {
+    const lerImagem = vi.fn(() => Promise.resolve({ texto: 'Vaga' }));
+    const analise = { analisar: naoUsar, lerImagem, salvar: naoUsar };
+    expect((await chamar('/api/analisar/imagem', { 'content-type': 'multipart/form-data; boundary=x' }, { analise }, 'x')).status).toBe(415);
+    expect((await chamar('/api/analisar/imagem', json, { analise }, '{}')).status).toBe(415);
+    expect((await chamar('/api/analisar/imagem', binario, { analise }, Buffer.alloc(0))).corpo).toMatchObject({ erro: { codigo: 'IMAGEM_VAZIA' } });
+    expect((await chamar('/api/analisar/imagem', binario, { analise }, Buffer.from('png'))).corpo).toEqual({ texto: 'Vaga' });
+    expect(lerImagem).toHaveBeenCalledOnce();
+  });
+
+  it('recusa imagem maior que 10 MB', async () => {
+    expect((await chamar('/api/analisar/imagem', binario, {}, Buffer.alloc(10 * 1024 * 1024 + 1))).status).toBe(413);
+  });
+
+  it('valida o texto e só aceita link http ou https ao salvar', async () => {
+    expect((await chamar('/api/analisar', json, {}, JSON.stringify({ texto: '   ' }))).corpo).toMatchObject({ erro: { codigo: 'DADOS_INVALIDOS' } });
+    const salvar = { titulo: 'Dev', empresa: null, local: null, link: 'javascript:alert(1)', descricao: 'x' };
+    const resposta = await chamar('/api/analisar/salvar', json, {}, JSON.stringify(salvar));
+    expect(resposta.status).toBe(400);
+    expect(JSON.stringify(resposta.corpo)).toContain('http://');
+  });
+
+  it('responde 201 para vaga nova e 200 para vaga que já existia', async () => {
+    const corpo = JSON.stringify({ titulo: 'Dev', empresa: null, local: null, link: 'https://exemplo.test/a', descricao: 'x' });
+    const analise = (jaExistia: boolean) => ({ analisar: naoUsar, lerImagem: naoUsar, salvar: () => Promise.resolve({ vagaId: 1, jaExistia }) });
+    expect((await chamar('/api/analisar/salvar', json, { analise: analise(false) }, corpo)).status).toBe(201);
+    expect((await chamar('/api/analisar/salvar', json, { analise: analise(true) }, corpo)).status).toBe(200);
+  });
+});
+
+describe('telegram', () => {
+  it('recusa id de grupo que não é número', async () => {
+    const resposta = await chamar('/api/telegram/grupos', { 'content-type': 'application/json' }, {}, JSON.stringify({ ids: ['abc'] }), 'PUT');
+    expect(resposta.corpo).toMatchObject({ erro: { codigo: 'DADOS_INVALIDOS' } });
   });
 });

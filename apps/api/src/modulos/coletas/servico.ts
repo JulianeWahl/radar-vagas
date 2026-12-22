@@ -1,4 +1,4 @@
-import { FONTE_EMAIL, type Coleta as ColetaContrato } from '@radar/contratos';
+import type { Coleta as ColetaContrato } from '@radar/contratos';
 import type { FonteDeVagas } from '../../fontes/fonte';
 import { ErroApi } from '../../infra/erros';
 import { ErroFonte } from '../../infra/http';
@@ -17,8 +17,8 @@ export function criarServicoColetas(
   vagas: Pick<RepositorioVagas, 'gravarColetadas'>,
   coletas: RepositorioColetas,
   avaliar: AvaliarVagas,
-  // Opcional: sem ele, a coleta é só das fontes do GitHub.
-  alertas?: { ler(): Promise<NovaColeta | null> },
+  // Leitores de mensagens (alertas por e-mail, grupos do Telegram). Devolvem null quando não estão conectados.
+  leitores: LeitorDeMensagens[] = [],
 ): ServicoColetas {
   // Trata o próprio erro: uma fonte fora do ar não derruba as outras.
   async function coletarFonte(fonte: FonteDeVagas): Promise<NovaColeta> {
@@ -39,16 +39,15 @@ export function criarServicoColetas(
 
   return {
     async coletar(ids) {
-      const ehEmail = (id: string) => alertas !== undefined && id === FONTE_EMAIL;
-      const desconhecida = ids?.find((id) => !ehEmail(id) && !fontes.some((f) => f.id === id));
+      const conhecidas = [...fontes.map((f) => f.id), ...leitores.map((l) => l.id)];
+      const desconhecida = ids?.find((id) => !conhecidas.includes(id));
       if (desconhecida !== undefined) {
-        const conhecidas = [...fontes.map((f) => f.id), ...(alertas ? [FONTE_EMAIL] : [])].join(', ');
-        throw new ErroApi(400, 'FONTE_DESCONHECIDA', `Não conheço a fonte "${desconhecida}". Use: ${conhecidas}.`);
+        throw new ErroApi(400, 'FONTE_DESCONHECIDA', `Não conheço a fonte "${desconhecida}". Use: ${conhecidas.join(', ')}.`);
       }
       const escolhidas = ids ? fontes.filter((f) => ids.includes(f.id)) : fontes;
-      const lerEmail = alertas && (!ids || ids.includes(FONTE_EMAIL)) ? alertas.ler() : Promise.resolve(null);
-      const [doEmail, ...dasFontes] = await Promise.all([lerEmail, ...escolhidas.map(coletarFonte)]);
-      const resultados = doEmail ? [...dasFontes, doEmail] : dasFontes;
+      const lidos = leitores.filter((l) => !ids || ids.includes(l.id)).map((l) => l.ler());
+      const [dasFontes, dosLeitores] = await Promise.all([Promise.all(escolhidas.map(coletarFonte)), Promise.all(lidos)]);
+      const resultados = [...dasFontes, ...dosLeitores.filter((c) => c !== null)];
       await coletas.registrar(resultados);
       await avaliar();
       return resultados.map(paraContrato);
@@ -56,6 +55,8 @@ export function criarServicoColetas(
     ultimas: async () => (await coletas.ultimas()).map(paraContrato),
   };
 }
+
+export type LeitorDeMensagens = { readonly id: string; ler(): Promise<NovaColeta | null> };
 
 /** Menos da metade das vagas da coleta anterior parece falha da fonte, não vagas encerradas. */
 export function avisoDeQueda(recebidas: number, antes: number | null): string | null {
