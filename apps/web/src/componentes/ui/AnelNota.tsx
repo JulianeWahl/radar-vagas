@@ -6,19 +6,19 @@ const VOLTA = 2 * Math.PI * RAIO;
 // O 100 tem três algarismos e precisa de uma letra menor para caber dentro do anel.
 const TAMANHO_DO_NUMERO = { medio: ['text-xl', 'text-base'], grande: ['text-2xl', 'text-xl'] } as const;
 
-type Props = { nota: number; tamanho?: 'medio' | 'grande'; parcial?: boolean };
+type Props = { nota: number; tamanho?: 'medio' | 'grande' };
 
 /**
  * O anel enche conforme a nota e muda de cor pela faixa. O número fica no centro e a faixa vai escrita
  * embaixo, para quem não distingue as cores. O leitor de tela ouve tudo numa frase só, pelo aria-label.
  */
-export function AnelNota({ nota, tamanho = 'medio', parcial = false }: Props) {
+export function AnelNota({ nota, tamanho = 'medio' }: Props) {
   const { faixa, nome } = faixaDaNota(nota);
   return (
     <div className="flex shrink-0 flex-col items-center gap-1">
       <div
         role="img"
-        aria-label={`Nota ${nota} de 100, ${nome}${parcial ? ', parcial' : ''}`}
+        aria-label={`Nota ${nota} de 100, ${nome}`}
         className={`relative ${tamanho === 'grande' ? 'size-20' : 'size-16'}`}
       >
         <svg viewBox="0 0 36 36" aria-hidden="true" className="size-full -rotate-90">

@@ -27,10 +27,9 @@ export function Nota({ vaga, tamanho }: { vaga: SemContagem; tamanho?: 'medio' |
   if (vaga.nota === null) return null;
   return (
     <div className="flex flex-col items-center gap-0.5">
-      <AnelNota nota={vaga.nota} parcial={vaga.resumida} {...(tamanho && { tamanho })} />
-      {/* O leitor de tela já ouve "parcial" no anel. */}
+      <AnelNota nota={vaga.nota} {...(tamanho && { tamanho })} />
       {vaga.resumida && (
-        <span aria-hidden="true" className="text-xs font-medium text-alerta">
+        <span className="text-xs font-medium text-alerta">
           Nota parcial
         </span>
       )}
