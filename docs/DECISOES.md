@@ -428,6 +428,15 @@ Regra: o radar nunca envia nem navega sozinho. Preencher só acontece no clique 
 | tesseract.js 7.0.0 (Apache-2.0) com os idiomas de @tesseract.js-data/por e /eng (MIT), rodando na API | OCR no navegador | Os idiomas são copiados dos pacotes para `dados/ocr` e lidos de lá, então o Tesseract não tem de onde baixar nada. A imagem vai como arquivo e fica só na memória. |
 | A imagem é conferida pelos primeiros bytes (PNG, JPEG, WebP ou BMP), com até 10 MB e 60 segundos de leitura | Confiar no tipo informado | O tipo do navegador pode mentir. |
 | Vaga analisada à mão nunca é descartada, como a colada, e tem nota parcial quando o texto tem menos de 800 caracteres | Descartar como as coletadas | Você escolheu olhar. Texto curto raramente traz os requisitos. |
-| Para salvar uma vaga analisada, ela precisa de um link | Salvar sem link | A vaga no radar sempre tem onde abrir. O cartão pede o link quando o texto não traz. |
+| Vaga analisada pode ser salva sem link: aparece "Sem link", e o detalhe tem um campo para colar o link depois | Exigir o link | Pedido da Juliane: vaga de grupo ou de print muitas vezes não traz link. Sem link, a vaga repetida é achada pela empresa e título, e a vaga ganha um id próprio (`sem-link:` e um UUID). A coluna `url` passou a aceitar vazio. |
 | "Já me candidatei" salva a vaga e abre a mesma confirmação da fila | Uma confirmação nova | O currículo e o aviso de mesma empresa ficam iguais. |
 | `PASTA_DADOS` troca a pasta `dados/` | Sempre `dados/` | Num teste desta fase, a API de demonstração leu o token do Gmail da pasta real e mostrou o e-mail na tela Sistema. Nada foi enviado nem mudou, mas a demonstração e os testes agora usam outra pasta. |
+
+### Sessão do Telegram
+
+A sessão em `dados/telegram/sessao.sqlite` dá acesso total à conta do Telegram, não só leitura: quem tiver o arquivo pode ler, enviar e apagar mensagens como a Juliane. Por isso:
+
+- **Ela nunca entra em backup, nuvem ou sincronização.** Nem no Git, nem no OneDrive, Google Drive, Dropbox ou cópia para outro computador. Na fase 15 (notebook e PC), cada computador faz o próprio login com `npm run telegram:entrar` e tem a própria sessão, como o token do Gmail.
+- `dados/` e `*.sqlite` estão no `.gitignore`, e um teste confere isso.
+- Nenhum log nem saída mostra o conteúdo da sessão ou das chaves: os erros do Telegram aparecem só com o código, e o mtcute roda sem log.
+- "Desconectar Telegram", na tela Sistema, pede confirmação, encerra a sessão no próprio Telegram e apaga o arquivo. Se o Telegram não responder, o arquivo é apagado mesmo assim, e a tela pede para encerrar a sessão pelo app, em Configurações, Dispositivos.

@@ -111,9 +111,11 @@ O radar lê, com a sua conta, os grupos de vagas que você escolher, junto com "
 
 Para conectar, siga os passos do cartão **Grupos do Telegram** na tela **Sistema**: crie o api_id e o api_hash em [my.telegram.org](https://my.telegram.org), rode `npm run telegram:entrar` e digite o código que chega no app. As chaves e a sessão ficam em `dados/telegram`. Depois, clique em "Atualizar lista" e marque os grupos. Os nomes em `TELEGRAM_GRUPOS_INICIAIS` no `.env` já vêm marcados na primeira vez. Na primeira leitura, cada grupo volta 3 dias; depois, só as mensagens novas.
 
+A sessão do Telegram dá acesso total à sua conta. Ela fica só em `dados/telegram`, nunca no Git, e não deve ir para backup, nuvem nem para outro computador: em cada computador, rode `npm run telegram:entrar`. **Desconectar Telegram**, na tela Sistema, encerra a sessão no Telegram e apaga o arquivo.
+
 ### Analisar vaga
 
-Na tela **Analisar vaga**, cole o texto de uma ou mais vagas, ou um print (Ctrl+V, arrastar ou "Escolher imagem"). O print é lido no seu computador, com o Tesseract em português e inglês, e o texto aparece no campo para você corrigir antes de analisar; a imagem não é guardada. Cada vaga aparece com título, empresa, local, nível, link e "Combina X% com você", com os motivos, os avisos e o alerta de golpe. **Salvar na fila** guarda a vaga com a fonte "Analisada à mão", **Já me candidatei** guarda e registra a candidatura, e **Descartar** não salva nada. Se a vaga já está no radar, ela ganha só mais uma origem. Para salvar, a vaga precisa de um link; se o texto não traz, o cartão pede.
+Na tela **Analisar vaga**, cole o texto de uma ou mais vagas, ou um print (Ctrl+V, arrastar ou "Escolher imagem"). O print é lido no seu computador, com o Tesseract em português e inglês, e o texto aparece no campo para você corrigir antes de analisar; a imagem não é guardada. Cada vaga aparece com título, empresa, local, nível, link e "Combina X% com você", com os motivos, os avisos e o alerta de golpe. **Salvar na fila** guarda a vaga com a fonte "Analisada à mão", **Já me candidatei** guarda e registra a candidatura, e **Descartar** não salva nada. Se a vaga já está no radar, ela ganha só mais uma origem. O link é opcional: sem ele, a vaga aparece "Sem link", e o detalhe da vaga tem um campo para colar o link depois.
 
 Se uma fonte falhar, as outras continuam, e a tela mostra qual falhou. Se uma coleta trouxer menos da metade das vagas da anterior, nenhuma vaga é marcada como encerrada, e a tela avisa "Coleta suspeita".
 
