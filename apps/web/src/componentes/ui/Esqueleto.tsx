@@ -22,14 +22,14 @@ export function Esqueleto({ rotulo, forma = 'cartoes', quantidade = 3 }: Props) 
           : itens.map((i) => (
               <div key={i} className="rounded-cartao border border-borda bg-superficie p-5">
                 <div className="flex justify-between gap-4">
-                  <div className="grid flex-1 gap-2.5">
+                  <div className="grid min-w-0 flex-1 gap-2.5">
                     <Bloco className="h-6 w-2/3" />
                     <Bloco className="h-4 w-1/3" />
                     <Bloco className="h-4 w-1/2" />
                   </div>
-                  <div className="size-16 rounded-pilula border-[5px] border-superficie-suave" />
+                  <div className="size-16 shrink-0 rounded-pilula border-[5px] border-superficie-suave" />
                 </div>
-                <div className="mt-5 flex gap-2">
+                <div className="mt-5 flex flex-wrap gap-2">
                   <Bloco className="h-6 w-28" />
                   <Bloco className="h-6 w-24" />
                   <Bloco className="h-6 w-32" />

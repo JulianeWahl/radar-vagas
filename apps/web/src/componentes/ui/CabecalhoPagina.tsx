@@ -10,16 +10,19 @@ type Props = {
   antes?: ReactNode;
   /** Mais conteúdo do cabeçalho, embaixo da descrição. */
   children?: ReactNode;
+  /** Só a tela Design System usa outro nível, para não ter dois h1. */
+  nivel?: 1 | 3;
 };
 
 /** O h1 da tela: toda tela tem um, e com o mesmo tamanho. */
-export function CabecalhoPagina({ titulo, descricao, acoes, antes, children }: Props) {
+export function CabecalhoPagina({ titulo, descricao, acoes, antes, children, nivel = 1 }: Props) {
+  const Titulo = nivel === 1 ? 'h1' : 'h3';
   return (
     <div className="mb-6">
       {antes && <div className="mb-3">{antes}</div>}
       <div className="flex flex-wrap items-start justify-between gap-x-6 gap-y-4">
         <div className="min-w-0 flex-1 basis-80">
-          <h1 className="text-2xl font-semibold wrap-anywhere sm:text-3xl">{titulo}</h1>
+          <Titulo className="text-2xl font-semibold wrap-anywhere sm:text-3xl">{titulo}</Titulo>
           {descricao && <div className="mt-1 text-texto-suave">{descricao}</div>}
           {children}
         </div>
