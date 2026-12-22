@@ -46,6 +46,20 @@ export function DetalhesDaVaga({ vaga }: { vaga: SemContagem }) {
         <Dado icone={Wallet} nome="Salário" valor={vaga.salario} />
         <Dado icone={Rss} nome="Fonte" valor={nomeDaFonte(vaga.fonte)} />
       </dl>
+      {vaga.origens.length > 0 && (
+        <p className="mt-1.5 text-sm text-texto-suave">
+          Também anunciada em{' '}
+          {vaga.origens.map((origem, i) => (
+            <span key={origem.fonte}>
+              {i > 0 && ', '}
+              <a href={origem.url} target="_blank" rel="noopener noreferrer" className="font-medium text-destaque underline underline-offset-4">
+                {nomeDaFonte(origem.fonte)}
+                <span className="sr-only"> (nova aba)</span>
+              </a>
+            </span>
+          ))}
+        </p>
+      )}
 
       {(vaga.avisos.length > 0 || vaga.encerradaEm || vaga.repetidaDe) && (
         <div className="mt-4 flex gap-2.5 rounded-campo bg-alerta-suave px-3.5 py-2.5 text-alerta">

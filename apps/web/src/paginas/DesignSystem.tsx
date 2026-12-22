@@ -78,6 +78,7 @@ const VAGA_DEMO: VagaResumo = {
   pais: 'Brasil',
   grupo: 'loja-exemplo',
   repetidaDe: null,
+  origens: [],
   nota: 82,
   motivos: [
     { texto: 'Ponto de partida', pontos: 26 },

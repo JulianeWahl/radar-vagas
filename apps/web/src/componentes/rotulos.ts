@@ -24,6 +24,13 @@ const FONTES: Record<string, string> = {
   pydevbr: 'pydevbr/vagas',
   velrino: 'velrino/jobs',
   manual: 'Adicionada por você',
+  indeed: 'Indeed',
+  linkedin: 'LinkedIn',
+  gupy: 'Gupy',
+  programathor: 'ProgramaThor',
+  coodesh: 'Coodesh',
+  remotar: 'Remotar',
+  email: 'Alertas por e-mail',
 };
 
 // Uma fonte nova aparece com o próprio id até ganhar um nome aqui.

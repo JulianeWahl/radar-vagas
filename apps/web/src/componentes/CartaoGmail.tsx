@@ -3,7 +3,8 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Mail } from 'lucide-react';
 import { useId } from 'react';
 import { useSearchParams } from 'react-router';
-import { buscarSituacaoGmail, desconectarGmail, ENDERECO_CONECTAR_GMAIL } from '../api/gmail';
+import { buscarResumoAlertas, buscarSituacaoGmail, desconectarGmail, ENDERECO_CONECTAR_GMAIL } from '../api/gmail';
+import { formatarData, nomeDaFonte } from './rotulos';
 import { mensagemDoErro } from './mensagemDoErro';
 import { Aviso, type TomDoAviso } from './ui/Aviso';
 import { Badge } from './ui/Badge';
@@ -45,6 +46,7 @@ export function CartaoGmail() {
   const resultado = lerResultado(parametros.get('gmail'));
   const cliente = useQueryClient();
   const situacao = useQuery({ queryKey: ['gmail'], queryFn: buscarSituacaoGmail });
+  const resumo = useQuery({ queryKey: ['alertas'], queryFn: buscarResumoAlertas, enabled: situacao.data?.conectado === true });
   const desconectar = useMutation({
     mutationFn: desconectarGmail,
     onSuccess: () => cliente.invalidateQueries({ queryKey: ['gmail'] }),
@@ -103,6 +105,30 @@ export function CartaoGmail() {
           )}
         </div>
       )}
+
+      {situacao.data?.conectado && resumo.isSuccess && (
+        <div className="mt-5 border-t border-borda pt-4 text-sm">
+          <p>
+            {resumo.data.ultimaLeitura
+              ? `Última leitura em ${formatarData(resumo.data.ultimaLeitura)}. ${resumo.data.lidos} alerta(s) lido(s) até agora.`
+              : 'Nenhum alerta lido ainda. A leitura acontece junto com "Buscar vagas novas".'}
+          </p>
+          {resumo.data.naoReconhecidos.length > 0 && (
+            <>
+              <h3 className="mt-3 font-sans text-base font-semibold">Alertas que o radar não reconheceu</h3>
+              <p className="text-texto-suave">Nada foi inventado a partir deles. Abra no Gmail para conferir as vagas.</p>
+              <ul className="mt-2 grid gap-1.5">
+                {resumo.data.naoReconhecidos.map((email) => (
+                  <li key={`${email.recebidoEm}-${email.assunto}`} className="wrap-anywhere">
+                    <span className="font-medium">{email.fonte ? nomeDaFonte(email.fonte) : email.remetente}</span>, {formatarData(email.recebidoEm)}: {email.assunto || '(sem assunto)'}
+                  </li>
+                ))}
+              </ul>
+            </>
+          )}
+        </div>
+      )}
+      {situacao.data?.conectado && resumo.isError && <Aviso tom="perigo" className="mt-4">{mensagemDoErro(resumo.error)}</Aviso>}
     </Cartao>
   );
 }
