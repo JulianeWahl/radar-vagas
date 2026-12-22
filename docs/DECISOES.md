@@ -343,3 +343,30 @@ O botão "Autorizar" entra na Fase 6, junto com a cópia da vaga e das respostas
 | Decisão | Alternativa | Motivo |
 | --- | --- | --- |
 | O perfil da demonstração se chama Juliane Demo | Ana Demo | Pedido da Juliane. Empresas, vagas, e-mail e telefone continuam fictícios. |
+
+## Fase 12: extensão "Preencher com o radar"
+
+Regra: o radar nunca envia nem navega sozinho. Preencher só acontece no clique da usuária, e ela confere e envia.
+
+| Decisão | Alternativa | Motivo |
+| --- | --- | --- |
+| O clique no ícone abre o painel e já preenche. Os botões do painel só repetem na mesma página | Um botão "Preencher" dentro do painel | Pela documentação do Chrome, o clique no ícone dá a permissão `activeTab`, e ela vale até a aba mudar de site ou fechar. Não diz que um clique dentro do painel também dá. |
+| Permissões `activeTab`, `scripting`, `sidePanel` e `storage`, sem `content_scripts` | Acesso permanente a todos os sites | A extensão só lê a página em que você clicou. Um teste confere o manifesto. |
+| `host_permissions` só para `http://127.0.0.1/*` | CORS na API | É o que deixa a extensão falar com a API local. Efeito colateral: ela também pode agir em páginas servidas em 127.0.0.1, como o próprio radar e as páginas de teste, mas só quando você pede. |
+| ID fixo, pela chave pública no `manifest.json`. A API aceita a origem `chrome-extension://<esse ID>` e mais nenhuma extensão | Aceitar qualquer `chrome-extension://` | Outra extensão instalada no navegador não consegue ler os seus dados. A chave pública não é segredo; a privada não existe no projeto, porque a extensão não vai para a loja. |
+| Painel lateral do Chrome (`sidePanel`) | Painel desenhado dentro da página da vaga | O site da vaga não lê o painel, e o painel não briga com o layout da página. |
+| O campo é reconhecido pelo rótulo, `aria-label` e `placeholder`, e depois por `name`, `id` e `autocomplete`, em português e inglês, numa função pura | Uma lista por site | Funciona em formulários que o radar nunca viu, e a regra é testada sem navegador. O que a pessoa vê vale mais que o nome técnico. |
+| Só escreve em campo vazio. O radar lembra o que escreveu; se você mudar o texto, o campo passa a ser seu | Sobrescrever com os dados do perfil | Nunca troca uma resposta sua. Na segunda vez, os campos que o radar preencheu continuam contados como dele. |
+| Formulário com campo de senha não é tocado, e campos com senha, login, usuário, captcha ou código de verificação no nome também não | Confiar só no tipo do campo | Um login na mesma página da vaga tem campo de e-mail, e o radar não pode preencher o login. |
+| Listas de opções, datas, números e caixas de marcar ficam para você, com borda amarela nos que estiverem vazios | Escolher a opção parecida | Escolher a opção errada é pior que deixar em branco. |
+| Resposta maior que o limite do campo não é cortada: o campo fica amarelo com o motivo | Cortar no limite | Cortar mudaria o sentido do texto. |
+| "Salário atual" não recebe a pretensão salarial | Qualquer campo de salário recebe a pretensão | São perguntas diferentes. |
+| As respostas vêm da cópia guardada ao autorizar; o contato vem do perfil atual | Gerar tudo de novo | As respostas são as que você conferiu. A cópia não guardou o contato, que muda pouco. |
+| A extensão acha a candidatura em Falta enviar comparando o endereço da aba com o link de candidatura e o link da vaga. Sem achar, o painel lista as candidaturas em Falta enviar para escolher | Pedir sempre para escolher | Quem abre pelo "Autorizar e abrir" cai direto no formulário certo. |
+| O endereço da aba vai no corpo de um POST | `GET ?url=` | O endereço não fica em log de URL. |
+| LinkedIn bloqueado sempre; Gupy bloqueada até a última etapa da fase | Liberar tudo | Decisão da Juliane, depois de ler os termos de uso da Gupy. A Gupy entra com uma opção para desligar. |
+| Um teste lê o código da extensão e falha se aparecer clique, envio de formulário, navegação, leitura de cookie ou `fetch` fora de 127.0.0.1 | Confiar na revisão | A regra central vira teste. |
+| Painel e configurações em TypeScript puro, com `textContent`; as cores vêm de `tokens.css`, o mesmo arquivo do site | React | O painel é pequeno. Sem framework, a extensão fica leve. Nada da página vira HTML. |
+| O estado de cada aba fica em `chrome.storage.session` | `chrome.storage.local` | Some quando a aba ou o navegador fecha. |
+| O script que preenche a página sai num build separado, em um arquivo só (IIFE) | Um build só | O Chrome injeta esse arquivo como script comum, sem `import`. |
+| `@types/chrome` como dependência de desenvolvimento | Escrever os tipos à mão | São só os tipos da API de extensões; nada disso vai para dentro da extensão. |
