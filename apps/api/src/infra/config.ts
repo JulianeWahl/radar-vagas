@@ -8,6 +8,8 @@ const esquemaConfig = z.object({
   PORTA_SITE: z.coerce.number().int().min(1).max(65535).default(5173),
   // Vazio no .env vale como não informado.
   GMAIL_CONTA: z.preprocess((valor) => (valor === '' ? undefined : valor), z.email().optional()),
+  // Só "nao" desliga. Vazio ou ausente vale como ligada.
+  COLETA_AUTOMATICA: z.preprocess((valor) => (valor === '' ? undefined : valor), z.enum(['sim', 'nao']).default('sim')),
 });
 
 export type Config = {
@@ -16,6 +18,8 @@ export type Config = {
   portaSite: number;
   /** A única conta que o leitor de e-mail aceita. */
   contaGmail: string | null;
+  /** Coleta GitHub e e-mails sozinha, no máximo a cada 6 horas. */
+  coletaAutomatica: boolean;
 };
 
 export function lerConfig(ambiente: Record<string, string | undefined>): Config {
@@ -25,8 +29,14 @@ export function lerConfig(ambiente: Record<string, string | undefined>): Config 
     const nomes = [...new Set(resultado.error.issues.map((i) => i.path.join('.')))].join(', ');
     throw new Error(`Configuração ausente ou inválida no .env: ${nomes}. Compare com o .env.example.`);
   }
-  const { DATABASE_URL, PORTA_API, PORTA_SITE, GMAIL_CONTA } = resultado.data;
-  return { urlBanco: DATABASE_URL, porta: PORTA_API, portaSite: PORTA_SITE, contaGmail: GMAIL_CONTA ?? null };
+  const { DATABASE_URL, PORTA_API, PORTA_SITE, GMAIL_CONTA, COLETA_AUTOMATICA } = resultado.data;
+  return {
+    urlBanco: DATABASE_URL,
+    porta: PORTA_API,
+    portaSite: PORTA_SITE,
+    contaGmail: GMAIL_CONTA ?? null,
+    coletaAutomatica: COLETA_AUTOMATICA === 'sim',
+  };
 }
 
 export function carregarConfig(): Config {

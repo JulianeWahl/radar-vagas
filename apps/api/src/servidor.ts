@@ -10,6 +10,7 @@ import { criarAvaliarVagas } from './modulos/avaliacao/servico';
 import { criarRepositorioCandidaturas } from './modulos/candidaturas/repositorio';
 import { criarServicoCandidaturas } from './modulos/candidaturas/servico';
 import { criarRepositorioColetas } from './modulos/coletas/repositorio';
+import { criarColetaAutomatica } from './modulos/coletas/automatica';
 import { criarServicoColetas } from './modulos/coletas/servico';
 import { criarRepositorioCurriculos } from './modulos/curriculos/repositorio';
 import { criarServicoCurriculos } from './modulos/curriculos/servico';
@@ -53,10 +54,12 @@ const gmail = criarServicoGmail({
 });
 const alertas = criarLeitorDeAlertas(gmail, clienteGoogle, criarRepositorioAlertas(prisma));
 
+const coletas = criarServicoColetas(fontes, repositorioVagas, criarRepositorioColetas(prisma), avaliar, alertas);
+
 const app = criarApp({
   verificarBanco: () => prisma.$queryRaw`SELECT 1`,
   vagas,
-  coletas: criarServicoColetas(fontes, repositorioVagas, criarRepositorioColetas(prisma), avaliar, alertas),
+  coletas,
   perfil: criarServicoPerfil(perfis, avaliar),
   respostas,
   curriculos,
@@ -85,4 +88,17 @@ try {
   if ((await avaliar()) === null) console.log('Ainda não há perfil, então as vagas ficam sem nota. Preencha a tela Perfil.');
 } catch (erro) {
   registrarErro('Não foi possível recalcular as notas', erro);
+}
+
+// GitHub e e-mails novos sem precisar clicar, no máximo a cada 6 horas. Confere a cada 30 minutos,
+// então um computador que dormiu coleta logo depois de acordar.
+if (config.coletaAutomatica) {
+  const automatica = criarColetaAutomatica(coletas);
+  const verificar = async () => {
+    if ((await automatica.verificar()) === 'coletou') console.log('Coleta automática feita. O resumo fica na tela Sistema.');
+  };
+  void verificar();
+  setInterval(() => void verificar(), 30 * 60 * 1000);
+} else {
+  console.log('Coleta automática desligada (COLETA_AUTOMATICA=nao).');
 }
