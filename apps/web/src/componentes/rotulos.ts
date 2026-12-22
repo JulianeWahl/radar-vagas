@@ -19,10 +19,10 @@ export const NOME_DO_MODELO: Record<Modelo, string> = {
 };
 
 const FONTES: Record<string, string> = {
-  frontendbr: 'frontendbr/vagas',
-  'backend-br': 'backend-br/vagas',
-  pydevbr: 'pydevbr/vagas',
-  velrino: 'velrino/jobs',
+  frontendbr: 'GitHub · frontendbr/vagas',
+  'backend-br': 'GitHub · backend-br/vagas',
+  pydevbr: 'GitHub · pydevbr/vagas',
+  velrino: 'GitHub · velrino/jobs',
   manual: 'Adicionada por você',
   indeed: 'Indeed',
   linkedin: 'LinkedIn',

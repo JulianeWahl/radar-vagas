@@ -75,7 +75,7 @@ export function Fila() {
         {LISTAS.map((opcao) => (
           <Link
             key={opcao.lista}
-            to={opcao.lista === 'fila' ? '/' : `/?lista=${opcao.lista}`}
+            to={opcao.lista === 'fila' ? '/fila' : `/fila?lista=${opcao.lista}`}
             aria-current={lista === opcao.lista ? 'page' : undefined}
             className="-mb-px border-b-2 border-transparent py-2 font-medium text-texto-suave transition-colors hover:text-texto aria-[current=page]:border-destaque aria-[current=page]:text-destaque"
           >
@@ -130,7 +130,7 @@ export function Fila() {
         )}
       </div>
       {filtrando && (
-        <Link to={lista === 'fila' ? '/' : `/?lista=${lista}`} className="text-destaque underline">
+        <Link to={lista === 'fila' ? '/fila' : `/fila?lista=${lista}`} className="text-destaque underline">
           Limpar filtros
         </Link>
       )}

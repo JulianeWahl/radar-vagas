@@ -1,7 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { useRef } from 'react';
+import { useEffect, useRef } from 'react';
 import { ArrowLeft } from 'lucide-react';
-import { Link, useParams } from 'react-router';
+import { Link, useLocation, useParams } from 'react-router';
 import { buscarVaga, desfazerPulo, pularVaga } from '../api/vagas';
 import { AcoesDaVaga } from '../componentes/AcoesDaVaga';
 import { AcompanharEmpresa } from '../componentes/AcompanharEmpresa';
@@ -28,11 +28,18 @@ export function Detalhe() {
     },
   });
   const vaga = consulta.data;
+  const { hash } = useLocation();
+  const carregada = vaga !== undefined;
+
+  // "Autorizar" no Top 10 leva direto às respostas, onde fica o botão de autorizar.
+  useEffect(() => {
+    if (carregada && hash === '#respostas') document.getElementById('respostas')?.focus();
+  }, [carregada, hash]);
 
   return (
     <>
       <title>{`${vaga?.titulo ?? 'Vaga'} - Radar de Vagas`}</title>
-      <Link to="/" className="inline-flex items-center gap-1.5 font-medium text-destaque underline underline-offset-4">
+      <Link to="/fila" className="inline-flex items-center gap-1.5 font-medium text-destaque underline underline-offset-4">
         <ArrowLeft aria-hidden="true" className="size-4" />
         Voltar para a fila
       </Link>

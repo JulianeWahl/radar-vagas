@@ -33,7 +33,7 @@ export function JaMeCandidatei({ vaga }: Props) {
 
   const atualizar = () =>
     Promise.all(
-      [['vagas'], ['vaga', String(vaga.id)], ['candidaturas'], ['candidaturas-recentes']].map((queryKey) =>
+      [['vagas'], ['vaga', String(vaga.id)], ['candidaturas'], ['candidaturas-recentes'], ['top']].map((queryKey) =>
         cliente.invalidateQueries({ queryKey }),
       ),
     );
