@@ -9,7 +9,6 @@ const PAGINAS = [
   { para: '/empresas', nome: 'Empresas' },
   { para: '/perfil', nome: 'Perfil' },
   { para: '/sistema', nome: 'Sistema' },
-  { para: '/design-system', nome: 'Design System' },
 ];
 
 export function Layout() {
@@ -44,6 +43,15 @@ export function Layout() {
       <main id="conteudo" tabIndex={-1} className="mx-auto max-w-5xl px-4 py-8">
         <Outlet />
       </main>
+      {/* Fora do menu: é vitrine do portfólio, não uma tela de uso diário. */}
+      <footer className="border-t border-borda">
+        <div className="mx-auto flex max-w-5xl flex-wrap gap-x-4 gap-y-1 px-4 py-5 text-sm text-texto-suave">
+          <span>Radar de Vagas roda só no seu computador.</span>
+          <NavLink to="/design-system" className="font-medium text-destaque underline underline-offset-4">
+            Design System
+          </NavLink>
+        </div>
+      </footer>
     </>
   );
 }
