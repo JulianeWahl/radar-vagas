@@ -33,15 +33,14 @@ function siteDoRemetente(remetente: string): Site | null {
   return (Object.keys(SITES) as Site[]).find((site) => dominio === SITES[site] || dominio.endsWith(`.${SITES[site]}`)) ?? null;
 }
 
-/** No encaminhado, o site aparece no texto: vence o que aparece mais vezes. */
-function siteDoTexto(texto: string): Site | null {
-  const minusculo = texto.toLowerCase();
-  let melhor: { site: Site; vezes: number } | null = null;
-  for (const site of Object.keys(SITES) as Site[]) {
-    const vezes = minusculo.split(SITES[site]).length - 1;
-    if (vezes > 0 && (!melhor || vezes > melhor.vezes)) melhor = { site, vezes };
-  }
-  return melhor?.site ?? null;
+/**
+ * Encaminhado à mão, o remetente original só aparece no bloco "Forwarded message" do texto.
+ * Procurar o site no texto todo não serve: newsletters citam linkedin.com no rodapé.
+ */
+function siteDoEncaminhado(texto: string): Site | null {
+  const bloco = /(?:forwarded message|mensagem encaminhada|begin forwarded message)[\s\S]{0,600}/i.exec(texto)?.[0];
+  const remetente = bloco ? /(?:from|de)\s*:[^\n]*/i.exec(bloco)?.[0] : undefined;
+  return remetente ? siteDoRemetente(remetente) : null;
 }
 
 const token = await gmail.tokenDeAcesso();
@@ -55,7 +54,7 @@ for (const id of ids) {
   const bruto = await clienteGoogle.lerMensagemBruta(token, id);
   const email = lerEmail(bruto);
   const peloRemetente = siteDoRemetente(email.cabecalhos.get('from') ?? '');
-  const site = peloRemetente ?? siteDoTexto(email.partes.map((parte) => parte.texto).join('\n'));
+  const site = peloRemetente ?? siteDoEncaminhado(email.partes.map((parte) => parte.texto).join('\n'));
   if (!site) {
     semSite++;
     continue;
