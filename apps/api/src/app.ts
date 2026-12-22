@@ -19,6 +19,8 @@ import type { ServicoPerfil } from './modulos/perfil/servico';
 import { rotaRespostas } from './modulos/respostas/rota';
 import type { ServicoRespostas } from './modulos/respostas/servico';
 import { rotaSaude, type VerificarBanco } from './modulos/saude/rota';
+import { rotaTop } from './modulos/top/rota';
+import type { ServicoTop } from './modulos/top/servico';
 import { rotaVagas } from './modulos/vagas/rota';
 import type { ServicoVagas } from './modulos/vagas/servico';
 
@@ -33,6 +35,7 @@ export type Dependencias = {
   candidaturas: ServicoCandidaturas;
   gmail: ServicoGmail;
   alertas: Pick<LeitorDeAlertas, 'resumo'>;
+  top: ServicoTop;
 };
 
 export function criarApp(servicos: Dependencias, portaSite = 5173): Express {
@@ -54,6 +57,7 @@ export function criarApp(servicos: Dependencias, portaSite = 5173): Express {
   app.use('/api/empresas', rotaEmpresas(servicos.empresas));
   app.use('/api/gmail', rotaGmail(servicos.gmail));
   app.use('/api/alertas', rotaAlertas(servicos.alertas));
+  app.use('/api/top', rotaTop(servicos.top));
   app.use(rotaNaoEncontrada);
   app.use(tratarErros);
   return app;

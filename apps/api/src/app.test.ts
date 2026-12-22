@@ -61,6 +61,7 @@ async function chamar(
     candidaturas: candidaturasFalsas,
     gmail: { situacao: naoUsar, iniciar: naoUsar, concluir: naoUsar, desconectar: naoUsar, tokenDeAcesso: naoUsar },
     alertas: { resumo: naoUsar },
+    top: { hoje: naoUsar },
     ...dependencias,
   }).listen(0, '127.0.0.1');
   servidor = aberto;

@@ -117,3 +117,10 @@ export const esquemaListaVagas = z.object({
 });
 
 export type ListaVagas = z.infer<typeof esquemaListaVagas>;
+
+export const esquemaTop = z.object({
+  dia: z.iso.date(),
+  notaMinima: z.number().int(),
+  vagas: z.array(esquemaVagaResumo),
+});
+export type Top = z.infer<typeof esquemaTop>;

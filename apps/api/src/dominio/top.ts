@@ -1,0 +1,36 @@
+export const TAMANHO_DO_TOP = 10;
+export const NOTA_MINIMA_DO_TOP = 60;
+export const MAXIMO_POR_FONTE = 4;
+
+export type VagaParaTop = { id: number; grupo: string; fonte: string };
+
+/**
+ * Escolhe na ordem recebida (da maior nota para a menor), pulando a vaga de uma empresa que já entrou
+ * e a de uma fonte que já tem o máximo. As já escolhidas contam para os dois limites.
+ */
+export function escolherTop<T extends VagaParaTop>(
+  candidatas: T[],
+  jaEscolhidas: VagaParaTop[],
+  quantas: number,
+  maximoPorFonte = MAXIMO_POR_FONTE,
+): T[] {
+  const empresas = new Set(jaEscolhidas.map((vaga) => vaga.grupo));
+  const porFonte = new Map<string, number>();
+  for (const { fonte } of jaEscolhidas) porFonte.set(fonte, (porFonte.get(fonte) ?? 0) + 1);
+
+  const escolhidas: T[] = [];
+  for (const vaga of candidatas) {
+    if (escolhidas.length >= quantas) break;
+    if (empresas.has(vaga.grupo) || (porFonte.get(vaga.fonte) ?? 0) >= maximoPorFonte) continue;
+    escolhidas.push(vaga);
+    empresas.add(vaga.grupo);
+    porFonte.set(vaga.fonte, (porFonte.get(vaga.fonte) ?? 0) + 1);
+  }
+  return escolhidas;
+}
+
+/** O dia do computador, como texto: a lista vira à meia-noite local, não à de Greenwich. */
+export function diaLocal(agora: Date): string {
+  const doisDigitos = (n: number) => String(n).padStart(2, '0');
+  return `${agora.getFullYear()}-${doisDigitos(agora.getMonth() + 1)}-${doisDigitos(agora.getDate())}`;
+}

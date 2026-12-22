@@ -113,7 +113,7 @@ function paraContrato(vaga: VagaLida): VagaContrato {
   return { ...paraResumo(vaga), descricao: vaga.descricao };
 }
 
-function paraResumo(vaga: Omit<VagaLida, 'descricao'>): Omit<VagaContrato, 'descricao'> {
+export function paraResumo(vaga: Omit<VagaLida, 'descricao'>): Omit<VagaContrato, 'descricao'> {
   return {
     id: vaga.id,
     fonte: vaga.fonte,

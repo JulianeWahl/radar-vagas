@@ -7,7 +7,7 @@ import { FONTE_MANUAL } from './fonte-manual';
 export type ResumoGravacao = { novas: number; atualizadas: number; semMudanca: number };
 
 const REPETIDA = { select: { titulo: true, fonte: true, url: true, situacao: true } } as const;
-const INCLUIR = {
+export const INCLUIR = {
   repetidaDe: REPETIDA,
   candidatura: { select: { id: true } },
   origens: { select: { fonte: true, url: true }, orderBy: { id: 'asc' } },

@@ -22,6 +22,8 @@ import { criarRepositorioPerfil } from './modulos/perfil/repositorio';
 import { criarServicoPerfil } from './modulos/perfil/servico';
 import { criarRepositorioRespostas } from './modulos/respostas/repositorio';
 import { criarServicoRespostas } from './modulos/respostas/servico';
+import { criarRepositorioTop } from './modulos/top/repositorio';
+import { criarServicoTop } from './modulos/top/servico';
 import { criarRepositorioVagas } from './modulos/vagas/repositorio';
 import { criarServicoVagas } from './modulos/vagas/servico';
 
@@ -62,6 +64,7 @@ const app = criarApp({
   empresas: criarServicoEmpresas(listasDeEmpresas, vagas, candidaturas),
   gmail,
   alertas,
+  top: criarServicoTop(criarRepositorioTop(prisma)),
 }, config.portaSite);
 
 app.listen(config.porta, '127.0.0.1', (erro) => {
