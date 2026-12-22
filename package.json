@@ -22,7 +22,9 @@
     "test": "vitest run --project unidade",
     "test:banco": "npm run banco && vitest run --project banco",
     "build:demo": "npm run build:demo -w @radar/web",
-    "demo:conferir": "node scripts/conferir-demo.mjs"
+    "demo:conferir": "node scripts/conferir-demo.mjs",
+    "sincronizar:exportar": "node --import tsx apps/api/src/scripts/sincronizar.ts exportar",
+    "sincronizar:importar": "node --import tsx apps/api/src/scripts/sincronizar.ts importar"
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",
