@@ -9,6 +9,7 @@ const PAGINAS = [
   { para: '/empresas', nome: 'Empresas' },
   { para: '/perfil', nome: 'Perfil' },
   { para: '/sistema', nome: 'Sistema' },
+  { para: '/design-system', nome: 'Design System' },
 ];
 
 export function Layout() {
