@@ -79,7 +79,7 @@ describe('decodificarCabecalho', () => {
   it('decodifica B e Q e junta pedaços seguidos', () => {
     expect(decodificarCabecalho('=?UTF-8?B?VmFnYXMgcGFyYSB2b2PDqg==?=')).toBe('Vagas para você');
     expect(decodificarCabecalho('=?utf-8?Q?Desenvolvedora_J=C3=BAnior?=')).toBe('Desenvolvedora Júnior');
-    expect(decodificarCabecalho('=?UTF-8?Q?Ol=C3=A1?= =?UTF-8?Q?_Ana?=')).toBe('Olá Ana');
+    expect(decodificarCabecalho('=?UTF-8?Q?Ol=C3=A1?= =?UTF-8?Q?_Juliane?=')).toBe('Olá Juliane');
     expect(decodificarCabecalho('Sem codificação')).toBe('Sem codificação');
   });
 });

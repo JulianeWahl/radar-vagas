@@ -8,13 +8,13 @@ describe('montarEmail', () => {
     const link = montarEmail({
       cargo: 'Dev Júnior',
       descricao: 'Envie o currículo para vagas@empresa-exemplo.test até sexta.',
-      respostas: { idioma: 'pt', respostas: [resposta('pretensao', 'Pretensão', 'R$ 4.000'), resposta('apresentacao', 'Apresentação', 'Olá, sou a Ana & gosto de React.')] },
+      respostas: { idioma: 'pt', respostas: [resposta('pretensao', 'Pretensão', 'R$ 4.000'), resposta('apresentacao', 'Apresentação', 'Olá, sou a Juliane & gosto de React.')] },
     });
     const url = new URL(link);
     expect(url.protocol).toBe('mailto:');
     expect(url.pathname).toBe('vagas@empresa-exemplo.test');
     expect(url.searchParams.get('subject')).toBe('Candidatura: Dev Júnior');
-    expect(url.searchParams.get('body')).toBe('Olá, sou a Ana & gosto de React.');
+    expect(url.searchParams.get('body')).toBe('Olá, sou a Juliane & gosto de React.');
   });
 
   it('em inglês, assunto em inglês; sem apresentação, junta as respostas preenchidas', () => {

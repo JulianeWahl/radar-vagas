@@ -3,7 +3,7 @@ import { expect, it } from 'vitest';
 import { agruparErros, novaHabilidade, paraPerfil, paraRascunho, PERFIL_VAZIO } from './rascunho';
 
 const perfil = esquemaPerfil.parse({
-  nome: 'Ana Demo',
+  nome: 'Juliane Demo',
   anosExperiencia: 1,
   cidadesProximas: ['Recife', 'Olinda'],
   habilidades: [

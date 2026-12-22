@@ -65,7 +65,7 @@ No Windows, depois do primeiro `npm install`, dê dois cliques em `iniciar-radar
 
 Com a API aberta, o radar busca vagas do GitHub e e-mails novos sozinho, no máximo a cada 6 horas, contando também as buscas pelo botão. Para buscar só pelo botão, ponha `COLETA_AUTOMATICA=nao` no `.env`.
 
-O `npm run demo` cria a Ana Demo, 11 vagas, um currículo e 3 candidaturas, tudo fictício. Ele só roda num banco vazio, para não misturar com dados seus. Para usar o sistema de verdade, pule esse passo e preencha a tela **Perfil**.
+O `npm run demo` cria a Juliane Demo, 11 vagas, um currículo e 3 candidaturas, tudo fictício. Ele só roda num banco vazio, para não misturar com dados seus. Para usar o sistema de verdade, pule esse passo e preencha a tela **Perfil**.
 
 ### Se algo der errado
 

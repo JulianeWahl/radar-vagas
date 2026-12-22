@@ -189,7 +189,7 @@ const SECOES: { id: string; titulo: string; descricao: string; exemplo: (tema: T
     exemplo: (tema) => (
       <div className="grid gap-4">
         <Campo nome={`ds-${tema}-nome`} rotulo="Nome" ajuda="Como aparece nas respostas.">
-          {(atributos) => <input {...atributos} type="text" defaultValue="Ana Demo" autoComplete="off" />}
+          {(atributos) => <input {...atributos} type="text" defaultValue="Juliane Demo" autoComplete="off" />}
         </Campo>
         <Campo nome={`ds-${tema}-email`} rotulo="E-mail" erro="Confira o e-mail: falta o @.">
           {(atributos) => <input {...atributos} type="email" defaultValue="ana.exemplo.com" autoComplete="off" />}

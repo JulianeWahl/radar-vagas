@@ -19,10 +19,10 @@ const prisma = criarPrisma(urlBancoDeTeste());
 const perfis = criarRepositorioPerfil(prisma);
 const vagas = criarServicoVagas(criarRepositorioVagas(prisma), () => Promise.resolve(0));
 const perfil = esquemaPerfil.parse({
-  nome: 'Ana Demo',
+  nome: 'Juliane Demo',
   anosExperiencia: 1,
   idiomas: [],
-  apresentacaoPt: 'Sou a Ana.',
+  apresentacaoPt: 'Sou a Juliane.',
   habilidades: [{ nome: 'React', grupo: 'principal' }],
   experiencias: [{ tipo: 'projeto_pessoal', nome: 'Loja', descricaoPt: 'Telas.', habilidades: ['React'] }],
 });
@@ -76,7 +76,7 @@ describe('autorizar', () => {
       respostas: { idioma: 'pt' },
       eventos: [{ tipo: 'mudanca_status', deStatus: null, paraStatus: 'autorizada' }],
     });
-    expect(criada.respostas.respostas.find((r) => r.pergunta === 'apresentacao')?.texto).toBe('Sou a Ana.');
+    expect(criada.respostas.respostas.find((r) => r.pergunta === 'apresentacao')?.texto).toBe('Sou a Juliane.');
     expect(await vagas.detalhar(vagaId)).toMatchObject({ situacao: 'autorizada', candidaturaId: criada.id });
   });
 
