@@ -74,10 +74,41 @@ model Vaga {
 
   respostasEditadas RespostaEditada[]
   candidatura       Candidatura?
+  // Outras fontes que anunciaram a mesma vaga. A primeira fica em fonte e url.
+  origens           OrigemVaga[]
 
   @@unique([fonte, idExterno])
   @@index([url])
   @@index([situacao, nota])
+}
+
+model OrigemVaga {
+  id      Int      @id @default(autoincrement())
+  vagaId  Int
+  vaga    Vaga     @relation(fields: [vagaId], references: [id], onDelete: Cascade)
+  fonte   String
+  url     String
+  vistaEm DateTime @default(now()) @db.Timestamptz(3)
+
+  @@unique([vagaId, fonte])
+}
+
+// Cada e-mail de alerta lido, para não processar de novo. O corpo não é guardado.
+model EmailLido {
+  id          Int      @id @default(autoincrement())
+  gmailId     String   @unique
+  // Nulo quando o remetente não é de um site conhecido.
+  fonte       String?
+  // Só o domínio do remetente.
+  remetente   String
+  assunto     String
+  recebidoEm  DateTime @db.Timestamptz(3)
+  // Falso quando o formato não foi reconhecido: a tela Sistema avisa.
+  reconhecido Boolean
+  vagas       Int
+  lidoEm      DateTime @default(now()) @db.Timestamptz(3)
+
+  @@index([reconhecido, recebidoEm])
 }
 
 enum ResultadoColeta {
