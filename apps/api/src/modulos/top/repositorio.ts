@@ -12,6 +12,17 @@ export type RepositorioTop = {
 // Ainda decidível: na fila, sem descarte pela nota e sem sinal de encerrada.
 const DISPONIVEL = { situacao: 'nova', descarte: null, encerradaEm: null } satisfies Prisma.VagaWhereInput;
 
+// O que a escolha precisa saber de cada vaga: situação, empresa, fonte e se é afirmativa para você.
+const CAMPOS_DA_ESCOLHA = {
+  id: true,
+  grupo: true,
+  fonte: true,
+  situacao: true,
+  descarte: true,
+  encerradaEm: true,
+  afirmativaParaVoce: true,
+} satisfies Prisma.VagaSelect;
+
 const comoData = (dia: string) => new Date(`${dia}T00:00:00Z`);
 
 /** Conflito com outra escolha ao mesmo tempo: a segunda tentativa já encontra a lista pronta. */
@@ -29,18 +40,22 @@ export function criarRepositorioTop(prisma: PrismaClient): RepositorioTop {
     }
   }
 
-  const escolher = (dia: string, agora: Date) =>
-    prisma.$transaction(
+  // Dentro da transação, só consultas sem relações. Com include, o Prisma busca as relações em paralelo
+  // na mesma conexão, e o pg avisa que isso vai deixar de funcionar. As vagas completas vêm depois.
+  const escolher = async (dia: string, agora: Date): Promise<VagaLida[]> => {
+    const ids = await prisma.$transaction(
       async (tx) => {
         const data = comoData(dia);
-        const top = await tx.topDoDia.findUnique({
-          where: { dia: data },
-          include: { itens: { orderBy: { posicao: 'asc' }, include: { vaga: { include: INCLUIR } } } },
+        const top = await tx.topDoDia.findUnique({ where: { dia: data } });
+        const itens = top ? await tx.itemDoTop.findMany({ where: { dia: data }, orderBy: { posicao: 'asc' } }) : [];
+        const naLista = await tx.vaga.findMany({ where: { id: { in: itens.map((item) => item.vagaId) } }, select: CAMPOS_DA_ESCOLHA });
+        const porId = new Map(naLista.map((v) => [v.id, v]));
+        const disponiveis = itens.flatMap((item) => {
+          const vaga = porId.get(item.vagaId);
+          return vaga && vaga.situacao === 'nova' && vaga.descarte === null && vaga.encerradaEm === null ? [vaga] : [];
         });
-        const itens = top?.itens ?? [];
-        const disponiveis = itens.map((item) => item.vaga).filter((v) => v.situacao === 'nova' && v.descarte === null && v.encerradaEm === null);
         const tamanho = top?.tamanho ?? TAMANHO_DO_TOP;
-        if (top && disponiveis.length >= tamanho) return disponiveis.slice(0, tamanho);
+        if (top && disponiveis.length >= tamanho) return disponiveis.slice(0, tamanho).map((v) => v.id);
 
         // Repõe só o que saiu: uma vaga que já esteve na lista hoje não volta como reposição.
         const candidatas = await tx.vaga.findMany({
@@ -51,7 +66,7 @@ export function criarRepositorioTop(prisma: PrismaClient): RepositorioTop {
             data: { gte: inicioDoDia(IDADE_PADRAO, agora) },
             id: { notIn: itens.map((item) => item.vagaId) },
           },
-          include: INCLUIR,
+          select: CAMPOS_DA_ESCOLHA,
           orderBy: [{ nota: 'desc' }, { data: 'desc' }, { id: 'asc' }],
         });
         // Afirmativa para um grupo do perfil vem antes, ainda pela nota e com os mesmos limites.
@@ -62,11 +77,15 @@ export function criarRepositorioTop(prisma: PrismaClient): RepositorioTop {
         if (novas.length > 0) {
           await tx.itemDoTop.createMany({ data: novas.map((vaga, i) => ({ dia: data, vagaId: vaga.id, posicao: ultima + i + 1 })) });
         }
-        return [...disponiveis, ...novas];
+        return [...disponiveis, ...novas].map((v) => v.id);
       },
       // Duas abas abrindo ao mesmo tempo na virada do dia não podem escolher duas listas.
       { isolationLevel: Prisma.TransactionIsolationLevel.Serializable },
     );
+    const vagas = await prisma.vaga.findMany({ where: { id: { in: ids } }, include: INCLUIR });
+    const porId = new Map(vagas.map((v) => [v.id, v]));
+    return ids.flatMap((id) => porId.get(id) ?? []);
+  };
 
   return { doDia };
 }

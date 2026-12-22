@@ -132,7 +132,9 @@ export function criarRepositorioVagas(prisma: PrismaClient): RepositorioVagas {
       const semNotaNoFim = { sort: 'desc', nulls: 'last' } as const;
       // Só a fila junta as vagas da mesma empresa: mostra a melhor e conta as outras.
       const agrupar = lista === 'fila' && !grupo;
-      const [itens, grupos, total, semFiltroDeIdade, fila, puladas, descartadas, fontes, paises] = await prisma.$transaction([
+      // Sem transação: dentro dela, o include faria o Prisma buscar as relações em paralelo na mesma conexão,
+      // e o pg avisa que isso vai deixar de funcionar. Fora dela, cada consulta usa uma conexão do pool.
+      const [itens, grupos, total, semFiltroDeIdade, fila, puladas, descartadas, fontes, paises] = await Promise.all([
         prisma.vaga.findMany({
           where,
           omit: { descricao: true },
