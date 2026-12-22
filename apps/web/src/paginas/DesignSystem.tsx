@@ -373,7 +373,7 @@ export function DesignSystem() {
         </section>
       ))}
       <p className="mt-12 text-sm text-texto-suave">
-        Os componentes ficam em <code>apps/web/src/componentes/ui</code> e os tokens em <code>apps/web/src/estilos/index.css</code>.{' '}
+        Os componentes ficam em <code>apps/web/src/componentes/ui</code> e os tokens em <code>apps/web/src/estilos/tokens.css</code>.{' '}
         <Link to="/fila" className="text-destaque underline underline-offset-4">
           Voltar para a fila
         </Link>
