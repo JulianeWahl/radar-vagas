@@ -317,3 +317,15 @@ O botão "Autorizar" entra na Fase 6, junto com a cópia da vaga e das respostas
 | O status "autorizada" aparece como **Falta enviar** | Criar um status novo | O status já significava isso. Só o nome na tela mudou, sem migração. |
 | "Enviei" confere candidaturas **enviadas** na mesma empresa nos últimos 30 dias, pela data de envio | Pela data de autorização | O aviso é sobre o que chegou à empresa. Uma autorizada há 40 dias e enviada ontem conta. Se a conferência falhar, o radar pergunta em vez de registrar sem conferir. |
 | "Abrir e-mail" é um link `mailto` com o primeiro e-mail do anúncio, o cargo no assunto e a apresentação no texto | Enviar e-mail pelo radar | O radar nunca envia. `mailto` não anexa arquivo, então você anexa o PDF e envia. Sem e-mail no anúncio, o destinatário fica em branco. |
+
+## Abrir com dois cliques
+
+| Decisão | Alternativa | Motivo |
+| --- | --- | --- |
+| `iniciar-radar.bat` confere Node, Docker, `.env` e dependências, e chama o mesmo `npm run dev` de sempre | Um script separado que repete os passos | Um caminho só para subir o radar: o que funciona no terminal funciona no clique. |
+| O Docker fechado é detectado com `docker info` antes de tudo, com uma mensagem que diz o que fazer | Deixar o erro do Docker Compose aparecer | O erro do Compose fala em "daemon" e "pipe", o que não ajuda. |
+| O navegador abre só quando `/saude`, pelo site, responde | Abrir na hora | Pelo site, `/saude` só responde com a API e o banco de pé. Abrir antes mostraria uma página de erro. |
+| Com o radar já aberto, o `.bat` só abre o navegador | Subir de novo | O Vite recusa um segundo site na mesma pasta, e a API daria erro de porta em uso. |
+| O `.bat` fica com fim de linha CRLF, fixado no `.gitattributes` | Seguir o `eol=lf` do resto | O `cmd` pode errar o `goto` em arquivo com LF. |
+| A coleta automática roda dentro da API: confere ao subir e a cada 30 minutos, e coleta se a última, de qualquer fonte, tem 6 horas ou mais | Agendador do Windows | Não precisa configurar nada no sistema. Um computador que dormiu coleta logo ao acordar. A busca pelo botão conta, então as duas não se repetem. |
+| `COLETA_AUTOMATICA=nao` desliga | Sem opção | Na demonstração e em testes, a coleta não pode ler o Gmail de verdade para dentro de outro banco. |

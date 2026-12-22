@@ -59,6 +59,12 @@ Você precisa do [Node.js 24](https://nodejs.org) (24.11 ou mais novo) e do [Doc
 
 `Ctrl+C` encerra a API e o site. O banco continua no Docker; para pará-lo, use `npm run banco:parar`.
 
+### Abrir com dois cliques
+
+No Windows, depois do primeiro `npm install`, dê dois cliques em `iniciar-radar.bat`. Ele confere o Docker Desktop, sobe o banco, a API e o site e abre o navegador quando tudo responde. Se o radar já estiver aberto, ele só abre o navegador. Fechar a janela desliga a API e o site.
+
+Com a API aberta, o radar busca vagas do GitHub e e-mails novos sozinho, no máximo a cada 6 horas, contando também as buscas pelo botão. Para buscar só pelo botão, ponha `COLETA_AUTOMATICA=nao` no `.env`.
+
 O `npm run demo` cria a Ana Demo, 11 vagas, um currículo e 3 candidaturas, tudo fictício. Ele só roda num banco vazio, para não misturar com dados seus. Para usar o sistema de verdade, pule esse passo e preencha a tela **Perfil**.
 
 ### Se algo der errado
