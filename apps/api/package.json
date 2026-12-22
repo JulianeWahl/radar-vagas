@@ -10,6 +10,7 @@
     "migracao": "prisma migrate dev",
     "demo": "node --import tsx src/scripts/demo.ts",
     "perfil:demo": "node --import tsx src/scripts/perfil-demo.ts",
+    "gmail:amostras": "node --import tsx src/scripts/amostras-gmail.ts",
     "typecheck": "tsc -p ."
   },
   "dependencies": {
