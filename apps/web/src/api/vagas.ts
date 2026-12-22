@@ -23,6 +23,9 @@ export const adicionarVaga = (nova: NovaVaga): Promise<Vaga> => chamar('POST', '
 export const editarVaga = (id: number, edicao: EdicaoVaga): Promise<Vaga> =>
   chamar('PATCH', `/api/vagas/${id}`, esquemaVaga, edicao);
 
+export const colarLink = (id: number, url: string): Promise<Vaga> =>
+  chamar('PUT', `/api/vagas/${id}/link`, esquemaVaga, { url });
+
 export const pularVaga = (id: number, motivo: string): Promise<Vaga> =>
   chamar('POST', `/api/vagas/${id}/pular`, esquemaVaga, { motivo });
 

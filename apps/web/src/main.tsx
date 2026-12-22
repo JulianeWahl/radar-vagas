@@ -30,6 +30,7 @@ const rotas = createBrowserRouter(
       <Route ErrorBoundary={ErroNaTela}>
         <Route index lazy={tela(() => import('./paginas/Top').then((m) => m.Top))} />
         <Route path="fila" lazy={tela(() => import('./paginas/Fila').then((m) => m.Fila))} />
+        <Route path="analisar" lazy={tela(() => import('./paginas/AnalisarVaga').then((m) => m.AnalisarVaga))} />
         <Route path="adicionar" lazy={tela(() => import('./paginas/AdicionarVaga').then((m) => m.AdicionarVaga))} />
         <Route path="candidaturas" lazy={tela(() => import('./paginas/Candidaturas').then((m) => m.Candidaturas))} />
         <Route path="candidaturas/:id" lazy={tela(() => import('./paginas/Candidatura').then((m) => m.Candidatura))} />

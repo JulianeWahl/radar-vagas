@@ -410,3 +410,33 @@ Regra: o radar nunca envia nem navega sozinho. Preencher só acontece no clique 
 | Sem label nem aria, o rótulo do campo é o texto curto logo antes dele (irmãos anteriores do campo e de até dois pais) | Seletores próprios da Gupy | Formulários como os da Gupy mostram a pergunta como texto solto. Seletores de um site quebram quando o site muda, e não dá para testar com a Gupy de verdade. |
 | A busca do texto para quando encontra outro campo ou o rótulo de outro campo | Pegar o primeiro texto que aparecer | Senão, um campo sem rótulo logo depois de "Cidade" receberia a cidade. Ele fica amarelo, sem o botão de salvar. |
 | Teste com uma imitação fictícia (`paginas-de-teste/gupy.html`), sem acessar a Gupy | Testar no site | A regra do projeto proíbe automação na Gupy. Só a Juliane abre a Gupy, no próprio clique. |
+
+## Fase 13: Telegram e Analisar vaga
+
+| Decisão | Alternativa | Motivo |
+| --- | --- | --- |
+| mtcute 0.32.9 (MIT), versão fixa, para o MTProto | GramJS; tdl com a TDLib | Escolha da Juliane: o mtcute é mantido (versão de dezembro de 2026). O GramJS está sem versão nova desde fevereiro de 2025, e a TDLib pede um binário nativo grande. A versão fica fixa porque a biblioteca ainda está antes da 1.0. |
+| Só dois arquivos importam o mtcute, e um teste confere que eles só usam métodos de leitura e de sessão | Confiar na revisão | Garante a regra "nunca envia, responde, entra nem sai" a cada mudança. O radar também não recebe atualizações em tempo real nem marca mensagem como lida. |
+| Login pelo terminal (`npm run telegram:entrar`), com o código digitado pela Juliane | Login pela tela | Telefone, código e senha de duas etapas não passam pela API nem pelo navegador. A sessão e as chaves ficam em `dados/telegram`, e os erros mostram só o código do Telegram. |
+| Os grupos escolhidos ficam no banco, com a última mensagem lida de cada um; o texto das mensagens não é guardado | Guardar as mensagens | Basta para ler só as novas. O que parece vaga vira vaga; o resto é descartado. |
+| Na primeira leitura, cada grupo volta 3 dias, até 300 mensagens por leitura | Ler todo o histórico | Vaga antiga não serve, e ler muito de uma vez arrisca o limite do Telegram. O que passar de 300 fica para a próxima. |
+| Cada grupo é uma fonte, "Telegram · nome do grupo", e a coleta registra uma linha só, "telegram" | Uma fonte "telegram" para todos | O nome do grupo aparece na vaga e no filtro, como ela pediu. |
+| Os grupos iniciais vêm de `TELEGRAM_GRUPOS_INICIAIS` no `.env` | Escrever os nomes no código | Nomes reais não entram no Git. |
+| A mesma função grava as vagas do e-mail e do Telegram, e agora também acha a mesma vaga pelo link de candidatura | Uma cópia para cada fonte | A regra de vaga repetida é uma só. |
+| O leitor de vagas soltas separa várias vagas por linha de traços, por "Vaga:" repetido ou por parágrafo que começa com um cargo, e só aceita texto com cargo de tecnologia e dois sinais de anúncio | Um modelo de IA | Funciona sem rede e é testável. Quem procura emprego ou pergunta no grupo não vira vaga. |
+| O alerta de golpe vale para o Telegram e para vagas analisadas, e ganhou contato no privado, fotos e dados pessoais; o Pix só conta como pagamento | Alertar em todas as fontes | Anúncio de site não costuma ter esses sinais, e "experiência com Pix" aparece em vaga séria. No "Quem me respondeu?" valem as mesmas regras. |
+| tesseract.js 7.0.0 (Apache-2.0) com os idiomas de @tesseract.js-data/por e /eng (MIT), rodando na API | OCR no navegador | Os idiomas são copiados dos pacotes para `dados/ocr` e lidos de lá, então o Tesseract não tem de onde baixar nada. A imagem vai como arquivo e fica só na memória. |
+| A imagem é conferida pelos primeiros bytes (PNG, JPEG, WebP ou BMP), com até 10 MB e 60 segundos de leitura | Confiar no tipo informado | O tipo do navegador pode mentir. |
+| Vaga analisada à mão nunca é descartada, como a colada, e tem nota parcial quando o texto tem menos de 800 caracteres | Descartar como as coletadas | Você escolheu olhar. Texto curto raramente traz os requisitos. |
+| Vaga analisada pode ser salva sem link: aparece "Sem link", e o detalhe tem um campo para colar o link depois | Exigir o link | Pedido da Juliane: vaga de grupo ou de print muitas vezes não traz link. Sem link, a vaga repetida é achada pela empresa e título, e a vaga ganha um id próprio (`sem-link:` e um UUID). A coluna `url` passou a aceitar vazio. |
+| "Já me candidatei" salva a vaga e abre a mesma confirmação da fila | Uma confirmação nova | O currículo e o aviso de mesma empresa ficam iguais. |
+| `PASTA_DADOS` troca a pasta `dados/` | Sempre `dados/` | Num teste desta fase, a API de demonstração leu o token do Gmail da pasta real e mostrou o e-mail na tela Sistema. Nada foi enviado nem mudou, mas a demonstração e os testes agora usam outra pasta. |
+
+### Sessão do Telegram
+
+A sessão em `dados/telegram/sessao.sqlite` dá acesso total à conta do Telegram, não só leitura: quem tiver o arquivo pode ler, enviar e apagar mensagens como a Juliane. Por isso:
+
+- **Ela nunca entra em backup, nuvem ou sincronização.** Nem no Git, nem no OneDrive, Google Drive, Dropbox ou cópia para outro computador. Na fase 15 (notebook e PC), cada computador faz o próprio login com `npm run telegram:entrar` e tem a própria sessão, como o token do Gmail.
+- `dados/` e `*.sqlite` estão no `.gitignore`, e um teste confere isso.
+- Nenhum log nem saída mostra o conteúdo da sessão ou das chaves: os erros do Telegram aparecem só com o código, e o mtcute roda sem log.
+- "Desconectar Telegram", na tela Sistema, pede confirmação, encerra a sessão no próprio Telegram e apaga o arquivo. Se o Telegram não responder, o arquivo é apagado mesmo assim, e a tela pede para encerrar a sessão pelo app, em Configurações, Dispositivos.

@@ -47,10 +47,12 @@ export function Enviei({ candidatura, aoMudar }: Props) {
         Falta enviar. Abra o site da vaga ou o e-mail, cole as respostas abaixo e envie. Depois, clique em Enviei.
       </p>
       <div className="mt-3 flex flex-wrap gap-3">
-        <a href={link} target="_blank" rel="noopener noreferrer" className={estiloDeBotao({ variante: 'secundario' })}>
-          <ExternalLink aria-hidden="true" className="size-4" />
-          Abrir site da vaga<span className="sr-only"> (nova aba)</span>
-        </a>
+        {link && (
+          <a href={link} target="_blank" rel="noopener noreferrer" className={estiloDeBotao({ variante: 'secundario' })}>
+            <ExternalLink aria-hidden="true" className="size-4" />
+            Abrir site da vaga<span className="sr-only"> (nova aba)</span>
+          </a>
+        )}
         <a
           href={montarEmail({ cargo: candidatura.cargo, descricao: candidatura.vaga.descricao, respostas: candidatura.respostas })}
           className={estiloDeBotao({ variante: 'secundario' })}

@@ -21,7 +21,7 @@ export type Autorizacao = z.infer<typeof esquemaAutorizacao>;
 /** O anúncio como estava ao autorizar. */
 export const esquemaCopiaVaga = z.object({
   fonte: z.string(),
-  url: z.string(),
+  url: z.string().nullable(),
   urlCandidatura: z.string().nullable(),
   titulo: z.string(),
   empresa: z.string().nullable(),

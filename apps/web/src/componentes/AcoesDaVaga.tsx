@@ -1,12 +1,22 @@
-import type { Vaga } from '@radar/contratos';
-import { Link } from 'react-router';
-import { ExternalLink } from 'lucide-react';
-import { BotaoPular } from './BotaoPular';
-import { JaMeCandidatei } from './JaMeCandidatei';
-import { Botao, estiloDeBotao } from './ui/Botao';
+import type { Vaga } from "@radar/contratos";
+import { Link } from "react-router";
+import { ExternalLink } from "lucide-react";
+import { BotaoPular } from "./BotaoPular";
+import { Badge } from "./ui/Badge";
+import { JaMeCandidatei } from "./JaMeCandidatei";
+import { Botao, estiloDeBotao } from "./ui/Botao";
 
 type Props = {
-  vaga: Pick<Vaga, 'id' | 'titulo' | 'empresa' | 'url' | 'urlCandidatura' | 'situacao' | 'fonte'>;
+  vaga: Pick<
+    Vaga,
+    | "id"
+    | "titulo"
+    | "empresa"
+    | "url"
+    | "urlCandidatura"
+    | "situacao"
+    | "fonte"
+  >;
   ocupada: boolean;
   aoPular: (motivo: string) => void;
   aoDesfazer: () => void;
@@ -16,30 +26,48 @@ export function AcoesDaVaga({ vaga, ocupada, aoPular, aoDesfazer }: Props) {
   return (
     <div className="mt-5 flex flex-wrap gap-2.5">
       {vaga.urlCandidatura && (
-        <a href={vaga.urlCandidatura} target="_blank" rel="noopener noreferrer" className={estiloDeBotao({ variante: 'principal' })}>
+        <a
+          href={vaga.urlCandidatura}
+          target="_blank"
+          rel="noopener noreferrer"
+          className={estiloDeBotao({ variante: "principal" })}
+        >
           <ExternalLink aria-hidden="true" className="size-4" />
-          Abrir site da vaga<span className="sr-only"> {vaga.titulo} (nova aba)</span>
+          Abrir site da vaga
+          <span className="sr-only"> {vaga.titulo} (nova aba)</span>
         </a>
       )}
-      <a
-        href={vaga.url}
-        target="_blank"
-        rel="noopener noreferrer"
-        className={estiloDeBotao({ variante: vaga.urlCandidatura ? 'secundario' : 'principal' })}
-      >
-        {!vaga.urlCandidatura && <ExternalLink aria-hidden="true" className="size-4" />}
-        {vaga.urlCandidatura ? 'Ver anúncio' : 'Abrir vaga'}
-        <span className="sr-only"> {vaga.titulo} (nova aba)</span>
-      </a>
-      {vaga.situacao === 'nova' && <JaMeCandidatei vaga={vaga} />}
-      {vaga.situacao === 'nova' && <BotaoPular titulo={vaga.titulo} ocupada={ocupada} aoPular={aoPular} />}
-      {vaga.situacao === 'pulada' && (
+      {!vaga.urlCandidatura && !vaga.url && <Badge>Sem link</Badge>}
+      {vaga.url && (
+        <a
+          href={vaga.url}
+          target="_blank"
+          rel="noopener noreferrer"
+          className={estiloDeBotao({
+            variante: vaga.urlCandidatura ? "secundario" : "principal",
+          })}
+        >
+          {!vaga.urlCandidatura && (
+            <ExternalLink aria-hidden="true" className="size-4" />
+          )}
+          {vaga.urlCandidatura ? "Ver anúncio" : "Abrir vaga"}
+          <span className="sr-only"> {vaga.titulo} (nova aba)</span>
+        </a>
+      )}
+      {vaga.situacao === "nova" && <JaMeCandidatei vaga={vaga} />}
+      {vaga.situacao === "nova" && (
+        <BotaoPular titulo={vaga.titulo} ocupada={ocupada} aoPular={aoPular} />
+      )}
+      {vaga.situacao === "pulada" && (
         <Botao aria-disabled={ocupada} onClick={() => !ocupada && aoDesfazer()}>
           Devolver à fila<span className="sr-only"> {vaga.titulo}</span>
         </Botao>
       )}
-      {vaga.fonte === 'manual' && (
-        <Link to={`/vagas/${vaga.id}/editar`} className={estiloDeBotao({ variante: 'fantasma' })}>
+      {vaga.fonte === "manual" && (
+        <Link
+          to={`/vagas/${vaga.id}/editar`}
+          className={estiloDeBotao({ variante: "fantasma" })}
+        >
           Editar<span className="sr-only"> {vaga.titulo}</span>
         </Link>
       )}

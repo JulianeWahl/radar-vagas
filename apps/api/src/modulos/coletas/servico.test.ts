@@ -106,7 +106,7 @@ describe('leitura dos alertas por e-mail', () => {
       vagas,
       { registrar, ultimas: () => Promise.resolve([]), recebidasAntes: () => Promise.resolve(null) },
       () => Promise.resolve(0),
-      { ler },
+      [{ id: 'email', ler }],
     );
     return { servico, registrar };
   }

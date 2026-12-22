@@ -1,4 +1,4 @@
-import { esquemaAvaliacao } from '@radar/contratos';
+import { conferirGolpe, esquemaAvaliacao, FONTE_ANALISADA } from '@radar/contratos';
 import { diasDesde } from '../../dominio/idade';
 import { lerPais, lerSalario } from '../../dominio/leitura';
 import { avaliarVaga } from '../../dominio/nota';
@@ -18,13 +18,16 @@ export function criarAvaliarVagas(prisma: PrismaClient, perfis: Pick<Repositorio
     const hoje = new Date();
 
     const mudancas = vagas.flatMap((vaga) => {
+      // Colada ou analisada por você: nunca descartada, e a data é a do dia em que entrou.
+      const colada = vaga.fonte === FONTE_MANUAL || vaga.fonte === FONTE_ANALISADA;
       const nova = {
         ...(perfil && avaliarVaga(
             {
               ...vaga,
-              colada: vaga.fonte === FONTE_MANUAL,
+              colada,
+              conferirGolpe: conferirGolpe(vaga.fonte),
               idade:
-                vaga.fonte === FONTE_MANUAL
+                colada
                   ? null
                   : { dias: diasDesde(vaga.data, hoje), publicada: vaga.publicadaEm !== null },
             },

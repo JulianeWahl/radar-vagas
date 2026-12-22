@@ -1,4 +1,4 @@
-import { esquemaEdicaoVaga, esquemaFiltroVagas, esquemaNovaVaga, esquemaPulo } from '@radar/contratos';
+import { esquemaEdicaoVaga, esquemaFiltroVagas, esquemaLinkDaVaga, esquemaNovaVaga, esquemaPulo } from '@radar/contratos';
 import { Router } from 'express';
 import { lerId, validar } from '../../infra/validar';
 import type { ServicoVagas } from './servico';
@@ -16,6 +16,9 @@ export function rotaVagas(servico: ServicoVagas): Router {
   });
   rota.patch('/:id', async (req, res) => {
     res.json(await servico.editar(lerId(req), validar(esquemaEdicaoVaga, req.body)));
+  });
+  rota.put('/:id/link', async (req, res) => {
+    res.json(await servico.colarLink(lerId(req), validar(esquemaLinkDaVaga, req.body).url));
   });
   rota.post('/:id/pular', async (req, res) => {
     res.json(await servico.pular(lerId(req), validar(esquemaPulo, req.body).motivo));

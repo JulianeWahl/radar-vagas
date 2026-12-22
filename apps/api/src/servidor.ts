@@ -1,5 +1,9 @@
 import { resolve } from 'node:path';
+import { FONTE_EMAIL, FONTE_TELEGRAM } from '@radar/contratos';
 import { criarApp } from './app';
+import { criarLeitorDeImagem } from './modulos/analisar/ocr';
+import { criarRepositorioAnalise } from './modulos/analisar/repositorio';
+import { criarServicoAnalise } from './modulos/analisar/servico';
 import { criarRepositorioAlertas } from './modulos/alertas/repositorio';
 import { criarLeitorDeAlertas } from './modulos/alertas/servico';
 import { fontes } from './fontes';
@@ -26,6 +30,10 @@ import { criarRepositorioPerfil } from './modulos/perfil/repositorio';
 import { criarServicoPerfil } from './modulos/perfil/servico';
 import { criarRepositorioRespostas } from './modulos/respostas/repositorio';
 import { criarServicoRespostas } from './modulos/respostas/servico';
+import { criarArquivosTelegram } from './modulos/telegram/arquivos';
+import { criarClienteTelegram } from './modulos/telegram/cliente';
+import { criarRepositorioTelegram } from './modulos/telegram/repositorio';
+import { criarServicoTelegram } from './modulos/telegram/servico';
 import { criarRepositorioTop } from './modulos/top/repositorio';
 import { criarServicoTop } from './modulos/top/servico';
 import { criarRepositorioVagas } from './modulos/vagas/repositorio';
@@ -39,26 +47,37 @@ const avaliar = criarAvaliarVagas(prisma, perfis);
 const vagas = criarServicoVagas(repositorioVagas, avaliar);
 const curriculos = criarServicoCurriculos(
   criarRepositorioCurriculos(prisma),
-  resolve(import.meta.dirname, '../../../dados/curriculos'),
+  resolve(config.pastaDados, 'curriculos'),
 );
 const respostas = criarServicoRespostas(criarRepositorioRespostas(prisma), vagas, perfis, curriculos);
 const candidaturas = criarServicoCandidaturas(criarRepositorioCandidaturas(prisma), vagas, respostas, curriculos);
 const listasDeEmpresas = {
   curada: criarArquivoEmpresas(resolve(import.meta.dirname, '../../../empresas.json')),
-  acompanhadas: criarArquivoEmpresas(resolve(import.meta.dirname, '../../../dados/empresas-acompanhadas.json'), { opcional: true }),
+  acompanhadas: criarArquivoEmpresas(resolve(config.pastaDados, 'empresas-acompanhadas.json'), { opcional: true }),
 };
 
 // O Google volta pelo endereço do site, que repassa /api para a API: o navegador fica numa origem só.
 const gmail = criarServicoGmail({
-  arquivos: criarArquivosGmail(resolve(import.meta.dirname, '../../../dados')),
+  arquivos: criarArquivosGmail(config.pastaDados),
   google: clienteGoogle,
   redirectUri: `http://127.0.0.1:${config.portaSite}/api/gmail/retorno`,
   contaEsperada: config.contaGmail,
 });
 const alertas = criarLeitorDeAlertas(gmail, clienteGoogle, criarRepositorioAlertas(prisma));
 
+const arquivosTelegram = criarArquivosTelegram(resolve(config.pastaDados, 'telegram'));
+const telegram = criarServicoTelegram(
+  arquivosTelegram,
+  criarClienteTelegram(arquivosTelegram),
+  criarRepositorioTelegram(prisma),
+  config.gruposIniciaisTelegram,
+);
+
 const respostasSalvas = criarRepositorioRespostasSalvas(prisma);
-const coletas = criarServicoColetas(fontes, repositorioVagas, criarRepositorioColetas(prisma), avaliar, alertas);
+const coletas = criarServicoColetas(fontes, repositorioVagas, criarRepositorioColetas(prisma), avaliar, [
+  { id: FONTE_EMAIL, ler: () => alertas.ler() },
+  { id: FONTE_TELEGRAM, ler: () => telegram.ler() },
+]);
 
 const app = criarApp({
   verificarBanco: () => prisma.$queryRaw`SELECT 1`,
@@ -74,6 +93,8 @@ const app = criarApp({
   top: criarServicoTop(criarRepositorioTop(prisma)),
   extensao: criarServicoExtensao(criarRepositorioExtensao(prisma), perfis, respostasSalvas),
   respostasSalvas,
+  telegram,
+  analise: criarServicoAnalise(criarRepositorioAnalise(prisma), perfis, avaliar, criarLeitorDeImagem(resolve(config.pastaDados, 'ocr'))),
 }, config.portaSite);
 
 app.listen(config.porta, '127.0.0.1', (erro) => {

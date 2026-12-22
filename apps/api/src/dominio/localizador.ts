@@ -193,7 +193,8 @@ const GOLPES: { padroes: RegExp[]; aviso: string }[] = [
     padroes: [
       /\b(pague|pagar|paga|deposite|depositar|deposito|transfira|transferir|transferencia)\b[^.]{0,50}\b(taxa|valor|r\$|reais|pix|boleto|inscricao|curso|material|kit|uniforme|exame)/,
       /\btaxa (de )?(inscricao|cadastro|treinamento|matricula|processamento|adesao)\b/,
-      /\b(chave )?pix\b/,
+      // Só o Pix como pagamento: "experiência com Pix" aparece em vaga séria de banco.
+      /\b(chave pix|via pix|pelo pix|por pix|no pix|um pix|o pix de|pix de r\$)/,
       /\b(pay|send|wire|transfer)\b[^.]{0,50}\b(fee|deposit|payment|money|usd|gift ?cards?|bitcoin|crypto)/,
       /\b(application|training|processing|registration|equipment) fee\b/,
     ],
@@ -212,6 +213,25 @@ const GOLPES: { padroes: RegExp[]; aviso: string }[] = [
       /\b(photo|picture|scan|copy|selfie)\b[^.]{0,30}\b(id|passport|driver'?s? licen[cs]e|identity card|document)\b/,
     ],
     aviso: 'Pede foto de documento. Confirme a empresa por outro canal antes de mandar, e nunca mande selfie com documento.',
+  },
+  {
+    padroes: [
+      /\b(envie|mande|manda|mandar|enviar|send)\b[^.]{0,30}\b(fotos? (sua|suas|de corpo|de rosto|pessoais?)|suas fotos|your (photos?|pictures?))\b/,
+    ],
+    aviso: 'Pede fotos suas. Vaga de tecnologia não precisa de foto para começar o processo.',
+  },
+  {
+    padroes: [
+      /\b(envie|enviem|enviar|mande|mandem|manda|mandar|informe|informem|informar|passe|passem|passar|preencha|preencham|send)\b(?:(?!foto|copia|scan|imagem|photo)[^.]){0,40}\b(cpf|rg|data de nascimento|nome da mae|endereco completo|titulo de eleitor|ssn|social security|date of birth)\b/,
+    ],
+    aviso: 'Pede dados pessoais, como CPF ou data de nascimento. Eles só entram depois da contratação, nunca numa primeira conversa.',
+  },
+  {
+    padroes: [
+      /\b(chama|chame|chamem|me chama|chamar|manda|mande|mandem|envie|fale|falem|falar|contato|interessados?|interessadas?|dm|message|text)\b[^.\n]{0,40}\b(no privado|pelo privado|no pv|pv|inbox|na dm|via dm|direct|no direct|pelo whats ?app|no whats ?app|no zap|pelo zap|privately|on telegram|on whatsapp)\b/,
+      /\b(wa\.me|api\.whatsapp\.com)\//,
+    ],
+    aviso: 'Pede contato no privado, sem site nem e-mail da empresa. Confirme a empresa por outro canal antes de mandar qualquer dado.',
   },
 ];
 

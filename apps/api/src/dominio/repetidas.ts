@@ -4,7 +4,7 @@ export type VagaParaComparar = {
   id: number;
   titulo: string;
   empresa: string | null;
-  url: string;
+  url: string | null;
   urlCandidatura: string | null;
 };
 

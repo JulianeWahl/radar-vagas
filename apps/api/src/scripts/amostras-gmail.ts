@@ -1,7 +1,7 @@
 // Salva um alerta de cada fonte em dados/amostras/, para escrever os leitores a partir do formato real.
 // Mostra só contagens: nenhum endereço, assunto ou conteúdo aparece no terminal.
 import { mkdir, writeFile } from 'node:fs/promises';
-import { join, resolve } from 'node:path';
+import { join } from 'node:path';
 import { lerEmail } from '../fontes/alertas/mime';
 import { carregarConfig } from '../infra/config';
 import { criarArquivosGmail } from '../modulos/gmail/arquivos';
@@ -20,7 +20,7 @@ type Site = keyof typeof SITES;
 const MAXIMO = 100;
 
 const config = carregarConfig();
-const pastaDados = resolve(import.meta.dirname, '../../../../dados');
+const pastaDados = config.pastaDados;
 const gmail = criarServicoGmail({
   arquivos: criarArquivosGmail(pastaDados),
   google: clienteGoogle,

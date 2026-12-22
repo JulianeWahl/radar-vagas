@@ -227,7 +227,7 @@ export function criarServicoCandidaturas(
         texto,
         itens.map((c) => {
           const { url, urlCandidatura } = LINKS.parse(c.copiaVaga);
-          return { ...c, links: urlCandidatura ? [url, urlCandidatura] : [url] };
+          return { ...c, links: [url, urlCandidatura].filter((link) => link !== null) };
         }),
       );
       const porId = new Map(itens.map((c) => [c.id, c]));

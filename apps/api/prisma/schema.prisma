@@ -35,7 +35,7 @@ model Vaga {
   fonte          String
   idExterno      String
   // O anúncio na fonte.
-  url            String
+  url            String?
   // O site em que a candidatura é feita, quando o anúncio informa.
   urlCandidatura String?
   titulo         String
@@ -90,7 +90,7 @@ model OrigemVaga {
   vagaId  Int
   vaga    Vaga     @relation(fields: [vagaId], references: [id], onDelete: Cascade)
   fonte   String
-  url     String
+  url     String?
   vistaEm DateTime @default(now()) @db.Timestamptz(3)
 
   @@unique([vagaId, fonte])
@@ -130,6 +130,20 @@ model EmailLido {
   lidoEm      DateTime @default(now()) @db.Timestamptz(3)
 
   @@index([reconhecido, recebidoEm])
+}
+
+// Os grupos do Telegram em que você está. Só os escolhidos são lidos, e só as mensagens depois da última lida.
+// O texto das mensagens não é guardado aqui: o que parece vaga vira vaga.
+model GrupoTelegram {
+  // O id do Telegram, que pode passar do limite do Int.
+  id                 String    @id
+  nome               String
+  escolhido          Boolean   @default(false)
+  ultimaMensagemId   Int?
+  lidoEm             DateTime? @db.Timestamptz(3)
+  mensagensLidas     Int       @default(0)
+  vagasEncontradas   Int       @default(0)
+  atualizadoEm       DateTime  @default(now()) @updatedAt @db.Timestamptz(3)
 }
 
 enum ResultadoColeta {

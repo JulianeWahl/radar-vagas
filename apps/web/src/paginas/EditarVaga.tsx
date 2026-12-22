@@ -39,7 +39,7 @@ export function EditarVaga() {
       )}
       {vaga.data?.fonte === 'manual' && (
         <FormularioVaga
-          inicial={vaga.data}
+          inicial={{ ...vaga.data, url: vaga.data.url ?? '' }}
           textoDoBotao="Salvar mudanças"
           salvando={envio.isPending}
           erro={envio.error}

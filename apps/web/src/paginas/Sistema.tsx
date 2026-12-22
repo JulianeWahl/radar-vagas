@@ -2,6 +2,7 @@ import { useQuery } from '@tanstack/react-query';
 import { buscarSaude } from '../api/saude';
 import { RefreshCw } from 'lucide-react';
 import { CartaoGmail } from '../componentes/CartaoGmail';
+import { CartaoTelegram } from '../componentes/CartaoTelegram';
 import { Aviso } from '../componentes/ui/Aviso';
 import { Badge } from '../componentes/ui/Badge';
 import { Botao } from '../componentes/ui/Botao';
@@ -57,6 +58,7 @@ export function Sistema() {
         Verificar de novo
       </Botao>
       <CartaoGmail />
+      <CartaoTelegram />
     </>
   );
 }

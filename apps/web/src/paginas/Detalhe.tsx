@@ -5,6 +5,7 @@ import { Link, useLocation, useParams } from 'react-router';
 import { buscarVaga, desfazerPulo, pularVaga } from '../api/vagas';
 import { AcoesDaVaga } from '../componentes/AcoesDaVaga';
 import { AcompanharEmpresa } from '../componentes/AcompanharEmpresa';
+import { ColarLink } from '../componentes/ColarLink';
 import { DetalhesDaVaga, EmpresaEData, Nota } from '../componentes/DetalhesDaVaga';
 import { mensagemDoErro } from '../componentes/mensagemDoErro';
 import { Respostas } from '../componentes/Respostas';
@@ -69,6 +70,7 @@ export function Detalhe() {
             )}
           </div>
           <DetalhesDaVaga vaga={vaga} />
+          {vaga.url === null && <ColarLink vaga={vaga} />}
           <AcoesDaVaga
             vaga={vaga}
             ocupada={decisao.isPending}

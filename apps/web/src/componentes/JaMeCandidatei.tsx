@@ -14,12 +14,16 @@ import { estiloDeEntrada } from './ui/Campo';
 import { Modal } from './ui/Modal';
 import { Select } from './ui/Select';
 
-type Props = { vaga: Pick<Vaga, 'id' | 'titulo' | 'empresa'> };
+type Props = {
+  vaga: Pick<Vaga, 'id' | 'titulo' | 'empresa'>;
+  /** Abre a confirmação assim que aparece: na tela Analisar vaga, a vaga acabou de ser salva por este clique. */
+  iniciarAberto?: boolean;
+};
 
 /** Para quando a candidatura foi feita direto no site, sem autorizar antes no radar. */
-export function JaMeCandidatei({ vaga }: Props) {
+export function JaMeCandidatei({ vaga, iniciarAberto = false }: Props) {
   const id = useId();
-  const [aberto, setAberto] = useState(false);
+  const [aberto, setAberto] = useState(iniciarAberto);
   const [escolhido, setEscolhido] = useState('');
   const [faltaEscolher, setFaltaEscolher] = useState(false);
   const cliente = useQueryClient();
