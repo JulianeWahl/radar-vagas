@@ -1,16 +1,16 @@
-import { useQuery } from "@tanstack/react-query";
-import { buscarSaude } from "../api/saude";
-import { RefreshCw } from "lucide-react";
-import { CartaoGmail } from "../componentes/CartaoGmail";
-import { CartaoTelegram } from "../componentes/CartaoTelegram";
-import { ForaDaDemo } from "../componentes/ForaDaDemo";
-import { DEMO } from "../demo/modo";
-import { Aviso } from "../componentes/ui/Aviso";
-import { Badge } from "../componentes/ui/Badge";
-import { Botao } from "../componentes/ui/Botao";
-import { CabecalhoPagina } from "../componentes/ui/CabecalhoPagina";
-import { Esqueleto } from "../componentes/ui/Esqueleto";
-import { Tabela } from "../componentes/ui/Tabela";
+import { useQuery } from '@tanstack/react-query';
+import { buscarSaude } from '../api/saude';
+import { RefreshCw } from 'lucide-react';
+import { CartaoGmail } from '../componentes/CartaoGmail';
+import { CartaoTelegram } from '../componentes/CartaoTelegram';
+import { ForaDaDemo } from '../componentes/ForaDaDemo';
+import { DEMO } from '../demo/modo';
+import { Aviso } from '../componentes/ui/Aviso';
+import { Badge } from '../componentes/ui/Badge';
+import { Botao } from '../componentes/ui/Botao';
+import { CabecalhoPagina } from '../componentes/ui/CabecalhoPagina';
+import { Esqueleto } from '../componentes/ui/Esqueleto';
+import { Tabela } from '../componentes/ui/Tabela';
 
 export function Sistema() {
   if (DEMO) return <SistemaNaDemo />;
@@ -21,44 +21,23 @@ export function Sistema() {
 function SistemaNaDemo() {
   const partes = [
     [
-      "API e banco",
-      "No radar real, a API em Node.js e o PostgreSQL rodam no computador de quem usa. Aqui, as telas usam dados fictícios guardados na própria página.",
+      'API e banco',
+      'No radar real, a API em Node.js e o PostgreSQL rodam no computador de quem usa. Aqui, as telas usam dados fictícios guardados na própria página.',
     ],
-    [
-      "Alertas do Gmail",
-      "Lê, só com permissão de leitura, os alertas de vagas que chegam por e-mail.",
-    ],
-    [
-      "Grupos do Telegram",
-      "Lê, com a conta de quem usa, só os grupos de vagas escolhidos. Nunca envia nem responde.",
-    ],
-    [
-      "Buscar vagas novas",
-      "Coleta vagas de repositórios públicos do GitHub, pelo botão ou sozinho a cada 6 horas.",
-    ],
-    [
-      "Leitura de prints",
-      "Lê o texto de prints de vagas com o Tesseract, no próprio computador.",
-    ],
-    [
-      "Extensão do Chrome",
-      "Preenche formulários de candidatura com as respostas aprovadas, só no clique, sem enviar nada.",
-    ],
+    ['Alertas do Gmail', 'Lê, só com permissão de leitura, os alertas de vagas que chegam por e-mail.'],
+    ['Grupos do Telegram', 'Lê, com a conta de quem usa, só os grupos de vagas escolhidos. Nunca envia nem responde.'],
+    ['Buscar vagas novas', 'Coleta vagas de repositórios públicos do GitHub, pelo botão ou sozinho a cada 6 horas.'],
+    ['Leitura de prints', 'Lê o texto de prints de vagas com o Tesseract, no próprio computador.'],
+    ['Extensão do Chrome', 'Preenche formulários de candidatura com as respostas aprovadas, só no clique, sem enviar nada.'],
   ] as const;
   return (
     <>
       <title>Estado do sistema - Radar de Vagas</title>
       <CabecalhoPagina titulo="Estado do sistema" />
-      <ForaDaDemo>
-        Estas partes precisam do computador de quem usa e de contas reais, por
-        isso ficam fora da demonstração.
-      </ForaDaDemo>
+      <ForaDaDemo>Estas partes precisam do computador de quem usa e de contas reais, por isso ficam fora da demonstração.</ForaDaDemo>
       <dl className="mt-6 grid gap-4 sm:grid-cols-2">
         {partes.map(([nome, descricao]) => (
-          <div
-            key={nome}
-            className="rounded-cartao border border-borda bg-superficie p-4"
-          >
+          <div key={nome} className="rounded-cartao border border-borda bg-superficie p-4">
             <dt className="font-semibold">{nome}</dt>
             <dd className="mt-1 text-sm text-texto-suave">{descricao}</dd>
           </div>
@@ -69,24 +48,17 @@ function SistemaNaDemo() {
 }
 
 function SistemaLocal() {
-  const saude = useQuery({ queryKey: ["saude"], queryFn: buscarSaude });
+  const saude = useQuery({ queryKey: ['saude'], queryFn: buscarSaude });
 
   return (
     <>
       <title>Estado do sistema - Radar de Vagas</title>
       <CabecalhoPagina titulo="Estado do sistema" />
       <div aria-live="polite">
-        {saude.isPending && (
-          <Esqueleto
-            rotulo="Verificando a API e o banco..."
-            forma="linhas"
-            quantidade={2}
-          />
-        )}
+        {saude.isPending && <Esqueleto rotulo="Verificando a API e o banco..." forma="linhas" quantidade={2} />}
         {saude.isError && (
           <Aviso tom="perigo">
-            A API não respondeu como esperado. Confira o terminal do{" "}
-            <code>npm run dev</code>.
+            A API não respondeu como esperado. Confira o terminal do <code>npm run dev</code>.
           </Aviso>
         )}
         {saude.isSuccess && (
@@ -107,12 +79,10 @@ function SistemaLocal() {
               <tr>
                 <th scope="row">Banco</th>
                 <td>
-                  {saude.data.banco === "ok" ? (
+                  {saude.data.banco === 'ok' ? (
                     <Badge tom="sucesso">Conectado</Badge>
                   ) : (
-                    <span className="text-perigo">
-                      Fora do ar. Confira se o Docker está aberto.
-                    </span>
+                    <span className="text-perigo">Fora do ar. Confira se o Docker está aberto.</span>
                   )}
                 </td>
               </tr>
