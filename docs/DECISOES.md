@@ -343,3 +343,70 @@ O botão "Autorizar" entra na Fase 6, junto com a cópia da vaga e das respostas
 | Decisão | Alternativa | Motivo |
 | --- | --- | --- |
 | O perfil da demonstração se chama Juliane Demo | Ana Demo | Pedido da Juliane. Empresas, vagas, e-mail e telefone continuam fictícios. |
+
+## Fase 12: extensão "Preencher com o radar"
+
+Regra: o radar nunca envia nem navega sozinho. Preencher só acontece no clique da usuária, e ela confere e envia.
+
+| Decisão | Alternativa | Motivo |
+| --- | --- | --- |
+| O clique no ícone abre o painel e já preenche. Os botões do painel só repetem na mesma página | Um botão "Preencher" dentro do painel | Pela documentação do Chrome, o clique no ícone dá a permissão `activeTab`, e ela vale até a aba mudar de site ou fechar. Não diz que um clique dentro do painel também dá. |
+| Permissões `activeTab`, `scripting`, `sidePanel` e `storage`, sem `content_scripts` | Acesso permanente a todos os sites | A extensão só lê a página em que você clicou. Um teste confere o manifesto. |
+| `host_permissions` só para `http://127.0.0.1/*` | CORS na API | É o que deixa a extensão falar com a API local. Efeito colateral: ela também pode agir em páginas servidas em 127.0.0.1, como o próprio radar e as páginas de teste, mas só quando você pede. |
+| ID fixo, pela chave pública no `manifest.json`. A API aceita a origem `chrome-extension://<esse ID>` e mais nenhuma extensão | Aceitar qualquer `chrome-extension://` | Outra extensão instalada no navegador não consegue ler os seus dados. A chave pública não é segredo; a privada não existe no projeto, porque a extensão não vai para a loja. |
+| Painel lateral do Chrome (`sidePanel`) | Painel desenhado dentro da página da vaga | O site da vaga não lê o painel, e o painel não briga com o layout da página. |
+| O campo é reconhecido pelo rótulo, `aria-label` e `placeholder`, e depois por `name`, `id` e `autocomplete`, em português e inglês, numa função pura | Uma lista por site | Funciona em formulários que o radar nunca viu, e a regra é testada sem navegador. O que a pessoa vê vale mais que o nome técnico. |
+| Só escreve em campo vazio. O radar lembra o que escreveu; se você mudar o texto, o campo passa a ser seu | Sobrescrever com os dados do perfil | Nunca troca uma resposta sua. Na segunda vez, os campos que o radar preencheu continuam contados como dele. |
+| Formulário com campo de senha não é tocado, e campos com senha, login, usuário, captcha ou código de verificação no nome também não | Confiar só no tipo do campo | Um login na mesma página da vaga tem campo de e-mail, e o radar não pode preencher o login. |
+| Listas de opções, datas, números e caixas de marcar ficam para você, com borda amarela nos que estiverem vazios | Escolher a opção parecida | Escolher a opção errada é pior que deixar em branco. |
+| Resposta maior que o limite do campo não é cortada: o campo fica amarelo com o motivo | Cortar no limite | Cortar mudaria o sentido do texto. |
+| "Salário atual" não recebe a pretensão salarial | Qualquer campo de salário recebe a pretensão | São perguntas diferentes. |
+| As respostas vêm da cópia guardada ao autorizar; o contato vem do perfil atual | Gerar tudo de novo | As respostas são as que você conferiu. A cópia não guardou o contato, que muda pouco. |
+| A extensão acha a candidatura em Falta enviar comparando o endereço da aba com o link de candidatura e o link da vaga. Sem achar, o painel lista as candidaturas em Falta enviar para escolher | Pedir sempre para escolher | Quem abre pelo "Autorizar e abrir" cai direto no formulário certo. |
+| O endereço da aba vai no corpo de um POST | `GET ?url=` | O endereço não fica em log de URL. |
+| LinkedIn bloqueado sempre; Gupy bloqueada até a última etapa da fase | Liberar tudo | Decisão da Juliane, depois de ler os termos de uso da Gupy. A Gupy entra com uma opção para desligar. |
+| Um teste lê o código da extensão e falha se aparecer clique, envio de formulário, navegação, leitura de cookie ou `fetch` fora de 127.0.0.1 | Confiar na revisão | A regra central vira teste. |
+| Painel e configurações em TypeScript puro, com `textContent`; as cores vêm de `tokens.css`, o mesmo arquivo do site | React | O painel é pequeno. Sem framework, a extensão fica leve. Nada da página vira HTML. |
+| O estado de cada aba fica em `chrome.storage.session` | `chrome.storage.local` | Some quando a aba ou o navegador fecha. |
+| O script que preenche a página sai num build separado, em um arquivo só (IIFE) | Um build só | O Chrome injeta esse arquivo como script comum, sem `import`. |
+| `@types/chrome` como dependência de desenvolvimento | Escrever os tipos à mão | São só os tipos da API de extensões; nada disso vai para dentro da extensão. |
+
+### Etapa 2: currículo
+
+| Decisão | Alternativa | Motivo |
+| --- | --- | --- |
+| O service worker baixa da API local o currículo escolhido ao autorizar, e a página recebe o arquivo pelo próprio campo (`DataTransfer`) | Pedir para você anexar sempre | É o mesmo arquivo que ficou guardado na candidatura. |
+| Só campo de arquivo que diz "currículo", "resume" ou "CV" recebe o arquivo, mesmo escondido atrás de um botão do site | Qualquer campo de arquivo | Carta de apresentação e foto são outra coisa. Sites costumam esconder o campo de arquivo atrás de um botão próprio; nesse caso a borda vai para o rótulo. |
+| Formato que o campo não aceita, site que limpa o campo e erro ao baixar deixam o campo amarelo com o motivo, e o resto é preenchido | Parar o preenchimento | Um problema no anexo não deve impedir o resto. |
+
+### Etapa 3: Salvar no meu perfil
+
+| Decisão | Alternativa | Motivo |
+| --- | --- | --- |
+| Tabela própria `RespostaSalva`, com a pergunta como aparece no formulário e o texto | Guardar dentro do perfil | São respostas soltas, que crescem com o uso. Ficam no banco local, como o perfil. |
+| A extensão compara a pergunta sem acento, maiúscula ou símbolo; salvar a mesma pergunta de novo troca o texto | Guardar uma chave calculada na API | A regra de comparação fica num lugar só, a extensão. "Você tem CNH? *" e "voce tem cnh" são a mesma pergunta. |
+| O botão aparece só em pergunta de texto com rótulo, placeholder ou `aria-label` | Em todo campo amarelo | Nome técnico muda de site para site, e lista de opções e arquivo não têm resposta em texto. |
+| Primeiro vale o que o radar sabe do perfil; a resposta salva preenche o que ele não sabe | A resposta salva antes | O perfil é a fonte principal. A resposta salva cobre as perguntas que o perfil não tem. |
+| Ao salvar, o painel preenche de novo a mesma página | Só salvar | Você vê a resposta entrar no campo na hora. |
+| A seção "Respostas salvas pela extensão" fica no Perfil, com editar e apagar | Uma tela nova | É dado do perfil, e o pedido foi uma seção nova no Perfil. |
+
+### Etapa 4: Enviei no painel
+
+| Decisão | Alternativa | Motivo |
+| --- | --- | --- |
+| O Enviei do painel muda a candidatura para Enviada, com a data, e guarda a cópia do formulário numa coluna nova, `copiaPreenchimento` | Só mudar o status | O pedido foi guardar o que foi preenchido. A cópia aparece na página da candidatura, em "Formulário enviado". |
+| A cópia é lida da página no clique em Enviei; se o formulário não estiver mais lá, vale a cópia feita logo depois de preencher | Ler só no clique | Depois de enviar, o site costuma trocar de página. O painel avisa quando a cópia veio do último preenchimento. |
+| A cópia segue as mesmas regras do preenchimento: nada de senha, login, captcha ou formulário com senha; do arquivo, só o nome | Copiar tudo | A cópia fica no banco local e não pode guardar o que o radar nem toca. |
+| Só registra se a candidatura ainda estiver em Falta enviar | Registrar de novo | Evita trocar uma cópia já guardada ou registrar duas vezes. |
+| Antes de registrar, o painel confere as candidaturas enviadas para a mesma empresa nos últimos 30 dias e pergunta, como o Enviei do site | Registrar direto | O mesmo cuidado nos dois lugares. Se a conferência falhar, pergunta também. |
+| A confirmação usa `<dialog>` nativo | Uma caixa dentro do painel | O foco fica preso nela, e Esc cancela e devolve o foco ao botão. |
+
+### Etapa 5: Gupy
+
+| Decisão | Alternativa | Motivo |
+| --- | --- | --- |
+| A Gupy fica ligada por padrão, com a opção "Preencher também na Gupy" nas configurações da extensão; desligada, ela é bloqueada como o LinkedIn | Desligada por padrão | Decisão da Juliane: a Gupy entra com uma opção para desligar. O LinkedIn continua sempre bloqueado, sem opção. |
+| Na Gupy valem as mesmas regras dos outros sites, no mesmo código: só no clique, sem clicar em Enviar, Próximo ou "Salvar e continuar", sem mexer em login, senha ou captcha e sem trocar o que já foi escrito | Um preenchimento próprio para a Gupy | Um código só para todos os sites. O teste de limites continua valendo para a Gupy. |
+| Sem label nem aria, o rótulo do campo é o texto curto logo antes dele (irmãos anteriores do campo e de até dois pais) | Seletores próprios da Gupy | Formulários como os da Gupy mostram a pergunta como texto solto. Seletores de um site quebram quando o site muda, e não dá para testar com a Gupy de verdade. |
+| A busca do texto para quando encontra outro campo ou o rótulo de outro campo | Pegar o primeiro texto que aparecer | Senão, um campo sem rótulo logo depois de "Cidade" receberia a cidade. Ele fica amarelo, sem o botão de salvar. |
+| Teste com uma imitação fictícia (`paginas-de-teste/gupy.html`), sem acessar a Gupy | Testar no site | A regra do projeto proíbe automação na Gupy. Só a Juliane abre a Gupy, no próprio clique. |

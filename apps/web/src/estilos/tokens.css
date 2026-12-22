@@ -1,0 +1,46 @@
+/*
+ * Tokens do design system, usados também pelo painel da extensão.
+ * Cada cor tem um nome de uso e os dois valores, claro e escuro, no mesmo lugar:
+ * light-dark() escolhe pelo color-scheme do elemento. O sistema decide o tema da página inteira, e
+ * data-tema="claro" ou "escuro" força um trecho (a tela Design System mostra os dois lado a lado).
+ * Os pares de texto e fundo passam de 4,5:1 nos dois temas; bordas de campo e o anel da nota, de 3:1.
+ */
+:root {
+  color-scheme: light dark;
+
+  --fundo: light-dark(#faf6f0, #1a1512);
+  --superficie: light-dark(#fffdf9, #241e19);
+  --superficie-suave: light-dark(#f3ece2, #2f2721);
+  --texto: light-dark(#2b2118, #f5ede3);
+  --texto-suave: light-dark(#6b5a4a, #c4b4a2);
+  --borda: light-dark(#e6dccd, #3d332a);
+  --borda-forte: light-dark(#8c7a66, #8a7763);
+  --destaque: light-dark(#9a3412, #fdba74);
+  --destaque-texto: light-dark(#ffffff, #2b1408);
+  --destaque-suave: light-dark(#fbeadf, #3d2617);
+  --sucesso: light-dark(#3f6212, #bef264);
+  --sucesso-suave: light-dark(#ecf7d4, #1f2e0b);
+  --alerta: light-dark(#854d0e, #fcd34d);
+  --alerta-suave: light-dark(#fdf1cf, #3a2407);
+  --perigo: light-dark(#b42318, #fca5a5);
+  --perigo-suave: light-dark(#fde6e3, #3d1714);
+  --info: light-dark(#0c4a6e, #bae6fd);
+  --info-suave: light-dark(#e1f0fa, #0b2a3d);
+
+  --sombra-cartao: 0 1px 0 light-dark(rgb(60 40 20 / 0.04), transparent),
+    0 10px 24px -14px light-dark(rgb(60 40 20 / 0.3), rgb(0 0 0 / 0.6));
+  --sombra-elevada: 0 2px 4px light-dark(rgb(60 40 20 / 0.06), rgb(0 0 0 / 0.3)),
+    0 18px 40px -12px light-dark(rgb(60 40 20 / 0.35), rgb(0 0 0 / 0.7));
+
+  --duracao-rapida: 120ms;
+  --duracao-media: 200ms;
+  --duracao-lenta: 320ms;
+}
+
+[data-tema='claro'] {
+  color-scheme: light;
+}
+
+[data-tema='escuro'] {
+  color-scheme: dark;
+}

@@ -68,11 +68,23 @@ export const esquemaResumoCandidatura = z.object({
 });
 export type ResumoCandidatura = z.infer<typeof esquemaResumoCandidatura>;
 
+/** Um campo do formulário da vaga, como estava ao clicar em Enviei no painel da extensão. */
+export const esquemaCampoPreenchido = z.object({
+  rotulo: z.string().trim().min(1).max(300),
+  valor: z.string().max(5000),
+});
+export type CampoPreenchido = z.infer<typeof esquemaCampoPreenchido>;
+
+export const esquemaEnvioPelaExtensao = z.object({ campos: z.array(esquemaCampoPreenchido).max(300) });
+export type EnvioPelaExtensao = z.infer<typeof esquemaEnvioPelaExtensao>;
+
 export const esquemaCandidatura = esquemaResumoCandidatura.extend({
   anotacoes: z.string(),
   curriculo: z.object({ id: z.number().int(), nome: z.string(), idioma: esquemaIdiomaTexto, formato: esquemaCurriculo.shape.formato }),
   vaga: esquemaCopiaVaga,
   respostas: esquemaCopiaRespostas,
+  /** Cópia do formulário, quando o envio foi registrado pelo painel da extensão. */
+  preenchimento: z.array(esquemaCampoPreenchido).nullable(),
   eventos: z.array(esquemaEvento),
 });
 export type Candidatura = z.infer<typeof esquemaCandidatura>;

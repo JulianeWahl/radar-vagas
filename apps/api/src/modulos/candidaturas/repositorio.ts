@@ -1,4 +1,12 @@
-import { DIAS_PARA_COBRAR, STATUS_QUE_ESPERAM_RETORNO, type CopiaRespostas, type CopiaVaga, type FiltroCandidaturas, type Status } from '@radar/contratos';
+import {
+  DIAS_PARA_COBRAR,
+  STATUS_QUE_ESPERAM_RETORNO,
+  type CampoPreenchido,
+  type CopiaRespostas,
+  type CopiaVaga,
+  type FiltroCandidaturas,
+  type Status,
+} from '@radar/contratos';
 import { inicioDoDia } from '../../dominio/idade';
 import type { Candidatura, EventoCandidatura, Prisma, PrismaClient, TipoEvento } from '../../gerado/prisma/client';
 
@@ -24,6 +32,8 @@ export type NovoEvento = {
   paraStatus: Status | null;
   observacao: string | null;
   ocorridoEm: Date;
+  /** Só no Enviei do painel da extensão. */
+  copiaPreenchimento?: CampoPreenchido[];
 };
 
 export type RepositorioCandidaturas = {
@@ -139,7 +149,7 @@ export function criarRepositorioCandidaturas(prisma: PrismaClient): RepositorioC
       return { itens, totais, paraCobrar: quantasCobrar };
     },
 
-    registrarEvento: (candidatura, { tipo, deStatus, paraStatus, observacao, ocorridoEm }) =>
+    registrarEvento: (candidatura, { tipo, deStatus, paraStatus, observacao, ocorridoEm, copiaPreenchimento }) =>
       prisma.$transaction(async (tx) => {
         const enviada = paraStatus === 'enviada' && candidatura.enviadaEm === null;
         const { count } = await tx.candidatura.updateMany({
@@ -147,6 +157,7 @@ export function criarRepositorioCandidaturas(prisma: PrismaClient): RepositorioC
           data: {
             ...(paraStatus && { status: paraStatus }),
             ...(enviada && { enviadaEm: ocorridoEm }),
+            ...(copiaPreenchimento && { copiaPreenchimento }),
             // Um evento com data anterior não faz a última novidade voltar no tempo.
             ultimoEventoEm: ocorridoEm > candidatura.ultimoEventoEm ? ocorridoEm : candidatura.ultimoEventoEm,
           },

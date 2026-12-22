@@ -1,0 +1,21 @@
+{
+  "name": "@radar/extensao",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "vite build && vite build --config vite.preencher.config.ts",
+    "paginas": "vite paginas-de-teste --host 127.0.0.1 --port 5180 --strictPort",
+    "typecheck": "tsc -p ."
+  },
+  "dependencies": {
+    "@fontsource-variable/fraunces": "5.3.2",
+    "@fontsource-variable/source-sans-3": "5.3.2",
+    "@radar/contratos": "0.0.0",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@types/chrome": "0.3.10",
+    "vite": "8.4.4"
+  }
+}

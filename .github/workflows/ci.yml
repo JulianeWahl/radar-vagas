@@ -28,3 +28,4 @@ jobs:
       - run: npm test
       - run: npm run test:banco
       - run: npm run build -w @radar/web
+      - run: npm run build -w @radar/extensao

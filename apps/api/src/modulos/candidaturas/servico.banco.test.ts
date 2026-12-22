@@ -208,6 +208,30 @@ it('quem me respondeu: acha pela empresa guardada na cópia e traz o resumo', as
   });
 });
 
+describe('enviei pelo painel da extensão', () => {
+  it('marca como enviada com a data e guarda a cópia do formulário', async () => {
+    const { id } = await autorizar();
+    agora = dia(2);
+    const campos = [
+      { rotulo: 'Nome completo', valor: 'Juliane Demo' },
+      { rotulo: 'Currículo', valor: 'curriculo-juliane-demo.pdf' },
+    ];
+    const enviada = await candidaturas.registrarEnvioPelaExtensao(id, { campos });
+    expect(enviada).toMatchObject({ status: 'enviada', enviadaEm: dia(2).toISOString(), preenchimento: campos });
+    expect(enviada.eventos.at(-1)).toMatchObject({ paraStatus: 'enviada', observacao: 'Enviada pelo painel da extensão.' });
+  });
+
+  it('recusa quando a candidatura já saiu de Falta enviar, sem trocar a cópia', async () => {
+    const { id } = await autorizar();
+    await candidaturas.mudarStatus(id, { status: 'enviada' });
+    await expect(candidaturas.registrarEnvioPelaExtensao(id, { campos: [] })).rejects.toMatchObject({
+      status: 409,
+      codigo: 'NAO_ESTA_EM_FALTA_ENVIAR',
+    });
+    expect((await candidaturas.detalhar(id)).preenchimento).toBeNull();
+  });
+});
+
 describe('já me candidatei', () => {
   const direta = (id = vagaId) => candidaturas.registrarDireta(id, { curriculoId });
 

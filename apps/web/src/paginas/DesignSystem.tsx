@@ -192,7 +192,7 @@ const SECOES: { id: string; titulo: string; descricao: string; exemplo: (tema: T
           {(atributos) => <input {...atributos} type="text" defaultValue="Juliane Demo" autoComplete="off" />}
         </Campo>
         <Campo nome={`ds-${tema}-email`} rotulo="E-mail" erro="Confira o e-mail: falta o @.">
-          {(atributos) => <input {...atributos} type="email" defaultValue="ana.exemplo.com" autoComplete="off" />}
+          {(atributos) => <input {...atributos} type="email" defaultValue="juliane.exemplo.com" autoComplete="off" />}
         </Campo>
         <Campo nome={`ds-${tema}-idioma`} rotulo="Idioma do currículo">
           {(atributos) => (
@@ -373,7 +373,7 @@ export function DesignSystem() {
         </section>
       ))}
       <p className="mt-12 text-sm text-texto-suave">
-        Os componentes ficam em <code>apps/web/src/componentes/ui</code> e os tokens em <code>apps/web/src/estilos/index.css</code>.{' '}
+        Os componentes ficam em <code>apps/web/src/componentes/ui</code> e os tokens em <code>apps/web/src/estilos/tokens.css</code>.{' '}
         <Link to="/fila" className="text-destaque underline underline-offset-4">
           Voltar para a fila
         </Link>

@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Configurações: Preencher com o radar</title>
+  </head>
+  <body>
+    <main>
+      <h1>Configurações</h1>
+      <form id="formulario" novalidate>
+        <label class="campo" for="porta">Porta da API do radar</label>
+        <p class="dica" id="dica-porta">A mesma do PORTA_API no .env. O padrão é 3333.</p>
+        <input id="porta" name="porta" type="number" min="1024" max="65535" inputmode="numeric" aria-describedby="dica-porta erro-porta" />
+        <p class="erro-campo" id="erro-porta"></p>
+        <fieldset class="grupo">
+          <legend>Sites</legend>
+          <label class="opcao"><input id="gupy" name="gupy" type="checkbox" aria-describedby="dica-gupy" /><span><strong>Preencher também na Gupy</strong><span class="suave" id="dica-gupy">Desligada, a extensão não preenche nada em páginas da Gupy. No LinkedIn, ela nunca preenche.</span></span></label>
+        </fieldset>
+        <div class="acoes">
+          <button type="submit" class="botao principal">Salvar</button>
+        </div>
+        <p id="salvo" role="status" aria-live="polite"></p>
+      </form>
+    </main>
+    <script type="module" src="./opcoes.ts"></script>
+  </body>
+</html>

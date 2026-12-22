@@ -91,8 +91,10 @@ O `npm run demo` cria a Juliane Demo, 11 vagas, um currículo e 3 candidaturas, 
 | `npm test` | Roda os testes, sem precisar do banco |
 | `npm run test:banco` | Testa a gravação em um banco separado (`radar_vagas_teste`) |
 | `npm run migracao -w @radar/api` | Cria uma migração depois de mudar o `schema.prisma` |
+| `npm run build -w @radar/extensao` | Gera a extensão em `apps/extensao/dist` |
+| `npm run paginas -w @radar/extensao` | Abre as páginas de teste da extensão em `http://127.0.0.1:5180` |
 
-O [CI](.github/workflows/ci.yml) roda lint, tipos, os dois grupos de testes e o build do site a cada push.
+O [CI](.github/workflows/ci.yml) roda lint, tipos, os dois grupos de testes e o build do site e da extensão a cada push.
 
 ## Como usar
 
@@ -133,9 +135,21 @@ A tela **Empresas** lista as páginas de carreiras que não entram na coleta, co
 
 O botão grava a empresa com a cidade e, se a vaga tiver link de candidatura, a página de vagas. Nomes iguais com diferença de maiúscula ou acento contam como a mesma empresa, e o botão vira "Já acompanha". Se a empresa estiver nas duas listas, a tela mostra uma vez só, com os dados de `empresas.json`.
 
+### Extensão: Preencher com o radar
+
+Uma extensão do Chrome que preenche o formulário da vaga com os seus dados. Você confere, completa o que faltar e envia.
+
+1. Rode `npm run build -w @radar/extensao`.
+2. Em `chrome://extensions`, ligue o **Modo do desenvolvedor**, clique em **Carregar sem compactação** e escolha a pasta `apps/extensao/dist`.
+3. No radar, clique em **Autorizar e abrir** numa vaga. Na página do formulário, clique no ícone do radar.
+
+O painel lateral mostra o que foi preenchido, com borda verde na página, e o que ficou para você, com borda amarela. O currículo escolhido ao autorizar é anexado quando o campo do site aceita o formato. Para uma pergunta que o radar não sabe responder, **Salvar no meu perfil** guarda a sua resposta, e ela é preenchida sozinha nas próximas vagas; as respostas salvas ficam no Perfil, onde você edita ou apaga. Depois de enviar no site, **Enviei** no painel marca a candidatura como Enviada e guarda uma cópia do formulário, que aparece na página da candidatura. Se o link da página não bater com nenhuma candidatura em Falta enviar, o painel deixa você escolher. Se você mudou o `PORTA_API`, ajuste a porta em **Configurações**.
+
+A extensão só age quando você clica no ícone, e só na aba aberta. Não clica em Enviar, Próximo nem Candidatar-se, não mexe em login, senha nem captcha e não troca o que você já escreveu. Só conversa com a API em `127.0.0.1`. Nunca funciona no LinkedIn. Na Gupy, funciona com as mesmas regras, e dá para desligar em **Configurações** da extensão ("Preencher também na Gupy"); desligada, a extensão não preenche nada lá.
+
 ## Segurança e privacidade
 
-- A API ouve só em `127.0.0.1` e recusa pedidos vindos de outros sites ou de outros endereços, o que barra DNS rebinding.
+- A API ouve só em `127.0.0.1` e recusa pedidos vindos de outros sites ou de outros endereços, o que barra DNS rebinding. A única extensão aceita é a do radar, pelo ID fixo.
 - Perfil, currículos e candidaturas ficam no banco e na pasta `dados/` do seu computador. Nada disso entra no Git.
 - Toda entrada é validada com Zod. Descrições de vaga viram texto puro no servidor, e só links `http` e `https` são aceitos.
 - Não há raspagem de sites nem login automático: as fontes são APIs públicas do GitHub.
@@ -144,7 +158,8 @@ O botão grava a empresa com a cidade e, se a vaga tiver link de candidatura, a 
 
 ```
 apps/api         API em Express. dominio/ tem as regras puras (nota, respostas, localizador), sem banco nem HTTP
-apps/web         Site em React. componentes/ui/ tem o design system; os tokens ficam em estilos/index.css
+apps/web         Site em React. componentes/ui/ tem o design system; os tokens ficam em estilos/tokens.css
+apps/extensao    Extensão do Chrome. reconhecer.ts tem a regra pura dos campos; paginas-de-teste/ imita formulários
 packages/contratos  Esquemas Zod usados pela API e pelo site
 docs/DECISOES.md    Cada escolha técnica, a alternativa e o motivo
 ```

@@ -1,0 +1,17 @@
+{
+  "manifest_version": 3,
+  "name": "Preencher com o radar",
+  "version": "0.1.0",
+  "description": "Preenche o formulário da vaga com os dados do Radar de Vagas, só quando você clica. Você confere e envia.",
+  "minimum_chrome_version": "116",
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAkM591L9eiGMimx8WztUE65FbUiRKjNmuCWC45jjbqvsfIEyN1JCAaaOZsb1EwYXPoCFP8qTvjn2RQHENwEzhE011uAgYv4w+hhguquI4unVpSLM+BZsaCza0h+6ZyD39ejbvuBnJouTb1rblooX9FQKKGZl3Mb/P6SOcmBWgW0JgJkPYK9qOUxCR5xZ9JwKrcPSs9cdOIeKJ95z8JOXe5VV2QDSLpJNSv1EXP1ATZ5ns8gWpbiRZBRMMRLUzWzkBpu1AjV/p9vAzZpoB016sUyLKLZY/kbXQkCSZSeqTboGqq5JZ4lCWOvgEXSCiMDlEZkab/TUYZQjG5JgHmqGG+QIDAQAB",
+  "action": {
+    "default_title": "Preencher com o radar",
+    "default_icon": { "16": "icones/16.png", "32": "icones/32.png", "48": "icones/48.png" }
+  },
+  "icons": { "16": "icones/16.png", "32": "icones/32.png", "48": "icones/48.png", "128": "icones/128.png" },
+  "background": { "service_worker": "fundo.js", "type": "module" },
+  "permissions": ["activeTab", "scripting", "sidePanel", "storage"],
+  "host_permissions": ["http://127.0.0.1/*"],
+  "options_ui": { "page": "opcoes.html", "open_in_tab": false }
+}
