@@ -440,3 +440,18 @@ A sessão em `dados/telegram/sessao.sqlite` dá acesso total à conta do Telegra
 - `dados/` e `*.sqlite` estão no `.gitignore`, e um teste confere isso.
 - Nenhum log nem saída mostra o conteúdo da sessão ou das chaves: os erros do Telegram aparecem só com o código, e o mtcute roda sem log.
 - "Desconectar Telegram", na tela Sistema, pede confirmação, encerra a sessão no próprio Telegram e apaga o arquivo. Se o Telegram não responder, o arquivo é apagado mesmo assim, e a tela pede para encerrar a sessão pelo app, em Configurações, Dispositivos.
+
+## Fase 14: demonstração pública
+
+| Decisão | Alternativa | Motivo |
+| --- | --- | --- |
+| A demonstração é o mesmo site com `--mode demo`: um servidor na memória responde as rotas da API | Um site separado; uma API hospedada | Todas as telas funcionam sem mudar. Nada roda num servidor, e não há banco para vazar. |
+| No navegador, as regras vêm do domínio da API (nota, leitura de vagas, Top 10, localizador) | Respostas prontas para textos fixos | "Analisar vaga" e "Quem me respondeu?" funcionam com qualquer texto, com as mesmas regras do radar real. |
+| Os dados são uma foto da API rodando no banco do `npm run demo`, validada com os mesmos esquemas Zod | Escrever os dados à mão | A foto tem o formato exato da API. Duas travas: o perfil precisa ser o da Juliane Demo, e todo link precisa ser de domínio fictício ou da lista curada de empresas (`empresas.json`, que já é pública no Git). Um teste repete a segunda trava no CI. |
+| A lista curada de empresas entra na demonstração | Uma lista fictícia | Ela já é pública no repositório e não é dado pessoal. As candidaturas que aparecem nela são as fictícias. |
+| As datas da foto são trazidas para perto do dia da visita | Datas fixas | "Publicada há 2 dias" continua verdade em qualquer dia, e o Top 10 é sempre o "de hoje". |
+| Na demonstração, o Top 10 não limita 4 vagas por fonte | Manter o limite | Na foto, todas as vagas vêm da mesma fonte, e o Top teria só 5. |
+| A demonstração ganhou 10 vagas fictícias (`apps/api/demo/vagas.json`) | Ficar com 11 | Para o Top 10 e a fila parecerem um dia de uso. |
+| O servidor da demonstração só entra no build com `--mode demo` | Uma variável na hora de rodar | A comparação `import.meta.env.MODE === 'demo'` fica escrita no cliente, e o Vite apaga o trecho no build normal. Conferido: o build normal não tem a foto. |
+| `npm run demo:conferir` procura no build o nome, os e-mails, o telefone e os links do perfil real, lidos do banco local, do `.env`, de `dados/perfil.json` e do git, sem mostrá-los | Procurar à mão | Roda em segundos, e um teste com o e-mail do git num arquivo falso confirmou que ele acusa. O único link com o usuário do GitHub é o do código, pedido na faixa. |
+| Vercel com `npm ci --ignore-scripts`, cabeçalhos de segurança (CSP sem script de fora, sem iframe) e `rewrites` para as rotas do React | Configurar pela tela da Vercel | A configuração fica no Git. Sem os scripts de instalação, a Vercel não gera o Prisma nem compila o SQLite, que a demonstração não usa. A prévia local usa os mesmos cabeçalhos. |

@@ -10,6 +10,8 @@ Roda só no seu computador. Feito com React, TypeScript, Express, PostgreSQL e P
 
 *As imagens usam dados fictícios, os mesmos do `npm run demo`.*
 
+**Demonstração pública:** _o link entra aqui depois da publicação na Vercel._ Ela roda no navegador, sem API e sem banco, com os dados fictícios da Juliane Demo. Dá para navegar por todas as telas e testar as ações, que valem só até recarregar a página. Gmail, Telegram, a busca de vagas, a leitura de prints e a extensão ficam desligados.
+
 ## O que ele faz
 
 | | |
@@ -86,6 +88,9 @@ O `npm run demo` cria a Juliane Demo, 11 vagas, um currículo e 3 candidaturas, 
 | --- | --- |
 | `npm run dev` | Sobe o banco, aplica as migrações e inicia API e site |
 | `npm run demo` | Preenche um banco vazio com dados fictícios |
+| `npm run build:demo` | Gera a demonstração pública em `apps/web/dist-demo`, sem API e sem banco |
+| `npm run demo:conferir` | Procura os seus dados reais (nome, e-mails, telefone e links do perfil) no build da demonstração, sem mostrá-los |
+| `npm run demo:fotografar -w @radar/api -- http://127.0.0.1:3334` | Atualiza os dados fictícios da demonstração a partir de uma API rodando no banco do `npm run demo` |
 | `npm run telegram:entrar` | Conecta o radar à sua conta do Telegram, só para leitura (você digita o código no terminal) |
 | `npm run lint` | Procura problemas no código |
 | `npm run typecheck` | Confere os tipos |
@@ -159,6 +164,14 @@ Uma extensão do Chrome que preenche o formulário da vaga com os seus dados. Vo
 O painel lateral mostra o que foi preenchido, com borda verde na página, e o que ficou para você, com borda amarela. O currículo escolhido ao autorizar é anexado quando o campo do site aceita o formato. Para uma pergunta que o radar não sabe responder, **Salvar no meu perfil** guarda a sua resposta, e ela é preenchida sozinha nas próximas vagas; as respostas salvas ficam no Perfil, onde você edita ou apaga. Depois de enviar no site, **Enviei** no painel marca a candidatura como Enviada e guarda uma cópia do formulário, que aparece na página da candidatura. Se o link da página não bater com nenhuma candidatura em Falta enviar, o painel deixa você escolher. Se você mudou o `PORTA_API`, ajuste a porta em **Configurações**.
 
 A extensão só age quando você clica no ícone, e só na aba aberta. Não clica em Enviar, Próximo nem Candidatar-se, não mexe em login, senha nem captcha e não troca o que você já escreveu. Só conversa com a API em `127.0.0.1`. Nunca funciona no LinkedIn. Na Gupy, funciona com as mesmas regras, e dá para desligar em **Configurações** da extensão ("Preencher também na Gupy"); desligada, a extensão não preenche nada lá.
+
+## Demonstração pública
+
+A demonstração é o mesmo site, gerado com `npm run build:demo`. No lugar da API, um servidor na memória da página responde as mesmas rotas, com as mesmas regras de nota, leitura de vagas, Top 10 e "Quem me respondeu?". Os dados vêm de `apps/web/src/demo/fotografia.json`, uma foto tirada da API rodando no banco do `npm run demo`. O script da foto se recusa a rodar se o perfil não for o da Juliane Demo ou se aparecer um link fora dos domínios fictícios e da lista curada de empresas.
+
+Para atualizar a foto: crie um banco vazio (como `radar_demo`), rode `npm run demo` com `DATABASE_URL` apontando para ele e `PASTA_DADOS` para uma pasta temporária, suba a API numa porta que não seja a 3333 e rode `npm run demo:fotografar -w @radar/api -- http://127.0.0.1:PORTA`.
+
+Antes de publicar, rode `npm run build:demo` e `npm run demo:conferir`. A publicação na Vercel usa o `vercel.json` da raiz.
 
 ## Segurança e privacidade
 
