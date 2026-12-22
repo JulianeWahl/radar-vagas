@@ -69,6 +69,7 @@ async function chamar(
     respostasSalvas: { listar: naoUsar, salvar: naoUsar, editar: naoUsar, apagar: naoUsar },
     telegram: { situacao: naoUsar, atualizarGrupos: naoUsar, escolher: naoUsar, desconectar: naoUsar },
     analise: { analisar: naoUsar, lerImagem: naoUsar, salvar: naoUsar },
+    sincronizacao: { estado: naoUsar, exportar: naoUsar, importar: naoUsar },
     ...dependencias,
   }).listen(0, '127.0.0.1');
   servidor = aberto;
@@ -328,5 +329,44 @@ describe('telegram', () => {
   it('recusa id de grupo que não é número', async () => {
     const resposta = await chamar('/api/telegram/grupos', { 'content-type': 'application/json' }, {}, JSON.stringify({ ids: ['abc'] }), 'PUT');
     expect(resposta.corpo).toMatchObject({ erro: { codigo: 'DADOS_INVALIDOS' } });
+  });
+});
+
+describe('sincronização', () => {
+  const json = { 'content-type': 'application/json' };
+  const senha = 'senha-secreta-de-teste-123';
+
+  it('recusa senha curta, sem repetir a senha na resposta', async () => {
+    const resposta = await chamar('/api/sincronizacao/exportar', json, {}, JSON.stringify({ senha: 'curta-9xz', salvarNaPasta: false }));
+    expect(resposta.status).toBe(400);
+    expect(JSON.stringify(resposta.corpo)).toContain('12 caracteres');
+    expect(JSON.stringify(resposta.corpo)).not.toContain('curta-9xz');
+  });
+
+  it('aceita um pacote maior que o limite das outras rotas', async () => {
+    let recebido = 0;
+    const sincronizacao = {
+      estado: naoUsar,
+      exportar: naoUsar,
+      importar: (pedido: { origem: { tipo: string; conteudo?: string } }) => {
+        recebido = pedido.origem.conteudo?.length ?? 0;
+        return Promise.reject(new Error('parar aqui'));
+      },
+    };
+    vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    const conteudo = Buffer.alloc(2_000_000, 1).toString('base64');
+    const corpo = JSON.stringify({ senha, substituir: false, origem: { tipo: 'arquivo', nome: 'radar.radar', conteudo } });
+    await chamar('/api/sincronizacao/importar', json, { sincronizacao }, corpo);
+    expect(recebido).toBe(conteudo.length);
+  });
+
+  it('não escreve a senha no log quando algo falha', async () => {
+    const log = vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    const sincronizacao = { estado: naoUsar, exportar: () => Promise.reject(new Error('disco cheio')), importar: naoUsar };
+    const resposta = await chamar('/api/sincronizacao/exportar', json, { sincronizacao }, JSON.stringify({ senha, salvarNaPasta: false }));
+    expect(resposta.status).toBe(500);
+    expect(log).toHaveBeenCalled();
+    expect(JSON.stringify(log.mock.calls)).not.toContain(senha);
+    expect(JSON.stringify(resposta.corpo)).not.toContain(senha);
   });
 });
