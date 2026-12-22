@@ -96,7 +96,7 @@ O `npm run demo` cria a Juliane Demo, 11 vagas, um currículo e 3 candidaturas, 
 | `npm run typecheck` | Confere os tipos |
 | `npm test` | Roda os testes, sem precisar do banco |
 | `npm run test:banco` | Testa a gravação em um banco separado (`radar_vagas_teste`) |
-| `npm run migracao -w @radar/api` | Cria uma migração depois de mudar o `schema.prisma` |
+| `npm run migracao -w @radar/api` | Cria uma migração depois de mudar o `schema.prisma`. Recusa rodar no `radar_vagas`, o banco real: aponte `DATABASE_URL` para um banco de teste antes |
 | `npm run build -w @radar/extensao` | Gera a extensão em `apps/extensao/dist` |
 | `npm run paginas -w @radar/extensao` | Abre as páginas de teste da extensão em `http://127.0.0.1:5180` |
 
@@ -167,9 +167,9 @@ A extensão só age quando você clica no ícone, e só na aba aberta. Não clic
 
 ## Demonstração pública
 
-A demonstração é o mesmo site, gerado com `npm run build:demo`. No lugar da API, um servidor na memória da página responde as mesmas rotas, com as mesmas regras de nota, leitura de vagas, Top 10 e "Quem me respondeu?". Os dados vêm de `apps/web/src/demo/fotografia.json`, uma foto tirada da API rodando no banco do `npm run demo`. O script da foto se recusa a rodar se o perfil não for o da Juliane Demo ou se aparecer um link fora dos domínios fictícios e da lista curada de empresas.
+A demonstração é o mesmo site, gerado com `npm run build:demo`. No lugar da API, um servidor na memória da página responde as mesmas rotas, com as mesmas regras de nota, leitura de vagas, Top 10 e "Quem me respondeu?". Os dados vêm de `apps/web/src/demo/fotografia.json`, uma foto tirada da API rodando no banco do `npm run demo`. O script da foto se recusa a rodar se o perfil não for o da Juliane Demo ou se aparecer um link fora dos domínios fictícios. A tela Empresas usa uma lista fictícia, `apps/api/demo/empresas.json`.
 
-Para atualizar a foto: crie um banco vazio (como `radar_demo`), rode `npm run demo` com `DATABASE_URL` apontando para ele e `PASTA_DADOS` para uma pasta temporária, suba a API numa porta que não seja a 3333 e rode `npm run demo:fotografar -w @radar/api -- http://127.0.0.1:PORTA`.
+Para atualizar a foto: crie um banco vazio (como `radar_demo`), rode `npm run demo` com `DATABASE_URL` apontando para ele e `PASTA_DADOS` para uma pasta temporária, suba a API com `EMPRESAS_CURADAS=apps/api/demo/empresas.json`, numa porta que não seja a 3333, e rode `npm run demo:fotografar -w @radar/api -- http://127.0.0.1:PORTA`.
 
 Antes de publicar, rode `npm run build:demo` e `npm run demo:conferir`. A publicação na Vercel usa o `vercel.json` da raiz.
 
