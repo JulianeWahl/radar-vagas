@@ -282,3 +282,18 @@ O botão "Autorizar" entra na Fase 6, junto com a cópia da vaga e das respostas
 | Desfazer apaga a candidatura e devolve a vaga à fila, só nos primeiros 10 minutos e só se ela ainda tiver aquele único evento | Desfazer a qualquer momento | Serve para o clique sem querer. Depois de outro registro, apagar perderia histórico. |
 | O aviso com "Desfazer" fica no layout, num lugar só, e some em 10 segundos, mas para enquanto o mouse ou o foco estão nele | Aviso dentro do cartão, que não some | O cartão sai da fila na hora e levaria o aviso junto. Parar o tempo no foco dá a quem usa teclado ou leitor de tela o tempo que precisar. |
 | Candidatura na mesma empresa nos últimos 30 dias é conferida pelo nome da empresa normalizado, antes de confirmar | Bloquear | Pode haver motivo para se candidatar de novo. O aviso mostra cargo, status e data, e você decide. |
+
+## Top 10 de hoje
+
+| Decisão | Alternativa | Motivo |
+| --- | --- | --- |
+| A lista do dia fica gravada no banco (`TopDoDia` e `ItemDoTop`), escolhida na primeira abertura | Recalcular a cada abertura | Uma coleta no meio do dia mudaria a ordem. Gravada, a lista fica igual ao recarregar, como foi pedido. |
+| O dia é o do relógio do computador, não o de Greenwich | Usar UTC | Em UTC a lista viraria às 21h no Brasil. |
+| A escolha é uma função pura (`escolherTop`): em ordem de nota, pula a empresa que já entrou e a fonte que já tem 4 | Montar a regra numa consulta SQL | A regra fica testável sem banco e fácil de explicar. São poucas vagas, então filtrar no Node custa pouco. |
+| Uma vaga que sai é reposta pela próxima que respeita os limites, sempre no fim, sem passar do tamanho da primeira escolha | Escolher a lista de novo | As vagas que você já viu não mudam de lugar. A que saiu não volta como reposição. Se o descarte for desfeito, ela volta ao lugar dela. |
+| Nota mínima de 60. Com menos de 10 vagas boas, a lista fica menor | Completar até 10 | Foi pedido assim: nunca completar com vaga ruim. |
+| A escolha roda numa transação `serializable`, com até 3 tentativas em conflito | Sem transação | Duas abas abertas na virada do dia poderiam gravar duas listas. |
+| "Descartar" no Top 10 é o mesmo "Pular" da fila, com motivo e Desfazer | Criar outro estado de vaga | Uma ação só, com o mesmo histórico. Só o nome do botão muda. |
+| Por enquanto, "Autorizar" leva às respostas no detalhe da vaga | Autorizar e abrir o site num clique | Autorizar e abrir com as respostas para copiar é a etapa 3. |
+| O Top 10 virou a tela inicial e a fila passou para `/fila` | Deixar a fila no início | É a tela que você quer ver ao abrir o radar de manhã. |
+| As fontes do GitHub aparecem como "GitHub · repositório" | Só o nome do repositório | A origem fica clara ao lado de LinkedIn e Indeed. |
