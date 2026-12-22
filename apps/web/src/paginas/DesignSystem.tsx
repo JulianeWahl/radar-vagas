@@ -192,7 +192,7 @@ const SECOES: { id: string; titulo: string; descricao: string; exemplo: (tema: T
           {(atributos) => <input {...atributos} type="text" defaultValue="Juliane Demo" autoComplete="off" />}
         </Campo>
         <Campo nome={`ds-${tema}-email`} rotulo="E-mail" erro="Confira o e-mail: falta o @.">
-          {(atributos) => <input {...atributos} type="email" defaultValue="ana.exemplo.com" autoComplete="off" />}
+          {(atributos) => <input {...atributos} type="email" defaultValue="juliane.exemplo.com" autoComplete="off" />}
         </Campo>
         <Campo nome={`ds-${tema}-idioma`} rotulo="Idioma do currículo">
           {(atributos) => (

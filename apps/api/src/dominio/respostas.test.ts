@@ -6,8 +6,8 @@ import { gerarRespostas } from './respostas';
 const dados = {
   nome: 'Juliane Demo',
   anosExperiencia: null,
-  email: 'ana@example.com',
-  github: 'https://example.com/ana',
+  email: 'juliane.demo@example.com',
+  github: 'https://example.com/juliane-demo',
   apresentacaoPt: 'Sou a Juliane.',
   habilidades: [
     { nome: 'React', grupo: 'principal' as const, foco: true },
@@ -133,7 +133,7 @@ describe('por que esta vaga', () => {
 
 it('contato lista o que existe e avisa o resto', () => {
   expect(responder('links', 'en')).toEqual({
-    texto: 'Email: ana@example.com\nGitHub: https://example.com/ana',
+    texto: 'Email: juliane.demo@example.com\nGitHub: https://example.com/juliane-demo',
     falta: 'O perfil não tem: Telefone, Cidade, LinkedIn e Portfólio.',
   });
 });
