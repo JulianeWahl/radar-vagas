@@ -251,7 +251,7 @@ O botão "Autorizar" entra na Fase 6, junto com a cópia da vaga e das respostas
 | Tela Design System em `/design-system`, com cada exemplo em duas colunas, `data-tema="claro"` e `data-tema="escuro"` | Um botão que troca o tema da página inteira | Os dois temas ficam lado a lado na mesma imagem, o que serve de vitrine no portfólio, e mostra que os tokens funcionam por trecho. |
 | A vitrine usa os componentes de verdade, inclusive o card de vaga com dados fictícios | Desenhos dos componentes | O que aparece ali é o que as telas usam: se um componente quebrar, a vitrine quebra junto. |
 | Cabeçalho de página aceita `nivel={3}` | Duplicar o componente para a vitrine | A página precisa de um só h1. |
-| Link da tela Design System no rodapé | Item no menu principal | É vitrine do portfólio, não tela de uso diário. Fora do menu, o cabeçalho volta a caber numa linha a 1200 px. |
+| Tela Design System sem link: abre só pelo endereço `/design-system` | Link no rodapé ou item no menu principal | É vitrine do portfólio, não tela de uso diário. O link no rodapé chamava atenção sem uso; as imagens do README já mostram a tela. |
 
 ## Fase 11: Top 10 do dia
 
