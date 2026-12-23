@@ -51,12 +51,6 @@ export function Layout() {
       <footer className="border-t border-borda">
         <div className="mx-auto flex max-w-5xl flex-wrap gap-x-4 gap-y-1 px-4 py-5 text-sm text-texto-suave">
           <span>{DEMO ? 'Demonstração com dados fictícios da Juliane Demo.' : 'Radar de Vagas roda só no seu computador.'}</span>
-          {/* Só na demonstração pública: é vitrine do portfólio, não uma tela de uso diário. */}
-          {DEMO && (
-            <NavLink to="/design-system" className="font-medium text-destaque underline underline-offset-4">
-              Design System
-            </NavLink>
-          )}
         </div>
       </footer>
     </ProvedorDeAvisos>
