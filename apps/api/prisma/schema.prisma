@@ -199,6 +199,8 @@ model Perfil {
   // Os botões de Buscas rápidas: [{ nome, site, termos }]. Null: valem as buscas padrão.
   buscasRapidas     Json?
   cidadesProximas   String[]
+  // Vaga híbrida ou presencial numa destas cidades ganha bônus na nota.
+  cidadesDeInteresse String[] @default(["Curitiba", "Canoinhas", "Três Barras", "Mafra", "Porto União", "União da Vitória"])
   // Grupos de vaga afirmativa em que a usuária se encaixa.
   gruposAfirmativos String[] @default([])
 

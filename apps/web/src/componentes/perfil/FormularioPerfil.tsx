@@ -119,6 +119,16 @@ export function FormularioPerfil({ perfil, salvando, erro, sucesso, aoSalvar }: 
               <input {...a} value={dados.cidadesProximas} onChange={(e) => mudar({ cidadesProximas: e.target.value })} />
             )}
           </Campo>
+          <Campo
+            nome="cidadesDeInteresse"
+            rotulo="Cidades de interesse para híbrido e presencial"
+            ajuda="Vaga híbrida ou presencial numa delas ganha bônus na nota. Separe por vírgulas."
+            erro={erros.cidadesDeInteresse}
+          >
+            {(a) => (
+              <input {...a} value={dados.cidadesDeInteresse} onChange={(e) => mudar({ cidadesDeInteresse: e.target.value })} />
+            )}
+          </Campo>
           <label className="flex items-center gap-2 sm:col-span-2">
             <input
               type="checkbox"

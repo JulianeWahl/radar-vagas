@@ -21,6 +21,8 @@ export const PESOS = {
   outraTecnologiaDesconhecidaNoTitulo: -5,
 
   remotoAceitaBrasil: 9,
+  // Híbrido ou presencial numa das cidades de interesse do perfil. Nunca soma com o remoto: a soma máxima não muda.
+  cidadeDeInteresse: 9,
   remotoRestrito: -35,
   vistoRecusado: -35,
   vistoNaoInformado: -17,
@@ -39,14 +41,16 @@ export type Pesos = typeof PESOS;
 
 /** A maior soma possível: cada critério no seu melhor caso. */
 export function somaDosBonusMaximos(pesos: Pesos = PESOS): number {
-  const { pontoDePartida, nivelInicial, tecnologiaPrincipal, tecnologiaComplementar, centradaEm, remotoAceitaBrasil, idade } = pesos;
+  const { pontoDePartida, nivelInicial, tecnologiaPrincipal, tecnologiaComplementar, centradaEm, remotoAceitaBrasil, cidadeDeInteresse, idade } =
+    pesos;
   return (
     pontoDePartida +
     nivelInicial +
     tecnologiaPrincipal.maximo +
     tecnologiaComplementar.maximo +
     Math.max(...Object.values(centradaEm)) +
-    remotoAceitaBrasil +
+    // A vaga é remota ou não: vale o maior dos dois bônus de lugar.
+    Math.max(remotoAceitaBrasil, cidadeDeInteresse) +
     idade.ate7Dias
   );
 }

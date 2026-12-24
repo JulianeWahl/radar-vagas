@@ -64,6 +64,9 @@ export const esquemaExperiencia = z.object({
 });
 export type Experiencia = z.infer<typeof esquemaExperiencia>;
 
+/** A lista com que o campo começa. */
+export const CIDADES_DE_INTERESSE_PADRAO = ['Curitiba', 'Canoinhas', 'Três Barras', 'Mafra', 'Porto União', 'União da Vitória'] as const;
+
 export const esquemaPerfil = z
   .object({
     nome: nomeCurto,
@@ -89,6 +92,8 @@ export const esquemaPerfil = z
     buscasRapidas: z.array(esquemaBuscaRapida).max(40, 'Use até 40 buscas.').nullable().default(null),
     /** Lugares em que uma vaga presencial não exige mudança. */
     cidadesProximas: z.array(nomeCurto).default([]),
+    /** Vaga híbrida ou presencial numa destas cidades ganha bônus na nota, mesmo que exija mudança. */
+    cidadesDeInteresse: z.array(nomeCurto).max(30, 'Use até 30 cidades.').default([...CIDADES_DE_INTERESSE_PADRAO]),
     /** Fica só no banco local, como o resto do perfil. */
     gruposAfirmativos: z.array(esquemaGrupoAfirmativo).default([]),
 

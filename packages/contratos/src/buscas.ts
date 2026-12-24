@@ -4,7 +4,7 @@ import { z } from 'zod';
  * Buscas prontas que só abrem uma aba no seu navegador. O radar nunca lê, raspa nem entra nessas páginas:
  * monta o endereço e pronto. O que você achar lá vai para "Analisar vaga".
  */
-export const esquemaSiteDeBusca = z.enum(['linkedin_vagas', 'linkedin_posts', 'gupy', 'indeed']);
+export const esquemaSiteDeBusca = z.enum(['linkedin_vagas', 'linkedin_posts', 'gupy', 'indeed', 'linkedin_curitiba', 'indeed_curitiba']);
 export type SiteDeBusca = z.infer<typeof esquemaSiteDeBusca>;
 
 export const NOME_DO_SITE_DE_BUSCA: Record<SiteDeBusca, string> = {
@@ -12,6 +12,8 @@ export const NOME_DO_SITE_DE_BUSCA: Record<SiteDeBusca, string> = {
   linkedin_posts: 'LinkedIn, posts das últimas 24 horas',
   gupy: 'Gupy',
   indeed: 'Indeed Brasil, últimas 24 horas',
+  linkedin_curitiba: 'LinkedIn, Curitiba, híbrido e presencial, últimos 7 dias',
+  indeed_curitiba: 'Indeed, Curitiba e arredores, últimos 7 dias',
 };
 
 export const esquemaBuscaRapida = z.object({
@@ -34,6 +36,8 @@ export const BUSCAS_PADRAO: BuscaRapida[] = [
   { nome: 'Desenvolvedor júnior', site: 'gupy', termos: 'desenvolvedor júnior' },
   { nome: 'React', site: 'gupy', termos: 'react' },
   { nome: 'Desenvolvedor júnior remoto', site: 'indeed', termos: 'desenvolvedor júnior remoto' },
+  { nome: 'Desenvolvedor em Curitiba (híbrido ou presencial)', site: 'linkedin_curitiba', termos: 'desenvolvedor' },
+  { nome: 'Desenvolvedor júnior em Curitiba', site: 'indeed_curitiba', termos: 'desenvolvedor júnior' },
 ];
 
 /** O endereço da busca. Só monta o link: quem abre a página é você, no seu navegador. */
@@ -50,5 +54,11 @@ export function urlDaBusca({ site, termos }: Pick<BuscaRapida, 'site' | 'termos'
     // fromage=1: publicadas no último dia.
     case 'indeed':
       return `https://br.indeed.com/jobs?q=${q}&fromage=1&sort=date`;
+    // f_WT=1,3: presencial e híbrido. f_TPR=r604800: últimos 7 dias, porque numa cidade só há menos vagas por dia.
+    case 'linkedin_curitiba':
+      return `https://www.linkedin.com/jobs/search/?keywords=${q}&location=${encodeURIComponent('Curitiba, Paraná, Brasil')}&f_E=2&f_WT=1%2C3&f_TPR=r604800&sortBy=DD`;
+    // O Indeed não tem um filtro público estável de híbrido: o local Curitiba já deixa de fora as remotas de outros lugares.
+    case 'indeed_curitiba':
+      return `https://br.indeed.com/jobs?q=${q}&l=${encodeURIComponent('Curitiba, PR')}&radius=25&fromage=7&sort=date`;
   }
 }

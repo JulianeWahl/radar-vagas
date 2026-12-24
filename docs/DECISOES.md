@@ -786,3 +786,14 @@ Pesquisa feita só em páginas públicas:
 | A permissão é pedida no clique que liga o "Me avisar" ou no botão "Permitir avisos" | Pedir ao abrir o site | Os navegadores só deixam pedir num clique, e pedir sem contexto costuma ser negado. |
 | O filtro de tecnologia vale para o aviso de qualquer empresa marcada, não só as com `soTecnologia` | Avisar qualquer vaga | Foi pedido "vaga nova de tecnologia". |
 | `meAvisar` no `empresas.json` é o começo; a escolha da tela vai para `dados/empresas-avisos.json` | Gravar no `empresas.json` | O `empresas.json` é versionado e editado à mão; a escolha é pessoal, como a lista acompanhada. |
+
+## Curitiba e região (24/12/2026)
+
+| Decisão | Alternativa | Motivo |
+| --- | --- | --- |
+| Campo novo `cidadesDeInteresse` no perfil, separado de `cidadesProximas` | Reaproveitar "Cidades em que você trabalharia sem se mudar" | São ideias diferentes: o perfil real já tinha as cidades próximas (sem Curitiba e Mafra), e Curitiba é interesse mesmo exigindo mudança. Misturar mudaria o aviso "Exige mudança". |
+| Migração só aditiva, com a lista inicial como padrão da coluna (o perfil que já existia recebeu a lista) | Preencher pela tela | Foi pedido "começando com"; nada foi apagado. Aplicada no banco real com `migrate deploy`. |
+| Bônus `cidadeDeInteresse` = +9, o mesmo do remoto que aceita o Brasil, e o motivo substitui a linha "Híbrido em …" | Um bônus maior | A vaga ou é remota ou não, então o teto continua 100 (o teste da soma usa o maior dos dois). Para a nota, híbrido em Curitiba vale o mesmo que remoto para o Brasil. |
+| A cidade casa como palavra inteira, sem acento nem maiúscula, no campo local | Procurar na descrição | A descrição cita cidades de escritório e clientes; o local é o que a vaga diz. |
+| Só com o modelo híbrido ou presencial informado | Também sem modelo | Foi pedido; sem modelo pode ser remoto. |
+| Buscas rápidas de Curitiba: LinkedIn com `f_WT=1,3` (presencial e híbrido) e Indeed com `l=Curitiba, PR`, as duas dos últimos 7 dias | Últimas 24 horas | Numa cidade só, 24 horas costuma vir vazio. O Indeed não tem filtro público estável de híbrido; o local já tira as remotas de outros lugares. As buscas só abrem o link no navegador, como as outras. |

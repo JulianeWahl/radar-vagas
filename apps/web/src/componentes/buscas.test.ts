@@ -18,5 +18,18 @@ it('monta Gupy e Indeed, e codifica os termos', () => {
 
 it('as buscas padrão passam no esquema e têm LinkedIn de vagas e de posts', () => {
   expect(BUSCAS_PADRAO.every((b) => esquemaBuscaRapida.safeParse(b).success)).toBe(true);
-  expect(new Set(BUSCAS_PADRAO.map((b) => b.site))).toEqual(new Set(['linkedin_vagas', 'linkedin_posts', 'gupy', 'indeed']));
+  expect(new Set(BUSCAS_PADRAO.map((b) => b.site))).toEqual(new Set(['linkedin_vagas', 'linkedin_posts', 'gupy', 'indeed', 'linkedin_curitiba', 'indeed_curitiba']));
+});
+
+it('as buscas de Curitiba fixam o local e, no LinkedIn, o híbrido e o presencial', () => {
+  const linkedin = new URL(urlDaBusca({ site: 'linkedin_curitiba', termos: 'desenvolvedor' }));
+  expect(linkedin.origin + linkedin.pathname).toBe('https://www.linkedin.com/jobs/search/');
+  expect(Object.fromEntries(linkedin.searchParams)).toMatchObject({
+    keywords: 'desenvolvedor',
+    location: 'Curitiba, Paraná, Brasil',
+    f_WT: '1,3',
+    f_E: '2',
+  });
+  const indeed = new URL(urlDaBusca({ site: 'indeed_curitiba', termos: 'desenvolvedor júnior' }));
+  expect(Object.fromEntries(indeed.searchParams)).toMatchObject({ q: 'desenvolvedor júnior', l: 'Curitiba, PR', fromage: '7' });
 });

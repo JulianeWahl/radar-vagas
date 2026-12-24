@@ -2,7 +2,7 @@ import { esquemaPerfil } from '@radar/contratos';
 import { describe, expect, it } from 'vitest';
 import { detectarNiveis } from './classificacao';
 import { anosPedidos, idiomaDoTexto, lerPais, lerSalario, lerVisto, pedeAvancado, separarFrases } from './leitura';
-import { avaliarVaga, type VagaParaNota } from './nota';
+import { avaliarVaga, cidadeDeInteresse, type VagaParaNota } from './nota';
 import { PESOS, somaDosBonusMaximos } from './pesos';
 import { detectarTecnologias } from './tecnologias';
 
@@ -415,5 +415,33 @@ describe('vaga afirmativa', () => {
 
   it('a soma máxima continua até 100', () => {
     expect(somaDosBonusMaximos()).toBeLessThanOrEqual(100);
+  });
+});
+
+describe('cidades de interesse para híbrido e presencial', () => {
+  it('a lista começa com Curitiba e a região', () => {
+    expect(juliane.cidadesDeInteresse).toEqual(['Curitiba', 'Canoinhas', 'Três Barras', 'Mafra', 'Porto União', 'União da Vitória']);
+  });
+
+  it('híbrido ou presencial numa cidade de interesse ganha bônus, com o motivo escrito', () => {
+    expect(avaliar({ modelo: 'hibrido', local: 'Curitiba, PR' }).motivos).toContainEqual({
+      texto: 'Híbrido em Curitiba, cidade de interesse',
+      pontos: PESOS.cidadeDeInteresse,
+    });
+    expect(pontos({ modelo: 'presencial', local: 'Tres Barras - SC' }, 'Presencial em Três Barras, cidade de interesse')).toBe(PESOS.cidadeDeInteresse);
+  });
+
+  it('presencial em outra cidade, sem modelo ou remoto não mudam', () => {
+    expect(pontos({ modelo: 'presencial', local: 'São Paulo' }, 'Presencial em São Paulo')).toBe(0);
+    expect(pontos({ modelo: null, local: 'Curitiba' }, 'cidade de interesse')).toBeUndefined();
+    expect(pontos({ modelo: 'remoto', local: 'Curitiba' }, 'cidade de interesse')).toBeUndefined();
+  });
+
+  it('casa a palavra inteira, sem acento nem maiúscula', () => {
+    expect(cidadeDeInteresse('UNIÃO DA VITÓRIA/PR', ['União da Vitória'])).toBe('União da Vitória');
+    expect(cidadeDeInteresse('Mafra, SC', ['Mafra'])).toBe('Mafra');
+    expect(cidadeDeInteresse('Mafrense', ['Mafra'])).toBeNull();
+    expect(cidadeDeInteresse(null, ['Curitiba'])).toBeNull();
+    expect(cidadeDeInteresse('Curitiba', ['  '])).toBeNull();
   });
 });
