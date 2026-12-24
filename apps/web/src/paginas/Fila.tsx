@@ -1,11 +1,12 @@
 import { esquemaLista, type Lista } from '@radar/contratos';
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { useRef } from 'react';
+import { useEffect, useRef } from 'react';
 import { Link, useSearchParams } from 'react-router';
 import { desfazerPulo, listarVagas, pularVaga } from '../api/vagas';
 import { BotaoColetar } from '../componentes/BotaoColetar';
 import { mensagemDoErro } from '../componentes/mensagemDoErro';
 import { Filtros } from '../componentes/Filtros';
+import { enderecoDaAba, filtrosGuardados, guardarFiltros, semFiltro, semFiltros, temFiltro } from '../componentes/filtrosDaFila';
 import { GrupoDeVagas } from '../componentes/GrupoDeVagas';
 import { Botao } from '../componentes/ui/Botao';
 import { CabecalhoPagina } from '../componentes/ui/CabecalhoPagina';
@@ -30,11 +31,28 @@ const VAZIO: Record<Lista, string> = {
 type Decisao = { id: number; titulo: string; motivo: string | null };
 
 export function Fila() {
-  // Os filtros ficam no endereço: recarregar e voltar mantêm a busca.
+  // Os filtros ficam no endereço (recarregar, voltar e trocar de aba mantêm a busca) e no navegador,
+  // para o radar lembrar deles quando for aberto de novo.
   const [parametros, setParametros] = useSearchParams();
   const lista = esquemaLista.catch('fila').parse(parametros.get('lista') ?? 'fila');
   const pagina = Number(parametros.get('pagina') ?? 1);
-  const filtrando = ['notaMin', 'dias', 'modelo', 'pais', 'fonte', 'plenoPossivel'].some((nome) => parametros.has(nome));
+  const filtrando = temFiltro(parametros);
+  const restaurou = useRef(false);
+  useEffect(() => {
+    const guarda = typeof window === 'undefined' ? undefined : window.localStorage;
+    if (!restaurou.current) {
+      restaurou.current = true;
+      const guardados = filtrosGuardados(guarda);
+      // Sem filtro no endereço, volta aos da última visita; com filtro no endereço (um link), vale o endereço.
+      if (!temFiltro(parametros) && temFiltro(guardados)) {
+        const novos = new URLSearchParams(parametros);
+        guardados.forEach((valor, nome) => novos.set(nome, valor));
+        setParametros(novos, { replace: true });
+        return;
+      }
+    }
+    guardarFiltros(parametros, guarda);
+  }, [parametros, setParametros]);
 
   const cliente = useQueryClient();
   const resumo = useRef<HTMLDivElement>(null);
@@ -77,7 +95,7 @@ export function Fila() {
         {LISTAS.map((opcao) => (
           <Link
             key={opcao.lista}
-            to={opcao.lista === 'fila' ? '/fila' : `/fila?lista=${opcao.lista}`}
+            to={enderecoDaAba(opcao.lista, parametros)}
             aria-current={lista === opcao.lista ? 'page' : undefined}
             className="-mb-px border-b-2 border-transparent py-2 font-medium text-texto-suave transition-colors hover:text-texto aria-[current=page]:border-destaque aria-[current=page]:text-destaque"
           >
@@ -88,7 +106,14 @@ export function Fila() {
       </nav>
 
       {dados && (
-        <Filtros parametros={parametros} opcoes={dados.opcoes} comNota={lista !== 'descartadas'} aoMudar={mudar} />
+        <Filtros
+          parametros={parametros}
+          opcoes={dados.opcoes}
+          comNota={lista !== 'descartadas'}
+          aoMudar={mudar}
+          aoTirar={(nome) => setParametros(semFiltro(parametros, nome))}
+          aoLimpar={() => setParametros(semFiltros(parametros))}
+        />
       )}
 
       <div aria-live="polite" className="mt-4">
@@ -131,10 +156,10 @@ export function Fila() {
           </p>
         )}
       </div>
-      {filtrando && (
-        <Link to={lista === 'fila' ? '/fila' : `/fila?lista=${lista}`} className="text-destaque underline">
+      {filtrando && dados?.total === 0 && (
+        <Botao variante="link" onClick={() => setParametros(semFiltros(parametros))}>
           Limpar filtros
-        </Link>
+        </Botao>
       )}
 
       {dados && dados.itens.length > 0 && (

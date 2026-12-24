@@ -4,7 +4,7 @@ import { lerConfig } from './config';
 describe('lerConfig', () => {
   it('usa a porta 3333 quando ela não é informada', () => {
     const url = 'postgresql://ana:segredo@127.0.0.1:5432/demo';
-    expect(lerConfig({ DATABASE_URL: url })).toEqual({ urlBanco: url, porta: 3333, portaSite: 5173, contaGmail: null, coletaAutomatica: true, gruposIniciaisTelegram: [], discordLigado: false, discord: null, pastaDados: expect.stringMatching(/dados$/) as string, arquivoEmpresas: expect.stringMatching(/empresas\.json$/) as string, pastaSincronizacao: null });
+    expect(lerConfig({ DATABASE_URL: url })).toEqual({ urlBanco: url, porta: 3333, portaSite: 5173, contaGmail: null, coletaAutomatica: true, minutosMensagens: 30, minutosSites: 180, gruposIniciaisTelegram: [], discordLigado: false, discord: null, pastaDados: expect.stringMatching(/dados$/) as string, arquivoEmpresas: expect.stringMatching(/empresas\.json$/) as string, pastaSincronizacao: null });
   });
 
   it('o Discord precisa do token e do canal; vazio vale como não informado; o erro não mostra o token', () => {
@@ -47,6 +47,13 @@ describe('lerConfig', () => {
     const url = 'postgresql://ana:segredo@127.0.0.1:5432/demo';
     expect(lerConfig({ DATABASE_URL: url, COLETA_AUTOMATICA: '' }).coletaAutomatica).toBe(true);
     expect(lerConfig({ DATABASE_URL: url, COLETA_AUTOMATICA: 'nao' }).coletaAutomatica).toBe(false);
+  });
+
+  it('os intervalos da coleta automática vêm do .env, com padrão e limites', () => {
+    const url = 'postgresql://ana:segredo@127.0.0.1:5432/demo';
+    expect(lerConfig({ DATABASE_URL: url, COLETA_MENSAGENS_MINUTOS: '15', COLETA_SITES_MINUTOS: '' })).toMatchObject({ minutosMensagens: 15, minutosSites: 180 });
+    expect(() => lerConfig({ DATABASE_URL: url, COLETA_MENSAGENS_MINUTOS: '1' })).toThrow(/COLETA_MENSAGENS_MINUTOS/);
+    expect(() => lerConfig({ DATABASE_URL: url, COLETA_SITES_MINUTOS: 'muito' })).toThrow(/COLETA_SITES_MINUTOS/);
     expect(() => lerConfig({ DATABASE_URL: url, COLETA_AUTOMATICA: 'talvez' })).toThrow(/COLETA_AUTOMATICA/);
   });
 

@@ -25,6 +25,7 @@ it.each([
   ['greenhouse-gympass', 'Greenhouse · Wellhub'],
   ['greenhouse-outro', 'Greenhouse · outro'],
   ['react-brasil', 'GitHub · react-brasil/vagas'],
+  ['discord', 'Discord'],
   ['desconhecida', 'desconhecida'],
 ])('nomeDaFonte %s', (fonte, nome) => {
   expect(nomeDaFonte(fonte)).toBe(nome);

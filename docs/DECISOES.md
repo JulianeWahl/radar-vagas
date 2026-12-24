@@ -707,3 +707,93 @@ Conferido só nas páginas públicas (a página inicial e o código que o navega
 | Decisão | Alternativa | Motivo |
 | --- | --- | --- |
 | Nenhum leitor do Meu Padrinho e nenhum passo na lista da Juliane | Sugerir o Premium e ler o WhatsApp | Não há e-mail para ler; o radar não lê WhatsApp, e a assinatura é paga e decisão dela. Os termos proíbem coleta automática, então o site continua fora. Se um dia houver alerta por e-mail, o leitor espera uma amostra real. |
+
+## Gmail conectado e o formato real dos alertas do LinkedIn (24/12/2026)
+
+A credencial OAuth (App para computador) ficou em `dados/gmail-credencial.json`, fora do Git. O `.gitignore` passou a citar também `gmail-credencial.json`, para valer em qualquer pasta. A primeira coleta de e-mails leu 8 e-mails: 5 alertas do Indeed reconhecidos, 2 do LinkedIn reconhecidos e 1 do Indeed (`match.indeed.com`) não reconhecido. Os alertas do LinkedIn chegam encaminhados pelo iCloud com o remetente original (`linkedin.com`) no From, então a busca do Gmail não mudou. Não chegou alerta da Gupy.
+
+| Decisão | Alternativa | Motivo |
+| --- | --- | --- |
+| O leitor do LinkedIn aceita "Visualizar vaga:" e trata "Esta empresa está contratando" e "Candidate-se com …" como selos | — | O alerta real usa esse rótulo e esses selos. Sem isso, o rótulo virava o local, o selo virava a empresa e a empresa virava o título: as 19 vagas da primeira leitura saíram trocadas. Conferido na amostra real, que foi apagada depois; os testes usam um texto fictício no mesmo formato. |
+| Comando `gmail:reler`: relê com o leitor atual os e-mails já lidos de um site, grava as vagas que faltavam e atualiza o registro do e-mail (`regravar`, com `update`) | Apagar os registros dos e-mails e as vagas erradas e coletar de novo | Não apaga nada do banco real. Relidos 4 e-mails do LinkedIn (os 2 de hoje e 2 de 22/12, que antes não eram reconhecidos): 38 vagas, 27 novas. |
+| As 11 vagas gravadas errado (local "Visualizar vaga:") foram puladas pela API com o motivo "Lida errado do alerta do LinkedIn (formato novo); relida com o leitor corrigido" | Apagar | Já estavam em Descartadas, fora da fila e do Top 10. Pular tira da lista e dá para desfazer. |
+| O alerta `match.indeed.com` continua não reconhecido | Escrever o leitor agora | Não fazia parte do pedido; fica para quando houver interesse, a partir de uma amostra. |
+
+## Diagnóstico: "Alertas por e-mail: nada novo" (24/12/2026, 04h UTC)
+
+- O Gmail está conectado (`credencial`, `contaConfigurada` e `conectado` verdadeiros) e a leitura roda em toda coleta (`email` nas últimas coletas, com sucesso).
+- A busca do Gmail acha os alertas do LinkedIn: 5 e-mails em 120 dias, todos de `jobalerts-noreply@linkedin.com`, todos na busca do radar. O encaminhamento pelo iCloud mantém o remetente do LinkedIn no From, então a busca não mudou e não pega outros e-mails do iCloud.
+- Os 5 foram lidos e reconhecidos (6 a 10 vagas cada). O "nada novo" foi a coleta das 04:07, que rodou quando os 4 e-mails anteriores já tinham sido lidos e antes de o alerta das 04:07 ser lido; ele entrou na coleta das 04:11, com 6 vagas.
+- Os alertas do LinkedIn chegam duas vezes por dia. Nenhum alerta da Gupy chegou ainda.
+- Nenhuma mudança de código: o leitor já estava no formato real (commit anterior). A amostra guardada para a conferência foi apagada.
+
+## Filtros da fila (24/12/2026)
+
+| Decisão | Alternativa | Motivo |
+| --- | --- | --- |
+| Os filtros ficam no endereço e as abas levam os filtros junto (voltando à página 1) | Guardar só em memória | Recarregar, voltar e trocar de aba mantêm a busca, e o endereço vira favorito. |
+| O navegador guarda os últimos filtros (`localStorage`, chave `radar:filtros-da-fila`) e eles voltam quando a fila abre sem filtro no endereço | Sempre restaurar | Um link com filtros vale mais que o guardado; sem armazenamento (navegação privada), nada quebra. Guarda só os nomes de filtro conhecidos. |
+| Novo filtro **Nível** (júnior, pleno…) na API e na demonstração | — | Foi pedido; usa a lista de níveis já gravada em cada vaga. |
+| "Local" é o filtro de país que já existia | Filtrar por cidade | A vaga não tem cidade estruturada em todas as fontes; o país tem. As cidades de interesse entram pela nota (item Curitiba e região). |
+| A idade padrão (30 dias) não vira etiqueta | Mostrar sempre | É o estado sem filtro; só "Todas as datas" ou outra idade aparecem. |
+
+## "Buscar vagas novas" sem quebrar a tela (24/12/2026)
+
+| Decisão | Alternativa | Motivo |
+| --- | --- | --- |
+| O resultado vira um aviso no canto (o mesmo dos "Desfazer"), com "Ver detalhes" abrindo um modal com uma linha por fonte | Ir direto para a tela Sistema | O modal não tira a pessoa da fila; o link para a tela Sistema fica dentro dele. |
+| "Y fontes" conta só as fontes que trouxeram vaga nova; falhas e avisos entram na mesma frase | Contar todas as fontes consultadas | É o que interessa no resumo; o total aparece no detalhe. |
+| Depois da busca, todas as consultas da tela são refeitas (`invalidateQueries()` sem filtro) | Listar as chaves (vagas, top, empresas…) | Não esquece nenhuma tela nova; o custo é um punhado de GETs locais. O Top 10 continua fixo no dia: ele só completa as vagas que faltam. |
+| A falha da última busca continua lembrada numa linha curta embaixo do botão | Sumir depois de recarregar | Antes, a falha ficava visível até a próxima coleta; a linha mantém isso sem a lista longa. |
+| O resultado fica num provedor do Layout | Dentro do botão | A coleta automática (próximo item) usa o mesmo aviso em qualquer tela. |
+
+## Atualizar sozinho (24/12/2026)
+
+| Decisão | Alternativa | Motivo |
+| --- | --- | --- |
+| Dois grupos na coleta automática: "mensagens" (os leitores: e-mail, Telegram, Discord) a cada 30 minutos e "sites" (as fontes: GitHub, ProgramaThor, Greenhouse) a cada 3 horas | Um intervalo só | Foi o pedido. Os sites mudam devagar e as APIs públicas merecem poucas chamadas; os alertas chegam ao longo do dia. |
+| Intervalos em minutos no `.env` (`COLETA_MENSAGENS_MINUTOS`, mínimo 5; `COLETA_SITES_MINUTOS`, mínimo 15; máximo 1440) | Horas, ou sem limite | Minutos cobrem os dois casos; o mínimo evita bater nas APIs públicas e no Gmail sem necessidade. Valor fora do limite para a API com o nome da variável, como as outras. |
+| A API confere a cada minuto e conta as coletas pelo botão no intervalo; também lembra a última tentativa | Um `setInterval` por grupo | Um computador que dormiu coleta logo ao acordar. Um leitor desconectado não grava coleta e, sem a lembrança, seria chamado a cada minuto. |
+| O site consulta `/api/coletas/ultimas` uma vez por minuto (o React Query para quando a aba fica escondida e confere ao voltar) e avisa só quando há vaga nova | Avisar a cada coleta; canal em tempo real (SSE) | Polling local é simples e barato; "nada novo" a cada 30 minutos viraria ruído. O que já estava feito quando a tela abriu não vira aviso. |
+| Durante uma busca pelo botão, a conferência automática espera, e o aviso fica sem "Busca automática:" | — | Senão a mesma busca apareceria duas vezes. |
+| O `.env.example` foi consertado: o fim da linha da `COLETA_AUTOMATICA` tinha ido parar na `PASTA_SINCRONIZACAO` | — | Quem copiasse o exemplo teria uma pasta de sincronização com nome errado. O `.env` real não tinha o problema. |
+
+## Empresas: vagas abertas, Mili e Smurfit Westrock (24/12/2026)
+
+Pesquisa feita só em páginas públicas:
+
+- **Smurfit Westrock**: a página global de carreiras (`smurfitwestrock.com/careers/jobs`) lista os portais por país; o do Brasil é a Gupy (`westrock.gupy.io`). As Américas fora do Brasil usam o Avature, cujo `robots.txt` proíbe robôs nas páginas de busca de vagas. Não há RSS nem API pública documentada para o Brasil.
+- **Mili**: o site `mili.com.br` recusou a leitura (403). Notícias de vagas de 2024 e 2025 dizem que a Mili publica na Gupy; o endereço da página dela na Gupy não foi conferido. Agregadores (BNE, Indeed, InfoJobs, Vagas.com) também aparecem, mas são sites de terceiros.
+- A Gupy não tem RSS nem API pública para candidatos, e o radar não acessa a Gupy por programa. Então **nenhuma das duas é lida automaticamente**: as vagas chegam pelos alertas da Gupy por e-mail (o leitor já existe).
+
+| Decisão | Alternativa | Motivo |
+| --- | --- | --- |
+| A seção "Vagas abertas" usa as vagas já gravadas no radar, sem buscar nada novo | Buscar a página de carreiras de cada empresa | Nenhum acesso novo a sites; respeita a regra de só RSS, API pública e e-mail. |
+| Vaga aberta = não encerrada por você, não sumida da fonte e não repetida; descartadas e puladas contam | Só a fila | É a pergunta "a empresa tem vaga?", não "devo me candidatar?"; a nota aparece ao lado. |
+| Até 10 vagas por empresa, com o total | Todas | Empresas do Greenhouse têm dezenas de vagas; o cartão ficaria enorme. |
+| Nome da vaga casa com o da empresa se for igual ou começar com ele seguido de palavra ("Mili S/A") | Conter o nome em qualquer lugar | "Mili" dentro de outra palavra ou nome ("Milium") juntaria empresas diferentes. |
+| Campos opcionais `outrosNomes` e `soTecnologia` no `empresas.json` | Regras fixas no código para as duas empresas | Serve para qualquer empresa e fica visível na lista editada à mão. |
+| Filtro de tecnologia: no título, termos amplos (TI, sistemas, dev, dados, suporte com outro sinal…); na descrição, só termos claros (desenvolvedor, tecnologia da informação, linguagens) | Termos amplos também na descrição | "Dados" e "sistemas" aparecem em descrição de vaga de fábrica. |
+| Link da Mili: a busca "mili" no portal da Gupy | Inventar o endereço `mili.gupy.io` | O endereço não foi conferido; a busca leva às vagas dela de qualquer forma. |
+
+## Aviso quando abrir vaga (24/12/2026)
+
+| Decisão | Alternativa | Motivo |
+| --- | --- | --- |
+| O aviso é a Notification API do navegador, disparada pelo site aberto | Service worker com push; e-mail ou mensagem | Push exigiria servidor de push externo; e-mail ou mensagem é proibido ("o radar nunca manda e-mail nem mensagens por você"). Com a coleta automática e o site aberto, o aviso chega em até um minuto depois da coleta. |
+| "Vaga nova" = vaga de tecnologia que entrou no radar nos últimos 7 dias, em empresa com "Me avisar" | Desde a última visita | Simples de explicar e igual em todas as telas; o destaque some sozinho. |
+| O navegador guarda os ids já avisados (`radar:vagas-avisadas`, até 500); na primeira vez, guarda os atuais sem avisar | Avisar tudo na primeira vez | Ligar o radar não dispara uma enxurrada de avisos do que já existia; essas ficam em destaque. Sem armazenamento (navegação privada), não avisa, para não repetir a cada recarga. |
+| A permissão é pedida no clique que liga o "Me avisar" ou no botão "Permitir avisos" | Pedir ao abrir o site | Os navegadores só deixam pedir num clique, e pedir sem contexto costuma ser negado. |
+| O filtro de tecnologia vale para o aviso de qualquer empresa marcada, não só as com `soTecnologia` | Avisar qualquer vaga | Foi pedido "vaga nova de tecnologia". |
+| `meAvisar` no `empresas.json` é o começo; a escolha da tela vai para `dados/empresas-avisos.json` | Gravar no `empresas.json` | O `empresas.json` é versionado e editado à mão; a escolha é pessoal, como a lista acompanhada. |
+
+## Curitiba e região (24/12/2026)
+
+| Decisão | Alternativa | Motivo |
+| --- | --- | --- |
+| Campo novo `cidadesDeInteresse` no perfil, separado de `cidadesProximas` | Reaproveitar "Cidades em que você trabalharia sem se mudar" | São ideias diferentes: o perfil real já tinha as cidades próximas (sem Curitiba e Mafra), e Curitiba é interesse mesmo exigindo mudança. Misturar mudaria o aviso "Exige mudança". |
+| Migração só aditiva, com a lista inicial como padrão da coluna (o perfil que já existia recebeu a lista) | Preencher pela tela | Foi pedido "começando com"; nada foi apagado. Aplicada no banco real com `migrate deploy`. |
+| Bônus `cidadeDeInteresse` = +9, o mesmo do remoto que aceita o Brasil, e o motivo substitui a linha "Híbrido em …" | Um bônus maior | A vaga ou é remota ou não, então o teto continua 100 (o teste da soma usa o maior dos dois). Para a nota, híbrido em Curitiba vale o mesmo que remoto para o Brasil. |
+| A cidade casa como palavra inteira, sem acento nem maiúscula, no campo local | Procurar na descrição | A descrição cita cidades de escritório e clientes; o local é o que a vaga diz. |
+| Só com o modelo híbrido ou presencial informado | Também sem modelo | Foi pedido; sem modelo pode ser remoto. |
+| Buscas rápidas de Curitiba: LinkedIn com `f_WT=1,3` (presencial e híbrido) e Indeed com `l=Curitiba, PR`, as duas dos últimos 7 dias | Últimas 24 horas | Numa cidade só, 24 horas costuma vir vazio. O Indeed não tem filtro público estável de híbrido; o local já tira as remotas de outros lugares. As buscas só abrem o link no navegador, como as outras. |

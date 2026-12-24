@@ -7,6 +7,8 @@ export type AvisoComDesfazer = {
   texto: string;
   /** Mostra o botão Desfazer. */
   desfazer?: () => Promise<void>;
+  /** Outro botão no aviso, como "Ver detalhes". */
+  acao?: { texto: string; aoClicar: () => void };
   /** Leva o foco para o aviso: útil quando o botão clicado some da tela. */
   focar?: boolean;
 };
@@ -76,6 +78,11 @@ export function ProvedorDeAvisos({ children }: { children: ReactNode }) {
                     className="cursor-pointer font-semibold underline underline-offset-4"
                   >
                     {desfazendo ? 'Desfazendo...' : 'Desfazer'}
+                  </button>
+                )}
+                {aviso.acao && (
+                  <button type="button" onClick={aviso.acao.aoClicar} className="cursor-pointer font-semibold underline underline-offset-4">
+                    {aviso.acao.texto}
                   </button>
                 )}
               </p>

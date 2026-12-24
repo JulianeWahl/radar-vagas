@@ -16,6 +16,8 @@ function montar(opcoes: { conectado?: boolean; ids?: string[]; lidos?: string[];
       gravados.push({ id, alerta });
       return Promise.resolve({ novas: alerta.vagas?.length ?? 0, atualizadas: 0, semMudanca: 0 });
     },
+    regravar: () => Promise.reject(new Error('não usado')),
+    lidosDaFonte: () => Promise.resolve([]),
     ultimaLeitura: () => Promise.resolve(null),
     quantosLidos: () => Promise.resolve(0),
     naoReconhecidos: () => Promise.resolve([]),

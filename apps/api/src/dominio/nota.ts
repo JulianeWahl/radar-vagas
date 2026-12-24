@@ -59,7 +59,7 @@ export function avaliarVaga(vaga: VagaParaNota, perfil: Perfil, pesos: Pesos = P
     { texto: 'Ponto de partida', pontos: pesos.pontoDePartida },
     ...nivel.motivos,
     ...avaliarTecnologias(vaga, perfil, pesos),
-    ...avaliarLugar(vaga, frases, pesos),
+    ...avaliarLugar(vaga, frases, perfil, pesos),
     ...avaliarExperiencia(frases, perfil, pesos),
     ...avaliarIdiomas(frases, perfil, pesos),
     ...avaliarIdiomaDoAnuncio(vaga, frases, perfil, pesos),
@@ -216,7 +216,7 @@ function avaliarTecnologias(vaga: VagaParaNota, perfil: Perfil, pesos: Pesos): M
   return motivos;
 }
 
-function avaliarLugar(vaga: VagaParaNota, frases: Frase[], pesos: Pesos): Motivo[] {
+function avaliarLugar(vaga: VagaParaNota, frases: Frase[], perfil: Perfil, pesos: Pesos): Motivo[] {
   if (vaga.modelo === 'remoto') {
     const aceita = aceitaBrasil(vaga, frases);
     if (aceita === 'sim') return [{ texto: 'Remoto e aceita o Brasil', pontos: pesos.remotoAceitaBrasil }];
@@ -226,6 +226,8 @@ function avaliarLugar(vaga: VagaParaNota, frases: Frase[], pesos: Pesos): Motivo
 
   const onde = vaga.local ? ` em ${vaga.local}` : '';
   const modelo = { hibrido: 'Híbrido', presencial: 'Presencial' };
+  const cidade = vaga.modelo ? cidadeDeInteresse(vaga.local, perfil.cidadesDeInteresse) : null;
+  if (vaga.modelo && cidade) return [{ texto: `${modelo[vaga.modelo]} em ${cidade}, cidade de interesse`, pontos: pesos.cidadeDeInteresse }];
   const motivos = [{ texto: vaga.modelo ? `${modelo[vaga.modelo]}${onde}` : `Modelo não informado${onde}`, pontos: 0 }];
   if (ficaNoExterior(vaga.local)) {
     if (aceitaBrasil({ ...vaga, local: null }, frases) === 'nao') {
@@ -238,6 +240,20 @@ function avaliarLugar(vaga: VagaParaNota, frases: Frase[], pesos: Pesos): Motivo
     }
   }
   return motivos;
+}
+
+const semAcento = (texto: string) => texto.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase();
+
+/** A cidade de interesse citada no local da vaga, como "Curitiba" em "Curitiba, PR". Palavra inteira, sem acento. */
+export function cidadeDeInteresse(local: string | null, cidades: readonly string[]): string | null {
+  if (!local) return null;
+  const onde = semAcento(local);
+  return (
+    cidades.find((cidade) => {
+      const nome = semAcento(cidade.trim()).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      return nome !== '' && new RegExp(`(^|[^\\p{L}])${nome}($|[^\\p{L}])`, 'u').test(onde);
+    }) ?? null
+  );
 }
 
 function avaliarExperiencia(frases: Frase[], perfil: Perfil, pesos: Pesos): Motivo[] {

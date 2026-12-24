@@ -1,4 +1,4 @@
-import { BUSCAS_PADRAO, type BuscaRapida, type Experiencia, type Perfil } from '@radar/contratos';
+import { BUSCAS_PADRAO, CIDADES_DE_INTERESSE_PADRAO, type BuscaRapida, type Experiencia, type Perfil } from '@radar/contratos';
 
 // No formulário, listas simples são texto com vírgulas, e as experiências apontam para a chave da
 // habilidade, não para o nome: renomear uma habilidade não quebra a ligação.
@@ -7,9 +7,10 @@ export type IdiomaRascunho = Perfil['idiomas'][number] & { chave: string };
 export type ExperienciaRascunho = Experiencia & { chave: string };
 export type BuscaRascunho = BuscaRapida & { chave: string };
 
-export type Rascunho = Omit<Perfil, 'cidadesProximas' | 'habilidades' | 'idiomas' | 'experiencias' | 'buscasRapidas'> & {
+export type Rascunho = Omit<Perfil, 'cidadesProximas' | 'cidadesDeInteresse' | 'habilidades' | 'idiomas' | 'experiencias' | 'buscasRapidas'> & {
   buscasRapidas: BuscaRascunho[];
   cidadesProximas: string;
+  cidadesDeInteresse: string;
   habilidades: HabilidadeRascunho[];
   idiomas: IdiomaRascunho[];
   experiencias: ExperienciaRascunho[];
@@ -31,6 +32,7 @@ export const PERFIL_VAZIO: Perfil = {
   priorizarBrasil: false,
   buscasRapidas: null,
   cidadesProximas: [],
+  cidadesDeInteresse: [...CIDADES_DE_INTERESSE_PADRAO],
   gruposAfirmativos: [],
   apresentacaoPt: null,
   apresentacaoEn: null,
@@ -81,6 +83,7 @@ export function paraRascunho(perfil: Perfil): Rascunho {
   return {
     ...perfil,
     cidadesProximas: perfil.cidadesProximas.join(', '),
+    cidadesDeInteresse: perfil.cidadesDeInteresse.join(', '),
     habilidades,
     idiomas: perfil.idiomas.map((i) => ({ ...i, chave: novaChave() })),
     buscasRapidas: perfil.buscasRapidas ? perfil.buscasRapidas.map((b) => ({ ...b, chave: novaChave() })) : buscasPadrao(),
@@ -98,6 +101,7 @@ export function paraPerfil(rascunho: Rascunho): Perfil {
   return {
     ...rascunho,
     cidadesProximas: separar(rascunho.cidadesProximas),
+    cidadesDeInteresse: separar(rascunho.cidadesDeInteresse),
     habilidades: rascunho.habilidades.map((h) => ({ ...h, sinonimos: separar(h.sinonimos) })),
     buscasRapidas: buscasParaGravar(rascunho.buscasRapidas),
     experiencias: rascunho.experiencias.map((e) => ({
@@ -118,7 +122,7 @@ const separar = (texto: string) =>
 export function agruparErros(problemas: { path: PropertyKey[]; message: string }[]): Erros {
   const erros: Erros = {};
   for (const { path, message } of problemas) {
-    const campo = path.map(String).join('.').replace(/(cidadesProximas|sinonimos)\.\d+$/, '$1');
+    const campo = path.map(String).join('.').replace(/(cidadesProximas|cidadesDeInteresse|sinonimos)\.\d+$/, '$1');
     erros[campo] ??= message;
   }
   return erros;

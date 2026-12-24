@@ -3,6 +3,8 @@
 // As regras de nota, leitura de vagas, Top 10 e "Quem me respondeu?" são as mesmas da API, importadas do domínio.
 import {
   chaveDaEmpresa,
+  vagasAbertasDaEmpresa,
+  type VagaAberta,
   DIAS_MESMA_EMPRESA,
   DIAS_PARA_COBRAR,
   esquemaAcompanhar,
@@ -194,6 +196,7 @@ function listarVagas(parametros: URLSearchParams) {
     (!filtro.pais || (filtro.pais === PAIS_NAO_INFORMADO ? v.pais === null : v.pais === filtro.pais)) &&
     (!filtro.fonte || v.fonte === filtro.fonte) &&
     (!filtro.plenoPossivel || v.plenoPossivel) &&
+    (!filtro.nivel || v.niveis.includes(filtro.nivel)) &&
     (!filtro.grupo || v.grupo === filtro.grupo);
   const semIdade = estado.vagas.filter(passa);
   const todas = semIdade.filter(recente).sort(ordenar);
@@ -832,7 +835,25 @@ const ROTAS: Rota[] = [
       };
     },
   ],
-  ['GET', /^\/api\/empresas$/, () => estado.empresas],
+  [
+    'GET',
+    /^\/api\/empresas$/,
+    () => {
+      const abertas: VagaAberta[] = estado.vagas
+        .filter((v) => v.empresa && v.encerradaEm === null && v.situacao !== 'encerrada' && !v.repetidaDe)
+        .sort((a, b) => Date.parse(b.criadaEm) - Date.parse(a.criadaEm))
+        .map((v) => ({
+          id: v.id,
+          titulo: v.titulo,
+          empresa: v.empresa ?? '',
+          descricao: v.descricao,
+          nota: v.nota,
+          vistaEm: v.criadaEm,
+          criadaEm: v.criadaEm,
+        }));
+      return estado.empresas.map((empresa) => ({ ...empresa, ...vagasAbertasDaEmpresa(empresa, abertas) }));
+    },
+  ],
   [
     'POST',
     /^\/api\/empresas\/acompanhar$/,
@@ -851,6 +872,10 @@ const ROTAS: Rota[] = [
         ...empresa,
         candidaturas: 0,
         ultimaCandidatura: null,
+        vagas: [],
+        totalDeVagas: 0,
+        ultimaVagaVistaEm: null,
+        meAvisar: false,
       });
       return { empresa, nova: true };
     },

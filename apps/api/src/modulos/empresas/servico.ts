@@ -1,12 +1,24 @@
-import { chaveDaEmpresa, type Empresa, type EmpresaNaLista, type ResultadoAcompanhar, type Vaga } from '@radar/contratos';
+import {
+  chaveDaEmpresa,
+  vagasAbertasDaEmpresa,
+  type Empresa,
+  type EmpresaNaLista,
+  type ResultadoAcompanhar,
+  type ResultadoAvisar,
+  type Vaga,
+} from '@radar/contratos';
 import { ErroApi } from '../../infra/erros';
 import type { ServicoCandidaturas } from '../candidaturas/servico';
 import type { ServicoVagas } from '../vagas/servico';
 import type { ArquivoEmpresas } from './arquivo';
+import type { AvisosDeEmpresas } from './avisos';
+import type { VagasDasEmpresas } from './vagas';
 
 export type ServicoEmpresas = {
   listar(): Promise<EmpresaNaLista[]>;
   acompanhar(vagaId: number): Promise<ResultadoAcompanhar>;
+  /** Liga ou desliga o "Me avisar" de uma empresa da lista. */
+  avisar(empresa: string, ligado: boolean): Promise<ResultadoAvisar>;
 };
 
 /** Sistemas de recrutamento em que a página da empresa é o começo do link da vaga. */
@@ -73,13 +85,18 @@ export function criarServicoEmpresas(
   { curada, acompanhadas }: ListasDeEmpresas,
   vagas: Pick<ServicoVagas, 'detalhar'>,
   candidaturas: Pick<ServicoCandidaturas, 'listar'>,
+  vagasAbertas: VagasDasEmpresas = { abertas: () => Promise.resolve([]) },
+  avisos: AvisosDeEmpresas = { ler: () => Promise.resolve({}), gravar: () => Promise.resolve() },
+  agora: () => Date = () => new Date(),
 ): ServicoEmpresas {
   return {
     async listar() {
-      const [listaCurada, listaAcompanhadas, { itens }] = await Promise.all([
+      const [listaCurada, listaAcompanhadas, { itens }, abertas, escolhidos] = await Promise.all([
         curada.ler(),
         acompanhadas.ler(),
         candidaturas.listar({ cobrar: false }),
+        vagasAbertas.abertas(),
+        avisos.ler(),
       ]);
       const empresas = juntar(listaCurada, listaAcompanhadas);
       const porEmpresa = new Map<string, { total: number; ultima: string }>();
@@ -94,8 +111,16 @@ export function criarServicoEmpresas(
         });
       }
       return empresas.map((empresa) => {
-        const feitas = porEmpresa.get(chaveDaEmpresa(empresa.empresa));
-        return { ...empresa, candidaturas: feitas?.total ?? 0, ultimaCandidatura: feitas?.ultima ?? null };
+        const chave = chaveDaEmpresa(empresa.empresa);
+        const feitas = porEmpresa.get(chave);
+        const meAvisar = escolhidos[chave] ?? empresa.meAvisar ?? false;
+        return {
+          ...empresa,
+          candidaturas: feitas?.total ?? 0,
+          ultimaCandidatura: feitas?.ultima ?? null,
+          ...vagasAbertasDaEmpresa(empresa, abertas, { meAvisar, agora: agora() }),
+          meAvisar,
+        };
       });
     },
 
@@ -103,6 +128,14 @@ export function criarServicoEmpresas(
       const nova = empresaDaVaga(await vagas.detalhar(vagaId));
       const jaCurada = (await curada.ler()).find((e) => chaveDaEmpresa(e.empresa) === chaveDaEmpresa(nova.empresa));
       return jaCurada ? { empresa: jaCurada, nova: false } : acompanhadas.acrescentar(nova);
+    },
+
+    async avisar(nome, ligado) {
+      const empresas = juntar(await curada.ler(), await acompanhadas.ler());
+      const empresa = empresas.find((e) => chaveDaEmpresa(e.empresa) === chaveDaEmpresa(nome));
+      if (!empresa) throw new ErroApi(404, 'EMPRESA_DESCONHECIDA', `A empresa "${nome}" não está na lista de empresas.`);
+      await avisos.gravar(chaveDaEmpresa(empresa.empresa), ligado);
+      return { empresa: empresa.empresa, meAvisar: ligado };
     },
   };
 }

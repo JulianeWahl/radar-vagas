@@ -9,6 +9,7 @@ import { AutorizarEAbrir } from '../componentes/AutorizarEAbrir';
 import { BotaoPular } from '../componentes/BotaoPular';
 import { BotaoVagaEncerrada } from '../componentes/BotaoVagaEncerrada';
 import { BuscasRapidasDoTop } from '../componentes/BuscasRapidasDoTop';
+import { VagasEmDestaque } from '../componentes/VagasEmDestaque';
 import { DetalhesDaVaga, EmpresaEData, Nota } from '../componentes/DetalhesDaVaga';
 import { FaltaEnviar } from '../componentes/FaltaEnviar';
 import { JaMeCandidatei } from '../componentes/JaMeCandidatei';
@@ -63,6 +64,7 @@ export function Top() {
         }
       />
       <FaltaEnviar />
+      <VagasEmDestaque className="mb-6" />
       <div aria-live="polite">
         {top.isPending && <Esqueleto rotulo="Escolhendo as vagas de hoje..." quantidade={3} />}
         {top.isError && <Aviso tom="perigo">{mensagemDoErro(top.error)}</Aviso>}
