@@ -15,10 +15,10 @@ export const fonteDoCanal = (nome: string): string => `${PREFIXO_DISCORD}${nome}
 export const esquemaEstadoDiscord = z.enum(['desligado', 'sem_configuracao', 'configurado']);
 export type EstadoDiscord = z.infer<typeof esquemaEstadoDiscord>;
 
-export const esquemaSituacaoDiscord = z.object({
-  estado: esquemaEstadoDiscord,
-  /** O id do canal no .env, ou null. Nunca o token. */
-  canalId: z.string().nullable(),
+/** Um canal lido, com a própria contagem. */
+export const esquemaCanalDiscord = z.object({
+  /** O id do canal no .env. Nunca o token. */
+  canalId: z.string(),
   /** O nome do canal, conhecido depois da primeira leitura. */
   canal: z.string().nullable(),
   lidoEm: z.iso.datetime().nullable(),
@@ -27,6 +27,15 @@ export const esquemaSituacaoDiscord = z.object({
   /** Mensagens nos últimos 30 dias, contadas na última leitura. Null antes da primeira. */
   mensagens30Dias: z.number().int().nullable(),
   ultimaMensagemEm: z.iso.datetime().nullable(),
+});
+export type SituacaoCanalDiscord = z.infer<typeof esquemaCanalDiscord>;
+
+export const esquemaSituacaoDiscord = z.object({
+  estado: esquemaEstadoDiscord,
+  /** Os canais de DISCORD_CANAL (ids separados por vírgula), na ordem do .env. */
+  canais: z.array(esquemaCanalDiscord),
+  /** Itens de DISCORD_CANAL que não são um id de canal (como um texto de exemplo): ficam de fora. */
+  canaisIgnorados: z.number().int(),
 });
 export type SituacaoDiscord = z.infer<typeof esquemaSituacaoDiscord>;
 

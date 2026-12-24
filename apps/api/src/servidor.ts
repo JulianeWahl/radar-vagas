@@ -80,11 +80,11 @@ const telegram = criarServicoTelegram(
   avaliar,
 );
 
-// O leitor do Discord (fase 17) é opcional e fica desligado sem DISCORD_LIGADO=sim. Ligado, o bot só lê o canal do .env;
+// O leitor do Discord (fase 17) é opcional e fica desligado sem DISCORD_LIGADO=sim. Ligado, o bot só lê os canais do .env;
 // sem token ou sem canal, o cartão da tela Sistema explica o que falta.
 const discord = config.discordLigado
   ? criarServicoDiscord(
-      config.discord && { canal: config.discord.canal },
+      config.discord && { canais: config.discord.canais, ignorados: config.discord.ignorados },
       config.discord && criarClienteDiscord(config.discord.token),
       criarRepositorioDiscord(prisma),
       avaliar,

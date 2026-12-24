@@ -21,7 +21,7 @@ function montar({ salvo = null, mensagens = [mensagemDoVaguinhas()], configurado
     gravarLeitura: vi.fn(() => Promise.resolve({ novas: 1, atualizadas: 0, semMudanca: 0 })),
   } satisfies RepositorioDiscord;
   const avaliar = vi.fn(() => Promise.resolve(1));
-  const servico = criarServicoDiscord(configurado ? { canal: CANAL } : null, configurado ? cliente : null, repositorio, avaliar, () => AGORA);
+  const servico = criarServicoDiscord(configurado ? { canais: [CANAL], ignorados: 0 } : null, configurado ? cliente : null, repositorio, avaliar, () => AGORA);
   return { servico, cliente, repositorio, avaliar };
 }
 
@@ -57,7 +57,7 @@ describe('servico do Discord', () => {
     const { servico } = montar({ configurado: false });
     expect(await servico.ler()).toBeNull();
     await expect(servico.reler()).rejects.toMatchObject({ codigo: 'DISCORD_SEM_CONFIGURACAO' });
-    expect(await servico.situacao()).toMatchObject({ estado: 'sem_configuracao', canalId: null });
+    expect(await servico.situacao()).toEqual({ estado: 'sem_configuracao', canais: [], canaisIgnorados: 0 });
   });
 
   it('reler volta 30 dias, avalia as vagas novas e devolve a situação', async () => {
@@ -67,7 +67,7 @@ describe('servico do Discord', () => {
     expect(cliente.mensagens).toHaveBeenCalledWith(CANAL, idDoMomento(new Date(AGORA.getTime() - 30 * DIA)), 1500);
     expect(repositorio.gravarLeitura).toHaveBeenCalledWith(expect.objectContaining({ releitura: true }), AGORA);
     expect(avaliar).toHaveBeenCalled();
-    expect(releitura).toMatchObject({ mensagens: 1, vagas: 1, novas: 1, aviso: null, situacao: { estado: 'configurado', canal: 'vagas-junior' } });
+    expect(releitura).toMatchObject({ mensagens: 1, vagas: 1, novas: 1, aviso: null, situacao: { estado: 'configurado', canais: [{ canalId: CANAL, canal: 'vagas-junior' }] } });
   });
 
   it('mensagens vazias viram aviso do Message Content Intent', async () => {
@@ -84,10 +84,61 @@ describe('servico do Discord', () => {
   });
 });
 
+describe('vários canais', () => {
+  const PLENO = '1400000000000000000';
+
+  function montarVarios() {
+    const nomes: Record<string, string> = { [CANAL]: 'junior', [PLENO]: 'pleno' };
+    const cliente = {
+      canal: vi.fn((id: string): ReturnType<ClienteDiscord['canal']> => Promise.resolve({ id, nome: nomes[id] ?? null, ultimaMensagemId: '1330000000000000001' })),
+      mensagens: vi.fn(() => Promise.resolve([mensagemDoVaguinhas()])),
+    } satisfies ClienteDiscord;
+    const salvos: Record<string, Partial<CanalDiscord>> = { [CANAL]: { nome: 'junior', mensagens30Dias: 4 }, [PLENO]: { nome: 'pleno', mensagens30Dias: 9 } };
+    const repositorio = {
+      ler: vi.fn((id: string) =>
+        Promise.resolve({ id, nome: null, ultimaMensagemId: null, lidoEm: null, mensagensLidas: 0, vagasEncontradas: 0, mensagens30Dias: null, ultimaMensagemEm: null, atualizadoEm: AGORA, ...salvos[id] } satisfies CanalDiscord),
+      ),
+      gravarLeitura: vi.fn(() => Promise.resolve({ novas: 1, atualizadas: 0, semMudanca: 0 })),
+    } satisfies RepositorioDiscord;
+    const servico = criarServicoDiscord({ canais: [CANAL, PLENO], ignorados: 1 }, cliente, repositorio, vi.fn(() => Promise.resolve(1)), () => AGORA);
+    return { servico, cliente, repositorio };
+  }
+
+  it('a situação traz cada canal com a própria contagem e os itens ignorados do .env', async () => {
+    const { servico } = montarVarios();
+    expect(await servico.situacao()).toMatchObject({
+      estado: 'configurado',
+      canaisIgnorados: 1,
+      canais: [
+        { canalId: CANAL, canal: 'junior', mensagens30Dias: 4 },
+        { canalId: PLENO, canal: 'pleno', mensagens30Dias: 9 },
+      ],
+    });
+  });
+
+  it('lê cada canal com a fonte "Discord · nome do canal" e soma numa coleta só', async () => {
+    const { servico, repositorio } = montarVarios();
+    const coleta = await servico.ler();
+    const fontes = repositorio.gravarLeitura.mock.calls.map((chamada: unknown[]) => (chamada[0] as { fonte: string }).fonte);
+    expect(fontes).toEqual(['Discord · junior', 'Discord · pleno']);
+    expect(coleta).toMatchObject({ fonte: 'discord', resultado: 'sucesso', novas: 2, recebidas: 2, aviso: null });
+  });
+
+  it('um canal com erro não impede os outros e vira aviso', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    const { servico, cliente } = montarVarios();
+    cliente.canal.mockImplementation((id: string) =>
+      id === PLENO ? Promise.reject(new ErroFonte('4xx', 'O bot não tem acesso ao canal.')) : Promise.resolve({ id, nome: 'junior', ultimaMensagemId: null }),
+    );
+    const coleta = await servico.ler();
+    expect(coleta).toMatchObject({ resultado: 'sucesso', novas: 1, aviso: `Canal ${PLENO}: O bot não tem acesso ao canal.` });
+  });
+});
+
 describe('leitor do Discord desligado (o padrão)', () => {
   it('não lê nada, não aparece na coleta e recusa a releitura', async () => {
     const servico = criarServicoDiscordDesligado();
-    expect(await servico.situacao()).toMatchObject({ estado: 'desligado', canalId: null, canal: null });
+    expect(await servico.situacao()).toEqual({ estado: 'desligado', canais: [], canaisIgnorados: 0 });
     expect(await servico.ler()).toBeNull();
     await expect(servico.reler()).rejects.toMatchObject({ status: 409, codigo: 'DISCORD_DESLIGADO' });
   });

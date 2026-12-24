@@ -631,3 +631,14 @@ O vaguinhas-bot (`src/api.js`) consulta a api-vagas a cada 5 minutos, uma rota p
 | react-brasil/vagas com `criarFonteGitHub`, igual às outras | — | Escolhido no levantamento da etapa 4 (3 issues novas em 30 dias). |
 | `buscarTexto` em `infra/http.ts`, com os mesmos erros de `buscarJson` | Repetir o `fetch` | `buscarJson` passou a usá-lo. |
 | O trabalho continua na branch `fase-17-discord` | Uma branch nova | Ela já tem a fase 16 e o código do Discord que fica desligado. |
+
+### Vários canais do Discord
+
+| Decisão | Alternativa | Motivo |
+| --- | --- | --- |
+| `DISCORD_CANAL` aceita ids separados por vírgula, sem repetir | Uma variável por canal | Foi o pedido; um canal novo é só mais um id na mesma linha. |
+| Um item que não é id (como `ID_DO_PLENO`, copiado do exemplo) fica de fora, é contado e o cartão avisa | Recusar o `.env` e não abrir o radar | Um texto de exemplo esquecido não deve derrubar o radar inteiro; o aviso mostra só a quantidade, não o texto. |
+| Os canais são lidos um depois do outro; um canal com erro vira aviso e os outros seguem. A coleta só falha se todos falharem | Parar no primeiro erro | Um canal sem permissão não deve esconder as vagas do outro. Em sequência, para respeitar o limite de consultas do Discord. |
+| A coleta continua a ser uma linha só ("discord"), com a soma; cada canal grava as vagas com a própria fonte, "Discord · nome do canal" | Uma linha de coleta por canal | A lista de leitores da coleta tem um id por leitor; a fonte de cada vaga já separa os canais nas telas. |
+| O Discord continua ligado no `.env` deste computador, mas o padrão do `.env.example` segue `nao` e os passos ficam na seção "Opcional" do README | Ligar por padrão | Quem instala do zero não tem bot nem canal; o leitor ligado sem configuração só mostraria um cartão de passos. |
+| Corrigido um erro de tipo no teste do ProgramaThor (commit anterior), que passou porque a saída da verificação foi cortada | — | Registro para a conferência: a partir daqui a verificação de tipos é lida inteira. |

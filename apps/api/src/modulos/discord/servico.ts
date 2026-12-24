@@ -1,4 +1,4 @@
-import { FONTE_DISCORD, fonteDoCanal, type ReleituraDiscord, type SituacaoDiscord } from '@radar/contratos';
+import { FONTE_DISCORD, fonteDoCanal, type ReleituraDiscord, type SituacaoCanalDiscord, type SituacaoDiscord } from '@radar/contratos';
 import { ErroApi } from '../../infra/erros';
 import { ErroFonte } from '../../infra/http';
 import { registrarErro } from '../../infra/logs';
@@ -11,9 +11,9 @@ import { semConteudo, vagasDaMensagemDoDiscord } from './vagas';
 export type ServicoDiscord = {
   /** Só lê o que está salvo: não conecta ao Discord. */
   situacao(): Promise<SituacaoDiscord>;
-  /** Lê as mensagens novas do canal. Null quando o Discord não está configurado. */
+  /** Lê as mensagens novas de cada canal. Null quando o Discord não está configurado. */
   ler(): Promise<NovaColeta | null>;
-  /** Lê de novo os últimos 30 dias do canal, sem esperar a próxima coleta. */
+  /** Lê de novo os últimos 30 dias de cada canal, sem esperar a próxima coleta. */
   reler(): Promise<ReleituraDiscord>;
 };
 
@@ -33,16 +33,7 @@ const AVISO_SEM_CONTEUDO =
 export function criarServicoDiscordDesligado(): ServicoDiscord {
   return {
     situacao: () =>
-      Promise.resolve({
-        estado: 'desligado',
-        canalId: null,
-        canal: null,
-        lidoEm: null,
-        mensagensLidas: 0,
-        vagasEncontradas: 0,
-        mensagens30Dias: null,
-        ultimaMensagemEm: null,
-      }),
+      Promise.resolve({ estado: 'desligado', canais: [], canaisIgnorados: 0 }),
     ler: () => Promise.resolve(null),
     reler: () =>
       Promise.reject(new ErroApi(409, 'DISCORD_DESLIGADO', 'O leitor do Discord está desligado. Para usar, ponha DISCORD_LIGADO=sim no .env.')),
@@ -50,23 +41,56 @@ export function criarServicoDiscordDesligado(): ServicoDiscord {
 }
 
 export function criarServicoDiscord(
-  configuracao: { canal: string } | null,
+  configuracao: { canais: string[]; ignorados: number } | null,
   cliente: ClienteDiscord | null,
   repositorio: RepositorioDiscord,
   avaliar: AvaliarVagas,
   agora: () => Date = () => new Date(),
 ): ServicoDiscord {
-  async function situacao(): Promise<SituacaoDiscord> {
-    const canal = configuracao ? await repositorio.ler(configuracao.canal) : null;
+  async function situacaoDoCanal(canalId: string): Promise<SituacaoCanalDiscord> {
+    const canal = await repositorio.ler(canalId);
     return {
-      estado: configuracao && cliente ? 'configurado' : 'sem_configuracao',
-      canalId: configuracao?.canal ?? null,
+      canalId,
       canal: canal?.nome ?? null,
       lidoEm: canal?.lidoEm?.toISOString() ?? null,
       mensagensLidas: canal?.mensagensLidas ?? 0,
       vagasEncontradas: canal?.vagasEncontradas ?? 0,
       mensagens30Dias: canal?.mensagens30Dias ?? null,
       ultimaMensagemEm: canal?.ultimaMensagemEm?.toISOString() ?? null,
+    };
+  }
+
+  async function situacao(): Promise<SituacaoDiscord> {
+    return {
+      estado: configuracao && cliente ? 'configurado' : 'sem_configuracao',
+      canais: await Promise.all((configuracao?.canais ?? []).map(situacaoDoCanal)),
+      canaisIgnorados: configuracao?.ignorados ?? 0,
+    };
+  }
+
+  /** Lê os canais um depois do outro (o Discord limita as consultas). Um canal com erro não impede os outros. */
+  async function lerCanais(discord: ClienteDiscord, canais: string[], releitura: boolean) {
+    const lidos: Awaited<ReturnType<typeof lerCanal>>[] = [];
+    const falhas: string[] = [];
+    for (const canalId of canais) {
+      try {
+        lidos.push(await lerCanal(canalId, discord, releitura));
+      } catch (erro) {
+        // Só a mensagem: o objeto do erro poderia carregar a requisição inteira.
+        registrarErro(`Leitura do canal ${canalId} do Discord`, erro instanceof Error ? erro.message : 'erro desconhecido');
+        const motivo = erro instanceof ErroFonte || erro instanceof ErroApi ? erro.message : 'Erro inesperado. Veja o terminal da API.';
+        falhas.push(canais.length > 1 ? `Canal ${canalId}: ${motivo}` : motivo);
+      }
+    }
+    const soma = (campo: 'novas' | 'atualizadas' | 'semMudanca') => lidos.reduce((total, l) => total + l.resumo[campo], 0);
+    const avisos = [...new Set(lidos.flatMap((l) => l.aviso ?? []))];
+    return {
+      lidos: lidos.length,
+      mensagens: lidos.reduce((total, l) => total + l.mensagens, 0),
+      vagas: lidos.reduce((total, l) => total + l.vagas, 0),
+      resumo: { novas: soma('novas'), atualizadas: soma('atualizadas'), semMudanca: soma('semMudanca') },
+      falhas,
+      avisos,
     };
   }
 
@@ -106,32 +130,25 @@ export function criarServicoDiscord(
 
     async ler() {
       if (!configuracao || !cliente) return null;
-      const inicio = { fonte: FONTE_DISCORD, iniciadaEm: agora(), novas: 0, atualizadas: 0, semMudanca: 0 };
-      try {
-        const lido = await lerCanal(configuracao.canal, cliente, false);
-        return { ...inicio, ...lido.resumo, recebidas: lido.vagas, resultado: 'sucesso', erro: null, aviso: lido.aviso, terminadaEm: agora() };
-      } catch (erro) {
-        registrarErro('Leitura do Discord', erro instanceof Error ? erro.message : 'erro desconhecido');
-        const mensagem = erro instanceof ErroFonte || erro instanceof ErroApi ? erro.message : 'Erro inesperado. Veja o terminal da API.';
-        return { ...inicio, recebidas: 0, resultado: 'falha', erro: mensagem, aviso: null, terminadaEm: agora() };
+      const inicio = { fonte: FONTE_DISCORD, iniciadaEm: agora() };
+      const lido = await lerCanais(cliente, configuracao.canais, false);
+      if (lido.lidos === 0) {
+        return { ...inicio, novas: 0, atualizadas: 0, semMudanca: 0, recebidas: 0, resultado: 'falha', erro: lido.falhas.join(' '), aviso: null, terminadaEm: agora() };
       }
+      const aviso = [...lido.falhas, ...lido.avisos].join(' ') || null;
+      return { ...inicio, ...lido.resumo, recebidas: lido.vagas, resultado: 'sucesso', erro: null, aviso, terminadaEm: agora() };
     },
 
     async reler() {
       if (!configuracao || !cliente) {
         throw new ErroApi(409, 'DISCORD_SEM_CONFIGURACAO', 'Falta DISCORD_TOKEN ou DISCORD_CANAL no .env. Siga os passos na tela Sistema.');
       }
-      let lido: Awaited<ReturnType<typeof lerCanal>>;
-      try {
-        lido = await lerCanal(configuracao.canal, cliente, true);
-      } catch (erro) {
-        // Só a mensagem: o objeto do erro poderia carregar a requisição inteira.
-        registrarErro('Releitura do Discord', erro instanceof Error ? erro.message : 'erro desconhecido');
-        throw new ErroApi(502, 'DISCORD_FALHOU', erro instanceof ErroFonte ? erro.message : 'Não consegui ler o canal. Veja o terminal da API.');
-      }
+      const lido = await lerCanais(cliente, configuracao.canais, true);
+      if (lido.lidos === 0) throw new ErroApi(502, 'DISCORD_FALHOU', lido.falhas.join(' '));
       // As vagas novas entram sem nota: avalia já, como depois de uma coleta.
       if (lido.resumo.novas > 0) await avaliar();
-      return { situacao: await situacao(), mensagens: lido.mensagens, vagas: lido.vagas, novas: lido.resumo.novas, aviso: lido.aviso };
+      const aviso = [...lido.falhas, ...lido.avisos].join(' ') || null;
+      return { situacao: await situacao(), mensagens: lido.mensagens, vagas: lido.vagas, novas: lido.resumo.novas, aviso };
     },
   };
 }

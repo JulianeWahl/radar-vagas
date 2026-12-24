@@ -53,7 +53,7 @@ describe('RSS do ProgramaThor com dados fictícios', () => {
 
   it('busca só o feed e nunca diz que a busca foi completa', async () => {
     vi.useFakeTimers({ now: AGORA, toFake: ['Date'] });
-    const busca = vi.fn(() => Promise.resolve(new Response(RSS)));
+    const busca = vi.fn<(url: string) => Promise<Response>>(() => Promise.resolve(new Response(RSS)));
     vi.stubGlobal('fetch', busca);
     const resultado = await fonteProgramaThor.buscar();
     expect(resultado.completa).toBe(false);

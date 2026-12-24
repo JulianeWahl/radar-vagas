@@ -1,4 +1,4 @@
-import type { SituacaoDiscord } from '@radar/contratos';
+import { fonteDoCanal, type SituacaoCanalDiscord } from '@radar/contratos';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Bot } from 'lucide-react';
 import { useId } from 'react';
@@ -51,7 +51,9 @@ export function CartaoDiscord() {
         <>
           <div className="mt-4 flex flex-wrap items-center gap-3">
             <Badge tom="sucesso">Configurado</Badge>
-            <span className="font-medium wrap-anywhere">{situacao.data.canal ? `#${situacao.data.canal}` : `Canal ${situacao.data.canalId ?? ''}`}</span>
+            <span className="text-sm text-texto-suave">
+              {situacao.data.canais.length} {situacao.data.canais.length === 1 ? 'canal' : 'canais'}
+            </span>
             <Botao
               variante="secundario"
               aria-disabled={reler.isPending}
@@ -62,7 +64,22 @@ export function CartaoDiscord() {
               {reler.isPending ? 'Relendo...' : 'Reler últimos 30 dias'}
             </Botao>
           </div>
-          <Atividade situacao={situacao.data} />
+          <ul className="mt-3 grid gap-3">
+            {situacao.data.canais.map((canal) => (
+              <li key={canal.canalId} className="rounded-campo border border-borda p-3">
+                <p className="font-medium wrap-anywhere">{canal.canal ? `#${canal.canal}` : `Canal ${canal.canalId}`}</p>
+                <p className="text-sm text-texto-suave wrap-anywhere">Fonte: {fonteDoCanal(canal.canal ?? canal.canalId)}</p>
+                <Atividade situacao={canal} />
+              </li>
+            ))}
+          </ul>
+          {situacao.data.canaisIgnorados > 0 && (
+            <Aviso tom="alerta" className="mt-3">
+              {situacao.data.canaisIgnorados === 1 ? 'Um item' : `${situacao.data.canaisIgnorados} itens`} de DISCORD_CANAL no .env não{' '}
+              {situacao.data.canaisIgnorados === 1 ? 'é um id de canal e ficou' : 'são ids de canal e ficaram'} de fora. Use só números,
+              separados por vírgula (botão direito no canal, "Copiar ID do canal").
+            </Aviso>
+          )}
           <div aria-live="polite" className="mt-3 grid gap-2">
             {reler.isError && <Aviso tom="perigo">{mensagemDoErro(reler.error)}</Aviso>}
             {reler.isSuccess && (
@@ -79,10 +96,10 @@ export function CartaoDiscord() {
   );
 }
 
-function Atividade({ situacao }: { situacao: SituacaoDiscord }) {
+function Atividade({ situacao }: { situacao: SituacaoCanalDiscord }) {
   const { lidoEm, mensagensLidas, vagasEncontradas, mensagens30Dias: quantas, ultimaMensagemEm: ultima } = situacao;
   return (
-    <div className="mt-3 grid gap-1 text-sm">
+    <div className="mt-2 grid gap-1 text-sm">
       <p className="flex flex-wrap items-center gap-2">
         {quantas === null ? (
           <span className="text-texto-suave">A atividade aparece depois da primeira leitura.</span>
@@ -117,8 +134,8 @@ function Passos() {
       </li>
       <li>Convide o bot para o seu servidor só com "Ver canal" e "Ler histórico de mensagens".</li>
       <li>
-        No <code>.env</code>, preencha <code>DISCORD_TOKEN</code> e <code>DISCORD_CANAL</code> (botão direito no canal, "Copiar ID") e
-        reinicie o radar.
+        No <code>.env</code>, preencha <code>DISCORD_TOKEN</code> e <code>DISCORD_CANAL</code> (botão direito no canal, "Copiar ID"; vários
+        canais separados por vírgula) e reinicie o radar.
       </li>
     </ol>
   );

@@ -226,7 +226,7 @@ Partes que vêm desligadas e só funcionam se você ligar no `.env`. Sem elas, o
 
 ### Vagas do Discord
 
-Desligado por padrão: o radar não fala com o Discord, a coleta não o chama e o cartão não aparece na tela **Sistema**. Ligado, o radar lê um canal de vagas de um servidor seu no Discord, como o canal em que o bot [Vaguinhas](https://vaguinhas-1.vercel.app/) posta as vagas júnior. A leitura é feita por um **bot seu**, nunca pela sua conta pessoal, e o bot só lê: nunca envia, apaga, edita, reage nem entra em servidor. Na primeira vez, volta 7 dias; depois, lê as mensagens novas junto com "Buscar vagas novas" e com a coleta automática. O link da vaga é a chave: a mesma vaga postada de novo não repete. Na tela **Sistema**, o cartão **Vagas do Discord** mostra o canal, as mensagens dos últimos 30 dias, a última leitura e o botão **Reler últimos 30 dias**.
+Desligado por padrão: o radar não fala com o Discord, a coleta não o chama e o cartão não aparece na tela **Sistema**. Ligado, o radar lê um ou mais canais de vagas de um servidor seu no Discord, como os canais em que o bot [Vaguinhas](https://vaguinhas-1.vercel.app/) posta as vagas júnior e pleno. A leitura é feita por um **bot seu**, nunca pela sua conta pessoal, e o bot só lê: nunca envia, apaga, edita, reage nem entra em servidor. Na primeira vez, volta 7 dias; depois, lê as mensagens novas junto com "Buscar vagas novas" e com a coleta automática. O link da vaga é a chave: a mesma vaga postada de novo não repete. Cada canal vira uma fonte própria, "Discord · nome do canal". Na tela **Sistema**, o cartão **Vagas do Discord** mostra cada canal com as mensagens dos últimos 30 dias, a última leitura e as vagas encontradas, e o botão **Reler últimos 30 dias** relê todos. Um canal com erro não impede a leitura dos outros: o problema aparece como aviso na coleta.
 
 Para configurar (os cliques são seus, uma vez só):
 
@@ -238,6 +238,8 @@ Para configurar (os cliques são seus, uma vez só):
 6. **Convidar com o mínimo.** No menu **OAuth2** → **OAuth2 URL Generator**, marque só o escopo **bot** e, em **Bot Permissions**, só **View Channels** e **Read Message History**. Copie o link gerado (ele termina em `permissions=66560`), abra no navegador, escolha o seu servidor e autorize.
 7. **Id do canal.** No Discord, em Configurações do usuário → **Avançado**, ligue o **Modo desenvolvedor**. Clique com o botão direito no canal `#vagas-junior` → **Copiar ID do canal** e cole no `.env`, em `DISCORD_CANAL=`.
 8. Feche e abra o radar. Na tela **Sistema**, no cartão **Vagas do Discord**, clique em **Reler últimos 30 dias**.
+
+**Outro canal** (por exemplo, `#pleno`): crie o canal no seu servidor, digite `/pleno #pleno` nele para o Vaguinhas postar ali, copie o id (botão direito → **Copiar ID do canal**) e acrescente ao `.env` depois de uma vírgula: `DISCORD_CANAL=1585489566280843304,1234567890123456789`. Reinicie o radar. O bot já enxerga os canais novos do servidor, a não ser que você tire dele a permissão no canal. Um item que não seja número (como `ID_DO_PLENO`) fica de fora, e o cartão avisa.
 
 Se o cartão avisar que as mensagens chegaram vazias, falta o Message Content Intent (passo 5). Se disser que o bot não tem acesso, confira, nas permissões do canal, se o cargo do bot tem "Ver canal" e "Ler histórico de mensagens". Para trocar o token, use **Reset Token** de novo e atualize o `.env`: o antigo para de funcionar na hora.
 
