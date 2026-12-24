@@ -1,8 +1,10 @@
 export const TAMANHO_DO_TOP = 10;
 export const NOTA_MINIMA_DO_TOP = 60;
 export const MAXIMO_POR_FONTE = 4;
+/** "Pleno possível" entra no Top 10, mas sem tomar o lugar das vagas de júnior: no máximo 3 por dia. */
+export const MAXIMO_DE_PLENO_POSSIVEL = 3;
 
-export type VagaParaTop = { id: number; grupo: string; fonte: string };
+export type VagaParaTop = { id: number; grupo: string; fonte: string; plenoPossivel?: boolean };
 
 export type VagaParaOrdenar = { id: number; nota: number | null; data: Date | string | number; pais: string | null; afirmativaParaVoce: string | null };
 
@@ -24,7 +26,7 @@ export function ordenarParaTop<T extends VagaParaOrdenar>(vagas: T[], { prioriza
 
 /**
  * Escolhe na ordem recebida (da maior nota para a menor), pulando a vaga de uma empresa que já entrou
- * e a de uma fonte que já tem o máximo. As já escolhidas contam para os dois limites.
+ * e a de uma fonte que já tem o máximo, e o "pleno possível" além de 3. As já escolhidas contam para os limites.
  */
 export function escolherTop<T extends VagaParaTop>(
   candidatas: T[],
@@ -35,11 +37,14 @@ export function escolherTop<T extends VagaParaTop>(
   const empresas = new Set(jaEscolhidas.map((vaga) => vaga.grupo));
   const porFonte = new Map<string, number>();
   for (const { fonte } of jaEscolhidas) porFonte.set(fonte, (porFonte.get(fonte) ?? 0) + 1);
+  let plenos = jaEscolhidas.filter((vaga) => vaga.plenoPossivel).length;
 
   const escolhidas: T[] = [];
   for (const vaga of candidatas) {
     if (escolhidas.length >= quantas) break;
     if (empresas.has(vaga.grupo) || (porFonte.get(vaga.fonte) ?? 0) >= maximoPorFonte) continue;
+    if (vaga.plenoPossivel === true && plenos >= MAXIMO_DE_PLENO_POSSIVEL) continue;
+    if (vaga.plenoPossivel === true) plenos += 1;
     escolhidas.push(vaga);
     empresas.add(vaga.grupo);
     porFonte.set(vaga.fonte, (porFonte.get(vaga.fonte) ?? 0) + 1);

@@ -31,10 +31,11 @@ export function Filtros({ parametros, opcoes, comNota, aoMudar }: Props) {
     { nome: 'modelo', rotulo: 'Modelo', opcoes: Object.entries(NOME_DO_MODELO) },
     { nome: 'pais', rotulo: 'País', opcoes: opcoes.paises.map((p) => [p, nomeDoPais(p)] as const) },
     { nome: 'fonte', rotulo: 'Fonte', opcoes: opcoes.fontes.map((f) => [f, nomeDaFonte(f)] as const) },
+    { nome: 'plenoPossivel', rotulo: 'Pleno possível', opcoes: [['sim', 'Só pleno possível']] as const },
   ];
 
   return (
-    <fieldset className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
+    <fieldset className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
       <legend className="sr-only">Filtros</legend>
       {campos.map((campo) => (
         <div key={campo.nome}>

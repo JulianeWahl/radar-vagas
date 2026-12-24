@@ -2,6 +2,7 @@ import { PREFIXO_GOLPE, type Motivo, type VagaResumo } from '@radar/contratos';
 import { BadgeCheck, Briefcase, Building2, Clock, MapPin, Rss, ShieldAlert, TriangleAlert, Wallet, type LucideIcon } from 'lucide-react';
 import { formatarData, formatarPontos, NOME_DO_MODELO, nomeDaFonte, tempoDesde } from './rotulos';
 import { AnelNota } from './ui/AnelNota';
+import { Badge } from './ui/Badge';
 
 type SemContagem = Omit<VagaResumo, 'maisNoGrupo'>;
 
@@ -86,6 +87,11 @@ export function DetalhesDaVaga({ vaga }: { vaga: SemContagem }) {
         <Dado icone={Wallet} nome="Salário" valor={vaga.salario} />
         <Dado icone={Rss} nome="Fonte" valor={nomeDaFonte(vaga.fonte)} />
       </dl>
+      {vaga.plenoPossivel && (
+        <p className="mt-2">
+          <Badge tom="info">Pleno possível</Badge>
+        </p>
+      )}
       {vaga.origens.length > 0 && (
         <p className="mt-1.5 text-sm text-texto-suave">
           Também anunciada em{' '}

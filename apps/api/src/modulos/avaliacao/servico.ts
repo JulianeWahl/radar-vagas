@@ -47,11 +47,11 @@ export function criarAvaliarVagas(prisma: PrismaClient, perfis: Pick<Repositorio
 
 type Comparavel = Pick<
   Vaga,
-  'nota' | 'motivos' | 'avisos' | 'descarte' | 'afirmativaParaVoce' | 'salario' | 'pais' | 'grupo' | 'repetidaDeId'
+  'nota' | 'motivos' | 'avisos' | 'descarte' | 'afirmativaParaVoce' | 'plenoPossivel' | 'salario' | 'pais' | 'grupo' | 'repetidaDeId'
 >;
 
 // O PostgreSQL reordena as chaves do JSON, então os motivos são comparados campo a campo.
-function resumir({ nota, motivos, avisos, descarte, afirmativaParaVoce, salario, pais, grupo, repetidaDeId }: Comparavel): string {
+function resumir({ nota, motivos, avisos, descarte, afirmativaParaVoce, plenoPossivel, salario, pais, grupo, repetidaDeId }: Comparavel): string {
   const textos = esquemaAvaliacao.shape.motivos.parse(motivos).map((m) => [m.pontos, m.texto]);
-  return JSON.stringify([nota, textos, avisos, descarte, afirmativaParaVoce, salario, pais, grupo, repetidaDeId]);
+  return JSON.stringify([nota, textos, avisos, descarte, afirmativaParaVoce, plenoPossivel, salario, pais, grupo, repetidaDeId]);
 }

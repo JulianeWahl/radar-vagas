@@ -23,6 +23,7 @@ const CAMPOS_DA_ESCOLHA = {
   descarte: true,
   encerradaEm: true,
   afirmativaParaVoce: true,
+  plenoPossivel: true,
   nota: true,
   data: true,
   pais: true,

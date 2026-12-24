@@ -8,6 +8,8 @@ export const PESOS = {
   nivelPleno: -13,
   // "Pleno I", "Pleno de entrada": desconto pequeno, porque é o degrau logo acima do júnior.
   nivelPlenoDeEntrada: -5,
+  // "Pleno possível": até 2 anos, stack do seu foco, sem liderança, arquitetura nem inglês avançado obrigatório.
+  nivelPlenoPossivel: -5,
   nivelSenior: -30,
   nivelNaoInformado: -9,
   // Só na vaga de estágio que você colou: as coletadas são descartadas.

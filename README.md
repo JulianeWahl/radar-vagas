@@ -170,6 +170,8 @@ Se uma fonte falhar, as outras continuam, e a tela mostra qual falhou. Se uma co
 
 A nota compara a vaga com o seu perfil, preenchido na tela **Perfil**. Ele fica só no banco local. Os currículos enviados ali são copiados para `dados/curriculos/`, que não entra no Git.
 
+**Pleno possível**: a vaga de pleno em que dá para passar ganha -5 em vez do desconto do pleno comum (-13), com o motivo na nota, como "Pleno possível: pede 1 a 2 anos e a stack bate (React)". Entra quando a vaga pede até 2 anos de experiência (ou não diz), não exige liderança, arquitetura nem inglês avançado ou fluente (como diferencial pode), e a tecnologia central é um dos focos do seu perfil, ou o anúncio diz "pleno júnior", "júnior/pleno" ou "aceitamos júnior com experiência". A vaga ganha a etiqueta **Pleno possível** na fila, no detalhe e no Top 10; a fila tem o filtro **Pleno possível**; o Top 10 leva no máximo 3 por dia.
+
 Os pesos ficam em `apps/api/src/dominio/pesos.ts`. As notas são recalculadas quando a API reinicia, depois de cada coleta e ao salvar o perfil.
 
 ### Respostas

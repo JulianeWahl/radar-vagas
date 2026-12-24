@@ -642,3 +642,16 @@ O vaguinhas-bot (`src/api.js`) consulta a api-vagas a cada 5 minutos, uma rota p
 | A coleta continua a ser uma linha só ("discord"), com a soma; cada canal grava as vagas com a própria fonte, "Discord · nome do canal" | Uma linha de coleta por canal | A lista de leitores da coleta tem um id por leitor; a fonte de cada vaga já separa os canais nas telas. |
 | O Discord continua ligado no `.env` deste computador, mas o padrão do `.env.example` segue `nao` e os passos ficam na seção "Opcional" do README | Ligar por padrão | Quem instala do zero não tem bot nem canal; o leitor ligado sem configuração só mostraria um cartão de passos. |
 | Corrigido um erro de tipo no teste do ProgramaThor (commit anterior), que passou porque a saída da verificação foi cortada | — | Registro para a conferência: a partir daqui a verificação de tipos é lida inteira. |
+
+## Pleno possível
+
+| Decisão | Alternativa | Motivo |
+| --- | --- | --- |
+| "Pleno possível" leva -5 (`nivelPlenoPossivel`), igual ao pleno de entrada; o pleno comum continua com -13 | Mudar o pleno comum para -20 | O pedido falava em "-20 do pleno comum", mas o código nunca teve -20: era -15 e virou -13 quando os bônus passaram a somar 100. O -20 só estava escrito aqui, na decisão do pleno de entrada. Mudar para -20 baixaria a nota de todas as vagas de pleno sem pedido explícito. |
+| Barram: 3 anos ou mais (`anosPedidos`, o menor número da faixa, já que é o que a vaga exige), liderança, arquitetura e inglês avançado ou fluente obrigatório. Como diferencial (frase opcional), não barram | Barrar só "inglês fluente" | Mais seguro: "avançado obrigatório" pesa igual na seleção. Qualquer "arquitetura" ou "architect" exigido barra, mesmo "arquitetura de microsserviços": prefere deixar de marcar uma vaga possível a marcar uma que não é. |
+| Entra se nada barra e (a tecnologia central é foco no perfil, ou há frase de entrada: "pleno júnior", "júnior/pleno", "aceitamos júnior com experiência", "júnior avançado") | Exigir as duas coisas | Foi o pedido: cada uma é um sinal. A stack que não bate já tira pontos nos critérios de tecnologia. |
+| O foco vem do perfil (habilidades com "foco"), não de uma lista fixa de React, TypeScript e Node | Lista fixa | O perfil já diz o foco e muda com ele. |
+| Quando a vaga é pleno possível, a etiqueta vence o "Pleno de entrada"; sem os sinais, Pleno I e "pleno de entrada" continuam com -5, como antes | Exigir os sinais também do Pleno I | Não mudar o que já funcionava. |
+| Coluna `Vaga.plenoPossivel` (migração `20261224170000_pleno_possivel`), recalculada com a nota; no contrato, padrão `false` | Calcular na tela pelos motivos | O filtro da fila e o limite do Top 10 precisam do campo no banco. O padrão cobre a fotografia da demonstração e pacotes de sincronização antigos. |
+| No máximo 3 por dia no Top 10 (`MAXIMO_DE_PLENO_POSSIVEL`), contando as já escolhidas no dia | Sem limite | Foi o pedido: o Top 10 continua sendo de júnior. |
+| Etiqueta "Pleno possível" (tom info) em `DetalhesDaVaga`, que aparece no cartão da fila, no Top 10 e no detalhe; filtro "Pleno possível" na fila | — | Um componente só para as três telas. |
