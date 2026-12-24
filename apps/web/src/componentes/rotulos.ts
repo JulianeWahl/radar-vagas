@@ -1,4 +1,4 @@
-import { PAIS_NAO_INFORMADO, type IdiomaTexto, type Modelo, type Nivel, type Status } from '@radar/contratos';
+import { nomeDoQuadro, PAIS_NAO_INFORMADO, type IdiomaTexto, type Modelo, type Nivel, type Status } from '@radar/contratos';
 
 export const NOME_DO_IDIOMA: Record<IdiomaTexto, string> = { pt: 'Português', en: 'Inglês' };
 
@@ -49,7 +49,7 @@ const FONTES: Record<string, string> = {
 };
 
 // Uma fonte nova aparece com o próprio id até ganhar um nome aqui.
-export const nomeDaFonte = (fonte: string): string => FONTES[fonte] ?? fonte;
+export const nomeDaFonte = (fonte: string): string => FONTES[fonte] ?? nomeDoQuadro(fonte) ?? fonte;
 
 export const nomeDoPais = (pais: string): string => (pais === PAIS_NAO_INFORMADO ? 'Não informado' : pais);
 

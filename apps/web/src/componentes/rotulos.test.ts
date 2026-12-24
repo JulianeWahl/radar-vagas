@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest';
-import { faixaDaNota, tempoDesde } from './rotulos';
+import { faixaDaNota, nomeDaFonte, tempoDesde } from './rotulos';
 
 it.each([
   [new Date(2026, 11, 21, 8), 'hoje'],
@@ -18,4 +18,14 @@ it.each([
   [0, 'baixa', 'baixa'],
 ])('faixaDaNota %i', (nota, faixa, nome) => {
   expect(faixaDaNota(nota)).toEqual({ faixa, nome });
+});
+
+it.each([
+  ['greenhouse-vtex', 'Greenhouse · VTEX'],
+  ['greenhouse-gympass', 'Greenhouse · Wellhub'],
+  ['greenhouse-outro', 'Greenhouse · outro'],
+  ['react-brasil', 'GitHub · react-brasil/vagas'],
+  ['desconhecida', 'desconhecida'],
+])('nomeDaFonte %s', (fonte, nome) => {
+  expect(nomeDaFonte(fonte)).toBe(nome);
 });

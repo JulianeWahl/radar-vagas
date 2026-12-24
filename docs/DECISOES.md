@@ -674,3 +674,28 @@ Estado conferido em `GET /api/gmail`: `credencial: false` (não existe `dados/gm
 | O mesmo link no título e no botão conta uma vez; o link vai sem `utm_*` e `jobBoardSource` | — | O alerta repete o link; o rastreio muda de um e-mail para o outro. |
 | A busca do Gmail continua por domínio (`gupy.io`), sem remetente fixo | Fixar um endereço | Não se sabe o remetente exato; um e-mail da Gupy que não seja alerta fica como "não reconhecido", sem efeito na fila. |
 | As recomendações da Gupy são assinadas no portal, depois de uma busca com filtros; segundo o blog da Gupy (2022), chegam a cada duas semanas | — | Fonte: gupy.io/blog-do-emprego/recomendacoes-de-vagas. Pode ter mudado. |
+
+## Greenhouse por empresa
+
+Conferido em 24/12/2026 com `GET https://boards-api.greenhouse.io/v1/boards/{quadro}` (nome do quadro) e `/jobs` (vagas abertas), a [Job Board API](https://developers.greenhouse.io/job-board.html), pública e documentada.
+
+| Empresa | Quadro | Entrou? | Por quê |
+| --- | --- | --- | --- |
+| RD Station | `rdstation` | Sim | Lista marca Greenhouse com o link do quadro; API responde "RD Station" (0 vagas abertas na conferência) |
+| EBANX | `ebanx` | Sim | Link do quadro na lista; API responde "EBANX" (49 vagas) |
+| Stone | `stone` | Sim | Link do quadro na lista; API responde "Stone - Linkedin" (209 vagas) |
+| Wellhub | `gympass` | Sim | Link do quadro na lista (nome antigo, Gympass); API responde "Wellhub" (65 vagas) |
+| VTEX | `vtex` | Sim | Link do quadro na lista; API responde "VTEX" (33 vagas) |
+| Zup Innovation | `zupinnovation` | Sim | Link do quadro na lista; API responde "Zup Innovation" (0 vagas) |
+| QuintoAndar | `quintoandar` | Sim | Lista marca Greenhouse; a API tem o quadro "Grupo QuintoAndar" (77 vagas) |
+| iFood | — | Não | Lista marca Greenhouse e o site de carreiras cita o Greenhouse, mas não há quadro `ifood` e o nome do quadro não aparece no site: não confirmado |
+| Exact Sales | `exactsales` | Não | A lista marca LinkedIn ("vagas antigas pediam Greenhouse") e o quadro está vazio |
+| Empresas acompanhadas (`dados/empresas-acompanhadas.json`) | — | Não | As duas publicam na InHire e na Gupy |
+
+| Decisão | Alternativa | Motivo |
+| --- | --- | --- |
+| Um quadro por fonte (`greenhouse-<quadro>`), com a empresa fixa, e a lista em `packages/contratos/src/greenhouse.ts` | Uma fonte "greenhouse" só | A tela mostra "Greenhouse · VTEX"; uma empresa fora do ar não derruba as outras. |
+| `GET /v1/boards/{quadro}/jobs?content=true`: a lista de vagas do quadro, com a descrição | Abrir a página de cada vaga | Uma consulta por empresa, sem tocar no site de candidatura. |
+| A busca é "completa": a vaga que sai do quadro fica como possivelmente encerrada (com a trava de queda brusca da coleta) | Nunca encerrar | A API devolve todas as vagas abertas do quadro. |
+| Não há filtro por país nem por área na fonte | Filtrar no Greenhouse | A nota já descarta o que não é desenvolvimento e trata o país; na conferência, 433 vagas, só 6 de entrada, nenhuma de desenvolvimento. |
+| Não procurar outras empresas por tentativa de nome | Testar nomes de quadro para todas as 40 | Foi o pedido: só empresas das listas e confirmadas. |
