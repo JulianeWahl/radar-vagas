@@ -514,3 +514,20 @@ O levantamento de 24/12/2026 mostrou que nenhuma das 88 vagas da fila vindas do 
 | A coleta continua gravando vagas novas de até 90 dias (`IDADE_MAXIMA_DA_COLETA`) | Usar o mesmo número | Com 30 também na coleta, "Mostrar todas" perderia as vagas entre 31 e 90 dias. |
 | Idade na nota: +5 até 7 dias, 0 de 8 a 30, -9 depois de 30 | +5 até 7, +2 até 30, 0 até 60, -9 depois | Combina com o padrão da fila: o desconto começa onde a fila para de mostrar. |
 | A demonstração recalcula as notas ao carregar a foto | Tirar a foto de novo | A API já recalcula ao abrir. Assim, a foto não precisa ser refeita a cada mudança de regra. |
+
+### Telegram
+
+O diagnóstico de 23/12/2026 leu 30 dias dos 5 grupos marcados: 3 estavam parados (nenhuma mensagem no período; a última de um deles era de 2024) e foram desmarcados. Os 2 ativos tiveram 27 e 18 mensagens; nenhuma era só imagem nem encaminhada. A maioria das vagas recusadas era sênior ou fora de desenvolvimento, e as regras de leitura estavam certas: o problema era volume.
+
+| Decisão | Alternativa | Motivo |
+| --- | --- | --- |
+| A primeira leitura de um grupo volta 30 dias (`IDADE_PADRAO`), e não 3. Até 1.500 mensagens por grupo e por leitura | Manter 3 dias | Com poucas dezenas de mensagens por mês, 3 dias quase sempre davam zero. 30 dias é o que a fila mostra. |
+| "Reler últimos 30 dias" por grupo marcado, que lê do começo do período e reavalia as notas se entrou vaga nova | Apagar a última mensagem lida e esperar a coleta | Serve depois de mudar uma regra. As repetidas são reconhecidas como na coleta. Os totais "até agora" do grupo não somam de novo as mensagens relidas, e a última mensagem lida nunca volta. |
+| Ao lado de cada grupo marcado: mensagens nos últimos 30 dias e a data da última, com o selo "Parado" quando é zero. Vem de uma contagem a cada leitura, gravada no grupo | Contar ao abrir a tela | A tela Sistema não conecta ao Telegram. A contagem para em 3.000 mensagens, o que já é um grupo bem vivo. Os campos novos não entram na impressão da sincronização. |
+| Mensagem curta com palavra de cargo e link de vaga (Gupy, LinkedIn Jobs, Lever, Greenhouse, Workable, InHire, Sólides, Recrutei, Kenoby, Breezy, BambooHR, ou endereço com `jobs`, `vagas`, `careers`, `apply`...) vira vaga sem os 2 sinais de anúncio | Exigir sempre 2 sinais | É o formato comum de "Dev Front Jr na Empresa X: link". Um link qualquer não basta, e pedido de vaga ("procuro...") continua recusado. |
+| Mensagem encaminhada é lida como as outras, e imagem sem legenda é ignorada sem erro | Ignorar encaminhadas | O texto encaminhado é o anúncio original. Ler a imagem (OCR) fica para depois: o diagnóstico não achou nenhuma. |
+| "Especialista" e "consultor(a)" contam como palavra de cargo | | Apareciam em anúncios de TI recusados por falta de cargo. A nota continua descartando sênior e o que não é desenvolvimento: dos 2 grupos, os consultores eram SAP sênior. |
+| Vaga só de estágio é descartada ("Vaga de estágio"). "Estágio ou júnior" conta como júnior. Estágio colado à mão fica com -30, sem descarte | Nota por estágio, com o desconto da matrícula | Você já concluiu o curso. A vaga colada é escolha sua: a nota mostra o motivo, mas não some. O motivo e o aviso da matrícula saíram; "Cita curso em andamento" continua. |
+| Pleno I, Pl 1, "pleno de entrada" e "pleno inicial" ganham -5, no lugar do -20 do pleno comum | Tratar como pleno comum | São vagas de entrada que pedem um pouco mais que júnior. |
+| `npm run telegram:diagnostico` pelo mesmo cliente do radar, aceitando um link t.me ou um @nome | O script com o mtcute direto | Só `cliente.ts` e o login falam com o Telegram, e só com métodos de leitura: o teste de limites continua valendo. Consultar um grupo público pelo endereço não entra nele. Link de convite (t.me/+...) é recusado, porque só serve para entrar. A saída mostra títulos e motivos, nunca o texto inteiro. |
+| A foto da demonstração trocou duas vagas de estágio por trainee | Aceitar um Top com 8 | Com o estágio descartado, a demonstração perderia duas vagas do Top 10. |

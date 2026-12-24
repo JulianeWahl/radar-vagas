@@ -145,6 +145,9 @@ model GrupoTelegram {
   lidoEm             DateTime? @db.Timestamptz(3)
   mensagensLidas     Int       @default(0)
   vagasEncontradas   Int       @default(0)
+  // Contados a cada leitura, para a tela Sistema mostrar quando um grupo para de publicar.
+  mensagens30Dias    Int?
+  ultimaMensagemEm   DateTime? @db.Timestamptz(3)
   atualizadoEm       DateTime  @default(now()) @updatedAt @db.Timestamptz(3)
 }
 

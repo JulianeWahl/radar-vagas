@@ -121,6 +121,7 @@ Os dois computadores precisam estar na mesma versão: antes de sincronizar, rode
 | `npm run sincronizar:exportar` | Grava os seus dados num pacote criptografado em `PASTA_SINCRONIZACAO`, para levar ao outro computador |
 | `npm run sincronizar:importar` | Traz o pacote mais novo da pasta, ou um arquivo: `npm run sincronizar:importar -- CAMINHO`. Recusa trocar mudanças daqui sem `-- --substituir` |
 | `npm run telegram:entrar` | Conecta o radar à sua conta do Telegram, só para leitura (você digita o código no terminal) |
+| `npm run telegram:diagnostico` | Lê os últimos 30 dias dos grupos marcados e diz quantas mensagens viraram vaga e por que as outras não. Para testar um grupo público antes de marcá-lo: `npm run telegram:diagnostico -- t.me/nome` ou `-- @nome`; outro período: `-- --dias 60` |
 | `npm run lint` | Procura problemas no código |
 | `npm run typecheck` | Confere os tipos |
 | `npm test` | Roda os testes, sem precisar do banco |
@@ -147,7 +148,9 @@ Quando souber que uma vaga fechou, clique em **Vaga encerrada** no cartão do To
 
 O radar lê, com a sua conta, os grupos de vagas que você escolher, junto com "Buscar vagas novas" e com a coleta automática. Ele só lê: nunca envia, responde, entra nem sai de grupo, e não marca mensagens como lidas. Cada mensagem que parece vaga entra na fila com nota parcial e fonte "Telegram · nome do grupo"; o resto é ignorado. Mensagens que pedem contato no privado, fotos, Pix, taxa ou dados pessoais ganham o alerta de golpe.
 
-Para conectar, siga os passos do cartão **Grupos do Telegram** na tela **Sistema**: crie o api_id e o api_hash em [my.telegram.org](https://my.telegram.org), rode `npm run telegram:entrar` e digite o código que chega no app. As chaves e a sessão ficam em `dados/telegram`. Depois, clique em "Atualizar lista" e marque os grupos. Os nomes em `TELEGRAM_GRUPOS_INICIAIS` no `.env` já vêm marcados na primeira vez. Na primeira leitura, cada grupo volta 3 dias; depois, só as mensagens novas.
+Para conectar, siga os passos do cartão **Grupos do Telegram** na tela **Sistema**: crie o api_id e o api_hash em [my.telegram.org](https://my.telegram.org), rode `npm run telegram:entrar` e digite o código que chega no app. As chaves e a sessão ficam em `dados/telegram`. Depois, clique em "Atualizar lista" e marque os grupos. Os nomes em `TELEGRAM_GRUPOS_INICIAIS` no `.env` já vêm marcados na primeira vez. Na primeira leitura, cada grupo volta 30 dias, o mesmo período da fila; depois, só as mensagens novas. Ao lado de cada grupo marcado aparecem quantas mensagens ele teve nos últimos 30 dias e a data da última, com o selo "Parado" quando não teve nenhuma: é o sinal para desmarcar. O botão **Reler últimos 30 dias** lê o grupo de novo na hora, útil depois de uma mudança nas regras; o que já estava no radar não se repete.
+
+Viram vaga as mensagens com uma palavra de cargo e dois sinais de anúncio (requisitos, salário, modelo de trabalho, "candidate-se"...), ou com uma palavra de cargo e um link de vaga (Gupy, LinkedIn Jobs, Lever, um endereço com `/jobs` ou `/vagas`...). Mensagens encaminhadas valem como as outras. Imagens sem legenda ainda não são lidas.
 
 A sessão do Telegram dá acesso total à sua conta. Ela fica só em `dados/telegram`, nunca no Git, e não deve ir para backup, nuvem nem para outro computador: em cada computador, rode `npm run telegram:entrar`. **Desconectar Telegram**, na tela Sistema, encerra a sessão no Telegram e apaga o arquivo.
 

@@ -74,6 +74,7 @@ const telegram = criarServicoTelegram(
   criarClienteTelegram(arquivosTelegram),
   criarRepositorioTelegram(prisma),
   config.gruposIniciaisTelegram,
+  avaliar,
 );
 
 const respostasSalvas = criarRepositorioRespostasSalvas(prisma);

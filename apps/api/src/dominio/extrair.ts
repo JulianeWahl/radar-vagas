@@ -17,7 +17,7 @@ export type VagaExtraida = {
 
 // Palavras de cargo de tecnologia. Sem uma delas, o texto não é vaga para o radar.
 const CARGO =
-  /\b(desenvolvedor[a]?|desenvolvedor\(a\)|dev|devs|developer|programador[a]?|engenheir[oa]|engineer|analista|analyst|estagi[aá]ri[oa]|est[aá]gio|intern|internship|trainee|designer|qa|tester|testador[a]?|devops|sre|cientista de dados|data (scientist|engineer|analyst)|arquitet[oa]|architect|tech lead|l[ií]der t[eé]cnic[oa]|suporte t[eé]cnico|support engineer|product (manager|owner|designer)|scrum master|front-?end|back-?end|full-?stack|mobile)\b/i;
+  /\b(desenvolvedor[a]?|desenvolvedor\(a\)|dev|devs|developer|programador[a]?|engenheir[oa]|engineer|analista|analyst|estagi[aá]ri[oa]|est[aá]gio|intern|internship|trainee|designer|qa|tester|testador[a]?|devops|sre|cientista de dados|data (scientist|engineer|analyst)|arquitet[oa]|architect|tech lead|l[ií]der t[eé]cnic[oa]|suporte t[eé]cnico|support engineer|product (manager|owner|designer)|scrum master|front-?end|back-?end|full-?stack|mobile|especialista|consultor[a]?|consultor\(a\))\b/i;
 
 // Sinais de anúncio. Uma vaga traz pelo menos dois; uma conversa sobre trabalho costuma trazer um ou nenhum.
 const SINAIS = [
@@ -28,6 +28,11 @@ const SINAIS = [
   /\b(remot[oa]|h[ií]brid[oa]|presencial|remote|hybrid|on-?site|home ?office)\b/i,
   /\b(candidat[ea]|candidatura|inscreva|inscri[cç][aã]o|inscri[cç][oõ]es|apply|envie (seu |o )?(cv|curr[ií]culo)|send (your )?(cv|resume))/i,
 ];
+
+// Um link que só pode ser de vaga: o caminho fala em vaga ou candidatura, ou o site é de recrutamento.
+// Com ele e um cargo, até uma mensagem curta ("Dev React Jr: link") é anúncio.
+const LINK_DE_VAGA =
+  /https?:\/\/[^\s<>()"]*(?:[/?&_-](?:jobs?|vagas?|careers?|positions?|apply|candidat\w*)\b|(?:gupy\.io|lever\.co|greenhouse\.io|workable\.com|inhire\.app|solides\.jobs|recrutei\.com\.br|kenoby\.com|breezy\.hr|bamboohr\.com|linkedin\.com\/jobs))/i;
 
 // Quem procura emprego, pede indicação ou pergunta: não é anúncio de vaga.
 const NAO_E_VAGA =
@@ -55,8 +60,16 @@ export function limparLinha(linha: string): string {
 }
 
 export function pareceVaga(texto: string): boolean {
-  if (!CARGO.test(texto) || NAO_E_VAGA.test(texto)) return false;
-  return SINAIS.filter((sinal) => sinal.test(texto)).length >= 2;
+  return motivoDeNaoParecerVaga(texto) === null;
+}
+
+/** Por que o texto não parece anúncio de vaga, ou null se parece. Também serve ao diagnóstico do Telegram. */
+export function motivoDeNaoParecerVaga(texto: string): string | null {
+  if (!CARGO.test(texto)) return 'sem palavra de cargo';
+  if (NAO_E_VAGA.test(texto)) return 'parece pedido de vaga ou pergunta';
+  if (LINK_DE_VAGA.test(texto)) return null;
+  const sinais = SINAIS.filter((sinal) => sinal.test(texto)).length;
+  return sinais >= 2 ? null : `só ${sinais} sinal de anúncio (precisa de 2, ou de um link de vaga)`;
 }
 
 /**

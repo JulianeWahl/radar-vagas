@@ -13,13 +13,13 @@
   {
     "idExterno": "2",
     "diasAtras": 5,
-    "titulo": "Estágio em Desenvolvimento Web",
+    "titulo": "Trainee em Desenvolvimento Web",
     "empresa": "Acme Fictícia",
     "local": "Recife, PE",
     "modelo": "hibrido",
-    "niveis": ["estagio"],
+    "niveis": ["trainee"],
     "tags": ["JavaScript"],
-    "descricao": "Vaga fictícia para demonstração.\n\nEstágio de 6 horas no time de sistemas internos, com JavaScript, HTML e CSS.\n\nRequisitos\n- JavaScript\n- HTML e CSS\n- Git\n\nHíbrido no Recife, três dias no escritório."
+    "descricao": "Vaga fictícia para demonstração.\n\nPrograma de trainee no time de sistemas internos, com JavaScript, HTML e CSS.\n\nRequisitos\n- JavaScript\n- HTML e CSS\n- Git\n\nHíbrido no Recife, três dias no escritório."
   },
   {
     "idExterno": "3",

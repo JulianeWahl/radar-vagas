@@ -193,17 +193,17 @@
    "fonte": "demo",
    "url": "https://example.com/vagas/2",
    "urlCandidatura": null,
-   "titulo": "Estágio em Desenvolvimento Web",
+   "titulo": "Trainee em Desenvolvimento Web",
    "empresa": "Acme Fictícia",
    "local": "Recife, PE",
    "modelo": "hibrido",
    "niveis": [
-    "estagio"
+    "trainee"
    ],
    "tags": [
     "JavaScript"
    ],
-   "descricao": "Vaga fictícia para demonstração.\n\nEstágio de 6 horas no time de sistemas internos, com JavaScript, HTML e CSS.\n\nRequisitos\n- JavaScript\n- HTML e CSS\n- Git\n\nHíbrido no Recife, três dias no escritório.",
+   "descricao": "Vaga fictícia para demonstração.\n\nPrograma de trainee no time de sistemas internos, com JavaScript, HTML e CSS.\n\nRequisitos\n- JavaScript\n- HTML e CSS\n- Git\n\nHíbrido no Recife, três dias no escritório.",
    "resumida": false,
    "publicadaEm": "2026-12-17T13:00:00.000Z",
    "criadaEm": "2026-12-22T16:14:37.774Z",
@@ -1362,17 +1362,17 @@
   {
    "id": 21,
    "fonte": "manual",
-   "url": "https://example.com/colada/estagio-acessibilidade",
+   "url": "https://example.com/colada/trainee-acessibilidade",
    "urlCandidatura": null,
-   "titulo": "Estágio em Acessibilidade Digital",
+   "titulo": "Trainee em Acessibilidade Digital",
    "empresa": "Instituto Exemplo",
    "local": null,
    "modelo": null,
    "niveis": [
-    "estagio"
+    "trainee"
    ],
    "tags": [],
-   "descricao": "Vaga fictícia colada pela tela \"Adicionar vaga\".\n\nEstágio remoto para revisar a acessibilidade de sites em React, com HTML semântico e testes com leitor de tela.",
+   "descricao": "Vaga fictícia colada pela tela \"Adicionar vaga\".\n\nPrograma de trainee remoto para revisar a acessibilidade de sites em React, com HTML semântico e testes com leitor de tela.",
    "resumida": false,
    "publicadaEm": null,
    "criadaEm": "2026-12-22T16:14:37.860Z",

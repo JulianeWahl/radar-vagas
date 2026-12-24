@@ -6,9 +6,12 @@ export const PESOS = {
 
   nivelInicial: 26,
   nivelPleno: -13,
+  // "Pleno I", "Pleno de entrada": desconto pequeno, porque é o degrau logo acima do júnior.
+  nivelPlenoDeEntrada: -5,
   nivelSenior: -30,
   nivelNaoInformado: -9,
-  estagioExigeMatricula: -35,
+  // Só na vaga de estágio que você colou: as coletadas são descartadas.
+  nivelEstagio: -30,
 
   tecnologiaPrincipal: { cada: 7, maximo: 21 },
   tecnologiaComplementar: { cada: 2, maximo: 4 },

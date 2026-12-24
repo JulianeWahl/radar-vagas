@@ -9,6 +9,9 @@ export type LeituraGravada = {
   /** O maior id lido, ou null se não veio mensagem nova. */
   ultimaMensagemId: number | null;
   mensagens: number;
+  atividade: { mensagens30Dias: number; ultimaMensagemEm: Date | null };
+  /** Na releitura, as mensagens já foram contadas antes: os totais "até agora" não somam de novo. */
+  releitura?: boolean;
 };
 
 export type RepositorioTelegram = {
@@ -49,16 +52,20 @@ export function criarRepositorioTelegram(prisma: PrismaClient): RepositorioTeleg
       ]);
     },
 
-    gravarLeitura({ grupoId, fonte, vagas, ultimaMensagemId, mensagens }, agora = new Date()) {
+    gravarLeitura({ grupoId, fonte, vagas, ultimaMensagemId, mensagens, atividade, releitura = false }, agora = new Date()) {
       return prisma.$transaction(async (tx) => {
         const resumo = await gravarVagasSoltas(tx, fonte, vagas, agora);
+        const atual = await tx.grupoTelegram.findUniqueOrThrow({ where: { id: grupoId }, select: { ultimaMensagemId: true } });
         await tx.grupoTelegram.update({
           where: { id: grupoId },
           data: {
-            ...(ultimaMensagemId !== null && { ultimaMensagemId }),
+            // Nunca volta: a releitura começa do mais novo, mas um grupo sem mensagem nova não apaga o que já foi lido.
+            ...(ultimaMensagemId !== null && ultimaMensagemId > (atual.ultimaMensagemId ?? 0) && { ultimaMensagemId }),
             lidoEm: agora,
-            mensagensLidas: { increment: mensagens },
-            vagasEncontradas: { increment: vagas.length },
+            mensagensLidas: { increment: releitura ? 0 : mensagens },
+            // Na releitura, só as vagas que entraram agora.
+            vagasEncontradas: { increment: releitura ? resumo.novas : vagas.length },
+            ...atividade,
           },
         });
         return resumo;

@@ -1,4 +1,11 @@
-import { esquemaDesconexaoTelegram, esquemaSituacaoTelegram, type DesconexaoTelegram, type SituacaoTelegram } from '@radar/contratos';
+import {
+  esquemaDesconexaoTelegram,
+  esquemaReleituraTelegram,
+  esquemaSituacaoTelegram,
+  type DesconexaoTelegram,
+  type ReleituraTelegram,
+  type SituacaoTelegram,
+} from '@radar/contratos';
 import { chamar } from './cliente';
 
 export const buscarSituacaoTelegram = (): Promise<SituacaoTelegram> => chamar('GET', '/api/telegram', esquemaSituacaoTelegram);
@@ -11,3 +18,6 @@ export const escolherGruposTelegram = (ids: string[]): Promise<SituacaoTelegram>
 
 export const desconectarTelegram = (): Promise<DesconexaoTelegram> =>
   chamar('POST', '/api/telegram/desconectar', esquemaDesconexaoTelegram);
+
+export const relerGrupoTelegram = (id: string): Promise<ReleituraTelegram> =>
+  chamar('POST', `/api/telegram/grupos/${encodeURIComponent(id)}/reler`, esquemaReleituraTelegram);

@@ -5,7 +5,7 @@ import { describe, expect, it } from 'vitest';
 // O radar só LÊ o Telegram: nunca envia, responde, entra, sai de grupo nem marca como lido.
 // Este teste confere os métodos do mtcute usados no código e quem pode importá-lo.
 const RAIZ = resolve(import.meta.dirname, '../..');
-const PERMITIDOS = new Set(['connect', 'getMe', 'destroy', 'iterDialogs', 'iterHistory', 'logOut', 'start', 'input']);
+const PERMITIDOS = new Set(['connect', 'getMe', 'destroy', 'iterDialogs', 'iterHistory', 'getChat', 'logOut', 'start', 'input']);
 const PODEM_IMPORTAR = ['modulos/telegram/cliente.ts', 'scripts/telegram-entrar.ts'];
 
 function arquivos(pasta: string): string[] {
