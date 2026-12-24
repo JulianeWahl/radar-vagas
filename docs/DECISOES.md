@@ -718,3 +718,11 @@ A credencial OAuth (App para computador) ficou em `dados/gmail-credencial.json`,
 | Comando `gmail:reler`: relê com o leitor atual os e-mails já lidos de um site, grava as vagas que faltavam e atualiza o registro do e-mail (`regravar`, com `update`) | Apagar os registros dos e-mails e as vagas erradas e coletar de novo | Não apaga nada do banco real. Relidos 4 e-mails do LinkedIn (os 2 de hoje e 2 de 22/12, que antes não eram reconhecidos): 38 vagas, 27 novas. |
 | As 11 vagas gravadas errado (local "Visualizar vaga:") foram puladas pela API com o motivo "Lida errado do alerta do LinkedIn (formato novo); relida com o leitor corrigido" | Apagar | Já estavam em Descartadas, fora da fila e do Top 10. Pular tira da lista e dá para desfazer. |
 | O alerta `match.indeed.com` continua não reconhecido | Escrever o leitor agora | Não fazia parte do pedido; fica para quando houver interesse, a partir de uma amostra. |
+
+## Diagnóstico: "Alertas por e-mail: nada novo" (24/12/2026, 04h UTC)
+
+- O Gmail está conectado (`credencial`, `contaConfigurada` e `conectado` verdadeiros) e a leitura roda em toda coleta (`email` nas últimas coletas, com sucesso).
+- A busca do Gmail acha os alertas do LinkedIn: 5 e-mails em 120 dias, todos de `jobalerts-noreply@linkedin.com`, todos na busca do radar. O encaminhamento pelo iCloud mantém o remetente do LinkedIn no From, então a busca não mudou e não pega outros e-mails do iCloud.
+- Os 5 foram lidos e reconhecidos (6 a 10 vagas cada). O "nada novo" foi a coleta das 04:07, que rodou quando os 4 e-mails anteriores já tinham sido lidos e antes de o alerta das 04:07 ser lido; ele entrou na coleta das 04:11, com 6 vagas.
+- Os alertas do LinkedIn chegam duas vezes por dia. Nenhum alerta da Gupy chegou ainda.
+- Nenhuma mudança de código: o leitor já estava no formato real (commit anterior). A amostra guardada para a conferência foi apagada.
