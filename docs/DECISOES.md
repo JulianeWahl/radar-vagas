@@ -531,3 +531,14 @@ O diagnóstico de 23/12/2026 leu 30 dias dos 5 grupos marcados: 3 estavam parado
 | Pleno I, Pl 1, "pleno de entrada" e "pleno inicial" ganham -5, no lugar do -20 do pleno comum | Tratar como pleno comum | São vagas de entrada que pedem um pouco mais que júnior. |
 | `npm run telegram:diagnostico` pelo mesmo cliente do radar, aceitando um link t.me ou um @nome | O script com o mtcute direto | Só `cliente.ts` e o login falam com o Telegram, e só com métodos de leitura: o teste de limites continua valendo. Consultar um grupo público pelo endereço não entra nele. Link de convite (t.me/+...) é recusado, porque só serve para entrar. A saída mostra títulos e motivos, nunca o texto inteiro. |
 | A foto da demonstração trocou duas vagas de estágio por trainee | Aceitar um Top com 8 | Com o estágio descartado, a demonstração perderia duas vagas do Top 10. |
+
+### Vaga repetida entre grupos
+
+O diagnóstico do Telegram mostrou a mesma "Desenvolvedor Back-end Pleno" nos dois grupos marcados, sem empresa no anúncio: a regra de empresa + título não a reconhecia.
+
+| Decisão | Alternativa | Motivo |
+| --- | --- | --- |
+| Na gravação de Telegram e alertas por e-mail, a ordem é: empresa + título; mesmo link de candidatura, normalizado e sem rastreio (`utm_*`, `ref`, `gclid`...); e, se falta a empresa em um dos dois, mesmo título normalizado + texto mais de 90% parecido, postado até 7 dias antes ou depois | Só a regra de empresa + título | Grupos repostam o mesmo anúncio com outro rastreio no link, ou copiam o texto com emojis e caixa alta. |
+| A repetida não vira vaga: ganha uma origem a mais ("também apareceu em"), como já acontecia com o mesmo link de candidatura | Criar e marcar como repetida | A fila fica sem duplicatas, e a vaga mostra os dois grupos. |
+| Só o link de candidatura conta, não o do anúncio | Comparar os dois | No Telegram, o link do anúncio é o da mensagem: igual para as várias vagas de uma mensagem só. |
+| Similaridade pelo coeficiente de Dice sobre pares de palavras seguidas, sem acento, caixa, pontuação e links | Distância de edição | Barata para textos longos, e ignora emoji, caixa alta e o link com outro rastreio. A comparação só roda entre vagas com o mesmo título, então quase nunca. |

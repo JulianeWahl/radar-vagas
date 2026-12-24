@@ -99,3 +99,71 @@ describe('gravarLeitura', () => {
     ]);
   });
 });
+
+describe('vaga repetida entre grupos, sem empresa', () => {
+  const DIA = 86_400_000;
+  const TEXTO = [
+    'Vaga: Desenvolvedora Front-end Júnior',
+    'Remoto, CLT.',
+    'Requisitos: React, TypeScript e testes.',
+    'Benefícios: vale-refeição e plano de saúde.',
+  ].join('\n');
+  const POSTADA_EM = new Date(AGORA.getTime() - 2 * DIA);
+  const doGrupoA = vaga({ idExterno: '11', url: 'https://t.me/c/1000/11', urlCandidatura: null, empresa: null, descricao: TEXTO, publicadaEm: POSTADA_EM });
+  const doGrupoB = (dados: Partial<VagaColetada>) =>
+    vaga({ url: `https://t.me/c/2000/${dados.idExterno}`, urlCandidatura: null, empresa: null, publicadaEm: AGORA, ...dados });
+
+  const gravar = (grupoId: string, nome: string, vagas: VagaColetada[]) =>
+    repositorio.gravarLeitura({ grupoId, fonte: `Telegram · ${nome}`, vagas, ultimaMensagemId: 1, mensagens: vagas.length, atividade: ATIVIDADE }, AGORA);
+
+  beforeEach(async () => {
+    await repositorio.sincronizar(
+      [
+        { id: '-1001', nome: 'Grupo A' },
+        { id: '-1002', nome: 'Grupo B' },
+      ],
+      ['Grupo A', 'Grupo B'],
+    );
+  });
+
+  it('a) o mesmo link de vaga, com outro rastreio, vira só mais uma origem', async () => {
+    await gravar('-1001', 'Grupo A', [{ ...doGrupoA, descricao: 'Front Jr remoto', urlCandidatura: 'https://vagas.exemplo.test/jobs/7' }]);
+    const resumo = await gravar('-1002', 'Grupo B', [
+      doGrupoB({
+        idExterno: '55',
+        titulo: 'Dev React Jr',
+        descricao: 'Outro texto',
+        urlCandidatura: 'https://vagas.exemplo.test/jobs/7/?utm_source=grupob&utm_medium=telegram',
+      }),
+    ]);
+    expect(resumo).toEqual({ novas: 0, atualizadas: 0, semMudanca: 1 });
+    expect(await prisma.vaga.count()).toBe(1);
+    expect(await prisma.origemVaga.findMany({ select: { fonte: true, url: true } })).toEqual([
+      { fonte: 'Telegram · Grupo B', url: 'https://t.me/c/2000/55' },
+    ]);
+  });
+
+  it('b) mesmo título e texto mais de 90% parecido, em até 7 dias, vira só mais uma origem', async () => {
+    await gravar('-1001', 'Grupo A', [doGrupoA]);
+    const copia = doGrupoB({ idExterno: '56', titulo: 'DESENVOLVEDORA FRONT END JÚNIOR', descricao: `📢 ${TEXTO}` });
+    expect(await gravar('-1002', 'Grupo B', [copia])).toEqual({ novas: 0, atualizadas: 0, semMudanca: 1 });
+    expect(await prisma.vaga.count()).toBe(1);
+    expect(await prisma.origemVaga.count({ where: { fonte: 'Telegram · Grupo B' } })).toBe(1);
+  });
+
+  it('b) com texto diferente, ou postada mais de 7 dias depois, é outra vaga', async () => {
+    await gravar('-1001', 'Grupo A', [doGrupoA]);
+    const outroTexto = doGrupoB({ idExterno: '57', descricao: 'Vaga: Desenvolvedora Front-end Júnior\nPresencial em Recife, PJ. Requisitos: Vue e Figma.' });
+    const muitoDepois = doGrupoB({ idExterno: '58', descricao: TEXTO, publicadaEm: new Date(POSTADA_EM.getTime() + 8 * DIA) });
+    expect(await gravar('-1002', 'Grupo B', [outroTexto, muitoDepois])).toMatchObject({ novas: 2 });
+    expect(await prisma.origemVaga.count()).toBe(0);
+  });
+
+  it('duas vagas da mesma mensagem não viram uma só por terem o mesmo link da mensagem', async () => {
+    const resumo = await gravar('-1001', 'Grupo A', [
+      vaga({ idExterno: '20#1', url: 'https://t.me/c/1000/20', urlCandidatura: null, empresa: null, titulo: 'Dev Front Jr', descricao: 'Front com React' }),
+      vaga({ idExterno: '20#2', url: 'https://t.me/c/1000/20', urlCandidatura: null, empresa: null, titulo: 'Analista de QA Jr', descricao: 'Testes com Cypress' }),
+    ]);
+    expect(resumo).toMatchObject({ novas: 2 });
+  });
+});
