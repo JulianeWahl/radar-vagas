@@ -126,6 +126,20 @@ export function FormularioPerfil({ perfil, salvando, erro, sucesso, aoSalvar }: 
             />
             Já concluí a graduação
           </label>
+          <div className="sm:col-span-2">
+            <label className="flex items-center gap-2">
+              <input
+                type="checkbox"
+                aria-describedby="ajuda-priorizar-brasil"
+                checked={dados.priorizarBrasil}
+                onChange={(e) => mudar({ priorizarBrasil: e.target.checked })}
+              />
+              Priorizar vagas no Brasil
+            </label>
+            <p id="ajuda-priorizar-brasil" className="mt-1 text-sm text-texto-suave">
+              No Top 10, entre vagas com a mesma nota, a de empresa ou local no Brasil vem antes. A nota não muda.
+            </p>
+          </div>
           <fieldset className="sm:col-span-2">
             <legend className="font-medium">Vagas afirmativas em que me encaixo</legend>
             <p className="text-sm text-texto-suave">

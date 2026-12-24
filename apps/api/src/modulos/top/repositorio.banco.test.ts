@@ -9,7 +9,7 @@ const AGORA = new Date();
 const HOJE = '2026-12-21';
 let contador = 0;
 
-async function vaga(dados: { nota: number; grupo?: string; fonte?: string; situacao?: 'nova' | 'pulada' | 'autorizada'; descarte?: string; encerrada?: boolean; repetidaDeId?: number; afirmativa?: boolean }) {
+async function vaga(dados: { nota: number; grupo?: string; fonte?: string; situacao?: 'nova' | 'pulada' | 'autorizada'; descarte?: string; encerrada?: boolean; repetidaDeId?: number; afirmativa?: boolean; pais?: string; data?: Date }) {
   contador++;
   return prisma.vaga.create({
     data: {
@@ -25,7 +25,8 @@ async function vaga(dados: { nota: number; grupo?: string; fonte?: string; situa
       encerradaEm: dados.encerrada ? AGORA : null,
       repetidaDeId: dados.repetidaDeId ?? null,
       afirmativaParaVoce: dados.afirmativa ? 'Vaga afirmativa para mulheres, você se encaixa' : null,
-      data: AGORA,
+      pais: dados.pais ?? null,
+      data: dados.data ?? AGORA,
     },
   });
 }
@@ -37,6 +38,23 @@ beforeEach(async () => {
   await prisma.vaga.deleteMany();
 });
 afterAll(() => prisma.$disconnect());
+
+describe('Priorizar vagas no Brasil', () => {
+  const ONTEM = new Date(AGORA.getTime() - 86_400_000);
+
+  it('ligada, desempata a mesma nota pela vaga no Brasil, mesmo mais antiga, sem passar na frente de nota maior', async () => {
+    const maior = await vaga({ nota: 90, pais: 'Portugal' });
+    const fora = await vaga({ nota: 80, pais: 'Portugal', data: AGORA });
+    const brasil = await vaga({ nota: 80, pais: 'Brasil', data: ONTEM });
+    expect(ids(await repositorio.doDia(HOJE, AGORA, { priorizarBrasil: true }))).toEqual([maior.id, brasil.id, fora.id]);
+  });
+
+  it('desligada, a mesma nota segue pela mais nova', async () => {
+    const fora = await vaga({ nota: 80, pais: 'Portugal', data: AGORA });
+    const brasil = await vaga({ nota: 80, pais: 'Brasil', data: ONTEM });
+    expect(ids(await repositorio.doDia(HOJE, AGORA, { priorizarBrasil: false }))).toEqual([fora.id, brasil.id]);
+  });
+});
 
 describe('Top do dia', () => {
   it('escolhe pela nota, com nota mínima de 60, uma por empresa e no máximo 4 por fonte', async () => {

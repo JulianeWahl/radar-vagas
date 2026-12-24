@@ -515,7 +515,26 @@ O levantamento de 24/12/2026 mostrou que nenhuma das 88 vagas da fila vindas do 
 | Idade na nota: +5 até 7 dias, 0 de 8 a 30, -9 depois de 30 | +5 até 7, +2 até 30, 0 até 60, -9 depois | Combina com o padrão da fila: o desconto começa onde a fila para de mostrar. |
 | A demonstração recalcula as notas ao carregar a foto | Tirar a foto de novo | A API já recalcula ao abrir. Assim, a foto não precisa ser refeita a cada mudança de regra. |
 
-### Telegram
+### Etapa 4: mais vagas brasileiras
+
+| Decisão | Alternativa | Motivo |
+| --- | --- | --- |
+| "Priorizar vagas no Brasil", no Perfil, desligado por padrão. Ligado, no Top 10, entre vagas com a mesma nota, a do Brasil vem antes da mais nova | Somar pontos à nota | A nota mede a vaga contra o perfil; o país é uma preferência de ordem. A afirmativa para você continua vindo antes de tudo. |
+| "Do Brasil" é o país lido da vaga (`pais = 'Brasil'`): local no Brasil (cidade, estado, "Brasil") ou anúncio escrito em português | Uma lista de empresas brasileiras | O radar já lê o país de cada vaga para o filtro da fila. Uma lista de empresas teria de ser mantida à mão. |
+| A ordem do Top 10 virou uma função do domínio (`ordenarParaTop`), usada pela API e pela demonstração | Repetir a ordem nos dois | As duas listas não podem divergir. |
+
+Fontes brasileiras pesquisadas em 24/12/2026, sem adicionar nenhuma: cada uma foi conferida com uma requisição ao endereço público e ao `robots.txt`.
+
+| Fonte | Como receber | Situação |
+| --- | --- | --- |
+| ProgramaThor | Feed RSS público em `programathor.com.br/jobs.rss` (33 vagas, 4 júnior). O `robots.txt` só fecha áreas de usuário e empresa | Boa candidata: RSS é feito para ser lido |
+| Remotar | `api.remotar.com.br/jobs`, JSON paginado (5.092 vagas, 50 por página), sem documentação nem termos publicados; o site não tem `robots.txt` | Funciona, mas é a API interna do site: perguntar à Remotar antes |
+| Trampos | `trampos.co/api/v2/opportunities`, JSON; o `robots.txt` libera tudo. Muitas vagas fora de tecnologia | Possível, sem documentação oficial |
+| Coodesh | Sem RSS nem API pública; só o sitemap de vagas. Muitas vagas da Coodesh já chegam pelo backend-br e frontendbr | Sem acesso por programa; o alerta por e-mail já tem lugar no leitor, falta o formato |
+| GeekHunter | O `robots.txt` fecha `/jobs` e `/vagas-` para robôs | Não usar |
+| vagas.com.br | O `robots.txt` fecha `/api/` e `/vagas/pesquisas` | Não usar por programa |
+| Gupy | O portal libera o `robots.txt`, mas não há API pública documentada | Busca rápida (etapa 5) ou alerta por e-mail |
+| Repositórios do GitHub | Dos 15 da lista do backend-br, só frontendbr, backend-br e pydevbr (já lidos), datascience-br e react-brasil tiveram vagas novas em 30 dias; os outros estão parados | datascience-br e react-brasil são fáceis de somar, com pouco volume |
 
 O diagnóstico de 23/12/2026 leu 30 dias dos 5 grupos marcados: 3 estavam parados (nenhuma mensagem no período; a última de um deles era de 2024) e foram desmarcados. Os 2 ativos tiveram 27 e 18 mensagens; nenhuma era só imagem nem encaminhada. A maioria das vagas recusadas era sênior ou fora de desenvolvimento, e as regras de leitura estavam certas: o problema era volume.
 

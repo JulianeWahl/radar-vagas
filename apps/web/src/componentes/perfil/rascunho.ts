@@ -26,6 +26,7 @@ export const PERFIL_VAZIO: Perfil = {
   portfolio: null,
   anosExperiencia: null,
   cursoConcluido: false,
+  priorizarBrasil: false,
   cidadesProximas: [],
   gruposAfirmativos: [],
   apresentacaoPt: null,

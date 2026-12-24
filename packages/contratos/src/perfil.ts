@@ -82,6 +82,8 @@ export const esquemaPerfil = z
       .nullable(),
     /** Com o curso concluído, estágio que exige matrícula deixa de servir. */
     cursoConcluido: z.boolean().default(false),
+    /** No desempate do Top 10 (mesma nota), a vaga no Brasil vem antes. A nota não muda. */
+    priorizarBrasil: z.boolean().default(false),
     /** Lugares em que uma vaga presencial não exige mudança. */
     cidadesProximas: z.array(nomeCurto).default([]),
     /** Fica só no banco local, como o resto do perfil. */

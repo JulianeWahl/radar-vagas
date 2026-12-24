@@ -192,6 +192,8 @@ model Perfil {
   nome              String
   anosExperiencia   Int?
   cursoConcluido    Boolean  @default(false)
+  // No desempate do Top 10, a vaga no Brasil vem antes. A nota não muda.
+  priorizarBrasil   Boolean  @default(false)
   cidadesProximas   String[]
   // Grupos de vaga afirmativa em que a usuária se encaixa.
   gruposAfirmativos String[] @default([])

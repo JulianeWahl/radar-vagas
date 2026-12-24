@@ -56,7 +56,7 @@ import { localizar } from '../../../api/src/dominio/localizador';
 import { avaliarVaga } from '../../../api/src/dominio/nota';
 import { chaveDoCargo } from '../../../api/src/dominio/repetidas';
 import { limparTexto } from '../../../api/src/dominio/texto';
-import { diaLocal, escolherTop, NOTA_MINIMA_DO_TOP, TAMANHO_DO_TOP } from '../../../api/src/dominio/top';
+import { diaLocal, escolherTop, NOTA_MINIMA_DO_TOP, ordenarParaTop, TAMANHO_DO_TOP } from '../../../api/src/dominio/top';
 import fotografiaBruta from './fotografia.json';
 
 /** O mesmo formato de erro da API: a tela mostra a mensagem como mostraria a de verdade. */
@@ -222,9 +222,12 @@ function listarVagas(parametros: URLSearchParams) {
 }
 
 function top() {
-  const candidatas = estado.vagas
-    .filter((v) => LISTAS.fila(v) && v.encerradaEm === null && (v.nota ?? 0) >= NOTA_MINIMA_DO_TOP)
-    .sort((a, b) => Number(b.afirmativaParaVoce !== null) - Number(a.afirmativaParaVoce !== null) || ordenar(a, b));
+  const candidatas = ordenarParaTop(
+    estado.vagas
+      .filter((v) => LISTAS.fila(v) && v.encerradaEm === null && (v.nota ?? 0) >= NOTA_MINIMA_DO_TOP)
+      .map((v) => ({ ...v, data: dataDaVaga(v) })),
+    { priorizarBrasil: estado.perfil.priorizarBrasil },
+  );
   return {
     dia: diaLocal(new Date()),
     notaMinima: NOTA_MINIMA_DO_TOP,
