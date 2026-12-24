@@ -45,6 +45,7 @@ const FONTES: Record<string, string> = {
   remotar: 'Remotar',
   email: 'Alertas por e-mail',
   telegram: 'Telegram',
+  discord: 'Discord',
   analisada: 'Analisada à mão',
 };
 
