@@ -117,7 +117,7 @@ export function criarRepositorioVagas(prisma: PrismaClient): RepositorioVagas {
       return count === 1;
     },
 
-    async listar({ lista, notaMin, modelo, pais, fonte, dias, grupo, pagina }) {
+    async listar({ lista, notaMin, modelo, pais, fonte, plenoPossivel, dias, grupo, pagina }) {
       // Vaga colada não some por idade: a data dela é o dia em que foi colada.
       const idade: Prisma.VagaWhereInput = dias ? { OR: [{ data: { gte: inicioDoDia(dias) } }, { fonte: FONTE_MANUAL }] } : {};
       const semIdade: Prisma.VagaWhereInput = {
@@ -126,6 +126,7 @@ export function criarRepositorioVagas(prisma: PrismaClient): RepositorioVagas {
         ...(modelo && { modelo }),
         ...(pais && { pais: pais === PAIS_NAO_INFORMADO ? null : pais }),
         ...(fonte && { fonte }),
+        ...(plenoPossivel && { plenoPossivel: true }),
         ...(grupo && { grupo }),
       };
       const where = { AND: [semIdade, idade] };

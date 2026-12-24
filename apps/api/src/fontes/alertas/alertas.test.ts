@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { emailFicticio, TEXTO_INDEED, TEXTO_LINKEDIN } from './exemplos';
+import { emailFicticio, TEXTO_GUPY, TEXTO_INDEED, TEXTO_LINKEDIN } from './exemplos';
+import { lerAlertaGupy } from './gupy';
 import { lerAlertaLinkedin } from './linkedin';
 import { lerAlertaIndeed } from './indeed';
 import { BUSCA_DE_ALERTAS, fonteDoDominio, interpretarAlerta } from './index';
@@ -127,5 +128,35 @@ describe('lerAlertaLinkedin', () => {
     expect(alerta).toMatchObject({ fonte: 'linkedin', remetente: 'linkedin.com' });
     expect(alerta.vagas?.[0]).toMatchObject({ titulo: 'Desenvolvedora Front-end Júnior', niveis: ['junior'], modelo: 'remoto', resumida: true });
     expect(alerta.vagas?.[1]?.modelo).toBe('hibrido');
+  });
+});
+
+describe('lerAlertaGupy, com e-mail fictício', () => {
+  it('lê título, empresa, local e link sem rastreio de cada vaga, sem repetir a do botão', () => {
+    expect(lerAlertaGupy(TEXTO_GUPY, RECEBIDO)).toEqual([
+      {
+        titulo: 'Desenvolvedora Front-end Júnior',
+        empresa: 'Empresa Exemplo',
+        local: 'Recife - PE',
+        url: 'https://empresaexemplo.gupy.io/jobs/9000001',
+        trecho: 'Desenvolvedora Front-end Júnior na Empresa Exemplo, Recife - PE.\nRemoto\nEfetivo',
+        publicadaEm: RECEBIDO,
+      },
+      expect.objectContaining({ titulo: 'Pessoa Desenvolvedora Node.js Jr', empresa: 'Agência Modelo', local: 'São Paulo - SP', url: 'https://agenciamodelo.gupy.io/jobs/9000002' }),
+    ]);
+  });
+
+  it('formato desconhecido ou e-mail sem vaga volta null (não reconhecido)', () => {
+    expect(lerAlertaGupy('Sua candidatura foi recebida! Acompanhe em https://portal.gupy.io/candidates/applications', RECEBIDO)).toBeNull();
+    expect(lerAlertaGupy('Um formato novo, com o link https://empresa.gupy.io/jobs/1 sozinho.', RECEBIDO)).toBeNull();
+  });
+
+  it('pelo remetente da Gupy, vira vaga com nível e modelo; formato estranho fica sem vagas', () => {
+    const alerta = interpretarAlerta(emailFicticio({ de: 'Gupy <alertas@gupy.io>', assunto: 'Novas vagas para você', texto: TEXTO_GUPY }));
+    expect(alerta).toMatchObject({ fonte: 'gupy', remetente: 'gupy.io' });
+    expect(alerta.vagas?.[0]).toMatchObject({ titulo: 'Desenvolvedora Front-end Júnior', niveis: ['junior'], modelo: 'remoto', resumida: true });
+    expect(alerta.vagas?.[1]?.modelo).toBe('hibrido');
+    const estranho = interpretarAlerta(emailFicticio({ de: 'Gupy <alertas@gupy.io>', assunto: 'x', texto: 'Novidades da Gupy para você.' }));
+    expect(estranho).toMatchObject({ fonte: 'gupy', vagas: null });
   });
 });

@@ -25,6 +25,13 @@ describe('escolherTop', () => {
     const escolhidas = escolherTop([vaga(5, 'x', 'indeed'), vaga(6, 'k', 'github'), vaga(7, 'k', 'indeed')], ja, 1);
     expect(escolhidas.map((v) => v.id)).toEqual([7]);
   });
+
+  it('no máximo 3 de pleno possível por dia, contando as já escolhidas', () => {
+    const pleno = (id: number) => ({ ...vaga(id, `e${id}`, `f${id}`), plenoPossivel: true });
+    const candidatas = [pleno(1), pleno(2), pleno(3), pleno(4), vaga(5, 'e5', 'f5')];
+    expect(escolherTop(candidatas, [], 10).map((v) => v.id)).toEqual([1, 2, 3, 5]);
+    expect(escolherTop([pleno(4), vaga(5, 'e5', 'f5')], [pleno(1), pleno(2), pleno(3)], 10).map((v) => v.id)).toEqual([5]);
+  });
 });
 
 describe('diaLocal', () => {

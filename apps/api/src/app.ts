@@ -27,6 +27,8 @@ import type { ServicoRespostas } from './modulos/respostas/servico';
 import { rotaSaude, type VerificarBanco } from './modulos/saude/rota';
 import { rotaSincronizacao } from './modulos/sincronizacao/rota';
 import type { ServicoSincronizacao } from './modulos/sincronizacao/servico';
+import { rotaDiscord } from './modulos/discord/rota';
+import type { ServicoDiscord } from './modulos/discord/servico';
 import { rotaTelegram } from './modulos/telegram/rota';
 import type { ServicoTelegram } from './modulos/telegram/servico';
 import { rotaTop } from './modulos/top/rota';
@@ -49,6 +51,7 @@ export type Dependencias = {
   extensao: ServicoExtensao;
   respostasSalvas: RepositorioRespostasSalvas;
   telegram: Omit<ServicoTelegram, 'ler'>;
+  discord: Omit<ServicoDiscord, 'ler'>;
   analise: ServicoAnalise;
   sincronizacao: ServicoSincronizacao;
 };
@@ -79,6 +82,7 @@ export function criarApp(servicos: Dependencias, portaSite = 5173): Express {
   app.use('/api/extensao', rotaExtensao(servicos.extensao));
   app.use('/api/respostas-salvas', rotaRespostasSalvas(servicos.respostasSalvas));
   app.use('/api/telegram', rotaTelegram(servicos.telegram));
+  app.use('/api/discord', rotaDiscord(servicos.discord));
   app.use('/api/analisar', rotaAnalisar(servicos.analise));
   app.use(rotaNaoEncontrada);
   app.use(tratarErros);

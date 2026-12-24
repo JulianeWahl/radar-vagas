@@ -193,6 +193,7 @@ function listarVagas(parametros: URLSearchParams) {
     (!filtro.modelo || v.modelo === filtro.modelo) &&
     (!filtro.pais || (filtro.pais === PAIS_NAO_INFORMADO ? v.pais === null : v.pais === filtro.pais)) &&
     (!filtro.fonte || v.fonte === filtro.fonte) &&
+    (!filtro.plenoPossivel || v.plenoPossivel) &&
     (!filtro.grupo || v.grupo === filtro.grupo);
   const semIdade = estado.vagas.filter(passa);
   const todas = semIdade.filter(recente).sort(ordenar);
@@ -298,6 +299,7 @@ function criarVaga(dados: NovaNaMemoria): Vaga {
     avisos: [],
     descarte: null,
     afirmativaParaVoce: null,
+    plenoPossivel: false,
   };
   const avaliada = {
     ...vaga,

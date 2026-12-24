@@ -34,7 +34,7 @@ export function Fila() {
   const [parametros, setParametros] = useSearchParams();
   const lista = esquemaLista.catch('fila').parse(parametros.get('lista') ?? 'fila');
   const pagina = Number(parametros.get('pagina') ?? 1);
-  const filtrando = ['notaMin', 'dias', 'modelo', 'pais', 'fonte'].some((nome) => parametros.has(nome));
+  const filtrando = ['notaMin', 'dias', 'modelo', 'pais', 'fonte', 'plenoPossivel'].some((nome) => parametros.has(nome));
 
   const cliente = useQueryClient();
   const resumo = useRef<HTMLDivElement>(null);

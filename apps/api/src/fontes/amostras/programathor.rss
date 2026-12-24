@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0">
+  <channel>
+    <title>ProgramaThor</title>
+    <description>List of jobs</description>
+    <lastBuildDate>Fri, 18 Dec 2026 10:00:00 -0300</lastBuildDate>
+    <link>http://programathor.com.br/jobs</link>
+    <item>
+      <title>Vaga: Desenvolvedor(a) Full Stack Júnior, React + Node #Júnior #Full Stack</title>
+      <description>A **Exemplo Tech** cria sistemas para clínicas &amp; laboratórios.
+
+Trabalho 100% remoto.</description>
+      <pubDate>Fri, 18 Dec 2026 10:00:00 -0300</pubDate>
+      <link>http://programathor.com.br/jobs/90001-desenvolvedor-a-full-stack-junior?utm_source=social&amp;utm_campaign=flux-rss</link>
+    </item>
+    <item>
+      <title>Vaga: Estágio em Desenvolvimento Front-End #Estágio #Front-End</title>
+      <description><![CDATA[A **Loja Fictícia** é um e-commerce de **Curitiba**. Modelo híbrido.]]></description>
+      <pubDate>Tue, 15 Dec 2026 09:30:00 -0300</pubDate>
+      <link>http://programathor.com.br/jobs/90002-estagio-front-end?utm_source=social&amp;utm_campaign=flux-rss</link>
+    </item>
+    <item>
+      <title>Vaga: Desenvolvedor(a) Front-End Sênior #Pleno #Front-End</title>
+      <description>A **Empresa Antiga** ainda fixa este anúncio no feed.</description>
+      <pubDate>Wed, 19 Jul 2023 10:59:56 -0300</pubDate>
+      <link>http://programathor.com.br/jobs/10003-front-end-senior?utm_source=social&amp;utm_campaign=flux-rss</link>
+    </item>
+    <item>
+      <title>Vaga: Link sem número</title>
+      <description>Item sem o número da vaga no link.</description>
+      <pubDate>Fri, 18 Dec 2026 10:00:00 -0300</pubDate>
+      <link>http://programathor.com.br/jobs</link>
+    </item>
+  </channel>
+</rss>

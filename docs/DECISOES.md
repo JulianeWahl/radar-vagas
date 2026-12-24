@@ -574,3 +574,136 @@ O diagnóstico do Telegram mostrou a mesma "Desenvolvedor Back-end Pleno" nos do
 | A repetida não vira vaga: ganha uma origem a mais ("também apareceu em"), como já acontecia com o mesmo link de candidatura | Criar e marcar como repetida | A fila fica sem duplicatas, e a vaga mostra os dois grupos. |
 | Só o link de candidatura conta, não o do anúncio | Comparar os dois | No Telegram, o link do anúncio é o da mensagem: igual para as várias vagas de uma mensagem só. |
 | Similaridade pelo coeficiente de Dice sobre pares de palavras seguidas, sem acento, caixa, pontuação e links | Distância de edição | Barata para textos longos, e ignora emoji, caixa alta e o link com outro rastreio. A comparação só roda entre vagas com o mesmo título, então quase nunca. |
+
+## Fase 17: vagas do Discord (Vaguinhas)
+
+O Vaguinhas é um bot de código aberto ([vaguinhas-bot](https://github.com/matheusaudibert/vaguinhas-bot)) que consulta a [api-vagas](https://github.com/matheusaudibert/api-vagas) a cada 5 minutos e posta cada vaga nova num canal escolhido por nível (`/junior`). O formato foi conferido no código dele (`src/messages/vaga.js`).
+
+| Decisão | Alternativa | Motivo |
+| --- | --- | --- |
+| Ler o canal do Discord com um bot seu | Ler a api-vagas direto | A api-vagas devolve só a vaga mais recente de cada nível: lida a cada coleta (de 6 em 6 horas), perderia quase todas. O canal guarda o histórico. E foi o pedido. |
+| Só a API REST do Discord, com `fetch` e só `GET` (`/channels/{id}` e `/channels/{id}/messages`), num arquivo só (`modulos/discord/cliente.ts`) | discord.js com o gateway | Ler o histórico não precisa de conexão aberta. Sem biblioteca, não há como enviar ou reagir por engano; o teste de limites confere que só o cliente fala com o Discord e só com GET. |
+| Permissões mínimas: "View Channels" e "Read Message History" (`permissions=66560`), Message Content Intent ligado, Public Bot desligado | Administrador | O bot só precisa ver o canal. Sem o intent, as mensagens de outro bot chegam vazias; o radar percebe e avisa. Com Public Bot desligado, só você o adiciona a um servidor. |
+| O token e o id do canal ficam no `.env` (`DISCORD_TOKEN`, `DISCORD_CANAL`) | Um arquivo em `dados/` | Uma linha a mais no arquivo que já guarda as outras configurações e já fica fora do Git. O erro de configuração mostra só o nome da variável, nunca o valor, e as mensagens de erro do cliente nunca repetem o token. |
+| O Vaguinhas manda mensagens "Components V2": o texto vem em `components`, não em `content`. O leitor junta os textos (título `# ...`, descrição, "**Nível:**", "**Tecnologias:**", "**Modelo:**", "**Local:**") e os botões ("Link da vaga", "Empresa X"). Também lê embeds, e texto comum só com link | Ler só `content` | Sem isso, nenhuma vaga do Vaguinhas seria lida. |
+| A chave da vaga é o link da vaga, normalizado e sem rastreio; a mesma vaga em outra fonte vira só mais uma origem, pela regra do link de candidatura | O id da mensagem | Foi o pedido, e o mesmo anúncio repostado tem outra mensagem. |
+| Primeira leitura de 7 dias; depois, desde a última mensagem lida; Reler volta 30 dias. Até 1.500 mensagens por leitura; a contagem dos 30 dias para em 3.000 | O mesmo do Telegram (30 dias na primeira) | Foi o pedido: o Vaguinhas posta muito, e 7 dias bastam para começar. |
+| O estado do canal (`CanalDiscord`) vai no pacote da sincronização, sem contar como mudança sua | Deixar fora | No outro computador, a leitura continua de onde parou. O token não vai: cada computador tem o seu `.env`. |
+| A fase ficou na branch `fase-17-discord`, criada a partir da `fase-16-vagas-encerradas` | A partir da main | O cartão e a gravação usam o que a fase 16 mudou (releitura, vaga repetida entre fontes). |
+
+
+### Mudança de plano: o Discord fica opcional e desligado
+
+As vagas do Vaguinhas devem entrar direto no radar, sem o Discord. O código da fase 17 continua, desligado por padrão, para uso futuro.
+
+| Decisão | Alternativa | Motivo |
+| --- | --- | --- |
+| `DISCORD_LIGADO=sim` no `.env` liga o leitor; vazio, ausente ou `nao` deixa desligado | Apagar a fase 17, ou deixar ligado sempre que houver token | Foi o pedido. Uma chave explícita evita que um token esquecido no `.env` ligue a leitura. |
+| Desligado, o servidor usa `criarServicoDiscordDesligado`: não conecta ao Discord nem lê o banco, não entra na lista de leitores da coleta, a releitura responde 409 `DISCORD_DESLIGADO` e o cartão some da tela Sistema (estado `desligado`) | Mostrar o cartão com os passos | Um cartão de configuração na tela principal convida a configurar o que não vai ser usado. A rota continua montada, para o cartão saber que deve sumir. |
+| Os passos do Discord saíram de "Como usar" e foram para a seção "Opcional" do README, com o passo de ligar | Manter onde estavam | Foi o pedido. |
+
+#### De onde vêm as vagas do Vaguinhas (levantamento de 23/12/2026)
+
+O vaguinhas-bot (`src/api.js`) consulta a api-vagas a cada 5 minutos, uma rota por nível, e posta quando o `link_vaga` muda. A api-vagas (`src/services/MeuPadrinhoService.js`) não tem fonte própria: chama a API interna do [Meu Padrinho](https://meupadrinho.com.br), `meupadrinho.com.br/api/vagas?niveis=<nível>&page=0`, depois `/api/vagas/<id>` e `/api/vagas/<id>/tecnologias`, e devolve só a primeira vaga do nível. O Meu Padrinho, por sua vez, junta vagas de outras plataformas (campo `plataforma`), achadas por um "agente de IA que vasculha o LinkedIn e outras plataformas".
+
+- O robots.txt do Meu Padrinho libera os demais robôs, mas os Termos de Uso (seção 8, "Uso Indevido e Proibição de Coleta Automatizada") proíbem "quaisquer técnicas automatizadas, como scraping, bots ou ferramentas similares, para coletar, copiar, armazenar ou redistribuir" sem autorização prévia e expressa. A API dele não é documentada nem pública. Por isso o radar não lê o Meu Padrinho nem a api-vagas.
+- As contagens vêm da página pública de estatísticas do próprio site (`/api/estatisticas/vagas`, janela de 30 dias: 13.708 vagas, 1.333 júnior) e do total de cada filtro de plataforma da tela de vagas. O total por plataforma não tem filtro de data, então o número de 30 dias foi estimado na proporção (1.333 júnior em 30 dias de 1.933 no total).
+
+| Plataforma de origem | Vagas júnior em 30 dias (estimativa) | O radar já lê? | Caminho permitido para ler direto |
+| --- | --- | --- | --- |
+| LinkedIn (89% de tudo) | ~1.090 | Pelos alertas de vaga por e-mail e pelas Buscas rápidas | Não: o radar não acessa o LinkedIn por programa |
+| Gupy | ~125 | Busca rápida (só link); alerta por e-mail sem leitor | Não há API pública documentada; o portal é um app que chama uma API interna |
+| Sólides | ~60 | Não | Sem API documentada; o robots.txt libera as páginas, mas ler seria raspagem |
+| Indeed | ~45 | Alertas por e-mail e busca rápida | Não: o robots.txt fecha o RSS (`/*?rss`) e as APIs |
+| Inhire | ~5 | Não | Sem API documentada |
+| Quickin, Greenhouse, Trampos | ~1 a 2 cada | Não | O Greenhouse tem API pública documentada (Job Board API), mas por empresa; não há lista geral |
+
+### ProgramaThor e react-brasil
+
+| Decisão | Alternativa | Motivo |
+| --- | --- | --- |
+| ProgramaThor pelo RSS público (`programathor.com.br/jobs.rss`), sem abrir a página da vaga | Ler o site | É o canal que o próprio site oferece; o robots.txt só fecha /admin/, /user/, /users/ e /company/. |
+| Leitura do RSS com expressões regulares (`lerRss`), com CDATA e entidades | Uma biblioteca de XML | O feed tem cinco campos simples; uma dependência a mais não compensa. |
+| A busca do ProgramaThor nunca é "completa" | Marcar como possivelmente encerradas as que saem do feed | O feed traz só as ~30 mais recentes: a vaga que sai foi empurrada por outras, não fechou. |
+| Itens com mais de 60 dias são ignorados | Gravar todos (a coleta aceita até 90 dias) | O feed mantém anúncios antigos fixados, de meses ou anos atrás. |
+| Título sem "Vaga:" e sem as hashtags; as hashtags viram tags, e a de nível soma com o nível do título | Só o título | "Desenvolvedor(a) Front-End Sênior #Pleno" existe; somar é o que a velrino já faz. Empresa fica vazia: a descrição é a apresentação da empresa, sem campo próprio. |
+| O site `programathor` dos alertas por e-mail continua sem leitor | Ler também o e-mail | Com leitor, o mesmo id de fonte teria duas chaves diferentes (número do RSS e resumo do alerta) e repetiria vagas. |
+| react-brasil/vagas com `criarFonteGitHub`, igual às outras | — | Escolhido no levantamento da etapa 4 (3 issues novas em 30 dias). |
+| `buscarTexto` em `infra/http.ts`, com os mesmos erros de `buscarJson` | Repetir o `fetch` | `buscarJson` passou a usá-lo. |
+| O trabalho continua na branch `fase-17-discord` | Uma branch nova | Ela já tem a fase 16 e o código do Discord que fica desligado. |
+
+### Vários canais do Discord
+
+| Decisão | Alternativa | Motivo |
+| --- | --- | --- |
+| `DISCORD_CANAL` aceita ids separados por vírgula, sem repetir | Uma variável por canal | Foi o pedido; um canal novo é só mais um id na mesma linha. |
+| Um item que não é id (como `ID_DO_PLENO`, copiado do exemplo) fica de fora, é contado e o cartão avisa | Recusar o `.env` e não abrir o radar | Um texto de exemplo esquecido não deve derrubar o radar inteiro; o aviso mostra só a quantidade, não o texto. |
+| Os canais são lidos um depois do outro; um canal com erro vira aviso e os outros seguem. A coleta só falha se todos falharem | Parar no primeiro erro | Um canal sem permissão não deve esconder as vagas do outro. Em sequência, para respeitar o limite de consultas do Discord. |
+| A coleta continua a ser uma linha só ("discord"), com a soma; cada canal grava as vagas com a própria fonte, "Discord · nome do canal" | Uma linha de coleta por canal | A lista de leitores da coleta tem um id por leitor; a fonte de cada vaga já separa os canais nas telas. |
+| O Discord continua ligado no `.env` deste computador, mas o padrão do `.env.example` segue `nao` e os passos ficam na seção "Opcional" do README | Ligar por padrão | Quem instala do zero não tem bot nem canal; o leitor ligado sem configuração só mostraria um cartão de passos. |
+| Corrigido um erro de tipo no teste do ProgramaThor (commit anterior), que passou porque a saída da verificação foi cortada | — | Registro para a conferência: a partir daqui a verificação de tipos é lida inteira. |
+
+## Pleno possível
+
+| Decisão | Alternativa | Motivo |
+| --- | --- | --- |
+| "Pleno possível" leva -5 (`nivelPlenoPossivel`), igual ao pleno de entrada; o pleno comum continua com -13 | Mudar o pleno comum para -20 | O pedido falava em "-20 do pleno comum", mas o código nunca teve -20: era -15 e virou -13 quando os bônus passaram a somar 100. O -20 só estava escrito aqui, na decisão do pleno de entrada. Mudar para -20 baixaria a nota de todas as vagas de pleno sem pedido explícito. |
+| Barram: 3 anos ou mais (`anosPedidos`, o menor número da faixa, já que é o que a vaga exige), liderança, arquitetura e inglês avançado ou fluente obrigatório. Como diferencial (frase opcional), não barram | Barrar só "inglês fluente" | Mais seguro: "avançado obrigatório" pesa igual na seleção. Qualquer "arquitetura" ou "architect" exigido barra, mesmo "arquitetura de microsserviços": prefere deixar de marcar uma vaga possível a marcar uma que não é. |
+| Entra se nada barra e (a tecnologia central é foco no perfil, ou há frase de entrada: "pleno júnior", "júnior/pleno", "aceitamos júnior com experiência", "júnior avançado") | Exigir as duas coisas | Foi o pedido: cada uma é um sinal. A stack que não bate já tira pontos nos critérios de tecnologia. |
+| O foco vem do perfil (habilidades com "foco"), não de uma lista fixa de React, TypeScript e Node | Lista fixa | O perfil já diz o foco e muda com ele. |
+| Quando a vaga é pleno possível, a etiqueta vence o "Pleno de entrada"; sem os sinais, Pleno I e "pleno de entrada" continuam com -5, como antes | Exigir os sinais também do Pleno I | Não mudar o que já funcionava. |
+| Coluna `Vaga.plenoPossivel` (migração `20261224170000_pleno_possivel`), recalculada com a nota; no contrato, padrão `false` | Calcular na tela pelos motivos | O filtro da fila e o limite do Top 10 precisam do campo no banco. O padrão cobre a fotografia da demonstração e pacotes de sincronização antigos. |
+| No máximo 3 por dia no Top 10 (`MAXIMO_DE_PLENO_POSSIVEL`), contando as já escolhidas no dia | Sem limite | Foi o pedido: o Top 10 continua sendo de júnior. |
+| Etiqueta "Pleno possível" (tom info) em `DetalhesDaVaga`, que aparece no cartão da fila, no Top 10 e no detalhe; filtro "Pleno possível" na fila | — | Um componente só para as três telas. |
+
+## Gmail e alertas do LinkedIn neste computador (24/12/2026)
+
+Estado conferido em `GET /api/gmail`: `credencial: false` (não existe `dados/gmail-credencial.json`), `contaConfigurada: false` (`GMAIL_CONTA` vazio no `.env`), `conectado: false`. O leitor está registrado na coleta (`FONTE_EMAIL`), mas `alertas.ler()` devolve null sem conexão, então a coleta pula os e-mails sem registrar falha. Sem e-mail real, não foi possível guardar amostra do LinkedIn nem ajustar o leitor; o formato continua o do e-mail fictício dos testes.
+
+| Decisão | Alternativa | Motivo |
+| --- | --- | --- |
+| O passo a passo da primeira conexão do Gmail entrou no README ("Alertas por e-mail (Gmail)"), com só `gmail.readonly` | Deixar só os avisos do cartão | O README só explicava como levar a credencial para um segundo computador. |
+| Os alertas do LinkedIn sugeridos são quatro buscas (desenvolvedor, react, node e full stack júnior), local Brasil, diários, por e-mail | Uma busca só | Foi o pedido; cada alerta do LinkedIn traz poucas vagas. |
+
+## Alertas da Gupy por e-mail
+
+| Decisão | Alternativa | Motivo |
+| --- | --- | --- |
+| Leitor `lerAlertaGupy` escrito sem amostra real, a partir do formato comum dos alertas (título, empresa, local e o link da vaga), com e-mail fictício nos testes | Esperar uma amostra | Foi o pedido. O radar não acessa a Gupy, então não dá para conferir o formato; quando chegar um alerta real, `npm run gmail:amostras` guarda a amostra para ajustar. |
+| A vaga só existe com o link de uma vaga da Gupy (`*.gupy.io/jobs/...`, `/job/`, `/vagas/`); sem bloco com título e empresa, o e-mail volta null e aparece como "não reconhecido" | Aceitar o primeiro link do e-mail | Mais seguro: e-mail de candidatura, de status ou de novidades não vira vaga. |
+| O mesmo link no título e no botão conta uma vez; o link vai sem `utm_*` e `jobBoardSource` | — | O alerta repete o link; o rastreio muda de um e-mail para o outro. |
+| A busca do Gmail continua por domínio (`gupy.io`), sem remetente fixo | Fixar um endereço | Não se sabe o remetente exato; um e-mail da Gupy que não seja alerta fica como "não reconhecido", sem efeito na fila. |
+| As recomendações da Gupy são assinadas no portal, depois de uma busca com filtros; segundo o blog da Gupy (2022), chegam a cada duas semanas | — | Fonte: gupy.io/blog-do-emprego/recomendacoes-de-vagas. Pode ter mudado. |
+
+## Greenhouse por empresa
+
+Conferido em 24/12/2026 com `GET https://boards-api.greenhouse.io/v1/boards/{quadro}` (nome do quadro) e `/jobs` (vagas abertas), a [Job Board API](https://developers.greenhouse.io/job-board.html), pública e documentada.
+
+| Empresa | Quadro | Entrou? | Por quê |
+| --- | --- | --- | --- |
+| RD Station | `rdstation` | Sim | Lista marca Greenhouse com o link do quadro; API responde "RD Station" (0 vagas abertas na conferência) |
+| EBANX | `ebanx` | Sim | Link do quadro na lista; API responde "EBANX" (49 vagas) |
+| Stone | `stone` | Sim | Link do quadro na lista; API responde "Stone - Linkedin" (209 vagas) |
+| Wellhub | `gympass` | Sim | Link do quadro na lista (nome antigo, Gympass); API responde "Wellhub" (65 vagas) |
+| VTEX | `vtex` | Sim | Link do quadro na lista; API responde "VTEX" (33 vagas) |
+| Zup Innovation | `zupinnovation` | Sim | Link do quadro na lista; API responde "Zup Innovation" (0 vagas) |
+| QuintoAndar | `quintoandar` | Sim | Lista marca Greenhouse; a API tem o quadro "Grupo QuintoAndar" (77 vagas) |
+| iFood | — | Não | Lista marca Greenhouse e o site de carreiras cita o Greenhouse, mas não há quadro `ifood` e o nome do quadro não aparece no site: não confirmado |
+| Exact Sales | `exactsales` | Não | A lista marca LinkedIn ("vagas antigas pediam Greenhouse") e o quadro está vazio |
+| Empresas acompanhadas (`dados/empresas-acompanhadas.json`) | — | Não | As duas publicam na InHire e na Gupy |
+
+| Decisão | Alternativa | Motivo |
+| --- | --- | --- |
+| Um quadro por fonte (`greenhouse-<quadro>`), com a empresa fixa, e a lista em `packages/contratos/src/greenhouse.ts` | Uma fonte "greenhouse" só | A tela mostra "Greenhouse · VTEX"; uma empresa fora do ar não derruba as outras. |
+| `GET /v1/boards/{quadro}/jobs?content=true`: a lista de vagas do quadro, com a descrição | Abrir a página de cada vaga | Uma consulta por empresa, sem tocar no site de candidatura. |
+| A busca é "completa": a vaga que sai do quadro fica como possivelmente encerrada (com a trava de queda brusca da coleta) | Nunca encerrar | A API devolve todas as vagas abertas do quadro. |
+| Não há filtro por país nem por área na fonte | Filtrar no Greenhouse | A nota já descarta o que não é desenvolvimento e trata o país; na conferência, 433 vagas, só 6 de entrada, nenhuma de desenvolvimento. |
+| Não procurar outras empresas por tentativa de nome | Testar nomes de quadro para todas as 40 | Foi o pedido: só empresas das listas e confirmadas. |
+
+## Meu Padrinho por e-mail (conferido em 24/12/2026)
+
+Conferido só nas páginas públicas (a página inicial e o código que o navegador baixa para mostrá-la): o Meu Padrinho **não oferece alerta nem newsletter de vagas por e-mail**. Os alertas são pelo WhatsApp ("Alertas WhatsApp", em `/notificacoes`), só para assinantes Premium ("Usuários Premium recebem alertas em tempo real pelo WhatsApp"; a assinatura é em `/assine`, com pagamento via PIX). O e-mail aparece só no cadastro e no contato.
+
+| Decisão | Alternativa | Motivo |
+| --- | --- | --- |
+| Nenhum leitor do Meu Padrinho e nenhum passo na lista da Juliane | Sugerir o Premium e ler o WhatsApp | Não há e-mail para ler; o radar não lê WhatsApp, e a assinatura é paga e decisão dela. Os termos proíbem coleta automática, então o site continua fora. Se um dia houver alerta por e-mail, o leitor espera uma amostra real. |

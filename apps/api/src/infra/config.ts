@@ -12,6 +12,12 @@ const esquemaConfig = z.object({
   COLETA_AUTOMATICA: z.preprocess((valor) => (valor === '' ? undefined : valor), z.enum(['sim', 'nao']).default('sim')),
   // Nomes separados por ponto e vírgula.
   TELEGRAM_GRUPOS_INICIAIS: z.string().max(2000).optional(),
+  // O leitor do Discord (fase 17) é opcional: só "sim" liga. Vazio ou ausente vale como desligado.
+  DISCORD_LIGADO: z.preprocess((valor) => (valor === '' ? undefined : valor), z.enum(['sim', 'nao']).default('nao')),
+  // O token do bot do Discord e o id do canal que ele lê. Vazio vale como não informado.
+  DISCORD_TOKEN: z.preprocess((valor) => (valor === '' ? undefined : valor), z.string().regex(/^[\w.-]{50,100}$/).optional()),
+  // Um ou mais ids de canal, separados por vírgula.
+  DISCORD_CANAL: z.preprocess((valor) => (valor === '' ? undefined : valor), z.string().max(1000).optional()),
   // Outra pasta de dados, para a demonstração e os testes não tocarem nos seus arquivos de verdade.
   PASTA_DADOS: z.preprocess((valor) => (valor === '' ? undefined : valor), z.string().optional()),
   // Outra lista curada de empresas: a demonstração usa empresas fictícias (apps/api/demo/empresas.json).
@@ -32,6 +38,10 @@ export type Config = {
   coletaAutomatica: boolean;
   /** Grupos do Telegram já escolhidos na primeira vez que a lista é buscada. */
   gruposIniciaisTelegram: string[];
+  /** Desligado por padrão: o radar não lê o Discord nem mostra o cartão dele. */
+  discordLigado: boolean;
+  /** O bot do Discord e o canal que ele lê. Null se está desligado ou falta um dos dois. O token nunca vai para a tela nem para o log. */
+  discord: { token: string; canais: string[]; ignorados: number } | null;
   /** Currículos, tokens do Gmail, sessão do Telegram: tudo fora do Git. Padrão: dados/ na raiz do projeto. */
   pastaDados: string;
   /** A lista curada de empresas. Padrão: empresas.json na raiz do projeto. */
@@ -47,8 +57,20 @@ export function lerConfig(ambiente: Record<string, string | undefined>): Config 
     const nomes = [...new Set(resultado.error.issues.map((i) => i.path.join('.')))].join(', ');
     throw new Error(`Configuração ausente ou inválida no .env: ${nomes}. Compare com o .env.example.`);
   }
-  const { DATABASE_URL, PORTA_API, PORTA_SITE, GMAIL_CONTA, COLETA_AUTOMATICA, TELEGRAM_GRUPOS_INICIAIS, PASTA_DADOS, EMPRESAS_CURADAS, PASTA_SINCRONIZACAO } =
-    resultado.data;
+  const {
+    DATABASE_URL,
+    PORTA_API,
+    PORTA_SITE,
+    GMAIL_CONTA,
+    COLETA_AUTOMATICA,
+    TELEGRAM_GRUPOS_INICIAIS,
+    DISCORD_LIGADO,
+    DISCORD_TOKEN,
+    DISCORD_CANAL,
+    PASTA_DADOS,
+    EMPRESAS_CURADAS,
+    PASTA_SINCRONIZACAO,
+  } = resultado.data;
   return {
     urlBanco: DATABASE_URL,
     porta: PORTA_API,
@@ -56,6 +78,8 @@ export function lerConfig(ambiente: Record<string, string | undefined>): Config 
     contaGmail: GMAIL_CONTA ?? null,
     coletaAutomatica: COLETA_AUTOMATICA === 'sim',
     gruposIniciaisTelegram: (TELEGRAM_GRUPOS_INICIAIS ?? '').split(';').map((nome) => nome.trim()).filter((nome) => nome !== ''),
+    discordLigado: DISCORD_LIGADO === 'sim',
+    discord: DISCORD_LIGADO === 'sim' && DISCORD_TOKEN ? canaisDoDiscord(DISCORD_TOKEN, DISCORD_CANAL ?? '') : null,
     pastaDados: resolve(RAIZ, PASTA_DADOS ?? 'dados'),
     arquivoEmpresas: resolve(RAIZ, EMPRESAS_CURADAS ?? 'empresas.json'),
     pastaSincronizacao: PASTA_SINCRONIZACAO ? resolve(RAIZ, PASTA_SINCRONIZACAO) : null,
@@ -66,4 +90,15 @@ export function carregarConfig(): Config {
   const arquivo = resolve(RAIZ, '.env');
   if (existsSync(arquivo)) process.loadEnvFile(arquivo);
   return lerConfig(process.env);
+}
+
+/**
+ * Ids separados por vírgula, sem repetir. Um item que não é id de canal (como "ID_DO_PLENO", copiado de um exemplo) fica
+ * de fora e é contado, em vez de impedir o radar de abrir. Sem nenhum id válido, o Discord fica sem configuração.
+ */
+function canaisDoDiscord(token: string, valor: string): { token: string; canais: string[]; ignorados: number } | null {
+  const itens = valor.split(',').map((item) => item.trim()).filter((item) => item !== '');
+  const canais = [...new Set(itens.filter((item) => /^\d{15,25}$/.test(item)))];
+  const ignorados = itens.filter((item) => !/^\d{15,25}$/.test(item)).length;
+  return canais.length > 0 ? { token, canais, ignorados } : null;
 }

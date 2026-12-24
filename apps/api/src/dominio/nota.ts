@@ -14,6 +14,7 @@ import {
   type Frase,
 } from './leitura';
 import { alertasDeGolpe } from './localizador';
+import { lerPlenoPossivel } from './pleno';
 import { PESOS, type Pesos } from './pesos';
 import { citaLinguagem, cruzarComPerfil, detectarTecnologias, maisCitadas, textoDaVaga } from './tecnologias';
 
@@ -50,12 +51,13 @@ const NOME_DO_NIVEL: Record<Nivel, string> = {
 
 export function avaliarVaga(vaga: VagaParaNota, perfil: Perfil, pesos: Pesos = PESOS): Avaliacao {
   const descarte = vaga.colada ? null : motivoDeDescarte(vaga);
-  if (descarte) return { nota: null, motivos: [], avisos: [], descarte, afirmativaParaVoce: null };
+  if (descarte) return { nota: null, motivos: [], avisos: [], descarte, afirmativaParaVoce: null, plenoPossivel: false };
 
   const frases = separarFrases(vaga.descricao);
+  const nivel = avaliarNivel(vaga, frases, perfil, pesos);
   const motivos = [
     { texto: 'Ponto de partida', pontos: pesos.pontoDePartida },
-    ...avaliarNivel(vaga, pesos),
+    ...nivel.motivos,
     ...avaliarTecnologias(vaga, perfil, pesos),
     ...avaliarLugar(vaga, frases, pesos),
     ...avaliarExperiencia(frases, perfil, pesos),
@@ -73,6 +75,7 @@ export function avaliarVaga(vaga: VagaParaNota, perfil: Perfil, pesos: Pesos = P
     avisos: listarAvisos(vaga, frases, perfil, seEncaixa ? null : grupo),
     descarte: null,
     afirmativaParaVoce: seEncaixa ? `Vaga afirmativa para ${NOME_DO_GRUPO_AFIRMATIVO[grupo]}, você se encaixa` : null,
+    plenoPossivel: nivel.plenoPossivel,
   };
 }
 
@@ -126,19 +129,36 @@ function motivoDeDescarte(vaga: VagaParaNota): string | null {
 }
 
 // Com vários níveis, vale o mais baixo: "Júnior/Pleno" aceita júnior.
-function avaliarNivel({ niveis, titulo, descricao }: VagaParaNota, pesos: Pesos): Motivo[] {
+function avaliarNivel(vaga: VagaParaNota, frases: Frase[], perfil: Perfil, pesos: Pesos): { motivos: Motivo[]; plenoPossivel: boolean } {
+  const { niveis, titulo, descricao } = vaga;
+  const so = (motivo: Motivo) => ({ motivos: [motivo], plenoPossivel: false });
   const inicial = INICIAIS.find((n) => niveis.includes(n));
-  if (inicial) return [{ texto: `Nível ${NOME_DO_NIVEL[inicial]}`, pontos: pesos.nivelInicial }];
+  if (inicial) return so({ texto: `Nível ${NOME_DO_NIVEL[inicial]}`, pontos: pesos.nivelInicial });
   // Só chega aqui a vaga de estágio que você colou: as coletadas são descartadas antes.
-  if (niveis.includes('estagio')) return [{ texto: 'Estágio: fora do que você procura', pontos: pesos.nivelEstagio }];
+  if (niveis.includes('estagio')) return so({ texto: 'Estágio: fora do que você procura', pontos: pesos.nivelEstagio });
   if (niveis.includes('pleno')) {
+    const { doCatalogo } = cruzarComPerfil(textoDaVaga(vaga), perfil.habilidades);
+    const possivel = lerPlenoPossivel({
+      titulo,
+      frases,
+      anos: anosPedidos(frases),
+      inglesObrigatorio: pedeAvancado(frases, 'ingles') === 'sim',
+      focoNoCentro: tecnologiasCentrais(vaga).filter((t) => doCatalogo.get(t)?.foco === true),
+    });
+    if (possivel) return { motivos: [{ texto: possivel, pontos: pesos.nivelPlenoPossivel }], plenoPossivel: true };
     return PLENO_DE_ENTRADA.test(`${titulo}\n${descricao}`)
-      ? [{ texto: 'Pleno de entrada', pontos: pesos.nivelPlenoDeEntrada }]
-      : [{ texto: 'Pede nível pleno', pontos: pesos.nivelPleno }];
+      ? so({ texto: 'Pleno de entrada', pontos: pesos.nivelPlenoDeEntrada })
+      : so({ texto: 'Pede nível pleno', pontos: pesos.nivelPleno });
   }
   const alto = niveis[0];
-  if (alto) return [{ texto: `Marcada como ${NOME_DO_NIVEL[alto]}`, pontos: pesos.nivelSenior }];
-  return [{ texto: 'Nível não informado', pontos: pesos.nivelNaoInformado }];
+  if (alto) return so({ texto: `Marcada como ${NOME_DO_NIVEL[alto]}`, pontos: pesos.nivelSenior });
+  return so({ texto: 'Nível não informado', pontos: pesos.nivelNaoInformado });
+}
+
+/** O centro da vaga: o que está no título; sem isso, nas etiquetas; sem isso, o mais citado na descrição. */
+function tecnologiasCentrais(vaga: VagaParaNota): string[] {
+  const candidatas = [detectarTecnologias(vaga.titulo), detectarTecnologias(vaga.tags.join(', ')), maisCitadas(semLinks(vaga.descricao))];
+  return candidatas.find((t) => t.length > 0) ?? [];
 }
 
 type Habilidade = Perfil['habilidades'][number];
@@ -153,8 +173,6 @@ const EXPLICACAO: Record<Centro, string> = {
 };
 
 function avaliarTecnologias(vaga: VagaParaNota, perfil: Perfil, pesos: Pesos): Motivo[] {
-  const etiquetas = vaga.tags.join(', ');
-  const descricao = semLinks(vaga.descricao);
   const { pedidas, doCatalogo } = cruzarComPerfil(textoDaVaga(vaga), perfil.habilidades);
   const doGrupo = (grupo: Habilidade['grupo']) => pedidas.filter((h) => h.grupo === grupo).map((h) => h.nome);
   const principais = doGrupo('principal');
@@ -173,10 +191,8 @@ function avaliarTecnologias(vaga: VagaParaNota, perfil: Perfil, pesos: Pesos): M
     });
   }
 
-  // O centro da vaga é o que está no título; sem isso, nas etiquetas; sem isso, o mais citado na descrição.
   const noTitulo = detectarTecnologias(vaga.titulo);
-  const centrais =
-    [noTitulo, detectarTecnologias(etiquetas), maisCitadas(descricao)].find((t) => t.length > 0) ?? [];
+  const centrais = tecnologiasCentrais(vaga);
   const classificar = (tecnologia: string): Centro => {
     const habilidade = doCatalogo.get(tecnologia);
     if (!habilidade) return 'desconhecida';

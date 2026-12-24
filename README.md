@@ -136,7 +136,7 @@ O [CI](.github/workflows/ci.yml) roda lint, tipos, os dois grupos de testes e o 
 
 ### Coletar vagas
 
-Na tela **Fila**, clique em "Buscar vagas novas". As fontes são issues abertas de quatro repositórios: frontendbr/vagas, backend-br/vagas, pydevbr/vagas e velrino/jobs. Só o GitHub é consultado, nunca o site da vaga. Vagas do LinkedIn, da Gupy e de outros sites entram pelos alertas por e-mail, ou pela tela **Analisar vaga**, colando o texto ou o print.
+Na tela **Fila**, clique em "Buscar vagas novas". As fontes são as issues abertas de cinco repositórios (frontendbr/vagas, backend-br/vagas, pydevbr/vagas, react-brasil/vagas e velrino/jobs) o RSS público do ProgramaThor (`programathor.com.br/jobs.rss`, só as vagas dos últimos 60 dias) e os quadros do Greenhouse de sete empresas da lista (RD Station, EBANX, Stone, Wellhub, VTEX, Zup Innovation e QuintoAndar), pela Job Board API pública, só com GET na lista de vagas de cada quadro. O radar lê só essas APIs e o feed, nunca a página da vaga. A lista de quadros fica em `packages/contratos/src/greenhouse.ts`; uma empresa só entra quando a lista dela marca Greenhouse e a API tem um quadro com o nome dela. Como o RSS traz só as vagas mais recentes, uma vaga do ProgramaThor que sai do feed não é marcada como encerrada. Vagas do LinkedIn, da Gupy e de outros sites entram pelos alertas por e-mail, ou pela tela **Analisar vaga**, colando o texto ou o print.
 
 A tela inicial é o **Top 10 de hoje**: as vagas de nota 60 ou mais que você ainda não viu, de todas as fontes, com no máximo uma por empresa e quatro por fonte. A lista é escolhida na primeira abertura do dia e fica igual até a meia-noite. Se você descartar uma, ou marcar como **Vaga encerrada**, a próxima entra no lugar.
 
@@ -148,7 +148,24 @@ Quando souber que uma vaga fechou, clique em **Vaga encerrada** no cartão do To
 
 No fim do **Top 10**, a seção **Buscas rápidas** tem botões que abrem, numa aba nova do seu navegador, buscas prontas: vagas júnior do LinkedIn das últimas 24 horas no Brasil (React, Node, TypeScript, full stack), posts do LinkedIn das últimas 24 horas com "vaga júnior" e a tecnologia, Gupy e Indeed. O radar só monta o endereço: nunca entra, lê ou raspa o LinkedIn, e não faz login em nada. O que você achar, cole em **Analisar vaga**. Os botões e os termos mudam no fim da tela **Perfil**; "Voltar às buscas padrão" desfaz.
 
-Os **alertas de vaga do LinkedIn** por e-mail são lidos com os outros alertas do Gmail (remetentes `jobalerts-noreply@linkedin.com` e `jobs-noreply@linkedin.com`): cada vaga do alerta entra na fila com nota parcial e fonte "linkedin", e o link vai sem o rastreio. Para criar um alerta, no LinkedIn, busque a vaga (por exemplo "desenvolvedor júnior", local Brasil), use os filtros que quiser e ligue **Criar alerta** (ou "Definir alerta") no alto dos resultados; em **Preferências → Alertas de vaga**, escolha receber por e-mail, todo dia. O e-mail vai para o endereço principal da conta do LinkedIn: se não for o do radar, adicione o do radar em **Configurações → Acesso → Endereços de e-mail** e marque-o como principal, ou crie no Gmail principal um encaminhamento automático com filtro `from:jobalerts-noreply@linkedin.com`.
+Os **alertas de vaga do LinkedIn** por e-mail são lidos com os outros alertas do Gmail (remetentes `jobalerts-noreply@linkedin.com` e `jobs-noreply@linkedin.com`): cada vaga do alerta entra na fila com nota parcial e fonte "linkedin", e o link vai sem o rastreio. Para criar os alertas, no LinkedIn, em **Vagas**, busque cada termo com local **Brasil**: "desenvolvedor júnior", "react júnior", "node júnior" e "full stack júnior". Em cada busca, se quiser, filtre **Nível de experiência → Assistente e Júnior** e ligue **Criar alerta** (ou "Definir alerta") no alto dos resultados. Depois, em **Vagas → Preferências → Alertas de vaga** (ou no ícone de sino de cada alerta), escolha **Diariamente** e **E-mail e notificação**. O e-mail vai para o endereço principal da conta do LinkedIn: se não for o do radar, adicione o do radar em **Configurações → Acesso → Endereços de e-mail** e marque-o como principal, ou crie no Gmail principal um encaminhamento automático com filtro `from:jobalerts-noreply@linkedin.com`.
+
+### Alertas por e-mail (Gmail)
+
+O radar lê, só com permissão de leitura (`gmail.readonly`), os alertas de vaga que chegam numa conta Gmail sua, junto com "Buscar vagas novas" e com a coleta automática. Sem o Gmail conectado, a coleta simplesmente pula essa parte. O cartão **Alertas do Gmail**, na tela **Sistema**, mostra o que falta.
+
+Para conectar (uma vez em cada computador):
+
+1. No [Google Cloud Console](https://console.cloud.google.com/), crie um projeto (por exemplo "Radar de Vagas").
+2. Em **APIs e serviços → Biblioteca**, procure **Gmail API** e clique em **Ativar**.
+3. Em **APIs e serviços → Tela de permissão OAuth** (ou **Google Auth Platform**), escolha **Externo**, preencha o nome do app e o seu e-mail, e em **Usuários de teste** adicione a conta que recebe os alertas. Em **Acesso a dados** (escopos), deixe só `.../auth/gmail.readonly`.
+4. Em **APIs e serviços → Credenciais → Criar credenciais → ID do cliente OAuth**, escolha **App para computador**, crie e clique em **Baixar JSON**. Salve o arquivo como `dados/gmail-credencial.json`, na pasta do radar. Ele não entra no Git nem no pacote da sincronização.
+5. No `.env`, preencha `GMAIL_CONTA=` com a conta que recebe os alertas e reinicie o radar.
+6. Na tela **Sistema**, clique em **Conectar Gmail**, entre com essa conta e aceite só a leitura. Se aparecer "o Google não verificou este app", clique em **Avançado → Acessar** (o app é seu, em modo de teste).
+
+Para conferir: clique em "Buscar vagas novas" na Fila. A coleta de "Alertas por e-mail" mostra quantos e-mails foram lidos e de quais sites.
+
+Os **alertas de vaga da Gupy** por e-mail (remetente do domínio `gupy.io`) também são lidos: cada vaga com link `empresa.gupy.io/jobs/...` entra na fila com nota parcial e fonte "gupy", sem o rastreio do link. O leitor foi escrito sem um e-mail real, porque o radar não acessa a Gupy; se o formato for outro, o e-mail aparece como "não reconhecido" e nada é inventado. Para assinar, abra [portal.gupy.io](https://portal.gupy.io) no navegador, busque o cargo (por exemplo "desenvolvedor júnior"), aplique os filtros, como o local ou "Remoto", e preencha o campo de e-mail para receber as recomendações de vagas que aparece depois da busca, com o e-mail que o radar lê. Repita com "react", "node" e "full stack". Segundo a Gupy, as recomendações chegam a cada duas semanas.
 
 ### Grupos do Telegram
 
@@ -169,6 +186,8 @@ Se uma fonte falhar, as outras continuam, e a tela mostra qual falhou. Se uma co
 ### Perfil e nota
 
 A nota compara a vaga com o seu perfil, preenchido na tela **Perfil**. Ele fica só no banco local. Os currículos enviados ali são copiados para `dados/curriculos/`, que não entra no Git.
+
+**Pleno possível**: a vaga de pleno em que dá para passar ganha -5 em vez do desconto do pleno comum (-13), com o motivo na nota, como "Pleno possível: pede 1 a 2 anos e a stack bate (React)". Entra quando a vaga pede até 2 anos de experiência (ou não diz), não exige liderança, arquitetura nem inglês avançado ou fluente (como diferencial pode), e a tecnologia central é um dos focos do seu perfil, ou o anúncio diz "pleno júnior", "júnior/pleno" ou "aceitamos júnior com experiência". A vaga ganha a etiqueta **Pleno possível** na fila, no detalhe e no Top 10; a fila tem o filtro **Pleno possível**; o Top 10 leva no máximo 3 por dia.
 
 Os pesos ficam em `apps/api/src/dominio/pesos.ts`. As notas são recalculadas quando a API reinicia, depois de cada coleta e ao salvar o perfil.
 
@@ -220,6 +239,29 @@ O painel lateral mostra o que foi preenchido, com borda verde na página, e o qu
 
 A extensão só age quando você clica no ícone, e só na aba aberta. Não clica em Enviar, Próximo nem Candidatar-se, não mexe em login, senha nem captcha e não troca o que você já escreveu. Só conversa com a API em `127.0.0.1`. Nunca funciona no LinkedIn. Na Gupy, funciona com as mesmas regras, e dá para desligar em **Configurações** da extensão ("Preencher também na Gupy"); desligada, a extensão não preenche nada lá.
 
+## Opcional
+
+Partes que vêm desligadas e só funcionam se você ligar no `.env`. Sem elas, o radar funciona igual.
+
+### Vagas do Discord
+
+Desligado por padrão: o radar não fala com o Discord, a coleta não o chama e o cartão não aparece na tela **Sistema**. Ligado, o radar lê um ou mais canais de vagas de um servidor seu no Discord, como os canais em que o bot [Vaguinhas](https://vaguinhas-1.vercel.app/) posta as vagas júnior e pleno. A leitura é feita por um **bot seu**, nunca pela sua conta pessoal, e o bot só lê: nunca envia, apaga, edita, reage nem entra em servidor. Na primeira vez, volta 7 dias; depois, lê as mensagens novas junto com "Buscar vagas novas" e com a coleta automática. O link da vaga é a chave: a mesma vaga postada de novo não repete. Cada canal vira uma fonte própria, "Discord · nome do canal". Na tela **Sistema**, o cartão **Vagas do Discord** mostra cada canal com as mensagens dos últimos 30 dias, a última leitura e as vagas encontradas, e o botão **Reler últimos 30 dias** relê todos. Um canal com erro não impede a leitura dos outros: o problema aparece como aviso na coleta.
+
+Para configurar (os cliques são seus, uma vez só):
+
+1. **Ligar.** No `.env`, troque `DISCORD_LIGADO=nao` por `DISCORD_LIGADO=sim`.
+2. **Servidor e Vaguinhas.** No Discord, crie um servidor seu (o "+" na barra da esquerda → Criar o meu) e um canal de texto, por exemplo `#vagas-junior`. No site do Vaguinhas, clique em **Adicionar ao Discord**, escolha o servidor e autorize. No canal, digite `/junior #vagas-junior`.
+3. **Criar o bot.** Abra o [Discord Developer Portal](https://discord.com/developers/applications) → **New Application** → nome "Radar de Vagas" → aceite os termos → **Create**.
+4. **Instalação.** No menu **Installation**, em **Installation Contexts**, deixe só **Guild Install**; em **Install Link**, escolha **None** e salve.
+5. **Bot.** No menu **Bot**: desligue **Public Bot** (assim só você pode adicioná-lo); em **Privileged Gateway Intents**, ligue só **Message Content Intent** (as mensagens do Vaguinhas chegam vazias sem ele) e deixe Presence e Server Members desligados; clique em **Save Changes**. Depois, **Reset Token** → **Copy**. O token é uma senha: cole só no `.env`, em `DISCORD_TOKEN=`, e não mande para ninguém.
+6. **Convidar com o mínimo.** No menu **OAuth2** → **OAuth2 URL Generator**, marque só o escopo **bot** e, em **Bot Permissions**, só **View Channels** e **Read Message History**. Copie o link gerado (ele termina em `permissions=66560`), abra no navegador, escolha o seu servidor e autorize.
+7. **Id do canal.** No Discord, em Configurações do usuário → **Avançado**, ligue o **Modo desenvolvedor**. Clique com o botão direito no canal `#vagas-junior` → **Copiar ID do canal** e cole no `.env`, em `DISCORD_CANAL=`.
+8. Feche e abra o radar. Na tela **Sistema**, no cartão **Vagas do Discord**, clique em **Reler últimos 30 dias**.
+
+**Outro canal** (por exemplo, `#pleno`): crie o canal no seu servidor, digite `/pleno #pleno` nele para o Vaguinhas postar ali, copie o id (botão direito → **Copiar ID do canal**) e acrescente ao `.env` depois de uma vírgula: `DISCORD_CANAL=1585489566280843304,1234567890123456789`. Reinicie o radar. O bot já enxerga os canais novos do servidor, a não ser que você tire dele a permissão no canal. Um item que não seja número (como `ID_DO_PLENO`) fica de fora, e o cartão avisa.
+
+Se o cartão avisar que as mensagens chegaram vazias, falta o Message Content Intent (passo 5). Se disser que o bot não tem acesso, confira, nas permissões do canal, se o cargo do bot tem "Ver canal" e "Ler histórico de mensagens". Para trocar o token, use **Reset Token** de novo e atualize o `.env`: o antigo para de funcionar na hora.
+
 ## Demonstração pública
 
 A demonstração é o mesmo site, gerado com `npm run build:demo`. No lugar da API, um servidor na memória da página responde as mesmas rotas, com as mesmas regras de nota, leitura de vagas, Top 10 e "Quem me respondeu?". Os dados vêm de `apps/web/src/demo/fotografia.json`, uma foto tirada da API rodando no banco do `npm run demo`. O script da foto se recusa a rodar se o perfil não for o da Juliane Demo ou se aparecer um link fora dos domínios fictícios. A tela Empresas usa uma lista fictícia, `apps/api/demo/empresas.json`.
@@ -233,7 +275,8 @@ Antes de publicar, rode `npm run build:demo` e `npm run demo:conferir`. A public
 - A API ouve só em `127.0.0.1` e recusa pedidos vindos de outros sites ou de outros endereços, o que barra DNS rebinding. A única extensão aceita é a do radar, pelo ID fixo.
 - Perfil, currículos e candidaturas ficam no banco e na pasta `dados/` do seu computador. Nada disso entra no Git.
 - Toda entrada é validada com Zod. Descrições de vaga viram texto puro no servidor, e só links `http` e `https` são aceitos.
-- Não há raspagem de sites nem login automático: as fontes são APIs públicas do GitHub, os alertas do Gmail e a API oficial do Telegram, só para leitura, com o login feito por você no terminal.
+- Não há raspagem de sites nem login automático: as fontes são APIs públicas do GitHub e do Greenhouse, o RSS público do ProgramaThor, os alertas do Gmail, a API oficial do Telegram, só para leitura, com o login feito por você no terminal, e, se você ligar, a API do Discord, com um bot seu que só lê um canal. O LinkedIn nunca é acessado por programa: as Buscas rápidas só abrem links no seu navegador.
+- O token do bot do Discord fica só no `.env`, que não entra no Git nem no pacote da sincronização, e nunca aparece na tela nem no log.
 - O OCR dos prints roda no seu computador, com os idiomas instalados pelo npm. Nada é enviado para fora, e a imagem não é guardada.
 - O pacote da sincronização é criptografado com AES-256-GCM, com a chave tirada da senha pelo scrypt. A sessão do Telegram, os tokens do Gmail e o `.env` nunca entram nele.
 - Para demonstração e testes, `PASTA_DADOS` aponta para outra pasta, e o radar não lê seus tokens nem sua sessão do Telegram.

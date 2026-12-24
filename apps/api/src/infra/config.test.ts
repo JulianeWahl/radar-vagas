@@ -4,7 +4,31 @@ import { lerConfig } from './config';
 describe('lerConfig', () => {
   it('usa a porta 3333 quando ela não é informada', () => {
     const url = 'postgresql://ana:segredo@127.0.0.1:5432/demo';
-    expect(lerConfig({ DATABASE_URL: url })).toEqual({ urlBanco: url, porta: 3333, portaSite: 5173, contaGmail: null, coletaAutomatica: true, gruposIniciaisTelegram: [], pastaDados: expect.stringMatching(/dados$/) as string, arquivoEmpresas: expect.stringMatching(/empresas\.json$/) as string, pastaSincronizacao: null });
+    expect(lerConfig({ DATABASE_URL: url })).toEqual({ urlBanco: url, porta: 3333, portaSite: 5173, contaGmail: null, coletaAutomatica: true, gruposIniciaisTelegram: [], discordLigado: false, discord: null, pastaDados: expect.stringMatching(/dados$/) as string, arquivoEmpresas: expect.stringMatching(/empresas\.json$/) as string, pastaSincronizacao: null });
+  });
+
+  it('o Discord precisa do token e do canal; vazio vale como não informado; o erro não mostra o token', () => {
+    const url = 'postgresql://ana:segredo@127.0.0.1:5432/demo';
+    const token = `${'a'.repeat(24)}.${'b'.repeat(6)}.${'c'.repeat(38)}`;
+    expect(lerConfig({ DATABASE_URL: url, DISCORD_LIGADO: 'sim', DISCORD_TOKEN: token, DISCORD_CANAL: '1200000000000000000' }).discord).toEqual({ token, canais: ['1200000000000000000'], ignorados: 0 });
+    expect(lerConfig({ DATABASE_URL: url, DISCORD_LIGADO: 'sim', DISCORD_TOKEN: token, DISCORD_CANAL: ' 1200000000000000000, 1300000000000000000 ,1200000000000000000,ID_DO_PLENO,' }).discord).toEqual({
+      token,
+      canais: ['1200000000000000000', '1300000000000000000'],
+      ignorados: 1,
+    });
+    expect(lerConfig({ DATABASE_URL: url, DISCORD_LIGADO: 'sim', DISCORD_TOKEN: token, DISCORD_CANAL: 'ID_DO_PLENO' }).discord).toBeNull();
+    expect(lerConfig({ DATABASE_URL: url, DISCORD_LIGADO: 'sim', DISCORD_TOKEN: token, DISCORD_CANAL: '' }).discord).toBeNull();
+    expect(() => lerConfig({ DATABASE_URL: url, DISCORD_TOKEN: 'curto demais' })).toThrow(/DISCORD_TOKEN/);
+    expect(() => lerConfig({ DATABASE_URL: url, DISCORD_TOKEN: 'curto demais' })).not.toThrow(/curto demais/);
+  });
+
+  it('o Discord fica desligado sem DISCORD_LIGADO=sim, mesmo com token e canal', () => {
+    const url = 'postgresql://ana:segredo@127.0.0.1:5432/demo';
+    const token = `${'a'.repeat(24)}.${'b'.repeat(6)}.${'c'.repeat(38)}`;
+    for (const ligado of [undefined, '', 'nao']) {
+      expect(lerConfig({ DATABASE_URL: url, DISCORD_LIGADO: ligado, DISCORD_TOKEN: token, DISCORD_CANAL: '1200000000000000000' })).toMatchObject({ discordLigado: false, discord: null });
+    }
+    expect(() => lerConfig({ DATABASE_URL: url, DISCORD_LIGADO: 'talvez' })).toThrow(/DISCORD_LIGADO/);
   });
 
   it('aceita outras portas para a API e o site', () => {
