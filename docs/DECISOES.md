@@ -746,3 +746,14 @@ A credencial OAuth (App para computador) ficou em `dados/gmail-credencial.json`,
 | Depois da busca, todas as consultas da tela são refeitas (`invalidateQueries()` sem filtro) | Listar as chaves (vagas, top, empresas…) | Não esquece nenhuma tela nova; o custo é um punhado de GETs locais. O Top 10 continua fixo no dia: ele só completa as vagas que faltam. |
 | A falha da última busca continua lembrada numa linha curta embaixo do botão | Sumir depois de recarregar | Antes, a falha ficava visível até a próxima coleta; a linha mantém isso sem a lista longa. |
 | O resultado fica num provedor do Layout | Dentro do botão | A coleta automática (próximo item) usa o mesmo aviso em qualquer tela. |
+
+## Atualizar sozinho (24/12/2026)
+
+| Decisão | Alternativa | Motivo |
+| --- | --- | --- |
+| Dois grupos na coleta automática: "mensagens" (os leitores: e-mail, Telegram, Discord) a cada 30 minutos e "sites" (as fontes: GitHub, ProgramaThor, Greenhouse) a cada 3 horas | Um intervalo só | Foi o pedido. Os sites mudam devagar e as APIs públicas merecem poucas chamadas; os alertas chegam ao longo do dia. |
+| Intervalos em minutos no `.env` (`COLETA_MENSAGENS_MINUTOS`, mínimo 5; `COLETA_SITES_MINUTOS`, mínimo 15; máximo 1440) | Horas, ou sem limite | Minutos cobrem os dois casos; o mínimo evita bater nas APIs públicas e no Gmail sem necessidade. Valor fora do limite para a API com o nome da variável, como as outras. |
+| A API confere a cada minuto e conta as coletas pelo botão no intervalo; também lembra a última tentativa | Um `setInterval` por grupo | Um computador que dormiu coleta logo ao acordar. Um leitor desconectado não grava coleta e, sem a lembrança, seria chamado a cada minuto. |
+| O site consulta `/api/coletas/ultimas` uma vez por minuto (o React Query para quando a aba fica escondida e confere ao voltar) e avisa só quando há vaga nova | Avisar a cada coleta; canal em tempo real (SSE) | Polling local é simples e barato; "nada novo" a cada 30 minutos viraria ruído. O que já estava feito quando a tela abriu não vira aviso. |
+| Durante uma busca pelo botão, a conferência automática espera, e o aviso fica sem "Busca automática:" | — | Senão a mesma busca apareceria duas vezes. |
+| O `.env.example` foi consertado: o fim da linha da `COLETA_AUTOMATICA` tinha ido parar na `PASTA_SINCRONIZACAO` | — | Quem copiasse o exemplo teria uma pasta de sincronização com nome errado. O `.env` real não tinha o problema. |

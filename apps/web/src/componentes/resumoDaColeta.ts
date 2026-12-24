@@ -37,3 +37,12 @@ export function ordenarColetas(coletas: Coleta[]): Coleta[] {
   const peso = (c: Coleta) => (c.resultado === 'falha' ? 0 : c.aviso ? 1 : c.novas > 0 ? 2 : 3);
   return [...coletas].sort((a, b) => peso(a) - peso(b) || nomeDaFonte(a.fonte).localeCompare(nomeDaFonte(b.fonte), 'pt-BR'));
 }
+
+/**
+ * As coletas que terminaram depois da última vista. Na primeira consulta (`desde` nulo), nada é novo:
+ * o que já estava feito quando a tela abriu não vira aviso.
+ */
+export function coletasDepoisDe(coletas: Coleta[], desde: string | null): { novas: Coleta[]; ate: string | null } {
+  const ate = coletas.reduce<string | null>((maior, c) => (maior === null || c.terminadaEm > maior ? c.terminadaEm : maior), desde);
+  return { novas: desde === null ? [] : coletas.filter((c) => c.terminadaEm > desde), ate };
+}

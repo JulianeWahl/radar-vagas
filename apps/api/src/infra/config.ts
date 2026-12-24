@@ -10,12 +10,24 @@ const esquemaConfig = z.object({
   GMAIL_CONTA: z.preprocess((valor) => (valor === '' ? undefined : valor), z.email().optional()),
   // Só "nao" desliga. Vazio ou ausente vale como ligada.
   COLETA_AUTOMATICA: z.preprocess((valor) => (valor === '' ? undefined : valor), z.enum(['sim', 'nao']).default('sim')),
+  // Minutos entre as coletas automáticas: e-mails, Telegram e Discord; e os sites (GitHub, ProgramaThor, Greenhouse).
+  COLETA_MENSAGENS_MINUTOS: z.preprocess(
+    (valor) => (valor === '' ? undefined : valor),
+    z.coerce.number().int().min(5).max(1440).default(30),
+  ),
+  COLETA_SITES_MINUTOS: z.preprocess((valor) => (valor === '' ? undefined : valor), z.coerce.number().int().min(15).max(1440).default(180)),
   // Nomes separados por ponto e vírgula.
   TELEGRAM_GRUPOS_INICIAIS: z.string().max(2000).optional(),
   // O leitor do Discord (fase 17) é opcional: só "sim" liga. Vazio ou ausente vale como desligado.
   DISCORD_LIGADO: z.preprocess((valor) => (valor === '' ? undefined : valor), z.enum(['sim', 'nao']).default('nao')),
   // O token do bot do Discord e o id do canal que ele lê. Vazio vale como não informado.
-  DISCORD_TOKEN: z.preprocess((valor) => (valor === '' ? undefined : valor), z.string().regex(/^[\w.-]{50,100}$/).optional()),
+  DISCORD_TOKEN: z.preprocess(
+    (valor) => (valor === '' ? undefined : valor),
+    z
+      .string()
+      .regex(/^[\w.-]{50,100}$/)
+      .optional(),
+  ),
   // Um ou mais ids de canal, separados por vírgula.
   DISCORD_CANAL: z.preprocess((valor) => (valor === '' ? undefined : valor), z.string().max(1000).optional()),
   // Outra pasta de dados, para a demonstração e os testes não tocarem nos seus arquivos de verdade.
@@ -34,8 +46,12 @@ export type Config = {
   portaSite: number;
   /** A única conta que o leitor de e-mail aceita. */
   contaGmail: string | null;
-  /** Coleta GitHub e e-mails sozinha, no máximo a cada 6 horas. */
+  /** Busca vagas sozinha, nos intervalos abaixo. */
   coletaAutomatica: boolean;
+  /** Minutos entre as leituras automáticas de e-mails, Telegram e Discord. */
+  minutosMensagens: number;
+  /** Minutos entre as coletas automáticas dos sites (GitHub, ProgramaThor, Greenhouse). */
+  minutosSites: number;
   /** Grupos do Telegram já escolhidos na primeira vez que a lista é buscada. */
   gruposIniciaisTelegram: string[];
   /** Desligado por padrão: o radar não lê o Discord nem mostra o cartão dele. */
@@ -63,6 +79,8 @@ export function lerConfig(ambiente: Record<string, string | undefined>): Config 
     PORTA_SITE,
     GMAIL_CONTA,
     COLETA_AUTOMATICA,
+    COLETA_MENSAGENS_MINUTOS,
+    COLETA_SITES_MINUTOS,
     TELEGRAM_GRUPOS_INICIAIS,
     DISCORD_LIGADO,
     DISCORD_TOKEN,
@@ -77,7 +95,12 @@ export function lerConfig(ambiente: Record<string, string | undefined>): Config 
     portaSite: PORTA_SITE,
     contaGmail: GMAIL_CONTA ?? null,
     coletaAutomatica: COLETA_AUTOMATICA === 'sim',
-    gruposIniciaisTelegram: (TELEGRAM_GRUPOS_INICIAIS ?? '').split(';').map((nome) => nome.trim()).filter((nome) => nome !== ''),
+    minutosMensagens: COLETA_MENSAGENS_MINUTOS,
+    minutosSites: COLETA_SITES_MINUTOS,
+    gruposIniciaisTelegram: (TELEGRAM_GRUPOS_INICIAIS ?? '')
+      .split(';')
+      .map((nome) => nome.trim())
+      .filter((nome) => nome !== ''),
     discordLigado: DISCORD_LIGADO === 'sim',
     discord: DISCORD_LIGADO === 'sim' && DISCORD_TOKEN ? canaisDoDiscord(DISCORD_TOKEN, DISCORD_CANAL ?? '') : null,
     pastaDados: resolve(RAIZ, PASTA_DADOS ?? 'dados'),
@@ -97,7 +120,10 @@ export function carregarConfig(): Config {
  * de fora e é contado, em vez de impedir o radar de abrir. Sem nenhum id válido, o Discord fica sem configuração.
  */
 function canaisDoDiscord(token: string, valor: string): { token: string; canais: string[]; ignorados: number } | null {
-  const itens = valor.split(',').map((item) => item.trim()).filter((item) => item !== '');
+  const itens = valor
+    .split(',')
+    .map((item) => item.trim())
+    .filter((item) => item !== '');
   const canais = [...new Set(itens.filter((item) => /^\d{15,25}$/.test(item)))];
   const ignorados = itens.filter((item) => !/^\d{15,25}$/.test(item)).length;
   return canais.length > 0 ? { token, canais, ignorados } : null;

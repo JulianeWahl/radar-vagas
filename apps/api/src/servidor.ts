@@ -15,7 +15,7 @@ import { criarRepositorioCandidaturas } from './modulos/candidaturas/repositorio
 import { criarServicoCandidaturas } from './modulos/candidaturas/servico';
 import { criarRepositorioColetas } from './modulos/coletas/repositorio';
 import { criarColetaAutomatica } from './modulos/coletas/automatica';
-import { criarServicoColetas } from './modulos/coletas/servico';
+import { criarServicoColetas, type LeitorDeMensagens } from './modulos/coletas/servico';
 import { criarRepositorioCurriculos } from './modulos/curriculos/repositorio';
 import { criarServicoCurriculos } from './modulos/curriculos/servico';
 import { criarArquivoEmpresas } from './modulos/empresas/arquivo';
@@ -51,10 +51,7 @@ const repositorioVagas = criarRepositorioVagas(prisma);
 const perfis = criarRepositorioPerfil(prisma);
 const avaliar = criarAvaliarVagas(prisma, perfis);
 const vagas = criarServicoVagas(repositorioVagas, avaliar);
-const curriculos = criarServicoCurriculos(
-  criarRepositorioCurriculos(prisma),
-  resolve(config.pastaDados, 'curriculos'),
-);
+const curriculos = criarServicoCurriculos(criarRepositorioCurriculos(prisma), resolve(config.pastaDados, 'curriculos'));
 const respostas = criarServicoRespostas(criarRepositorioRespostas(prisma), vagas, perfis, curriculos);
 const candidaturas = criarServicoCandidaturas(criarRepositorioCandidaturas(prisma), vagas, respostas, curriculos);
 const listasDeEmpresas = {
@@ -92,36 +89,40 @@ const discord = config.discordLigado
   : criarServicoDiscordDesligado();
 
 const respostasSalvas = criarRepositorioRespostasSalvas(prisma);
-const coletas = criarServicoColetas(fontes, repositorioVagas, criarRepositorioColetas(prisma), avaliar, [
+const leitores: LeitorDeMensagens[] = [
   { id: FONTE_EMAIL, ler: () => alertas.ler() },
   { id: FONTE_TELEGRAM, ler: () => telegram.ler() },
   ...(config.discordLigado ? [{ id: FONTE_DISCORD, ler: () => discord.ler() }] : []),
-]);
+];
+const coletas = criarServicoColetas(fontes, repositorioVagas, criarRepositorioColetas(prisma), avaliar, leitores);
 
-const app = criarApp({
-  verificarBanco: () => prisma.$queryRaw`SELECT 1`,
-  vagas,
-  coletas,
-  perfil: criarServicoPerfil(perfis, avaliar),
-  respostas,
-  curriculos,
-  candidaturas,
-  empresas: criarServicoEmpresas(listasDeEmpresas, vagas, candidaturas),
-  gmail,
-  alertas,
-  top: criarServicoTop(criarRepositorioTop(prisma), perfis),
-  extensao: criarServicoExtensao(criarRepositorioExtensao(prisma), perfis, respostasSalvas),
-  respostasSalvas,
-  telegram,
-  discord,
-  sincronizacao: criarServicoSincronizacao({
-    banco: criarBancoDaSincronizacao(prisma),
-    arquivoDeEstado: criarArquivoDeEstado(config.pastaDados),
-    pastaDados: config.pastaDados,
-    pasta: config.pastaSincronizacao,
-  }),
-  analise: criarServicoAnalise(criarRepositorioAnalise(prisma), perfis, avaliar, criarLeitorDeImagem(resolve(config.pastaDados, 'ocr'))),
-}, config.portaSite);
+const app = criarApp(
+  {
+    verificarBanco: () => prisma.$queryRaw`SELECT 1`,
+    vagas,
+    coletas,
+    perfil: criarServicoPerfil(perfis, avaliar),
+    respostas,
+    curriculos,
+    candidaturas,
+    empresas: criarServicoEmpresas(listasDeEmpresas, vagas, candidaturas),
+    gmail,
+    alertas,
+    top: criarServicoTop(criarRepositorioTop(prisma), perfis),
+    extensao: criarServicoExtensao(criarRepositorioExtensao(prisma), perfis, respostasSalvas),
+    respostasSalvas,
+    telegram,
+    discord,
+    sincronizacao: criarServicoSincronizacao({
+      banco: criarBancoDaSincronizacao(prisma),
+      arquivoDeEstado: criarArquivoDeEstado(config.pastaDados),
+      pastaDados: config.pastaDados,
+      pasta: config.pastaSincronizacao,
+    }),
+    analise: criarServicoAnalise(criarRepositorioAnalise(prisma), perfis, avaliar, criarLeitorDeImagem(resolve(config.pastaDados, 'ocr'))),
+  },
+  config.portaSite,
+);
 
 app.listen(config.porta, '127.0.0.1', (erro) => {
   if (erro) {
@@ -132,9 +133,12 @@ app.listen(config.porta, '127.0.0.1', (erro) => {
 });
 
 // A nota depende da idade da vaga, então muda com o passar dos dias, mesmo sem coleta.
-setInterval(() => {
-  avaliar().catch((erro: unknown) => registrarErro('Não foi possível recalcular as notas', erro));
-}, 60 * 60 * 1000);
+setInterval(
+  () => {
+    avaliar().catch((erro: unknown) => registrarErro('Não foi possível recalcular as notas', erro));
+  },
+  60 * 60 * 1000,
+);
 
 // Os pesos podem ter mudado desde a última vez que a API subiu.
 try {
@@ -143,15 +147,21 @@ try {
   registrarErro('Não foi possível recalcular as notas', erro);
 }
 
-// GitHub e e-mails novos sem precisar clicar, no máximo a cada 6 horas. Confere a cada 30 minutos,
-// então um computador que dormiu coleta logo depois de acordar.
+// Vagas novas sem precisar clicar: as mensagens (e-mails, Telegram, Discord) a cada 30 minutos e os sites
+// (GitHub, ProgramaThor, Greenhouse) a cada 3 horas, ou o que estiver no .env. Confere a cada minuto, então um
+// computador que dormiu coleta logo depois de acordar. As coletas pelo botão contam no intervalo.
 if (config.coletaAutomatica) {
-  const automatica = criarColetaAutomatica(coletas);
+  const automatica = criarColetaAutomatica(coletas, [
+    { nome: 'mensagens', ids: leitores.map((l) => l.id), minutos: config.minutosMensagens },
+    { nome: 'sites', ids: fontes.map((f) => f.id), minutos: config.minutosSites },
+  ]);
   const verificar = async () => {
-    if ((await automatica.verificar()) === 'coletou') console.log('Coleta automática feita. O resumo fica na tela Sistema.');
+    for (const { grupo, resultado } of await automatica.verificar()) {
+      if (resultado === 'coletou') console.log(`Coleta automática (${grupo}) feita. O resumo fica na tela Sistema.`);
+    }
   };
   void verificar();
-  setInterval(() => void verificar(), 30 * 60 * 1000);
+  setInterval(() => void verificar(), 60 * 1000);
 } else {
   console.log('Coleta automática desligada (COLETA_AUTOMATICA=nao).');
 }

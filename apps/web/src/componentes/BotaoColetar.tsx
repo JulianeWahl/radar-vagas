@@ -5,7 +5,7 @@ import { DEMO } from '../demo/modo';
 import { useAvisoGlobal } from './AvisoGlobal';
 import { ForaDaDemo } from './ForaDaDemo';
 import { mensagemDoErro } from './mensagemDoErro';
-import { useResultadoDaColeta } from './ResultadoDaColeta';
+import { CHAVE_DA_BUSCA, useResultadoDaColeta } from './ResultadoDaColeta';
 import { Botao } from './ui/Botao';
 
 export function BotaoColetar() {
@@ -24,6 +24,7 @@ function Coletar() {
   const { mostrarColeta, verDetalhes } = useResultadoDaColeta();
   const ultimas = useQuery({ queryKey: ['coletas'], queryFn: ultimasColetas });
   const coleta = useMutation({
+    mutationKey: CHAVE_DA_BUSCA,
     mutationFn: coletar,
     // O resultado vira um aviso curto no canto, com "Ver detalhes"; a tela não cresce com uma linha por fonte.
     onSuccess: ({ coletas }) => mostrarColeta(coletas),

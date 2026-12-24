@@ -29,7 +29,7 @@ function SistemaNaDemo() {
     ['Alertas do Gmail', 'Lê, só com permissão de leitura, os alertas de vagas que chegam por e-mail.'],
     ['Grupos do Telegram', 'Lê, com a conta de quem usa, só os grupos de vagas escolhidos. Nunca envia nem responde.'],
     ['Vagas do Discord (opcional)', 'Desligado por padrão. Ligado, lê com um bot de quem usa só o canal de vagas configurado. Nunca envia, apaga nem reage.'],
-    ['Buscar vagas novas', 'Coleta vagas de repositórios públicos do GitHub e do RSS do ProgramaThor, pelo botão ou sozinho a cada 6 horas.'],
+    ['Buscar vagas novas', 'Coleta vagas do GitHub, do RSS do ProgramaThor e do Greenhouse pelo botão, ou sozinho: mensagens a cada 30 minutos e sites a cada 3 horas.'],
     ['Leitura de prints', 'Lê o texto de prints de vagas com o Tesseract, no próprio computador.'],
     ['Sincronização', 'Leva os dados para outro computador num pacote criptografado com AES-256-GCM, sem a sessão do Telegram nem o token do Gmail.'],
     ['Extensão do Chrome', 'Preenche formulários de candidatura com as respostas aprovadas, só no clique, sem enviar nada.'],
