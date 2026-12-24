@@ -119,6 +119,48 @@ describe('lerAlertaLinkedin', () => {
     expect(lerAlertaLinkedin(texto, RECEBIDO)).toEqual([expect.objectContaining({ titulo: 'Junior React Developer', empresa: 'Example Corp', local: 'Brazil (Remote)' })]);
   });
 
+  it('lê o formato real de dezembro de 2026: "Visualizar vaga:" e os selos novos, com dados fictícios', () => {
+    const texto = [
+      'Seu alerta de vaga para desenvolvedor júnior em: Recife foi criado',
+      'Novas vagas correspondem às suas preferências.',
+      'Gerenciar alertas: https://www.linkedin.com/comm/jobs/alerts?trk=x',
+      '',
+      'Desenvolvedora Front-end Júnior',
+      'Loja Exemplo',
+      'Recife, PE',
+      '',
+      'Esta empresa está contratando',
+      'Visualizar vaga: https://www.linkedin.com/comm/jobs/view/4000000011/?trackingId=a',
+      '',
+      '---------------------------------------------------------',
+      '',
+      'Desenvolvedor Node.js Jr',
+      'Agência Modelo',
+      'Brasil',
+      'Candidate-se com currículo e perfil',
+      'Visualizar vaga: https://www.linkedin.com/comm/jobs/view/4000000012/?trackingId=b',
+      '',
+      '---------------------------------------------------------',
+      '',
+      'Ver todas as vagas no LinkedIn: https://www.linkedin.com/comm/jobs/search?keywords=dev',
+      '',
+      'Novas vagas dos seus outros alertas',
+      'Vagas de <strong class="font-bold">Engenheiro</strong>',
+      'Software Engineer | Remoto',
+      'Empresa Fictícia',
+      'São Paulo, SP',
+      '',
+      '1 conexão',
+      'Visualizar vaga: https://www.linkedin.com/comm/jobs/view/4000000013/?trackingId=c',
+    ].join('\n');
+    expect(lerAlertaLinkedin(texto, RECEBIDO)?.map((v) => [v.titulo, v.empresa, v.local, v.url])).toEqual([
+      ['Desenvolvedora Front-end Júnior', 'Loja Exemplo', 'Recife, PE', 'https://www.linkedin.com/jobs/view/4000000011'],
+      ['Desenvolvedor Node.js Jr', 'Agência Modelo', 'Brasil', 'https://www.linkedin.com/jobs/view/4000000012'],
+      ['Software Engineer | Remoto', 'Empresa Fictícia', 'São Paulo, SP', 'https://www.linkedin.com/jobs/view/4000000013'],
+    ]);
+    expect(lerAlertaLinkedin(texto, RECEBIDO)?.[0]?.trecho).toBe('Desenvolvedora Front-end Júnior na Loja Exemplo, Recife, PE.\nEsta empresa está contratando');
+  });
+
   it('devolve null para e-mail do LinkedIn que não é alerta de vaga', () => {
     expect(lerAlertaLinkedin('Você tem 3 novas mensagens.\nVer mensagens: https://www.linkedin.com/messaging/', RECEBIDO)).toBeNull();
   });

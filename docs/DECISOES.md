@@ -707,3 +707,14 @@ Conferido só nas páginas públicas (a página inicial e o código que o navega
 | Decisão | Alternativa | Motivo |
 | --- | --- | --- |
 | Nenhum leitor do Meu Padrinho e nenhum passo na lista da Juliane | Sugerir o Premium e ler o WhatsApp | Não há e-mail para ler; o radar não lê WhatsApp, e a assinatura é paga e decisão dela. Os termos proíbem coleta automática, então o site continua fora. Se um dia houver alerta por e-mail, o leitor espera uma amostra real. |
+
+## Gmail conectado e o formato real dos alertas do LinkedIn (24/12/2026)
+
+A credencial OAuth (App para computador) ficou em `dados/gmail-credencial.json`, fora do Git. O `.gitignore` passou a citar também `gmail-credencial.json`, para valer em qualquer pasta. A primeira coleta de e-mails leu 8 e-mails: 5 alertas do Indeed reconhecidos, 2 do LinkedIn reconhecidos e 1 do Indeed (`match.indeed.com`) não reconhecido. Os alertas do LinkedIn chegam encaminhados pelo iCloud com o remetente original (`linkedin.com`) no From, então a busca do Gmail não mudou. Não chegou alerta da Gupy.
+
+| Decisão | Alternativa | Motivo |
+| --- | --- | --- |
+| O leitor do LinkedIn aceita "Visualizar vaga:" e trata "Esta empresa está contratando" e "Candidate-se com …" como selos | — | O alerta real usa esse rótulo e esses selos. Sem isso, o rótulo virava o local, o selo virava a empresa e a empresa virava o título: as 19 vagas da primeira leitura saíram trocadas. Conferido na amostra real, que foi apagada depois; os testes usam um texto fictício no mesmo formato. |
+| Comando `gmail:reler`: relê com o leitor atual os e-mails já lidos de um site, grava as vagas que faltavam e atualiza o registro do e-mail (`regravar`, com `update`) | Apagar os registros dos e-mails e as vagas erradas e coletar de novo | Não apaga nada do banco real. Relidos 4 e-mails do LinkedIn (os 2 de hoje e 2 de 22/12, que antes não eram reconhecidos): 38 vagas, 27 novas. |
+| As 11 vagas gravadas errado (local "Visualizar vaga:") foram puladas pela API com o motivo "Lida errado do alerta do LinkedIn (formato novo); relida com o leitor corrigido" | Apagar | Já estavam em Descartadas, fora da fila e do Top 10. Pular tira da lista e dá para desfazer. |
+| O alerta `match.indeed.com` continua não reconhecido | Escrever o leitor agora | Não fazia parte do pedido; fica para quando houver interesse, a partir de uma amostra. |

@@ -92,3 +92,19 @@ describe('gravar alerta', () => {
     expect(await prisma.vaga.count()).toBe(0);
   });
 });
+
+describe('reler alerta já lido', () => {
+  it('grava as vagas que faltavam e atualiza o registro do e-mail, sem apagar a vaga lida errado', async () => {
+    const errada = vaga({ idExterno: 'errada', titulo: 'São Paulo, SP', empresa: 'Esta empresa está contratando' });
+    await repositorio.gravar('g1', alerta([errada], 'linkedin'));
+    const certa = vaga({ idExterno: 'certa', titulo: 'Desenvolvedor Full Stack Júnior', empresa: 'Empresa Fictícia' });
+
+    expect(await repositorio.lidosDaFonte('linkedin', new Date(AGORA.getTime() - 86_400_000))).toEqual(['g1']);
+    expect(await repositorio.lidosDaFonte('indeed', new Date(0))).toEqual([]);
+    expect(await repositorio.regravar('g1', alerta([certa, vaga({ idExterno: 'outra', titulo: 'Dev Node Jr', empresa: 'Outra Fictícia' })], 'linkedin'))).toMatchObject({ novas: 2 });
+
+    expect(await prisma.emailLido.findUniqueOrThrow({ where: { gmailId: 'g1' } })).toMatchObject({ reconhecido: true, vagas: 2 });
+    expect((await prisma.vaga.findMany({ orderBy: { id: 'asc' } })).map((v) => v.titulo)).toEqual(['São Paulo, SP', 'Desenvolvedor Full Stack Júnior', 'Dev Node Jr']);
+    expect(await prisma.emailLido.count()).toBe(1);
+  });
+});

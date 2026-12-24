@@ -11,6 +11,7 @@
     "demo": "node --import tsx src/scripts/demo.ts",
     "perfil:demo": "node --import tsx src/scripts/perfil-demo.ts",
     "gmail:amostras": "node --import tsx src/scripts/amostras-gmail.ts",
+    "gmail:reler": "node --import tsx src/scripts/reler-alertas-gmail.ts",
     "typecheck": "tsc -p .",
     "telegram:entrar": "node --import tsx src/scripts/telegram-entrar.ts",
     "telegram:diagnostico": "node --import tsx src/scripts/diagnosticar-telegram.ts",

@@ -12,6 +12,8 @@ coverage/
 # Dados pessoais: currículos e perfil real nunca entram no Git.
 # Inclui dados/telegram, com a sessão do Telegram, que dá acesso total à conta.
 dados/
+# A credencial do Gmail fica em dados/, mas também é ignorada se for parar em outra pasta.
+gmail-credencial.json
 *.sqlite
 *.sqlite-*
 *.session

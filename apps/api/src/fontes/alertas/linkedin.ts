@@ -6,9 +6,9 @@ const LINK_DA_VAGA = /https?:\/\/(?:[\w-]+\.)?linkedin\.com\/(?:comm\/)?jobs\/vi
 const SEPARADOR = /^[-–—_=*]{5,}$/;
 /** Selos que o LinkedIn põe entre o local e o link: vão para o trecho, não viram empresa nem local. */
 const SELO =
-  /^(?:candidatura simplificada|easy apply|recrutando ativamente|actively recruiting|promovida|promoted|novo|new|\d+ (?:conex|ex-alun|connection|alumni|candidat|applicant)|.*\b(?:conexão|conexões|connection|ex-alunos?|alumni|candidaturas?|applicants?)\b.*|(?:r\$|us\$|€|\$).*|.*\/(?:mês|mes|ano|hora|hr|month|year|hour)\b.*)$/i;
-/** "Ver vaga:" sozinho, com o link na linha de baixo. */
-const ROTULO_DO_LINK = /^(?:ver vaga|view job)\s*:?$/i;
+  /^(?:candidatura simplificada|easy apply|recrutando ativamente|actively recruiting|promovida|promoted|novo|new|esta empresa está contratando|this company is hiring|candidate-se com .*|apply with .*|\d+ (?:conex|ex-alun|connection|alumni|candidat|applicant)|.*\b(?:conexão|conexões|connection|ex-alunos?|alumni|candidaturas?|applicants?)\b.*|(?:r\$|us\$|€|\$).*|.*\/(?:mês|mes|ano|hora|hr|month|year|hour)\b.*)$/i;
+/** "Ver vaga:" ou "Visualizar vaga:" (o formato real de dezembro de 2026), antes do link ou sozinho na linha de cima. */
+const ROTULO_DO_LINK = /^(?:ver vaga|visualizar vaga|view job)\s*:?$/i;
 /** Cabeçalho do alerta, antes da primeira vaga. */
 const CABECALHO = /alerta de vaga|job alert|novas vagas|new jobs|correspond|match your|suas preferências|your preferences/i;
 
