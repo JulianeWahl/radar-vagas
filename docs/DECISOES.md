@@ -655,3 +655,12 @@ O vaguinhas-bot (`src/api.js`) consulta a api-vagas a cada 5 minutos, uma rota p
 | Coluna `Vaga.plenoPossivel` (migração `20261224170000_pleno_possivel`), recalculada com a nota; no contrato, padrão `false` | Calcular na tela pelos motivos | O filtro da fila e o limite do Top 10 precisam do campo no banco. O padrão cobre a fotografia da demonstração e pacotes de sincronização antigos. |
 | No máximo 3 por dia no Top 10 (`MAXIMO_DE_PLENO_POSSIVEL`), contando as já escolhidas no dia | Sem limite | Foi o pedido: o Top 10 continua sendo de júnior. |
 | Etiqueta "Pleno possível" (tom info) em `DetalhesDaVaga`, que aparece no cartão da fila, no Top 10 e no detalhe; filtro "Pleno possível" na fila | — | Um componente só para as três telas. |
+
+## Gmail e alertas do LinkedIn neste computador (24/12/2026)
+
+Estado conferido em `GET /api/gmail`: `credencial: false` (não existe `dados/gmail-credencial.json`), `contaConfigurada: false` (`GMAIL_CONTA` vazio no `.env`), `conectado: false`. O leitor está registrado na coleta (`FONTE_EMAIL`), mas `alertas.ler()` devolve null sem conexão, então a coleta pula os e-mails sem registrar falha. Sem e-mail real, não foi possível guardar amostra do LinkedIn nem ajustar o leitor; o formato continua o do e-mail fictício dos testes.
+
+| Decisão | Alternativa | Motivo |
+| --- | --- | --- |
+| O passo a passo da primeira conexão do Gmail entrou no README ("Alertas por e-mail (Gmail)"), com só `gmail.readonly` | Deixar só os avisos do cartão | O README só explicava como levar a credencial para um segundo computador. |
+| Os alertas do LinkedIn sugeridos são quatro buscas (desenvolvedor, react, node e full stack júnior), local Brasil, diários, por e-mail | Uma busca só | Foi o pedido; cada alerta do LinkedIn traz poucas vagas. |

@@ -148,7 +148,22 @@ Quando souber que uma vaga fechou, clique em **Vaga encerrada** no cartão do To
 
 No fim do **Top 10**, a seção **Buscas rápidas** tem botões que abrem, numa aba nova do seu navegador, buscas prontas: vagas júnior do LinkedIn das últimas 24 horas no Brasil (React, Node, TypeScript, full stack), posts do LinkedIn das últimas 24 horas com "vaga júnior" e a tecnologia, Gupy e Indeed. O radar só monta o endereço: nunca entra, lê ou raspa o LinkedIn, e não faz login em nada. O que você achar, cole em **Analisar vaga**. Os botões e os termos mudam no fim da tela **Perfil**; "Voltar às buscas padrão" desfaz.
 
-Os **alertas de vaga do LinkedIn** por e-mail são lidos com os outros alertas do Gmail (remetentes `jobalerts-noreply@linkedin.com` e `jobs-noreply@linkedin.com`): cada vaga do alerta entra na fila com nota parcial e fonte "linkedin", e o link vai sem o rastreio. Para criar um alerta, no LinkedIn, busque a vaga (por exemplo "desenvolvedor júnior", local Brasil), use os filtros que quiser e ligue **Criar alerta** (ou "Definir alerta") no alto dos resultados; em **Preferências → Alertas de vaga**, escolha receber por e-mail, todo dia. O e-mail vai para o endereço principal da conta do LinkedIn: se não for o do radar, adicione o do radar em **Configurações → Acesso → Endereços de e-mail** e marque-o como principal, ou crie no Gmail principal um encaminhamento automático com filtro `from:jobalerts-noreply@linkedin.com`.
+Os **alertas de vaga do LinkedIn** por e-mail são lidos com os outros alertas do Gmail (remetentes `jobalerts-noreply@linkedin.com` e `jobs-noreply@linkedin.com`): cada vaga do alerta entra na fila com nota parcial e fonte "linkedin", e o link vai sem o rastreio. Para criar os alertas, no LinkedIn, em **Vagas**, busque cada termo com local **Brasil**: "desenvolvedor júnior", "react júnior", "node júnior" e "full stack júnior". Em cada busca, se quiser, filtre **Nível de experiência → Assistente e Júnior** e ligue **Criar alerta** (ou "Definir alerta") no alto dos resultados. Depois, em **Vagas → Preferências → Alertas de vaga** (ou no ícone de sino de cada alerta), escolha **Diariamente** e **E-mail e notificação**. O e-mail vai para o endereço principal da conta do LinkedIn: se não for o do radar, adicione o do radar em **Configurações → Acesso → Endereços de e-mail** e marque-o como principal, ou crie no Gmail principal um encaminhamento automático com filtro `from:jobalerts-noreply@linkedin.com`.
+
+### Alertas por e-mail (Gmail)
+
+O radar lê, só com permissão de leitura (`gmail.readonly`), os alertas de vaga que chegam numa conta Gmail sua, junto com "Buscar vagas novas" e com a coleta automática. Sem o Gmail conectado, a coleta simplesmente pula essa parte. O cartão **Alertas do Gmail**, na tela **Sistema**, mostra o que falta.
+
+Para conectar (uma vez em cada computador):
+
+1. No [Google Cloud Console](https://console.cloud.google.com/), crie um projeto (por exemplo "Radar de Vagas").
+2. Em **APIs e serviços → Biblioteca**, procure **Gmail API** e clique em **Ativar**.
+3. Em **APIs e serviços → Tela de permissão OAuth** (ou **Google Auth Platform**), escolha **Externo**, preencha o nome do app e o seu e-mail, e em **Usuários de teste** adicione a conta que recebe os alertas. Em **Acesso a dados** (escopos), deixe só `.../auth/gmail.readonly`.
+4. Em **APIs e serviços → Credenciais → Criar credenciais → ID do cliente OAuth**, escolha **App para computador**, crie e clique em **Baixar JSON**. Salve o arquivo como `dados/gmail-credencial.json`, na pasta do radar. Ele não entra no Git nem no pacote da sincronização.
+5. No `.env`, preencha `GMAIL_CONTA=` com a conta que recebe os alertas e reinicie o radar.
+6. Na tela **Sistema**, clique em **Conectar Gmail**, entre com essa conta e aceite só a leitura. Se aparecer "o Google não verificou este app", clique em **Avançado → Acessar** (o app é seu, em modo de teste).
+
+Para conferir: clique em "Buscar vagas novas" na Fila. A coleta de "Alertas por e-mail" mostra quantos e-mails foram lidos e de quais sites.
 
 ### Grupos do Telegram
 
