@@ -136,7 +136,7 @@ O [CI](.github/workflows/ci.yml) roda lint, tipos, os dois grupos de testes e o 
 
 ### Coletar vagas
 
-Na tela **Fila**, clique em "Buscar vagas novas". As fontes são issues abertas de quatro repositórios: frontendbr/vagas, backend-br/vagas, pydevbr/vagas e velrino/jobs. Só o GitHub é consultado, nunca o site da vaga. Vagas do LinkedIn, da Gupy e de outros sites entram pelos alertas por e-mail, ou pela tela **Analisar vaga**, colando o texto ou o print.
+Na tela **Fila**, clique em "Buscar vagas novas". As fontes são as issues abertas de cinco repositórios (frontendbr/vagas, backend-br/vagas, pydevbr/vagas, react-brasil/vagas e velrino/jobs) e o RSS público do ProgramaThor (`programathor.com.br/jobs.rss`, só as vagas dos últimos 60 dias). O radar lê só o GitHub e o feed, nunca a página da vaga. Como o RSS traz só as vagas mais recentes, uma vaga do ProgramaThor que sai do feed não é marcada como encerrada. Vagas do LinkedIn, da Gupy e de outros sites entram pelos alertas por e-mail, ou pela tela **Analisar vaga**, colando o texto ou o print.
 
 A tela inicial é o **Top 10 de hoje**: as vagas de nota 60 ou mais que você ainda não viu, de todas as fontes, com no máximo uma por empresa e quatro por fonte. A lista é escolhida na primeira abertura do dia e fica igual até a meia-noite. Se você descartar uma, ou marcar como **Vaga encerrada**, a próxima entra no lugar.
 
@@ -254,7 +254,7 @@ Antes de publicar, rode `npm run build:demo` e `npm run demo:conferir`. A public
 - A API ouve só em `127.0.0.1` e recusa pedidos vindos de outros sites ou de outros endereços, o que barra DNS rebinding. A única extensão aceita é a do radar, pelo ID fixo.
 - Perfil, currículos e candidaturas ficam no banco e na pasta `dados/` do seu computador. Nada disso entra no Git.
 - Toda entrada é validada com Zod. Descrições de vaga viram texto puro no servidor, e só links `http` e `https` são aceitos.
-- Não há raspagem de sites nem login automático: as fontes são APIs públicas do GitHub, os alertas do Gmail, a API oficial do Telegram, só para leitura, com o login feito por você no terminal, e, se você ligar, a API do Discord, com um bot seu que só lê um canal. O LinkedIn nunca é acessado por programa: as Buscas rápidas só abrem links no seu navegador.
+- Não há raspagem de sites nem login automático: as fontes são APIs públicas do GitHub, o RSS público do ProgramaThor, os alertas do Gmail, a API oficial do Telegram, só para leitura, com o login feito por você no terminal, e, se você ligar, a API do Discord, com um bot seu que só lê um canal. O LinkedIn nunca é acessado por programa: as Buscas rápidas só abrem links no seu navegador.
 - O token do bot do Discord fica só no `.env`, que não entra no Git nem no pacote da sincronização, e nunca aparece na tela nem no log.
 - O OCR dos prints roda no seu computador, com os idiomas instalados pelo npm. Nada é enviado para fora, e a imagem não é guardada.
 - O pacote da sincronização é criptografado com AES-256-GCM, com a chave tirada da senha pelo scrypt. A sessão do Telegram, os tokens do Gmail e o `.env` nunca entram nele.

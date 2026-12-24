@@ -618,3 +618,16 @@ O vaguinhas-bot (`src/api.js`) consulta a api-vagas a cada 5 minutos, uma rota p
 | Inhire | ~5 | Não | Sem API documentada |
 | Quickin, Greenhouse, Trampos | ~1 a 2 cada | Não | O Greenhouse tem API pública documentada (Job Board API), mas por empresa; não há lista geral |
 
+### ProgramaThor e react-brasil
+
+| Decisão | Alternativa | Motivo |
+| --- | --- | --- |
+| ProgramaThor pelo RSS público (`programathor.com.br/jobs.rss`), sem abrir a página da vaga | Ler o site | É o canal que o próprio site oferece; o robots.txt só fecha /admin/, /user/, /users/ e /company/. |
+| Leitura do RSS com expressões regulares (`lerRss`), com CDATA e entidades | Uma biblioteca de XML | O feed tem cinco campos simples; uma dependência a mais não compensa. |
+| A busca do ProgramaThor nunca é "completa" | Marcar como possivelmente encerradas as que saem do feed | O feed traz só as ~30 mais recentes: a vaga que sai foi empurrada por outras, não fechou. |
+| Itens com mais de 60 dias são ignorados | Gravar todos (a coleta aceita até 90 dias) | O feed mantém anúncios antigos fixados, de meses ou anos atrás. |
+| Título sem "Vaga:" e sem as hashtags; as hashtags viram tags, e a de nível soma com o nível do título | Só o título | "Desenvolvedor(a) Front-End Sênior #Pleno" existe; somar é o que a velrino já faz. Empresa fica vazia: a descrição é a apresentação da empresa, sem campo próprio. |
+| O site `programathor` dos alertas por e-mail continua sem leitor | Ler também o e-mail | Com leitor, o mesmo id de fonte teria duas chaves diferentes (número do RSS e resumo do alerta) e repetiria vagas. |
+| react-brasil/vagas com `criarFonteGitHub`, igual às outras | — | Escolhido no levantamento da etapa 4 (3 issues novas em 30 dias). |
+| `buscarTexto` em `infra/http.ts`, com os mesmos erros de `buscarJson` | Repetir o `fetch` | `buscarJson` passou a usá-lo. |
+| O trabalho continua na branch `fase-17-discord` | Uma branch nova | Ela já tem a fase 16 e o código do Discord que fica desligado. |

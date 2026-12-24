@@ -22,6 +22,22 @@ type Opcoes = {
 };
 
 export async function buscarJson<T>(url: string, esquema: z.ZodType<T>, opcoes: Opcoes = {}): Promise<T> {
+  const texto = await buscarTexto(url, opcoes);
+  let json: unknown;
+  try {
+    json = JSON.parse(texto);
+  } catch (erro) {
+    throw new ErroFonte('formato', 'A fonte não respondeu em JSON.', erro);
+  }
+  const resultado = esquema.safeParse(json);
+  if (!resultado.success) {
+    throw new ErroFonte('formato', 'A fonte mudou o formato dos dados.', resultado.error);
+  }
+  return resultado.data;
+}
+
+/** Busca o corpo como texto, para fontes que não respondem em JSON (RSS, por exemplo). */
+export async function buscarTexto(url: string, opcoes: Opcoes = {}): Promise<string> {
   let resposta: Response;
   let texto: string;
   try {
@@ -39,18 +55,7 @@ export async function buscarJson<T>(url: string, esquema: z.ZodType<T>, opcoes: 
   }
 
   if (!resposta.ok) throw erroDeStatus(resposta);
-
-  let json: unknown;
-  try {
-    json = JSON.parse(texto);
-  } catch (erro) {
-    throw new ErroFonte('formato', 'A fonte não respondeu em JSON.', erro);
-  }
-  const resultado = esquema.safeParse(json);
-  if (!resultado.success) {
-    throw new ErroFonte('formato', 'A fonte mudou o formato dos dados.', resultado.error);
-  }
-  return resultado.data;
+  return texto;
 }
 
 function erroDeStatus({ status, headers }: Response): ErroFonte {

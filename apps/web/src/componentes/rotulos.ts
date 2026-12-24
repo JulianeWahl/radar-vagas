@@ -33,6 +33,7 @@ const FONTES: Record<string, string> = {
   frontendbr: 'GitHub · frontendbr/vagas',
   'backend-br': 'GitHub · backend-br/vagas',
   pydevbr: 'GitHub · pydevbr/vagas',
+  'react-brasil': 'GitHub · react-brasil/vagas',
   velrino: 'GitHub · velrino/jobs',
   manual: 'Adicionada por você',
   demo: 'Demonstração',
