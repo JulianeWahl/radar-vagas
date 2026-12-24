@@ -377,3 +377,19 @@ model RespostaSalva {
   texto        String
   atualizadaEm DateTime @default(now()) @updatedAt @db.Timestamptz(3)
 }
+
+// O canal do Discord que o radar lê com o bot (DISCORD_CANAL no .env). Uma linha por canal.
+model CanalDiscord {
+  // O id do canal, um número grande demais para Int: fica como texto.
+  id               String    @id
+  nome             String?
+  // A última mensagem lida (id do Discord, em ordem de tempo). Null antes da primeira leitura.
+  ultimaMensagemId String?
+  lidoEm           DateTime? @db.Timestamptz(3)
+  mensagensLidas   Int       @default(0)
+  vagasEncontradas Int       @default(0)
+  // Contadas a cada leitura: mostram quando o canal parou.
+  mensagens30Dias  Int?
+  ultimaMensagemEm DateTime? @db.Timestamptz(3)
+  atualizadoEm     DateTime  @default(now()) @updatedAt @db.Timestamptz(3)
+}

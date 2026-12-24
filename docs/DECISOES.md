@@ -574,3 +574,20 @@ O diagnóstico do Telegram mostrou a mesma "Desenvolvedor Back-end Pleno" nos do
 | A repetida não vira vaga: ganha uma origem a mais ("também apareceu em"), como já acontecia com o mesmo link de candidatura | Criar e marcar como repetida | A fila fica sem duplicatas, e a vaga mostra os dois grupos. |
 | Só o link de candidatura conta, não o do anúncio | Comparar os dois | No Telegram, o link do anúncio é o da mensagem: igual para as várias vagas de uma mensagem só. |
 | Similaridade pelo coeficiente de Dice sobre pares de palavras seguidas, sem acento, caixa, pontuação e links | Distância de edição | Barata para textos longos, e ignora emoji, caixa alta e o link com outro rastreio. A comparação só roda entre vagas com o mesmo título, então quase nunca. |
+
+## Fase 17: vagas do Discord (Vaguinhas)
+
+O Vaguinhas é um bot de código aberto ([vaguinhas-bot](https://github.com/matheusaudibert/vaguinhas-bot)) que consulta a [api-vagas](https://github.com/matheusaudibert/api-vagas) a cada 5 minutos e posta cada vaga nova num canal escolhido por nível (`/junior`). O formato foi conferido no código dele (`src/messages/vaga.js`).
+
+| Decisão | Alternativa | Motivo |
+| --- | --- | --- |
+| Ler o canal do Discord com um bot seu | Ler a api-vagas direto | A api-vagas devolve só a vaga mais recente de cada nível: lida a cada coleta (de 6 em 6 horas), perderia quase todas. O canal guarda o histórico. E foi o pedido. |
+| Só a API REST do Discord, com `fetch` e só `GET` (`/channels/{id}` e `/channels/{id}/messages`), num arquivo só (`modulos/discord/cliente.ts`) | discord.js com o gateway | Ler o histórico não precisa de conexão aberta. Sem biblioteca, não há como enviar ou reagir por engano; o teste de limites confere que só o cliente fala com o Discord e só com GET. |
+| Permissões mínimas: "View Channels" e "Read Message History" (`permissions=66560`), Message Content Intent ligado, Public Bot desligado | Administrador | O bot só precisa ver o canal. Sem o intent, as mensagens de outro bot chegam vazias; o radar percebe e avisa. Com Public Bot desligado, só você o adiciona a um servidor. |
+| O token e o id do canal ficam no `.env` (`DISCORD_TOKEN`, `DISCORD_CANAL`) | Um arquivo em `dados/` | Uma linha a mais no arquivo que já guarda as outras configurações e já fica fora do Git. O erro de configuração mostra só o nome da variável, nunca o valor, e as mensagens de erro do cliente nunca repetem o token. |
+| O Vaguinhas manda mensagens "Components V2": o texto vem em `components`, não em `content`. O leitor junta os textos (título `# ...`, descrição, "**Nível:**", "**Tecnologias:**", "**Modelo:**", "**Local:**") e os botões ("Link da vaga", "Empresa X"). Também lê embeds, e texto comum só com link | Ler só `content` | Sem isso, nenhuma vaga do Vaguinhas seria lida. |
+| A chave da vaga é o link da vaga, normalizado e sem rastreio; a mesma vaga em outra fonte vira só mais uma origem, pela regra do link de candidatura | O id da mensagem | Foi o pedido, e o mesmo anúncio repostado tem outra mensagem. |
+| Primeira leitura de 7 dias; depois, desde a última mensagem lida; Reler volta 30 dias. Até 1.500 mensagens por leitura; a contagem dos 30 dias para em 3.000 | O mesmo do Telegram (30 dias na primeira) | Foi o pedido: o Vaguinhas posta muito, e 7 dias bastam para começar. |
+| O estado do canal (`CanalDiscord`) vai no pacote da sincronização, sem contar como mudança sua | Deixar fora | No outro computador, a leitura continua de onde parou. O token não vai: cada computador tem o seu `.env`. |
+| A fase ficou na branch `fase-17-discord`, criada a partir da `fase-16-vagas-encerradas` | A partir da main | O cartão e a gravação usam o que a fase 16 mudou (releitura, vaga repetida entre fontes). |
+

@@ -1,5 +1,5 @@
 import { resolve } from 'node:path';
-import { FONTE_EMAIL, FONTE_TELEGRAM } from '@radar/contratos';
+import { FONTE_DISCORD, FONTE_EMAIL, FONTE_TELEGRAM } from '@radar/contratos';
 import { criarApp } from './app';
 import { criarLeitorDeImagem } from './modulos/analisar/ocr';
 import { criarRepositorioAnalise } from './modulos/analisar/repositorio';
@@ -34,6 +34,9 @@ import { criarArquivosTelegram } from './modulos/telegram/arquivos';
 import { criarClienteTelegram } from './modulos/telegram/cliente';
 import { criarRepositorioTelegram } from './modulos/telegram/repositorio';
 import { criarServicoTelegram } from './modulos/telegram/servico';
+import { criarClienteDiscord } from './modulos/discord/cliente';
+import { criarRepositorioDiscord } from './modulos/discord/repositorio';
+import { criarServicoDiscord } from './modulos/discord/servico';
 import { criarBancoDaSincronizacao } from './modulos/sincronizacao/banco';
 import { criarArquivoDeEstado } from './modulos/sincronizacao/estado';
 import { criarServicoSincronizacao } from './modulos/sincronizacao/servico';
@@ -77,10 +80,19 @@ const telegram = criarServicoTelegram(
   avaliar,
 );
 
+// O bot do Discord só lê o canal do .env. Sem token ou sem canal, o cartão da tela Sistema explica o que falta.
+const discord = criarServicoDiscord(
+  config.discord && { canal: config.discord.canal },
+  config.discord && criarClienteDiscord(config.discord.token),
+  criarRepositorioDiscord(prisma),
+  avaliar,
+);
+
 const respostasSalvas = criarRepositorioRespostasSalvas(prisma);
 const coletas = criarServicoColetas(fontes, repositorioVagas, criarRepositorioColetas(prisma), avaliar, [
   { id: FONTE_EMAIL, ler: () => alertas.ler() },
   { id: FONTE_TELEGRAM, ler: () => telegram.ler() },
+  { id: FONTE_DISCORD, ler: () => discord.ler() },
 ]);
 
 const app = criarApp({
@@ -98,6 +110,7 @@ const app = criarApp({
   extensao: criarServicoExtensao(criarRepositorioExtensao(prisma), perfis, respostasSalvas),
   respostasSalvas,
   telegram,
+  discord,
   sincronizacao: criarServicoSincronizacao({
     banco: criarBancoDaSincronizacao(prisma),
     arquivoDeEstado: criarArquivoDeEstado(config.pastaDados),

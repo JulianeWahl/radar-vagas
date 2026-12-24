@@ -12,6 +12,9 @@ const esquemaConfig = z.object({
   COLETA_AUTOMATICA: z.preprocess((valor) => (valor === '' ? undefined : valor), z.enum(['sim', 'nao']).default('sim')),
   // Nomes separados por ponto e vírgula.
   TELEGRAM_GRUPOS_INICIAIS: z.string().max(2000).optional(),
+  // O token do bot do Discord e o id do canal que ele lê. Vazio vale como não informado.
+  DISCORD_TOKEN: z.preprocess((valor) => (valor === '' ? undefined : valor), z.string().regex(/^[\w.-]{50,100}$/).optional()),
+  DISCORD_CANAL: z.preprocess((valor) => (valor === '' ? undefined : valor), z.string().regex(/^\d{15,25}$/).optional()),
   // Outra pasta de dados, para a demonstração e os testes não tocarem nos seus arquivos de verdade.
   PASTA_DADOS: z.preprocess((valor) => (valor === '' ? undefined : valor), z.string().optional()),
   // Outra lista curada de empresas: a demonstração usa empresas fictícias (apps/api/demo/empresas.json).
@@ -32,6 +35,8 @@ export type Config = {
   coletaAutomatica: boolean;
   /** Grupos do Telegram já escolhidos na primeira vez que a lista é buscada. */
   gruposIniciaisTelegram: string[];
+  /** O bot do Discord e o canal que ele lê. Null se falta um dos dois. O token nunca vai para a tela nem para o log. */
+  discord: { token: string; canal: string } | null;
   /** Currículos, tokens do Gmail, sessão do Telegram: tudo fora do Git. Padrão: dados/ na raiz do projeto. */
   pastaDados: string;
   /** A lista curada de empresas. Padrão: empresas.json na raiz do projeto. */
@@ -47,8 +52,19 @@ export function lerConfig(ambiente: Record<string, string | undefined>): Config 
     const nomes = [...new Set(resultado.error.issues.map((i) => i.path.join('.')))].join(', ');
     throw new Error(`Configuração ausente ou inválida no .env: ${nomes}. Compare com o .env.example.`);
   }
-  const { DATABASE_URL, PORTA_API, PORTA_SITE, GMAIL_CONTA, COLETA_AUTOMATICA, TELEGRAM_GRUPOS_INICIAIS, PASTA_DADOS, EMPRESAS_CURADAS, PASTA_SINCRONIZACAO } =
-    resultado.data;
+  const {
+    DATABASE_URL,
+    PORTA_API,
+    PORTA_SITE,
+    GMAIL_CONTA,
+    COLETA_AUTOMATICA,
+    TELEGRAM_GRUPOS_INICIAIS,
+    DISCORD_TOKEN,
+    DISCORD_CANAL,
+    PASTA_DADOS,
+    EMPRESAS_CURADAS,
+    PASTA_SINCRONIZACAO,
+  } = resultado.data;
   return {
     urlBanco: DATABASE_URL,
     porta: PORTA_API,
@@ -56,6 +72,7 @@ export function lerConfig(ambiente: Record<string, string | undefined>): Config 
     contaGmail: GMAIL_CONTA ?? null,
     coletaAutomatica: COLETA_AUTOMATICA === 'sim',
     gruposIniciaisTelegram: (TELEGRAM_GRUPOS_INICIAIS ?? '').split(';').map((nome) => nome.trim()).filter((nome) => nome !== ''),
+    discord: DISCORD_TOKEN && DISCORD_CANAL ? { token: DISCORD_TOKEN, canal: DISCORD_CANAL } : null,
     pastaDados: resolve(RAIZ, PASTA_DADOS ?? 'dados'),
     arquivoEmpresas: resolve(RAIZ, EMPRESAS_CURADAS ?? 'empresas.json'),
     pastaSincronizacao: PASTA_SINCRONIZACAO ? resolve(RAIZ, PASTA_SINCRONIZACAO) : null,

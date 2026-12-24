@@ -18,3 +18,4 @@ export * from './telegram';
 export * from './analisar';
 export * from './sincronizacao';
 export * from './buscas';
+export * from './discord';

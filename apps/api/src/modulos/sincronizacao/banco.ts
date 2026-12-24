@@ -22,7 +22,8 @@ export const TABELAS_SUAS = [
 /** Tabelas da coleta, com uma parte sua: só essa parte entra na impressão. */
 export const TABELAS_EM_PARTE = ['Vaga', 'GrupoTelegram'] as const;
 /** Tabelas que a coleta e o Top 10 refazem sozinhos. Vão no pacote, mas não contam como mudança sua. */
-export const TABELAS_DA_COLETA = ['OrigemVaga', 'TopDoDia', 'ItemDoTop', 'EmailLido', 'Coleta'] as const;
+// O canal do Discord vai junto: no outro computador, a leitura continua de onde parou.
+export const TABELAS_DA_COLETA = ['OrigemVaga', 'TopDoDia', 'ItemDoTop', 'EmailLido', 'Coleta', 'CanalDiscord'] as const;
 
 const MIGRACOES = '_prisma_migrations';
 
