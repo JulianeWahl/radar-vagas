@@ -140,6 +140,8 @@ O [CI](.github/workflows/ci.yml) roda lint, tipos, os dois grupos de testes e o 
 
 Na tela **Fila**, clique em "Buscar vagas novas". As fontes são as issues abertas de cinco repositórios (frontendbr/vagas, backend-br/vagas, pydevbr/vagas, react-brasil/vagas e velrino/jobs) o RSS público do ProgramaThor (`programathor.com.br/jobs.rss`, só as vagas dos últimos 60 dias) e os quadros do Greenhouse de sete empresas da lista (RD Station, EBANX, Stone, Wellhub, VTEX, Zup Innovation e QuintoAndar), pela Job Board API pública, só com GET na lista de vagas de cada quadro. O radar lê só essas APIs e o feed, nunca a página da vaga. A lista de quadros fica em `packages/contratos/src/greenhouse.ts`; uma empresa só entra quando a lista dela marca Greenhouse e a API tem um quadro com o nome dela. Como o RSS traz só as vagas mais recentes, uma vaga do ProgramaThor que sai do feed não é marcada como encerrada. Vagas do LinkedIn, da Gupy e de outros sites entram pelos alertas por e-mail, ou pela tela **Analisar vaga**, colando o texto ou o print.
 
+Enquanto busca, o botão mostra "Buscando..." e não aceita outro clique. No fim, um aviso curto no canto da tela diz o resultado, como "12 vagas novas de 3 fontes", e **Ver detalhes** abre o resumo por fonte (as fontes com problema primeiro), com um link para a tela **Sistema**. A fila, o Top 10 e as outras telas abertas se atualizam sozinhos. Se a última busca teve falha ou aviso, uma linha embaixo do botão lembra isso, com o mesmo **Ver detalhes**.
+
 A tela inicial é o **Top 10 de hoje**: as vagas de nota 60 ou mais que você ainda não viu, de todas as fontes, com no máximo uma por empresa e quatro por fonte. A lista é escolhida na primeira abertura do dia e fica igual até a meia-noite. Se você descartar uma, ou marcar como **Vaga encerrada**, a próxima entra no lugar.
 
 A fila e o Top 10 mostram as vagas dos últimos 30 dias; o filtro **Idade da vaga** tem "Todas as datas". A coleta grava vagas de até 90 dias, para "Todas as datas" ter o que mostrar.
@@ -167,7 +169,7 @@ Para conectar (uma vez em cada computador):
 5. No `.env`, preencha `GMAIL_CONTA=` com a conta que recebe os alertas e reinicie o radar.
 6. Na tela **Sistema**, clique em **Conectar Gmail**, entre com essa conta e aceite só a leitura. Se aparecer "o Google não verificou este app", clique em **Avançado → Acessar** (o app é seu, em modo de teste).
 
-Para conferir: clique em "Buscar vagas novas" na Fila. A coleta de "Alertas por e-mail" mostra quantos e-mails foram lidos e de quais sites.
+Para conferir: clique em "Buscar vagas novas" na Fila e depois em **Ver detalhes** no aviso. A linha "Alertas por e-mail" mostra quantos e-mails foram lidos e de quais sites.
 
 Os **alertas de vaga da Gupy** por e-mail (remetente do domínio `gupy.io`) também são lidos: cada vaga com link `empresa.gupy.io/jobs/...` entra na fila com nota parcial e fonte "gupy", sem o rastreio do link. O leitor foi escrito sem um e-mail real, porque o radar não acessa a Gupy; se o formato for outro, o e-mail aparece como "não reconhecido" e nada é inventado. Para assinar, abra [portal.gupy.io](https://portal.gupy.io) no navegador, busque o cargo (por exemplo "desenvolvedor júnior"), aplique os filtros, como o local ou "Remoto", e preencha o campo de e-mail para receber as recomendações de vagas que aparece depois da busca, com o e-mail que o radar lê. Repita com "react", "node" e "full stack". Segundo a Gupy, as recomendações chegam a cada duas semanas.
 

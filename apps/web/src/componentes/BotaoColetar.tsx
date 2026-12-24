@@ -1,12 +1,12 @@
-import type { Coleta } from '@radar/contratos';
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useMutation, useQuery } from '@tanstack/react-query';
 import { coletar, ultimasColetas } from '../api/vagas';
 import { RefreshCw } from 'lucide-react';
 import { DEMO } from '../demo/modo';
+import { useAvisoGlobal } from './AvisoGlobal';
 import { ForaDaDemo } from './ForaDaDemo';
 import { mensagemDoErro } from './mensagemDoErro';
+import { useResultadoDaColeta } from './ResultadoDaColeta';
 import { Botao } from './ui/Botao';
-import { formatarData, nomeDaFonte } from './rotulos';
 
 export function BotaoColetar() {
   if (DEMO) {
@@ -20,15 +20,17 @@ export function BotaoColetar() {
 }
 
 function Coletar() {
-  const cliente = useQueryClient();
+  const avisar = useAvisoGlobal();
+  const { mostrarColeta, verDetalhes } = useResultadoDaColeta();
   const ultimas = useQuery({ queryKey: ['coletas'], queryFn: ultimasColetas });
   const coleta = useMutation({
     mutationFn: coletar,
-    onSuccess: () =>
-      Promise.all([cliente.invalidateQueries({ queryKey: ['vagas'] }), cliente.invalidateQueries({ queryKey: ['coletas'] })]),
+    // O resultado vira um aviso curto no canto, com "Ver detalhes"; a tela não cresce com uma linha por fonte.
+    onSuccess: ({ coletas }) => mostrarColeta(coletas),
+    onError: (erro) => avisar({ tom: 'perigo', texto: mensagemDoErro(erro) }),
   });
-  // Uma falha ou um aviso continua na tela depois de recarregar, até a próxima coleta.
-  const mostradas = coleta.data?.coletas ?? ultimas.data?.coletas.filter((c) => c.resultado === 'falha' || c.aviso !== null) ?? [];
+  // Uma falha ou um aviso da última busca continua lembrado numa linha, até a próxima busca.
+  const comProblema = ultimas.data?.coletas.filter((c) => c.resultado === 'falha' || c.aviso !== null) ?? [];
 
   return (
     <div>
@@ -36,29 +38,17 @@ function Coletar() {
         <RefreshCw aria-hidden="true" className={`size-4 ${coleta.isPending ? 'animate-spin' : ''}`} />
         {coleta.isPending ? 'Buscando...' : 'Buscar vagas novas'}
       </Botao>
-      <div aria-live="polite" className="mt-2 max-w-md text-sm">
-        {coleta.isError && <p className="text-perigo">{mensagemDoErro(coleta.error)}</p>}
-        {ultimas.isError && <p className="text-perigo">{mensagemDoErro(ultimas.error)}</p>}
-        {mostradas.map((c) => (
-          <p key={c.fonte} className={c.resultado === 'falha' ? 'text-perigo' : c.aviso ? 'text-alerta' : 'text-texto-suave'}>
-            {descrever(c)}
-          </p>
-        ))}
-      </div>
+      {!coleta.isPending && comProblema.length > 0 && ultimas.data && (
+        <p className="mt-2 max-w-md text-sm text-alerta">
+          {comProblema.length === 1
+            ? '1 fonte com problema na última busca.'
+            : `${comProblema.length} fontes com problema na última busca.`}{' '}
+          <Botao variante="link" onClick={() => ultimas.data && verDetalhes(ultimas.data.coletas)}>
+            Ver detalhes
+          </Botao>
+        </p>
+      )}
+      {ultimas.isError && <p className="mt-2 max-w-md text-sm text-perigo">{mensagemDoErro(ultimas.error)}</p>}
     </div>
   );
-}
-
-function descrever(coleta: Coleta): string {
-  const { fonte, terminadaEm, resultado, erro, aviso } = coleta;
-  const nome = nomeDaFonte(fonte);
-  if (resultado === 'falha') {
-    return `${nome} falhou em ${formatarData(terminadaEm)}. ${erro ?? 'Erro desconhecido.'} As vagas desta fonte podem estar desatualizadas.`;
-  }
-  return aviso ? `${resumir(nome, coleta)} ${aviso}` : resumir(nome, coleta);
-}
-
-function resumir(nome: string, { novas, atualizadas }: Coleta): string {
-  if (novas + atualizadas === 0) return `${nome}: nada novo.`;
-  return `${nome}: ${novas} ${novas === 1 ? 'nova' : 'novas'}, ${atualizadas} ${atualizadas === 1 ? 'atualizada' : 'atualizadas'}.`;
 }

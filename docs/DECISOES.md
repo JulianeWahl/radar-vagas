@@ -736,3 +736,13 @@ A credencial OAuth (App para computador) ficou em `dados/gmail-credencial.json`,
 | Novo filtro **Nível** (júnior, pleno…) na API e na demonstração | — | Foi pedido; usa a lista de níveis já gravada em cada vaga. |
 | "Local" é o filtro de país que já existia | Filtrar por cidade | A vaga não tem cidade estruturada em todas as fontes; o país tem. As cidades de interesse entram pela nota (item Curitiba e região). |
 | A idade padrão (30 dias) não vira etiqueta | Mostrar sempre | É o estado sem filtro; só "Todas as datas" ou outra idade aparecem. |
+
+## "Buscar vagas novas" sem quebrar a tela (24/12/2026)
+
+| Decisão | Alternativa | Motivo |
+| --- | --- | --- |
+| O resultado vira um aviso no canto (o mesmo dos "Desfazer"), com "Ver detalhes" abrindo um modal com uma linha por fonte | Ir direto para a tela Sistema | O modal não tira a pessoa da fila; o link para a tela Sistema fica dentro dele. |
+| "Y fontes" conta só as fontes que trouxeram vaga nova; falhas e avisos entram na mesma frase | Contar todas as fontes consultadas | É o que interessa no resumo; o total aparece no detalhe. |
+| Depois da busca, todas as consultas da tela são refeitas (`invalidateQueries()` sem filtro) | Listar as chaves (vagas, top, empresas…) | Não esquece nenhuma tela nova; o custo é um punhado de GETs locais. O Top 10 continua fixo no dia: ele só completa as vagas que faltam. |
+| A falha da última busca continua lembrada numa linha curta embaixo do botão | Sumir depois de recarregar | Antes, a falha ficava visível até a próxima coleta; a linha mantém isso sem a lista longa. |
+| O resultado fica num provedor do Layout | Dentro do botão | A coleta automática (próximo item) usa o mesmo aviso em qualquer tela. |
