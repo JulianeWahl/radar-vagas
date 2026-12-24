@@ -699,3 +699,11 @@ Conferido em 24/12/2026 com `GET https://boards-api.greenhouse.io/v1/boards/{qua
 | A busca é "completa": a vaga que sai do quadro fica como possivelmente encerrada (com a trava de queda brusca da coleta) | Nunca encerrar | A API devolve todas as vagas abertas do quadro. |
 | Não há filtro por país nem por área na fonte | Filtrar no Greenhouse | A nota já descarta o que não é desenvolvimento e trata o país; na conferência, 433 vagas, só 6 de entrada, nenhuma de desenvolvimento. |
 | Não procurar outras empresas por tentativa de nome | Testar nomes de quadro para todas as 40 | Foi o pedido: só empresas das listas e confirmadas. |
+
+## Meu Padrinho por e-mail (conferido em 24/12/2026)
+
+Conferido só nas páginas públicas (a página inicial e o código que o navegador baixa para mostrá-la): o Meu Padrinho **não oferece alerta nem newsletter de vagas por e-mail**. Os alertas são pelo WhatsApp ("Alertas WhatsApp", em `/notificacoes`), só para assinantes Premium ("Usuários Premium recebem alertas em tempo real pelo WhatsApp"; a assinatura é em `/assine`, com pagamento via PIX). O e-mail aparece só no cadastro e no contato.
+
+| Decisão | Alternativa | Motivo |
+| --- | --- | --- |
+| Nenhum leitor do Meu Padrinho e nenhum passo na lista da Juliane | Sugerir o Premium e ler o WhatsApp | Não há e-mail para ler; o radar não lê WhatsApp, e a assinatura é paga e decisão dela. Os termos proíbem coleta automática, então o site continua fora. Se um dia houver alerta por e-mail, o leitor espera uma amostra real. |
