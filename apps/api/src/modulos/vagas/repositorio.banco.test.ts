@@ -106,7 +106,7 @@ describe('listar', () => {
     await prisma.vaga.createMany({
       data: [
         { ...vaga, fonte: 'a', idExterno: 'baixa', grupo: '1', nota: 20, pais: 'Brasil', plenoPossivel: true },
-        { ...vaga, fonte: 'b', idExterno: 'alta', grupo: '2', nota: 90, pais: null, modelo: 'hibrido' },
+        { ...vaga, fonte: 'b', idExterno: 'alta', grupo: '2', nota: 90, pais: null, modelo: 'hibrido', niveis: ['junior', 'pleno'] },
         { ...vaga, fonte: 'a', idExterno: 'sem-nota', grupo: '3' },
         { ...vaga, fonte: 'a', idExterno: 'pulada', nota: 99, situacao: 'pulada' },
         { ...vaga, fonte: 'a', idExterno: 'descartada', descarte: 'Título de cargo alto' },
@@ -124,6 +124,7 @@ describe('listar', () => {
     [{ fonte: 'b' }, ['alta']],
     [{ pais: 'Brasil' }, ['baixa']],
     [{ plenoPossivel: 'sim' }, ['baixa']],
+    [{ nivel: 'pleno' }, ['alta']],
     [{ pais: 'nao_informado' }, ['alta', 'sem-nota']],
     [{ lista: 'puladas' }, ['pulada']],
     [{ lista: 'descartadas' }, ['descartada']],

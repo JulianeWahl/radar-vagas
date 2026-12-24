@@ -726,3 +726,13 @@ A credencial OAuth (App para computador) ficou em `dados/gmail-credencial.json`,
 - Os 5 foram lidos e reconhecidos (6 a 10 vagas cada). O "nada novo" foi a coleta das 04:07, que rodou quando os 4 e-mails anteriores já tinham sido lidos e antes de o alerta das 04:07 ser lido; ele entrou na coleta das 04:11, com 6 vagas.
 - Os alertas do LinkedIn chegam duas vezes por dia. Nenhum alerta da Gupy chegou ainda.
 - Nenhuma mudança de código: o leitor já estava no formato real (commit anterior). A amostra guardada para a conferência foi apagada.
+
+## Filtros da fila (24/12/2026)
+
+| Decisão | Alternativa | Motivo |
+| --- | --- | --- |
+| Os filtros ficam no endereço e as abas levam os filtros junto (voltando à página 1) | Guardar só em memória | Recarregar, voltar e trocar de aba mantêm a busca, e o endereço vira favorito. |
+| O navegador guarda os últimos filtros (`localStorage`, chave `radar:filtros-da-fila`) e eles voltam quando a fila abre sem filtro no endereço | Sempre restaurar | Um link com filtros vale mais que o guardado; sem armazenamento (navegação privada), nada quebra. Guarda só os nomes de filtro conhecidos. |
+| Novo filtro **Nível** (júnior, pleno…) na API e na demonstração | — | Foi pedido; usa a lista de níveis já gravada em cada vaga. |
+| "Local" é o filtro de país que já existia | Filtrar por cidade | A vaga não tem cidade estruturada em todas as fontes; o país tem. As cidades de interesse entram pela nota (item Curitiba e região). |
+| A idade padrão (30 dias) não vira etiqueta | Mostrar sempre | É o estado sem filtro; só "Todas as datas" ou outra idade aparecem. |

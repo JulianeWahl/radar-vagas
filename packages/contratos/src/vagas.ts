@@ -95,6 +95,8 @@ export const esquemaFiltroVagas = z.object({
   modelo: esquemaModelo.optional(),
   pais: z.string().min(1).max(60).optional(),
   fonte: z.string().min(1).max(60).optional(),
+  /** Vagas marcadas com este nível ("Júnior/Pleno" aparece em júnior e em pleno). */
+  nivel: esquemaNivel.optional(),
   /** "sim": só as vagas de pleno possível. */
   plenoPossivel: z.enum(['sim']).optional(),
   /** Publicadas nos últimos N dias. Sem data de publicação, vale a entrada no radar. Null mostra todas. */

@@ -194,6 +194,7 @@ function listarVagas(parametros: URLSearchParams) {
     (!filtro.pais || (filtro.pais === PAIS_NAO_INFORMADO ? v.pais === null : v.pais === filtro.pais)) &&
     (!filtro.fonte || v.fonte === filtro.fonte) &&
     (!filtro.plenoPossivel || v.plenoPossivel) &&
+    (!filtro.nivel || v.niveis.includes(filtro.nivel)) &&
     (!filtro.grupo || v.grupo === filtro.grupo);
   const semIdade = estado.vagas.filter(passa);
   const todas = semIdade.filter(recente).sort(ordenar);

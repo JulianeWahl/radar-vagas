@@ -142,7 +142,9 @@ Na tela **Fila**, clique em "Buscar vagas novas". As fontes são as issues abert
 
 A tela inicial é o **Top 10 de hoje**: as vagas de nota 60 ou mais que você ainda não viu, de todas as fontes, com no máximo uma por empresa e quatro por fonte. A lista é escolhida na primeira abertura do dia e fica igual até a meia-noite. Se você descartar uma, ou marcar como **Vaga encerrada**, a próxima entra no lugar.
 
-A fila e o Top 10 mostram as vagas dos últimos 30 dias; o filtro **Publicação** tem "Mostrar todas". A coleta grava vagas de até 90 dias, para "Mostrar todas" ter o que mostrar.
+A fila e o Top 10 mostram as vagas dos últimos 30 dias; o filtro **Idade da vaga** tem "Todas as datas". A coleta grava vagas de até 90 dias, para "Todas as datas" ter o que mostrar.
+
+Na fila, o botão **Filtrar** abre o painel com todos os filtros: fonte, nível, modelo, local (país), pleno possível, idade da vaga e nota mínima. Cada filtro ligado aparece como etiqueta no alto, com um X para tirá-lo, e **Limpar filtros** tira todos. Os filtros ficam no endereço da página: trocar de aba (Para decidir, Puladas, Descartadas, Encerradas), recarregar e voltar não os perdem, e o endereço pode ser guardado como favorito. O navegador também guarda os últimos filtros: ao abrir a fila de novo sem filtro no endereço, eles voltam.
 
 Quando souber que uma vaga fechou, clique em **Vaga encerrada** no cartão do Top 10, na fila ou no detalhe. Ela sai na hora, com Desfazer, e vai para a aba **Encerradas** da fila, onde **Reabrir** devolve. A coleta não traz de volta uma vaga que você encerrou. Se a vaga já tem candidatura autorizada ou enviada, a candidatura fica como **Encerrada**, com o registro na linha do tempo; em entrevista ou oferta, nada muda sozinho.
 
