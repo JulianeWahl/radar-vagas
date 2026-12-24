@@ -52,6 +52,29 @@ describe('servidor da demonstração', () => {
     expect(top().vagas.map((v) => v.id)).toContain(primeira.id);
   });
 
+  it('vaga encerrada sai do Top 10 e da fila, vai para Encerradas, e desfazer devolve', () => {
+    const primeira = top().vagas[0];
+    if (!primeira) throw new Error('sem vagas');
+    responder('POST', `/api/vagas/${primeira.id}/encerrar`, {});
+    expect(top().vagas.map((v) => v.id)).not.toContain(primeira.id);
+    expect(fila().totais.encerradas).toBe(1);
+    responder('POST', `/api/vagas/${primeira.id}/desfazer-encerramento`, {});
+    expect(top().vagas.map((v) => v.id)).toContain(primeira.id);
+  });
+
+  it('vaga encerrada com candidatura enviada deixa a candidatura como Encerrada, mas a em entrevista não muda', () => {
+    const lista = esquemaListaCandidaturas.parse(responder('GET', '/api/candidaturas', {})).itens;
+    const enviada = lista.find((c) => c.status === 'enviada');
+    const entrevista = lista.find((c) => c.status === 'entrevista');
+    if (!enviada || !entrevista) throw new Error('a foto mudou');
+    expect(esquemaVaga.parse(responder('POST', `/api/vagas/${enviada.vagaId}/encerrar`, {})).candidaturaStatus).toBe('encerrada');
+    expect(esquemaCandidatura.parse(responder('GET', `/api/candidaturas/${enviada.id}`, {})).eventos.at(-1)).toMatchObject({
+      deStatus: 'enviada',
+      paraStatus: 'encerrada',
+    });
+    expect(() => responder('POST', `/api/vagas/${entrevista.vagaId}/encerrar`, {})).toThrow(ErroDemo);
+  });
+
   it('autorizar cria a candidatura com as respostas e tira a vaga do Top', () => {
     const primeira = top().vagas[0];
     if (!primeira) throw new Error('sem vagas');

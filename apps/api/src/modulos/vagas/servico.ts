@@ -146,6 +146,7 @@ export function paraResumo(vaga: Omit<VagaLida, 'descricao'>): Omit<VagaContrato
     origens: vaga.origens,
     situacao: vaga.situacao,
     candidaturaId: vaga.candidatura?.id ?? null,
+    candidaturaStatus: vaga.candidatura?.status ?? null,
     motivoPulo: vaga.motivoPulo,
     salario: vaga.salario,
     pais: vaga.pais,

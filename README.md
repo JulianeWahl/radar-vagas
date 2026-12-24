@@ -137,7 +137,11 @@ O [CI](.github/workflows/ci.yml) roda lint, tipos, os dois grupos de testes e o 
 
 Na tela **Fila**, clique em "Buscar vagas novas". As fontes são issues abertas de quatro repositórios: frontendbr/vagas, backend-br/vagas, pydevbr/vagas e velrino/jobs. Só o GitHub é consultado, nunca o site da vaga. Vagas do LinkedIn, da Gupy e de outros sites entram pela tela **Adicionar vaga**, colando o texto.
 
-A tela inicial é o **Top 10 de hoje**: as vagas de nota 60 ou mais que você ainda não viu, de todas as fontes, com no máximo uma por empresa e quatro por fonte. A lista é escolhida na primeira abertura do dia e fica igual até a meia-noite. Se você descartar uma, a próxima entra no lugar.
+A tela inicial é o **Top 10 de hoje**: as vagas de nota 60 ou mais que você ainda não viu, de todas as fontes, com no máximo uma por empresa e quatro por fonte. A lista é escolhida na primeira abertura do dia e fica igual até a meia-noite. Se você descartar uma, ou marcar como **Vaga encerrada**, a próxima entra no lugar.
+
+A fila e o Top 10 mostram as vagas dos últimos 30 dias; o filtro **Publicação** tem "Mostrar todas". A coleta grava vagas de até 90 dias, para "Mostrar todas" ter o que mostrar.
+
+Quando souber que uma vaga fechou, clique em **Vaga encerrada** no cartão do Top 10, na fila ou no detalhe. Ela sai na hora, com Desfazer, e vai para a aba **Encerradas** da fila, onde **Reabrir** devolve. A coleta não traz de volta uma vaga que você encerrou. Se a vaga já tem candidatura autorizada ou enviada, a candidatura fica como **Encerrada**, com o registro na linha do tempo; em entrevista ou oferta, nada muda sozinho.
 
 ### Grupos do Telegram
 
@@ -168,6 +172,8 @@ Abra uma vaga pela fila para ver a descrição, o currículo sugerido e as respo
 No fim das respostas, escolha o currículo e clique em **Autorizar e abrir** (também no cartão do Top 10). Nada é enviado: o radar guarda as cópias, abre o site da vaga em outra aba e mostra a página da candidatura, com um botão para copiar cada resposta. A candidatura fica em **Falta enviar**, listada no topo do Top 10, até você clicar em **Enviei**. Para vagas por e-mail, **Abrir e-mail** abre o seu programa de e-mail com destinatário, assunto e texto prontos; você anexa o currículo e envia.
 
 Cada mudança de status entra na linha do tempo com a data. Quando uma candidatura enviada, respondida, em teste ou em entrevista passa 7 dias sem novidade, a lista avisa que é hora de cobrar. Registrar a cobrança recomeça a contagem.
+
+Recusadas e encerradas saem de Falta enviar e dos avisos de cobrança. Na tela **Candidaturas**, as ativas ficam em cima, e as recusadas e encerradas vão para **Finalizadas**, que começa recolhida.
 
 ### Quem me respondeu?
 

@@ -66,17 +66,17 @@ describe('Top do dia', () => {
     expect(ids(await repositorio.doDia(HOJE, AGORA))).toEqual([primeira.id]);
   });
 
-  it('quando uma sai, entra a próxima no fim, e a que saiu não volta como reposição', async () => {
+  it.each(['pulada', 'encerrada'] as const)('quando uma sai (%s), entra a próxima no fim, e a que saiu não volta como reposição', async (saida) => {
     const vagas = [];
     for (let i = 0; i < 12; i++) vagas.push(await vaga({ nota: 99 - i }));
     const terceira = vagas[2]?.id ?? 0;
     const antes = ids(await repositorio.doDia(HOJE, AGORA));
     expect(antes).toEqual(ids(vagas.slice(0, 10)));
-    await prisma.vaga.update({ where: { id: terceira }, data: { situacao: 'pulada' } });
+    await prisma.vaga.update({ where: { id: terceira }, data: { situacao: saida } });
     const depois = ids(await repositorio.doDia(HOJE, AGORA));
     expect(depois).toEqual([...ids(vagas.slice(0, 2)), ...ids(vagas.slice(3, 10)), vagas[10]?.id]);
 
-    // Desfeito o pulo, a vaga volta ao lugar dela, e a lista continua com 10.
+    // Desfeita a saída, a vaga volta ao lugar dela, e a lista continua com 10.
     await prisma.vaga.update({ where: { id: terceira }, data: { situacao: 'nova' } });
     expect(ids(await repositorio.doDia(HOJE, AGORA))).toEqual(antes);
   });

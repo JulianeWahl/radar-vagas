@@ -7,6 +7,7 @@ import {
   chaveDaEmpresa,
   DIAS_MESMA_EMPRESA,
   MINUTOS_PARA_DESFAZER,
+  STATUS_QUE_A_VAGA_ENCERRADA_FECHA,
   type Autorizacao,
   type CandidaturaDireta,
   type CandidaturasRecentes,
@@ -48,6 +49,10 @@ export type ServicoCandidaturas = {
   desfazerDireta(id: number): Promise<void>;
   /** Candidaturas na mesma empresa da vaga nos últimos 30 dias, para avisar antes de confirmar. */
   recentesNaEmpresa(vagaId: number): Promise<CandidaturasRecentes>;
+  /** "Vaga encerrada": tira a vaga da fila ou marca a candidatura sem resposta como encerrada. */
+  encerrarVaga(vagaId: number): Promise<Vaga>;
+  /** "Desfazer" do encerramento. */
+  desfazerEncerramento(vagaId: number): Promise<Vaga>;
 };
 
 const NOME_DO_STATUS: Record<Status, string> = {
@@ -58,6 +63,7 @@ const NOME_DO_STATUS: Record<Status, string> = {
   entrevista: 'entrevista',
   oferta: 'oferta',
   recusada: 'recusada',
+  encerrada: 'encerrada',
 };
 
 export function criarServicoCandidaturas(
@@ -163,6 +169,57 @@ export function criarServicoCandidaturas(
           enviadaEm: enviadaEm?.toISOString() ?? null,
         })),
       };
+    },
+
+    async encerrarVaga(vagaId) {
+      const vaga = await vagas.detalhar(vagaId);
+      if (vaga.situacao === 'encerrada' || vaga.candidaturaStatus === 'encerrada') {
+        throw new ErroApi(409, 'JA_ENCERRADA', 'Essa vaga já está marcada como encerrada.');
+      }
+      if (vaga.candidaturaId !== null) {
+        const atual = await exigir(vaga.candidaturaId);
+        // Entrevista ou oferta: o processo pode seguir mesmo com o anúncio fechado.
+        if (!STATUS_QUE_A_VAGA_ENCERRADA_FECHA.includes(atual.status)) {
+          throw new ErroApi(
+            409,
+            'CANDIDATURA_EM_ANDAMENTO',
+            `A candidatura está como "${NOME_DO_STATUS[atual.status]}" e não muda sozinha. Se o processo acabou, mude o status na página da candidatura.`,
+          );
+        }
+        await registrar(atual, {
+          tipo: 'mudanca_status',
+          deStatus: atual.status,
+          paraStatus: 'encerrada',
+          observacao: 'A vaga foi encerrada.',
+          ocorridoEm: agora(),
+        });
+      } else if (vaga.situacao === 'pulada') {
+        throw new ErroApi(409, 'VAGA_PULADA', 'Devolva a vaga à fila antes de marcar como encerrada.');
+      } else if (!(await repositorio.encerrarVaga(vagaId))) {
+        throw new ErroApi(409, 'VAGA_MUDOU', 'A vaga mudou enquanto você marcava. Recarregue a página.');
+      }
+      return vagas.detalhar(vagaId);
+    },
+
+    async desfazerEncerramento(vagaId) {
+      const vaga = await vagas.detalhar(vagaId);
+      const naoDa = () => new ErroApi(409, 'VAGA_NAO_ENCERRADA', 'Essa vaga não está marcada como encerrada.');
+      if (vaga.candidaturaId !== null) {
+        const atual = await exigir(vaga.candidaturaId);
+        const ultimo = atual.eventos.at(-1);
+        // Volta ao status de antes do encerramento, que fica registrado no próprio evento.
+        if (atual.status !== 'encerrada' || ultimo?.paraStatus !== 'encerrada' || !ultimo.deStatus) throw naoDa();
+        await registrar(atual, {
+          tipo: 'mudanca_status',
+          deStatus: 'encerrada',
+          paraStatus: ultimo.deStatus,
+          observacao: 'Encerramento desfeito.',
+          ocorridoEm: agora(),
+        });
+      } else if (!(await repositorio.reabrirVaga(vagaId))) {
+        throw naoDa();
+      }
+      return vagas.detalhar(vagaId);
     },
 
     async listar(filtro) {

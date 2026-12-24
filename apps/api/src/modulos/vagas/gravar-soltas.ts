@@ -1,4 +1,4 @@
-import { IDADE_PADRAO } from '@radar/contratos';
+import { IDADE_MAXIMA_DA_COLETA } from '@radar/contratos';
 import { inicioDoDia } from '../../dominio/idade';
 import { chaveDoCargo } from '../../dominio/repetidas';
 import type { VagaColetada } from '../../fontes/fonte';
@@ -32,7 +32,7 @@ export async function gravarVagasSoltas(
     const chave = chaveDoCargo(vaga.empresa, vaga.titulo);
     if (chave && !porCargo.has(chave)) porCargo.set(chave, vaga);
   }
-  const limite = inicioDoDia(IDADE_PADRAO, agora);
+  const limite = inicioDoDia(IDADE_MAXIMA_DA_COLETA, agora);
 
   for (const coletada of vagas) {
     const atual = existentes.get(coletada.idExterno);

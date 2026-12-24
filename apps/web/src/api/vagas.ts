@@ -37,3 +37,8 @@ export const ultimasColetas = (): Promise<Coletas> => chamar('GET', '/api/coleta
 export const coletar = (): Promise<Coletas> => chamar('POST', '/api/coletas', esquemaColetas);
 
 export const buscarTop = (): Promise<Top> => chamar('GET', '/api/top', esquemaTop);
+
+export const encerrarVaga = (id: number): Promise<Vaga> => chamar('POST', `/api/vagas/${id}/encerrar`, esquemaVaga);
+
+export const desfazerEncerramento = (id: number): Promise<Vaga> =>
+  chamar('POST', `/api/vagas/${id}/desfazer-encerramento`, esquemaVaga);

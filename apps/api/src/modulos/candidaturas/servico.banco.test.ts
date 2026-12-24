@@ -1,8 +1,9 @@
 import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { esquemaPerfil } from '@radar/contratos';
+import { esquemaFiltroVagas, esquemaPerfil } from '@radar/contratos';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
+import type { VagaColetada } from '../../fontes/fonte';
 import { criarPrisma } from '../../infra/prisma';
 import { urlBancoDeTeste } from '../../testes/url-banco';
 import { criarRepositorioCurriculos } from '../curriculos/repositorio';
@@ -178,6 +179,16 @@ describe('status e follow-up', () => {
     await candidaturas.mudarStatus(id, { status: 'recusada', data: '2026-12-15' });
     expect((await candidaturas.detalhar(id)).cobrar).toBe(false);
   });
+
+  it.each(['recusada', 'encerrada'] as const)('%s sai de Falta enviar e da cobrança, e a vaga não volta ao Top 10', async (status) => {
+    const { id } = await autorizar();
+    expect((await candidaturas.listar({ status: 'autorizada', cobrar: false })).itens).toHaveLength(1);
+    await candidaturas.mudarStatus(id, { status });
+    agora = dia(20);
+    expect((await candidaturas.listar({ status: 'autorizada', cobrar: false })).itens).toEqual([]);
+    expect(await candidaturas.listar({ cobrar: true })).toMatchObject({ itens: [], paraCobrar: 0 });
+    expect(await vagas.detalhar(vagaId)).toMatchObject({ situacao: 'autorizada', candidaturaStatus: status });
+  });
 });
 
 it('lista com totais, filtra por status e busca, e guarda anotações', async () => {
@@ -300,5 +311,65 @@ describe('já me candidatei', () => {
     await candidaturas.mudarStatus(candidatura.id, { status: 'enviada' });
     const mesma = await vagas.adicionar({ url: 'https://exemplo.com/7', titulo: 'Dev Back', empresa: 'Acme', descricao: 'Vaga.' });
     expect((await candidaturas.recentesNaEmpresa(mesma.id)).recentes).toMatchObject([{ cargo: 'Dev Web', status: 'enviada', enviadaEm: dia(1 + 40).toISOString() }]);
+  });
+});
+
+describe('vaga encerrada', () => {
+  it('sem candidatura: tira a vaga da fila, e desfazer devolve', async () => {
+    expect(await candidaturas.encerrarVaga(vagaId)).toMatchObject({ situacao: 'encerrada', candidaturaId: null });
+    await expect(candidaturas.encerrarVaga(vagaId)).rejects.toMatchObject({ codigo: 'JA_ENCERRADA' });
+    expect((await vagas.listar(esquemaFiltroVagas.parse({}))).totais).toMatchObject({ fila: 0, encerradas: 1 });
+
+    expect(await candidaturas.desfazerEncerramento(vagaId)).toMatchObject({ situacao: 'nova' });
+    await expect(candidaturas.desfazerEncerramento(vagaId)).rejects.toMatchObject({ codigo: 'VAGA_NAO_ENCERRADA' });
+  });
+
+  it('a coleta não devolve à fila a vaga que você encerrou', async () => {
+    const repositorio = criarRepositorioVagas(prisma);
+    const coletada: VagaColetada = {
+      idExterno: '1',
+      url: 'https://github.com/exemplo/vagas/issues/1',
+      urlCandidatura: null,
+      titulo: 'Dev Júnior Front',
+      empresa: 'Fictícia',
+      local: null,
+      modelo: null,
+      niveis: [],
+      tags: [],
+      descricao: 'Vaga com React.',
+      resumida: false,
+      publicadaEm: agora,
+    };
+    await repositorio.gravarColetadas('frontendbr', { vagas: [coletada], completa: true });
+    const [vaga] = await prisma.vaga.findMany({ where: { fonte: 'frontendbr' } });
+    await candidaturas.encerrarVaga(vaga!.id);
+    await repositorio.gravarColetadas('frontendbr', { vagas: [{ ...coletada, descricao: 'Vaga com React e Node.' }], completa: true });
+    expect(await vagas.detalhar(vaga!.id)).toMatchObject({ situacao: 'encerrada', descricao: 'Vaga com React e Node.' });
+  });
+
+  it('candidatura autorizada ou enviada fica como encerrada na linha do tempo, e desfazer volta ao status de antes', async () => {
+    const candidatura = await autorizar();
+    await candidaturas.mudarStatus(candidatura.id, { status: 'enviada' });
+    agora = dia(3);
+    expect(await candidaturas.encerrarVaga(vagaId)).toMatchObject({ situacao: 'autorizada', candidaturaStatus: 'encerrada' });
+    const encerrada = await candidaturas.detalhar(candidatura.id);
+    expect(encerrada).toMatchObject({ status: 'encerrada', ultimoEventoEm: dia(3).toISOString() });
+    expect(encerrada.eventos.at(-1)).toMatchObject({ deStatus: 'enviada', paraStatus: 'encerrada', observacao: 'A vaga foi encerrada.' });
+
+    expect(await candidaturas.desfazerEncerramento(vagaId)).toMatchObject({ candidaturaStatus: 'enviada' });
+    const desfeita = await candidaturas.detalhar(candidatura.id);
+    expect(desfeita.eventos.at(-1)).toMatchObject({ deStatus: 'encerrada', paraStatus: 'enviada', observacao: 'Encerramento desfeito.' });
+    expect(desfeita.eventos).toHaveLength(4);
+  });
+
+  it('entrevista e oferta não mudam sozinhas, e vaga pulada precisa voltar à fila antes', async () => {
+    const candidatura = await autorizar();
+    for (const status of ['enviada', 'entrevista'] as const) await candidaturas.mudarStatus(candidatura.id, { status });
+    await expect(candidaturas.encerrarVaga(vagaId)).rejects.toMatchObject({ codigo: 'CANDIDATURA_EM_ANDAMENTO' });
+    expect((await candidaturas.detalhar(candidatura.id)).status).toBe('entrevista');
+
+    const pulada = await vagas.adicionar({ url: 'https://exemplo.com/8', titulo: 'Dev Mobile', descricao: 'Vaga.' });
+    await vagas.pular(pulada.id, 'Nível acima do meu');
+    await expect(candidaturas.encerrarVaga(pulada.id)).rejects.toMatchObject({ codigo: 'VAGA_PULADA' });
   });
 });

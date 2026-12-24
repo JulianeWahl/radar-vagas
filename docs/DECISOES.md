@@ -481,3 +481,36 @@ A Juliane escolheu, entre três propostas, o pacote criptografado. As outras era
 | O aviso no topo aparece com mudança sua e mais de 1 dia desde a última exportação ou importação | Contar só a exportação | Depois de importar no notebook, a referência é a importação: o que mudou desde ela não foi exportado. |
 | O nome do pacote leva data e hora até os segundos, sem o nome do computador | Nome do computador no arquivo | Duas exportações seguidas não gravam uma por cima da outra, e o nome do arquivo, visível no Drive, não diz nada sobre você. |
 | A sessão do Telegram nunca entra no pacote, como decidido na fase 13 | | Ela dá acesso total à conta. Cada computador faz o próprio `npm run telegram:entrar`. |
+
+## Fase 16: vagas encerradas, recusadas e mais vagas brasileiras
+
+### Etapa 1: vagas encerradas
+
+O levantamento de 24/12/2026 mostrou que nenhuma das 88 vagas da fila vindas do GitHub era de issue fechada: todas estavam abertas. As vagas "já fechadas" eram anúncios antigos cuja issue ninguém fechou. 47 das 102 vagas da fila tinham mais de 30 dias; no backend-br, 17 de 20.
+
+| Decisão | Alternativa | Motivo |
+| --- | --- | --- |
+| Não perguntar ao GitHub pelas issues fechadas desde a última coleta | Uma consulta extra por repositório, com `state=closed&since=` | A coleta já lê só issues abertas, e uma vaga que some de uma busca completa vira "possivelmente encerrada" na hora. A consulta extra só mudaria algo em dois casos que hoje não acontecem: busca incompleta, quando o repositório passa de 500 issues abertas (10 páginas de 50; a maior fonte devolveu 84), e coleta suspeita, com menos da metade das vagas da anterior. **Rever se alguma fonte passar de 500 issues abertas**: a tela Sistema mostra quantas vagas cada coleta recebeu. |
+| "Vaga encerrada" é uma situação nova da vaga, `encerrada`, ao lado de nova, pulada e autorizada | Usar o `encerradaEm` da coleta; pular com o motivo "Vaga encerrada" | A coleta apaga o `encerradaEm` quando a issue reaparece, e a issue de uma vaga antiga continua aberta: a vaga voltaria à fila. A situação é decisão sua e a coleta nunca muda. Pular misturaria "não quero" com "fechou". |
+| Aba "Encerradas" na fila, com "Reabrir" | Esconder sem volta | Dá para desfazer depois que o aviso some. |
+| Na vaga com candidatura, a vaga continua autorizada e a candidatura muda para o status novo `encerrada`, com evento "A vaga foi encerrada." | Mudar a situação da vaga | A candidatura é o que você acompanha. Só autorizada e enviada mudam sozinhas: em entrevista ou oferta o processo pode seguir mesmo com o anúncio fechado, e o botão nem aparece. |
+| Desfazer na candidatura é um evento novo, "Encerramento desfeito.", de volta ao status anterior, lido do próprio evento de encerramento | Apagar o evento | A linha do tempo só recebe inclusões. |
+| O botão fica no Top 10, na fila e no detalhe, e o aviso com Desfazer usa o aviso do canto da tela, com o foco no Desfazer | O aviso dentro de cada página | O cartão some na hora, e o aviso continua visível em qualquer tela. |
+| A vaga encerrada continua contando como "seus dados" na sincronização | | A impressão já cobre toda vaga com situação diferente de nova. |
+
+### Etapa 2: candidaturas recusadas
+
+| Decisão | Alternativa | Motivo |
+| --- | --- | --- |
+| Recusada e Encerrada são os status finalizados (`STATUS_FINALIZADOS`) | Só Recusada | As duas terminam sem seguir adiante. |
+| Falta enviar, cobrança e Top 10 não mudaram: já deixavam de fora qualquer status que não fosse o deles. Ganharam um teste para os dois status | Filtrar de novo em cada lugar | Falta enviar só lista autorizadas, a cobrança só os status que esperam retorno, e o Top 10 só vagas sem candidatura. O que fazia a recusada "subir" era a tela Candidaturas, ordenada pela novidade mais recente. |
+| Na tela Candidaturas, as finalizadas vão para "Finalizadas", recolhida, abaixo das ativas. Filtrando por Recusada ou Encerrada, ela já vem aberta | Esconder as finalizadas | Continuam a um clique, e o "Quem me respondeu?" continua achando todas. |
+
+### Etapa 3: padrão de 30 dias
+
+| Decisão | Alternativa | Motivo |
+| --- | --- | --- |
+| A fila e o Top 10 mostram 30 dias por padrão (`IDADE_PADRAO`), no lugar dos 90 decididos na fase 4. "Mostrar todas" continua | Manter 90 | O levantamento da etapa 1 mostrou que quase metade da fila tinha mais de 30 dias e era, na prática, vaga já preenchida. |
+| A coleta continua gravando vagas novas de até 90 dias (`IDADE_MAXIMA_DA_COLETA`) | Usar o mesmo número | Com 30 também na coleta, "Mostrar todas" perderia as vagas entre 31 e 90 dias. |
+| Idade na nota: +5 até 7 dias, 0 de 8 a 30, -9 depois de 30 | +5 até 7, +2 até 30, 0 até 60, -9 depois | Combina com o padrão da fila: o desconto começa onde a fila para de mostrar. |
+| A demonstração recalcula as notas ao carregar a foto | Tirar a foto de novo | A API já recalcula ao abrir. Assim, a foto não precisa ser refeita a cada mudança de regra. |

@@ -2,12 +2,13 @@ import type { Vaga } from '@radar/contratos';
 import { Link } from 'react-router';
 import { ExternalLink } from 'lucide-react';
 import { BotaoPular } from './BotaoPular';
+import { BotaoReabrir, BotaoVagaEncerrada, encerradaPorVoce } from './BotaoVagaEncerrada';
 import { Badge } from './ui/Badge';
 import { JaMeCandidatei } from './JaMeCandidatei';
 import { Botao, estiloDeBotao } from './ui/Botao';
 
 type Props = {
-  vaga: Pick<Vaga, 'id' | 'titulo' | 'empresa' | 'url' | 'urlCandidatura' | 'situacao' | 'fonte'>;
+  vaga: Pick<Vaga, 'id' | 'titulo' | 'empresa' | 'url' | 'urlCandidatura' | 'situacao' | 'candidaturaStatus' | 'fonte'>;
   ocupada: boolean;
   aoPular: (motivo: string) => void;
   aoDesfazer: () => void;
@@ -40,6 +41,9 @@ export function AcoesDaVaga({ vaga, ocupada, aoPular, aoDesfazer }: Props) {
       )}
       {vaga.situacao === 'nova' && <JaMeCandidatei vaga={vaga} />}
       {vaga.situacao === 'nova' && <BotaoPular titulo={vaga.titulo} ocupada={ocupada} aoPular={aoPular} />}
+      <BotaoVagaEncerrada vaga={vaga} />
+      {encerradaPorVoce(vaga) && <Badge>Encerrada por você</Badge>}
+      <BotaoReabrir vaga={vaga} />
       {vaga.situacao === 'pulada' && (
         <Botao aria-disabled={ocupada} onClick={() => !ocupada && aoDesfazer()}>
           Devolver à fila<span className="sr-only"> {vaga.titulo}</span>

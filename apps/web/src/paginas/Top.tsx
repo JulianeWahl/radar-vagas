@@ -7,6 +7,7 @@ import { buscarTop, desfazerPulo, pularVaga } from '../api/vagas';
 import { useAvisoGlobal } from '../componentes/AvisoGlobal';
 import { AutorizarEAbrir } from '../componentes/AutorizarEAbrir';
 import { BotaoPular } from '../componentes/BotaoPular';
+import { BotaoVagaEncerrada } from '../componentes/BotaoVagaEncerrada';
 import { DetalhesDaVaga, EmpresaEData, Nota } from '../componentes/DetalhesDaVaga';
 import { FaltaEnviar } from '../componentes/FaltaEnviar';
 import { JaMeCandidatei } from '../componentes/JaMeCandidatei';
@@ -139,6 +140,7 @@ function CartaoTop({ vaga, posicao, ocupada, aoDescartar }: PropsCartao) {
         <AutorizarEAbrir vaga={vaga} />
         <JaMeCandidatei vaga={vaga} />
         <BotaoPular titulo={vaga.titulo} ocupada={ocupada} aoPular={aoDescartar} rotulo="Descartar" />
+        <BotaoVagaEncerrada vaga={vaga} />
       </div>
     </Cartao>
   );

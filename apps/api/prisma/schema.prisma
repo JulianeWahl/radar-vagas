@@ -27,6 +27,8 @@ enum Situacao {
   nova
   pulada
   autorizada
+  // Marcada por você como encerrada. A coleta nunca muda a situação.
+  encerrada
 }
 
 model Vaga {
@@ -307,6 +309,8 @@ enum StatusCandidatura {
   entrevista
   oferta
   recusada
+  // A vaga foi encerrada antes de uma resposta da empresa.
+  encerrada
 }
 
 enum TipoEvento {

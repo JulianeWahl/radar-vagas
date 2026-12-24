@@ -267,8 +267,8 @@ function avaliarIdade({ idade }: VagaParaNota, pesos: Pesos): Motivo[] {
   const { dias, publicada } = idade;
   const quando = dias === 0 ? 'hoje' : dias === 1 ? 'ontem' : `há ${dias} dias`;
   const texto = `${publicada ? 'Publicada' : 'No radar desde'} ${quando}`.replace('desde há', 'há');
-  const { ate7Dias, ate30Dias, acima60Dias } = pesos.idade;
-  const pontos = dias <= 7 ? ate7Dias : dias <= 30 ? ate30Dias : dias > 60 ? acima60Dias : 0;
+  const { ate7Dias, acima30Dias } = pesos.idade;
+  const pontos = dias <= 7 ? ate7Dias : dias <= 30 ? 0 : acima30Dias;
   return [{ texto, pontos }];
 }
 
