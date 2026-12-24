@@ -1,8 +1,16 @@
-import { chaveDaEmpresa, type Empresa, type EmpresaNaLista, type ResultadoAcompanhar, type Vaga } from '@radar/contratos';
+import {
+  chaveDaEmpresa,
+  vagasAbertasDaEmpresa,
+  type Empresa,
+  type EmpresaNaLista,
+  type ResultadoAcompanhar,
+  type Vaga,
+} from '@radar/contratos';
 import { ErroApi } from '../../infra/erros';
 import type { ServicoCandidaturas } from '../candidaturas/servico';
 import type { ServicoVagas } from '../vagas/servico';
 import type { ArquivoEmpresas } from './arquivo';
+import type { VagasDasEmpresas } from './vagas';
 
 export type ServicoEmpresas = {
   listar(): Promise<EmpresaNaLista[]>;
@@ -73,13 +81,15 @@ export function criarServicoEmpresas(
   { curada, acompanhadas }: ListasDeEmpresas,
   vagas: Pick<ServicoVagas, 'detalhar'>,
   candidaturas: Pick<ServicoCandidaturas, 'listar'>,
+  vagasAbertas: VagasDasEmpresas = { abertas: () => Promise.resolve([]) },
 ): ServicoEmpresas {
   return {
     async listar() {
-      const [listaCurada, listaAcompanhadas, { itens }] = await Promise.all([
+      const [listaCurada, listaAcompanhadas, { itens }, abertas] = await Promise.all([
         curada.ler(),
         acompanhadas.ler(),
         candidaturas.listar({ cobrar: false }),
+        vagasAbertas.abertas(),
       ]);
       const empresas = juntar(listaCurada, listaAcompanhadas);
       const porEmpresa = new Map<string, { total: number; ultima: string }>();
@@ -95,7 +105,12 @@ export function criarServicoEmpresas(
       }
       return empresas.map((empresa) => {
         const feitas = porEmpresa.get(chaveDaEmpresa(empresa.empresa));
-        return { ...empresa, candidaturas: feitas?.total ?? 0, ultimaCandidatura: feitas?.ultima ?? null };
+        return {
+          ...empresa,
+          candidaturas: feitas?.total ?? 0,
+          ultimaCandidatura: feitas?.ultima ?? null,
+          ...vagasAbertasDaEmpresa(empresa, abertas),
+        };
       });
     },
 

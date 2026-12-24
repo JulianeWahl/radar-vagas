@@ -757,3 +757,21 @@ A credencial OAuth (App para computador) ficou em `dados/gmail-credencial.json`,
 | O site consulta `/api/coletas/ultimas` uma vez por minuto (o React Query para quando a aba fica escondida e confere ao voltar) e avisa só quando há vaga nova | Avisar a cada coleta; canal em tempo real (SSE) | Polling local é simples e barato; "nada novo" a cada 30 minutos viraria ruído. O que já estava feito quando a tela abriu não vira aviso. |
 | Durante uma busca pelo botão, a conferência automática espera, e o aviso fica sem "Busca automática:" | — | Senão a mesma busca apareceria duas vezes. |
 | O `.env.example` foi consertado: o fim da linha da `COLETA_AUTOMATICA` tinha ido parar na `PASTA_SINCRONIZACAO` | — | Quem copiasse o exemplo teria uma pasta de sincronização com nome errado. O `.env` real não tinha o problema. |
+
+## Empresas: vagas abertas, Mili e Smurfit Westrock (24/12/2026)
+
+Pesquisa feita só em páginas públicas:
+
+- **Smurfit Westrock**: a página global de carreiras (`smurfitwestrock.com/careers/jobs`) lista os portais por país; o do Brasil é a Gupy (`westrock.gupy.io`). As Américas fora do Brasil usam o Avature, cujo `robots.txt` proíbe robôs nas páginas de busca de vagas. Não há RSS nem API pública documentada para o Brasil.
+- **Mili**: o site `mili.com.br` recusou a leitura (403). Notícias de vagas de 2024 e 2025 dizem que a Mili publica na Gupy; o endereço da página dela na Gupy não foi conferido. Agregadores (BNE, Indeed, InfoJobs, Vagas.com) também aparecem, mas são sites de terceiros.
+- A Gupy não tem RSS nem API pública para candidatos, e o radar não acessa a Gupy por programa. Então **nenhuma das duas é lida automaticamente**: as vagas chegam pelos alertas da Gupy por e-mail (o leitor já existe).
+
+| Decisão | Alternativa | Motivo |
+| --- | --- | --- |
+| A seção "Vagas abertas" usa as vagas já gravadas no radar, sem buscar nada novo | Buscar a página de carreiras de cada empresa | Nenhum acesso novo a sites; respeita a regra de só RSS, API pública e e-mail. |
+| Vaga aberta = não encerrada por você, não sumida da fonte e não repetida; descartadas e puladas contam | Só a fila | É a pergunta "a empresa tem vaga?", não "devo me candidatar?"; a nota aparece ao lado. |
+| Até 10 vagas por empresa, com o total | Todas | Empresas do Greenhouse têm dezenas de vagas; o cartão ficaria enorme. |
+| Nome da vaga casa com o da empresa se for igual ou começar com ele seguido de palavra ("Mili S/A") | Conter o nome em qualquer lugar | "Mili" dentro de outra palavra ou nome ("Milium") juntaria empresas diferentes. |
+| Campos opcionais `outrosNomes` e `soTecnologia` no `empresas.json` | Regras fixas no código para as duas empresas | Serve para qualquer empresa e fica visível na lista editada à mão. |
+| Filtro de tecnologia: no título, termos amplos (TI, sistemas, dev, dados, suporte com outro sinal…); na descrição, só termos claros (desenvolvedor, tecnologia da informação, linguagens) | Termos amplos também na descrição | "Dados" e "sistemas" aparecem em descrição de vaga de fábrica. |
+| Link da Mili: a busca "mili" no portal da Gupy | Inventar o endereço `mili.gupy.io` | O endereço não foi conferido; a busca leva às vagas dela de qualquer forma. |

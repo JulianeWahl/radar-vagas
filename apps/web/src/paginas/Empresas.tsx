@@ -1,5 +1,6 @@
 import type { EmpresaNaLista } from '@radar/contratos';
 import { useQuery } from '@tanstack/react-query';
+import { Link } from 'react-router';
 import { listarEmpresas } from '../api/empresas';
 import { mensagemDoErro } from '../componentes/mensagemDoErro';
 import { formatarData } from '../componentes/rotulos';
@@ -24,6 +25,42 @@ function resumoDasCandidaturas({ candidaturas, ultimaCandidatura }: EmpresaNaLis
   return `${quantas}, a última em ${formatarData(ultimaCandidatura)}.`;
 }
 
+function VagasAbertas({ empresa }: { empresa: EmpresaNaLista }) {
+  const titulo = empresa.soTecnologia ? 'Vagas abertas de tecnologia' : 'Vagas abertas';
+  return (
+    <div className="mt-3 border-t border-borda pt-2">
+      <p className="text-sm font-semibold">
+        {titulo} {empresa.totalDeVagas > 0 && <span className="font-normal text-texto-suave">({empresa.totalDeVagas})</span>}
+      </p>
+      {empresa.vagas.length === 0 ? (
+        <p className="text-sm text-texto-suave">Nenhuma no radar agora.</p>
+      ) : (
+        <ul className="mt-1 space-y-1 text-sm">
+          {empresa.vagas.map((vaga) => (
+            <li key={vaga.id}>
+              <Link to={`/vagas/${vaga.id}`} className="text-destaque underline underline-offset-4">
+                {vaga.titulo}
+              </Link>{' '}
+              <span className="text-texto-suave">
+                · entrou em {formatarData(vaga.criadaEm)}
+                {vaga.nota !== null && ` · nota ${vaga.nota}`}
+              </span>
+            </li>
+          ))}
+        </ul>
+      )}
+      {empresa.totalDeVagas > empresa.vagas.length && (
+        <p className="mt-1 text-xs text-texto-suave">
+          Mostrando as {empresa.vagas.length} mais novas de {empresa.totalDeVagas}.
+        </p>
+      )}
+      {empresa.ultimaVagaVistaEm && (
+        <p className="mt-1 text-xs text-texto-suave">Última vaga vista numa coleta em {formatarData(empresa.ultimaVagaVistaEm)}.</p>
+      )}
+    </div>
+  );
+}
+
 export function Empresas() {
   const empresas = useQuery({ queryKey: ['empresas'], queryFn: listarEmpresas });
 
@@ -34,7 +71,8 @@ export function Empresas() {
         titulo="Empresas para acompanhar"
         descricao={
           <>
-        Estas empresas não entram na coleta: abra a página de carreiras de cada uma. A lista vem de dois arquivos: <code>empresas.json</code>,
+        Cada empresa mostra as vagas abertas que já estão no radar (vindas das fontes, dos alertas por e-mail ou de Analisar vaga); para
+        ver todas, abra a página de carreiras. A lista vem de dois arquivos: <code>empresas.json</code>,
         na raiz do projeto, e <code>dados/empresas-acompanhadas.json</code>, onde entram as que você acompanha pelo botão da vaga. O
         segundo fica fora do Git.
           </>
@@ -67,6 +105,7 @@ export function Empresas() {
                     {resumoDasCandidaturas(empresa)}
                   </p>
                   {empresa.observacao && <p className="mt-1 text-sm text-texto-suave">{empresa.observacao}</p>}
+                  <VagasAbertas empresa={empresa} />
                   {empresa.link ? (
                     <a
                       href={empresa.link}

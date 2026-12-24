@@ -222,6 +222,13 @@ A tela **Empresas** lista as páginas de carreiras que não entram na coleta, co
 
 O botão grava a empresa com a cidade e, se a vaga tiver link de candidatura, a página de vagas. Nomes iguais com diferença de maiúscula ou acento contam como a mesma empresa, e o botão vira "Já acompanha". Se a empresa estiver nas duas listas, a tela mostra uma vez só, com os dados de `empresas.json`.
 
+Cada empresa tem a seção **Vagas abertas**: as vagas da empresa que já estão no radar (das fontes, dos alertas por e-mail ou de **Analisar vaga**), da mais nova para a mais antiga, até 10, com o total, e a data em que uma vaga dela foi vista pela última vez numa coleta. Entram as vagas que não foram encerradas, nem por você nem por sumirem da fonte. O nome da vaga conta mesmo com sufixo ("Mili S/A" conta como "Mili"). No `empresas.json`, dois campos opcionais ajudam:
+
+- `"outrosNomes": ["WestRock"]`: outros nomes com que a empresa aparece nas vagas, como o nome antigo;
+- `"soTecnologia": true`: para empresa de outra área, como uma indústria, a seção mostra só as vagas de tecnologia (TI, sistemas, desenvolvimento, dados, suporte de TI), pelo título e pela descrição.
+
+**Mili** (Três Barras e Canoinhas, SC) e **Smurfit Westrock** (antiga WestRock, Três Barras, SC) estão na lista, com `soTecnologia`. As duas publicam as vagas na Gupy, que não tem RSS nem API pública e não pode ser lida por programa, então o radar não as busca sozinho. As vagas delas entram pelos alertas da Gupy por e-mail: no [portal da Gupy](https://portal.gupy.io), busque "Mili" e "Westrock" (ou "TI" com o local Três Barras ou Canoinhas) e ative o aviso por e-mail das vagas, com o e-mail que o radar lê.
+
 ### Notebook e PC
 
 O radar roda em cada computador, com o próprio banco. Para levar os seus dados de um para o outro, use o cartão **Sincronização** da tela Sistema, ou os comandos `npm run sincronizar:exportar` e `npm run sincronizar:importar`.

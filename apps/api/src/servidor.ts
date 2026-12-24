@@ -20,6 +20,7 @@ import { criarRepositorioCurriculos } from './modulos/curriculos/repositorio';
 import { criarServicoCurriculos } from './modulos/curriculos/servico';
 import { criarArquivoEmpresas } from './modulos/empresas/arquivo';
 import { criarServicoEmpresas } from './modulos/empresas/servico';
+import { criarVagasDasEmpresas } from './modulos/empresas/vagas';
 import { criarArquivosGmail } from './modulos/gmail/arquivos';
 import { clienteGoogle } from './modulos/gmail/google';
 import { criarRepositorioExtensao } from './modulos/extensao/repositorio';
@@ -105,7 +106,7 @@ const app = criarApp(
     respostas,
     curriculos,
     candidaturas,
-    empresas: criarServicoEmpresas(listasDeEmpresas, vagas, candidaturas),
+    empresas: criarServicoEmpresas(listasDeEmpresas, vagas, candidaturas, criarVagasDasEmpresas(prisma)),
     gmail,
     alertas,
     top: criarServicoTop(criarRepositorioTop(prisma), perfis),
