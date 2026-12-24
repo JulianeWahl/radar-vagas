@@ -536,6 +536,19 @@ Fontes brasileiras pesquisadas em 24/12/2026, sem adicionar nenhuma: cada uma fo
 | Gupy | O portal libera o `robots.txt`, mas não há API pública documentada | Busca rápida (etapa 5) ou alerta por e-mail |
 | Repositórios do GitHub | Dos 15 da lista do backend-br, só frontendbr, backend-br e pydevbr (já lidos), datascience-br e react-brasil tiveram vagas novas em 30 dias; os outros estão parados | datascience-br e react-brasil são fáceis de somar, com pouco volume |
 
+### Etapa 5: buscas rápidas e LinkedIn
+
+| Decisão | Alternativa | Motivo |
+| --- | --- | --- |
+| O radar não acessa o LinkedIn por programa: nada de robô, raspagem ou login. As buscas rápidas são links comuns que abrem no seu navegador, com a sua sessão | Ler as páginas de resultado | Os termos de uso do LinkedIn proíbem a coleta automática, e a conta é sua. |
+| Endereços: vagas com `f_E=2` (nível de entrada), `f_TPR=r86400` (24 horas) e `geoId` do Brasil; posts com `datePosted="past-24h"`; Indeed com `fromage=1`; Gupy pela busca do portal | Só a palavra-chave | O filtro já vem aplicado. Se o site mudar os parâmetros, o botão abre a busca sem filtro, sem quebrar. |
+| As buscas ficam no Perfil (`buscasRapidas`, JSON). Null quer dizer "as padrão"; salvar o perfil sem mexer nelas mantém null | Gravar sempre a lista | Uma melhoria nas buscas padrão chega a quem nunca as mudou. |
+| A seção fica no fim do Top 10, com o lembrete de colar em Analisar vaga | Uma tela própria | É onde você decide o que fazer no dia. |
+| Alertas do LinkedIn por e-mail: leitor novo, pelo formato do texto do alerta (título, empresa, local, selos e "Ver vaga: link"). A busca do Gmail pede só `jobalerts-noreply@` e `jobs-noreply@linkedin.com` | Todo e-mail de `linkedin.com` | O LinkedIn manda mensagens e notificações que virariam "não reconhecido". |
+| O leitor foi escrito sem uma amostra real: neste computador o Gmail não está conectado. Os testes usam um alerta fictício com a estrutura pública dos alertas | Esperar a amostra | Se o formato real for outro, o leitor devolve "não reconhecido" (nada é inventado) e o e-mail aparece na tela Sistema; aí `npm run gmail:amostras -w @radar/api` guarda um exemplo para ajustar. |
+
+### Telegram
+
 O diagnóstico de 23/12/2026 leu 30 dias dos 5 grupos marcados: 3 estavam parados (nenhuma mensagem no período; a última de um deles era de 2024) e foram desmarcados. Os 2 ativos tiveram 27 e 18 mensagens; nenhuma era só imagem nem encaminhada. A maioria das vagas recusadas era sênior ou fora de desenvolvimento, e as regras de leitura estavam certas: o problema era volume.
 
 | Decisão | Alternativa | Motivo |

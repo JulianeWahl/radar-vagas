@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { esquemaBuscaRapida } from './buscas';
 
 export const esquemaNivelIdioma = z.enum(['basico', 'intermediario', 'avancado', 'fluente', 'nativo']);
 export type NivelIdioma = z.infer<typeof esquemaNivelIdioma>;
@@ -84,6 +85,8 @@ export const esquemaPerfil = z
     cursoConcluido: z.boolean().default(false),
     /** No desempate do Top 10 (mesma nota), a vaga no Brasil vem antes. A nota não muda. */
     priorizarBrasil: z.boolean().default(false),
+    /** Os botões de Buscas rápidas do Top 10. Null enquanto você não mexeu: valem as buscas padrão. */
+    buscasRapidas: z.array(esquemaBuscaRapida).max(40, 'Use até 40 buscas.').nullable().default(null),
     /** Lugares em que uma vaga presencial não exige mudança. */
     cidadesProximas: z.array(nomeCurto).default([]),
     /** Fica só no banco local, como o resto do perfil. */

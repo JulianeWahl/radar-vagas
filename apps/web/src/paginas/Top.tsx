@@ -8,6 +8,7 @@ import { useAvisoGlobal } from '../componentes/AvisoGlobal';
 import { AutorizarEAbrir } from '../componentes/AutorizarEAbrir';
 import { BotaoPular } from '../componentes/BotaoPular';
 import { BotaoVagaEncerrada } from '../componentes/BotaoVagaEncerrada';
+import { BuscasRapidasDoTop } from '../componentes/BuscasRapidasDoTop';
 import { DetalhesDaVaga, EmpresaEData, Nota } from '../componentes/DetalhesDaVaga';
 import { FaltaEnviar } from '../componentes/FaltaEnviar';
 import { JaMeCandidatei } from '../componentes/JaMeCandidatei';
@@ -106,6 +107,8 @@ export function Top() {
           ))}
         </ol>
       )}
+
+      <BuscasRapidasDoTop />
     </>
   );
 }

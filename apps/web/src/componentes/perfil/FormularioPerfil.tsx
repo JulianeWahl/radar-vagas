@@ -6,6 +6,7 @@ import { Campo } from '../ui/Campo';
 import { mensagemDoErro } from '../mensagemDoErro';
 import { Experiencias } from './Experiencias';
 import { Habilidades } from './Habilidades';
+import { BuscasRapidas } from './BuscasRapidas';
 import { Idiomas } from './Idiomas';
 import { NOS_DOIS_IDIOMAS } from './opcoes';
 import { agruparErros, paraPerfil, paraRascunho, PERFIL_VAZIO, type Erros, type Rascunho } from './rascunho';
@@ -199,6 +200,7 @@ export function FormularioPerfil({ perfil, salvando, erro, sucesso, aoSalvar }: 
         aoMudar={(experiencias) => mudar({ experiencias })}
       />
       <Idiomas itens={dados.idiomas} erros={erros} aoMudar={(idiomas) => mudar({ idiomas })} />
+      <BuscasRapidas itens={dados.buscasRapidas} erros={erros} aoMudar={(buscasRapidas) => mudar({ buscasRapidas })} />
 
       <div className="sticky bottom-0 -mx-4 flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-borda bg-fundo px-4 py-3">
         <Botao variante="principal" type="submit" aria-disabled={salvando}>

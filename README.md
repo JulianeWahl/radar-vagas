@@ -136,13 +136,19 @@ O [CI](.github/workflows/ci.yml) roda lint, tipos, os dois grupos de testes e o 
 
 ### Coletar vagas
 
-Na tela **Fila**, clique em "Buscar vagas novas". As fontes são issues abertas de quatro repositórios: frontendbr/vagas, backend-br/vagas, pydevbr/vagas e velrino/jobs. Só o GitHub é consultado, nunca o site da vaga. Vagas do LinkedIn, da Gupy e de outros sites entram pela tela **Adicionar vaga**, colando o texto.
+Na tela **Fila**, clique em "Buscar vagas novas". As fontes são issues abertas de quatro repositórios: frontendbr/vagas, backend-br/vagas, pydevbr/vagas e velrino/jobs. Só o GitHub é consultado, nunca o site da vaga. Vagas do LinkedIn, da Gupy e de outros sites entram pelos alertas por e-mail, ou pela tela **Analisar vaga**, colando o texto ou o print.
 
 A tela inicial é o **Top 10 de hoje**: as vagas de nota 60 ou mais que você ainda não viu, de todas as fontes, com no máximo uma por empresa e quatro por fonte. A lista é escolhida na primeira abertura do dia e fica igual até a meia-noite. Se você descartar uma, ou marcar como **Vaga encerrada**, a próxima entra no lugar.
 
 A fila e o Top 10 mostram as vagas dos últimos 30 dias; o filtro **Publicação** tem "Mostrar todas". A coleta grava vagas de até 90 dias, para "Mostrar todas" ter o que mostrar.
 
 Quando souber que uma vaga fechou, clique em **Vaga encerrada** no cartão do Top 10, na fila ou no detalhe. Ela sai na hora, com Desfazer, e vai para a aba **Encerradas** da fila, onde **Reabrir** devolve. A coleta não traz de volta uma vaga que você encerrou. Se a vaga já tem candidatura autorizada ou enviada, a candidatura fica como **Encerrada**, com o registro na linha do tempo; em entrevista ou oferta, nada muda sozinho.
+
+### Buscas rápidas e LinkedIn
+
+No fim do **Top 10**, a seção **Buscas rápidas** tem botões que abrem, numa aba nova do seu navegador, buscas prontas: vagas júnior do LinkedIn das últimas 24 horas no Brasil (React, Node, TypeScript, full stack), posts do LinkedIn das últimas 24 horas com "vaga júnior" e a tecnologia, Gupy e Indeed. O radar só monta o endereço: nunca entra, lê ou raspa o LinkedIn, e não faz login em nada. O que você achar, cole em **Analisar vaga**. Os botões e os termos mudam no fim da tela **Perfil**; "Voltar às buscas padrão" desfaz.
+
+Os **alertas de vaga do LinkedIn** por e-mail são lidos com os outros alertas do Gmail (remetentes `jobalerts-noreply@linkedin.com` e `jobs-noreply@linkedin.com`): cada vaga do alerta entra na fila com nota parcial e fonte "linkedin", e o link vai sem o rastreio. Para criar um alerta, no LinkedIn, busque a vaga (por exemplo "desenvolvedor júnior", local Brasil), use os filtros que quiser e ligue **Criar alerta** (ou "Definir alerta") no alto dos resultados; em **Preferências → Alertas de vaga**, escolha receber por e-mail, todo dia. O e-mail vai para o endereço principal da conta do LinkedIn: se não for o do radar, adicione o do radar em **Configurações → Acesso → Endereços de e-mail** e marque-o como principal, ou crie no Gmail principal um encaminhamento automático com filtro `from:jobalerts-noreply@linkedin.com`.
 
 ### Grupos do Telegram
 

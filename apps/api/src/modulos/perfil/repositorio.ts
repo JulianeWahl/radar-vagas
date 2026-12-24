@@ -1,5 +1,5 @@
-import { esquemaGrupoAfirmativo, type Perfil } from '@radar/contratos';
-import type { PrismaClient } from '../../gerado/prisma/client';
+import { esquemaBuscaRapida, esquemaGrupoAfirmativo, type Perfil } from '@radar/contratos';
+import { Prisma, type PrismaClient } from '../../gerado/prisma/client';
 
 // O sistema tem uma usuária só, então o perfil é sempre a linha 1.
 const ID = 1;
@@ -27,13 +27,16 @@ export function criarRepositorioPerfil(prisma: PrismaClient): RepositorioPerfil 
           ...perfil,
           // O banco guarda texto: um grupo que saiu da lista é ignorado.
           gruposAfirmativos: perfil.gruposAfirmativos.flatMap((g) => esquemaGrupoAfirmativo.safeParse(g).data ?? []),
+          // Um JSON que não passa no esquema volta às buscas padrão, em vez de quebrar a tela.
+          buscasRapidas: esquemaBuscaRapida.array().safeParse(perfil.buscasRapidas).data ?? null,
           experiencias: perfil.experiencias.map((e) => ({ ...e, habilidades: e.habilidades.map((h) => h.nome) })),
         }
       );
     },
 
     // A tela manda o perfil inteiro, então as listas são regravadas em vez de comparadas item a item.
-    async salvar({ habilidades, idiomas, experiencias, ...dados }) {
+    async salvar({ habilidades, idiomas, experiencias, buscasRapidas, ...resto }) {
+      const dados = { ...resto, buscasRapidas: buscasRapidas ?? Prisma.DbNull };
       const doPerfil = { where: { perfilId: ID } };
       const listas = { habilidades: { create: habilidades }, idiomas: { create: idiomas } };
       await prisma.$transaction([

@@ -1,12 +1,14 @@
-import type { Experiencia, Perfil } from '@radar/contratos';
+import { BUSCAS_PADRAO, type BuscaRapida, type Experiencia, type Perfil } from '@radar/contratos';
 
 // No formulário, listas simples são texto com vírgulas, e as experiências apontam para a chave da
 // habilidade, não para o nome: renomear uma habilidade não quebra a ligação.
 export type HabilidadeRascunho = Omit<Perfil['habilidades'][number], 'sinonimos'> & { chave: string; sinonimos: string };
 export type IdiomaRascunho = Perfil['idiomas'][number] & { chave: string };
 export type ExperienciaRascunho = Experiencia & { chave: string };
+export type BuscaRascunho = BuscaRapida & { chave: string };
 
-export type Rascunho = Omit<Perfil, 'cidadesProximas' | 'habilidades' | 'idiomas' | 'experiencias'> & {
+export type Rascunho = Omit<Perfil, 'cidadesProximas' | 'habilidades' | 'idiomas' | 'experiencias' | 'buscasRapidas'> & {
+  buscasRapidas: BuscaRascunho[];
   cidadesProximas: string;
   habilidades: HabilidadeRascunho[];
   idiomas: IdiomaRascunho[];
@@ -27,6 +29,7 @@ export const PERFIL_VAZIO: Perfil = {
   anosExperiencia: null,
   cursoConcluido: false,
   priorizarBrasil: false,
+  buscasRapidas: null,
   cidadesProximas: [],
   gruposAfirmativos: [],
   apresentacaoPt: null,
@@ -52,6 +55,11 @@ export const novaHabilidade = (): HabilidadeRascunho => ({
   foco: false,
 });
 
+export const novaBusca = (): BuscaRascunho => ({ chave: novaChave(), nome: '', site: 'linkedin_vagas', termos: '' });
+
+/** As buscas padrão, prontas para o formulário. */
+export const buscasPadrao = (): BuscaRascunho[] => BUSCAS_PADRAO.map((b) => ({ ...b, chave: novaChave() }));
+
 export const novoIdioma = (): IdiomaRascunho => ({ chave: novaChave(), nome: '', nivel: 'basico' });
 
 export const novaExperiencia = (): ExperienciaRascunho => ({
@@ -75,6 +83,7 @@ export function paraRascunho(perfil: Perfil): Rascunho {
     cidadesProximas: perfil.cidadesProximas.join(', '),
     habilidades,
     idiomas: perfil.idiomas.map((i) => ({ ...i, chave: novaChave() })),
+    buscasRapidas: perfil.buscasRapidas ? perfil.buscasRapidas.map((b) => ({ ...b, chave: novaChave() })) : buscasPadrao(),
     experiencias: perfil.experiencias.map((e) => ({
       ...e,
       chave: novaChave(),
@@ -90,6 +99,7 @@ export function paraPerfil(rascunho: Rascunho): Perfil {
     ...rascunho,
     cidadesProximas: separar(rascunho.cidadesProximas),
     habilidades: rascunho.habilidades.map((h) => ({ ...h, sinonimos: separar(h.sinonimos) })),
+    buscasRapidas: buscasParaGravar(rascunho.buscasRapidas),
     experiencias: rascunho.experiencias.map((e) => ({
       ...e,
       // Uma habilidade removida ou ainda sem nome sai da lista. A sem nome já tem o próprio erro.
@@ -112,4 +122,10 @@ export function agruparErros(problemas: { path: PropertyKey[]; message: string }
     erros[campo] ??= message;
   }
   return erros;
+}
+
+/** Igual à lista padrão, grava null: o perfil continua "nas buscas padrão" e recebe as melhorias dela. */
+function buscasParaGravar(itens: BuscaRascunho[]): BuscaRapida[] | null {
+  const buscas = itens.map(({ nome, site, termos }) => ({ nome, site, termos }));
+  return JSON.stringify(buscas) === JSON.stringify(BUSCAS_PADRAO) ? null : buscas;
 }

@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { emailFicticio, TEXTO_INDEED } from './exemplos';
+import { emailFicticio, TEXTO_INDEED, TEXTO_LINKEDIN } from './exemplos';
+import { lerAlertaLinkedin } from './linkedin';
 import { lerAlertaIndeed } from './indeed';
 import { BUSCA_DE_ALERTAS, fonteDoDominio, interpretarAlerta } from './index';
 
@@ -86,6 +87,45 @@ describe('fontes dos alertas', () => {
   });
 
   it('a busca no Gmail pede só os remetentes dos sites, do último mês', () => {
-    expect(BUSCA_DE_ALERTAS).toBe('from:(indeed.com OR linkedin.com OR gupy.io OR programathor.com.br OR coodesh.com OR remotar.com.br) newer_than:30d');
+    expect(BUSCA_DE_ALERTAS).toBe(
+      'from:(indeed.com OR jobalerts-noreply@linkedin.com OR jobs-noreply@linkedin.com OR gupy.io OR programathor.com.br OR coodesh.com OR remotar.com.br) newer_than:30d',
+    );
+  });
+});
+
+describe('lerAlertaLinkedin', () => {
+  it('lê título, empresa, local e o link sem rastreio de cada vaga, e ignora "Ver todas as vagas"', () => {
+    const vagas = lerAlertaLinkedin(TEXTO_LINKEDIN, RECEBIDO);
+    expect(vagas).toHaveLength(3);
+    expect(vagas?.[0]).toEqual({
+      titulo: 'Desenvolvedora Front-end Júnior',
+      empresa: 'Loja Exemplo',
+      local: 'Recife, Pernambuco, Brasil (Remoto)',
+      url: 'https://www.linkedin.com/jobs/view/4000000001',
+      trecho: 'Desenvolvedora Front-end Júnior na Loja Exemplo, Recife, Pernambuco, Brasil (Remoto).\nCandidatura simplificada',
+      publicadaEm: RECEBIDO,
+    });
+  });
+
+  it('selos, conexões e salário vão para o trecho, sem virar empresa ou local', () => {
+    const [, segunda] = lerAlertaLinkedin(TEXTO_LINKEDIN, RECEBIDO) ?? [];
+    expect(segunda).toMatchObject({ titulo: 'Pessoa Desenvolvedora Node.js Jr', empresa: 'Agência Modelo', local: 'São Paulo, São Paulo, Brasil (Híbrido)' });
+    expect(segunda?.trecho).toContain('R$ 4.000/mês');
+  });
+
+  it('em inglês, com "View job" e o link na linha seguinte', () => {
+    const texto = ['Your job alert for junior developer', '', 'Junior React Developer', 'Example Corp', 'Brazil (Remote)', 'View job:', 'https://www.linkedin.com/jobs/view/4000000009/?refId=1'].join('\n');
+    expect(lerAlertaLinkedin(texto, RECEBIDO)).toEqual([expect.objectContaining({ titulo: 'Junior React Developer', empresa: 'Example Corp', local: 'Brazil (Remote)' })]);
+  });
+
+  it('devolve null para e-mail do LinkedIn que não é alerta de vaga', () => {
+    expect(lerAlertaLinkedin('Você tem 3 novas mensagens.\nVer mensagens: https://www.linkedin.com/messaging/', RECEBIDO)).toBeNull();
+  });
+
+  it('pelo remetente, vira vaga com nível e modelo', () => {
+    const alerta = interpretarAlerta(emailFicticio({ de: 'LinkedIn <jobalerts-noreply@linkedin.com>', assunto: 'Desenvolvedor júnior: 3 vagas novas', texto: TEXTO_LINKEDIN }));
+    expect(alerta).toMatchObject({ fonte: 'linkedin', remetente: 'linkedin.com' });
+    expect(alerta.vagas?.[0]).toMatchObject({ titulo: 'Desenvolvedora Front-end Júnior', niveis: ['junior'], modelo: 'remoto', resumida: true });
+    expect(alerta.vagas?.[1]?.modelo).toBe('hibrido');
   });
 });

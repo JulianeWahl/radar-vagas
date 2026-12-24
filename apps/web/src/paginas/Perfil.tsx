@@ -15,7 +15,7 @@ export function Perfil() {
   const envio = useMutation({
     mutationFn: salvarPerfil,
     onSuccess: () =>
-      Promise.all(['vagas', 'vaga', 'respostas'].map((chave) => cliente.invalidateQueries({ queryKey: [chave] }))),
+      Promise.all(['vagas', 'vaga', 'respostas', 'buscas-rapidas', 'top'].map((chave) => cliente.invalidateQueries({ queryKey: [chave] }))),
   });
 
   return (

@@ -34,6 +34,40 @@ export const TEXTO_INDEED = [
   'https://rastreio.exemplo.test/todas',
 ].join('\r\n');
 
+// Com a estrutura do alerta de vagas do LinkedIn em português. Os números das vagas são inventados.
+export const TEXTO_LINKEDIN = [
+  'Seu alerta de vaga para desenvolvedor júnior em Brasil',
+  'Novas vagas correspondentes às suas preferências.',
+  '',
+  'Desenvolvedora Front-end Júnior',
+  'Loja Exemplo',
+  'Recife, Pernambuco, Brasil (Remoto)',
+  'Candidatura simplificada',
+  'Ver vaga: https://www.linkedin.com/comm/jobs/view/4000000001/?trackingId=abc%3D%3D&refId=xyz&lipi=urn%3Ali',
+  '',
+  '---------------------------------------------------------',
+  '',
+  'Pessoa Desenvolvedora Node.js Jr',
+  'Agência Modelo',
+  'São Paulo, São Paulo, Brasil (Híbrido)',
+  '2 conexões trabalham aqui',
+  'R$ 4.000/mês',
+  'Ver vaga: https://www.linkedin.com/comm/jobs/view/4000000002/?trackingId=def&refId=uvw',
+  '',
+  '---------------------------------------------------------',
+  '',
+  'Desenvolvedor Full Stack Júnior',
+  'Empresa Fictícia Ltda.',
+  'Brasil (Remoto)',
+  'Ver vaga: https://www.linkedin.com/comm/jobs/view/4000000003/?trackingId=ghi',
+  '',
+  '---------------------------------------------------------',
+  '',
+  'Ver todas as vagas: https://www.linkedin.com/comm/jobs/search?keywords=desenvolvedor&geoId=106057199',
+  '',
+  'Você está recebendo alertas de vaga. Cancelar: https://www.linkedin.com/comm/jobs/alerts',
+].join('\r\n');
+
 function quotedPrintable(texto: string): string {
   return [...Buffer.from(texto, 'utf8')]
     .map((byte) => (byte > 126 || byte === 61 ? `=${byte.toString(16).toUpperCase().padStart(2, '0')}` : String.fromCharCode(byte)))

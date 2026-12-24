@@ -1,6 +1,6 @@
 import { esquemaPerfil } from '@radar/contratos';
 import { expect, it } from 'vitest';
-import { agruparErros, novaHabilidade, paraPerfil, paraRascunho, PERFIL_VAZIO } from './rascunho';
+import { agruparErros, novaBusca, novaHabilidade, paraPerfil, paraRascunho, PERFIL_VAZIO } from './rascunho';
 
 const perfil = esquemaPerfil.parse({
   nome: 'Juliane Demo',
@@ -32,4 +32,13 @@ it('mostra cada erro no campo certo', () => {
   const invalido = { ...rascunho, habilidades: [{ ...novaHabilidade(), sinonimos: `ok, ${'a'.repeat(101)}` }] };
   const problemas = esquemaPerfil.safeParse(paraPerfil(invalido)).error?.issues ?? [];
   expect(Object.keys(agruparErros(problemas))).toEqual(['nome', 'email', 'habilidades.0.nome', 'habilidades.0.sinonimos']);
+});
+
+it('buscas rápidas: sem mexer, continua nas padrão; mudada, grava a lista', () => {
+  const rascunho = paraRascunho(perfil);
+  expect(rascunho.buscasRapidas.length).toBeGreaterThan(0);
+  expect(paraPerfil(rascunho).buscasRapidas).toBeNull();
+  const busca = { ...novaBusca(), nome: 'Vue júnior', termos: 'vue' };
+  expect(paraPerfil({ ...rascunho, buscasRapidas: [busca] }).buscasRapidas).toEqual([{ nome: 'Vue júnior', site: 'linkedin_vagas', termos: 'vue' }]);
+  expect(paraPerfil({ ...rascunho, buscasRapidas: [] }).buscasRapidas).toEqual([]);
 });
