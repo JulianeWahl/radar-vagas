@@ -36,7 +36,7 @@ import { criarRepositorioTelegram } from './modulos/telegram/repositorio';
 import { criarServicoTelegram } from './modulos/telegram/servico';
 import { criarClienteDiscord } from './modulos/discord/cliente';
 import { criarRepositorioDiscord } from './modulos/discord/repositorio';
-import { criarServicoDiscord } from './modulos/discord/servico';
+import { criarServicoDiscord, criarServicoDiscordDesligado } from './modulos/discord/servico';
 import { criarBancoDaSincronizacao } from './modulos/sincronizacao/banco';
 import { criarArquivoDeEstado } from './modulos/sincronizacao/estado';
 import { criarServicoSincronizacao } from './modulos/sincronizacao/servico';
@@ -80,19 +80,22 @@ const telegram = criarServicoTelegram(
   avaliar,
 );
 
-// O bot do Discord só lê o canal do .env. Sem token ou sem canal, o cartão da tela Sistema explica o que falta.
-const discord = criarServicoDiscord(
-  config.discord && { canal: config.discord.canal },
-  config.discord && criarClienteDiscord(config.discord.token),
-  criarRepositorioDiscord(prisma),
-  avaliar,
-);
+// O leitor do Discord (fase 17) é opcional e fica desligado sem DISCORD_LIGADO=sim. Ligado, o bot só lê o canal do .env;
+// sem token ou sem canal, o cartão da tela Sistema explica o que falta.
+const discord = config.discordLigado
+  ? criarServicoDiscord(
+      config.discord && { canal: config.discord.canal },
+      config.discord && criarClienteDiscord(config.discord.token),
+      criarRepositorioDiscord(prisma),
+      avaliar,
+    )
+  : criarServicoDiscordDesligado();
 
 const respostasSalvas = criarRepositorioRespostasSalvas(prisma);
 const coletas = criarServicoColetas(fontes, repositorioVagas, criarRepositorioColetas(prisma), avaliar, [
   { id: FONTE_EMAIL, ler: () => alertas.ler() },
   { id: FONTE_TELEGRAM, ler: () => telegram.ler() },
-  { id: FONTE_DISCORD, ler: () => discord.ler() },
+  ...(config.discordLigado ? [{ id: FONTE_DISCORD, ler: () => discord.ler() }] : []),
 ]);
 
 const app = criarApp({

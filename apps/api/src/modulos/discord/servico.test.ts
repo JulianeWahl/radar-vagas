@@ -4,7 +4,7 @@ import { ErroFonte } from '../../infra/http';
 import { idDoMomento, momentoDoId, type ClienteDiscord } from './cliente';
 import { mensagemDeTexto, mensagemDoVaguinhas } from './exemplos';
 import type { RepositorioDiscord } from './repositorio';
-import { criarServicoDiscord } from './servico';
+import { criarServicoDiscord, criarServicoDiscordDesligado } from './servico';
 
 const AGORA = new Date('2026-12-23T12:00:00Z');
 const DIA = 86_400_000;
@@ -81,5 +81,14 @@ describe('servico do Discord', () => {
     cliente.canal.mockRejectedValue(new ErroFonte('4xx', 'O Discord recusou o token do bot.'));
     expect(await servico.ler()).toMatchObject({ resultado: 'falha', erro: 'O Discord recusou o token do bot.' });
     await expect(servico.reler()).rejects.toMatchObject({ codigo: 'DISCORD_FALHOU', message: 'O Discord recusou o token do bot.' });
+  });
+});
+
+describe('leitor do Discord desligado (o padrão)', () => {
+  it('não lê nada, não aparece na coleta e recusa a releitura', async () => {
+    const servico = criarServicoDiscordDesligado();
+    expect(await servico.situacao()).toMatchObject({ estado: 'desligado', canalId: null, canal: null });
+    expect(await servico.ler()).toBeNull();
+    await expect(servico.reler()).rejects.toMatchObject({ status: 409, codigo: 'DISCORD_DESLIGADO' });
   });
 });

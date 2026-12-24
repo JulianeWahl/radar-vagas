@@ -8,8 +8,11 @@ const PREFIXO_DISCORD = 'Discord · ';
 /** O canal é a fonte das vagas, com o nome que aparece na tela: "Discord · vagas-junior". */
 export const fonteDoCanal = (nome: string): string => `${PREFIXO_DISCORD}${nome}`.slice(0, 200);
 
-/** sem_configuracao: falta DISCORD_TOKEN ou DISCORD_CANAL no .env. configurado: o radar tenta ler na coleta. */
-export const esquemaEstadoDiscord = z.enum(['sem_configuracao', 'configurado']);
+/**
+ * desligado: DISCORD_LIGADO não é "sim" (o padrão); o radar não lê o Discord e a tela não mostra o cartão.
+ * sem_configuracao: ligado, mas falta DISCORD_TOKEN ou DISCORD_CANAL no .env. configurado: o radar tenta ler na coleta.
+ */
+export const esquemaEstadoDiscord = z.enum(['desligado', 'sem_configuracao', 'configurado']);
 export type EstadoDiscord = z.infer<typeof esquemaEstadoDiscord>;
 
 export const esquemaSituacaoDiscord = z.object({

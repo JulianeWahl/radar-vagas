@@ -591,3 +591,30 @@ O Vaguinhas é um bot de código aberto ([vaguinhas-bot](https://github.com/math
 | O estado do canal (`CanalDiscord`) vai no pacote da sincronização, sem contar como mudança sua | Deixar fora | No outro computador, a leitura continua de onde parou. O token não vai: cada computador tem o seu `.env`. |
 | A fase ficou na branch `fase-17-discord`, criada a partir da `fase-16-vagas-encerradas` | A partir da main | O cartão e a gravação usam o que a fase 16 mudou (releitura, vaga repetida entre fontes). |
 
+
+### Mudança de plano: o Discord fica opcional e desligado
+
+As vagas do Vaguinhas devem entrar direto no radar, sem o Discord. O código da fase 17 continua, desligado por padrão, para uso futuro.
+
+| Decisão | Alternativa | Motivo |
+| --- | --- | --- |
+| `DISCORD_LIGADO=sim` no `.env` liga o leitor; vazio, ausente ou `nao` deixa desligado | Apagar a fase 17, ou deixar ligado sempre que houver token | Foi o pedido. Uma chave explícita evita que um token esquecido no `.env` ligue a leitura. |
+| Desligado, o servidor usa `criarServicoDiscordDesligado`: não conecta ao Discord nem lê o banco, não entra na lista de leitores da coleta, a releitura responde 409 `DISCORD_DESLIGADO` e o cartão some da tela Sistema (estado `desligado`) | Mostrar o cartão com os passos | Um cartão de configuração na tela principal convida a configurar o que não vai ser usado. A rota continua montada, para o cartão saber que deve sumir. |
+| Os passos do Discord saíram de "Como usar" e foram para a seção "Opcional" do README, com o passo de ligar | Manter onde estavam | Foi o pedido. |
+
+#### De onde vêm as vagas do Vaguinhas (levantamento de 23/12/2026)
+
+O vaguinhas-bot (`src/api.js`) consulta a api-vagas a cada 5 minutos, uma rota por nível, e posta quando o `link_vaga` muda. A api-vagas (`src/services/MeuPadrinhoService.js`) não tem fonte própria: chama a API interna do [Meu Padrinho](https://meupadrinho.com.br), `meupadrinho.com.br/api/vagas?niveis=<nível>&page=0`, depois `/api/vagas/<id>` e `/api/vagas/<id>/tecnologias`, e devolve só a primeira vaga do nível. O Meu Padrinho, por sua vez, junta vagas de outras plataformas (campo `plataforma`), achadas por um "agente de IA que vasculha o LinkedIn e outras plataformas".
+
+- O robots.txt do Meu Padrinho libera os demais robôs, mas os Termos de Uso (seção 8, "Uso Indevido e Proibição de Coleta Automatizada") proíbem "quaisquer técnicas automatizadas, como scraping, bots ou ferramentas similares, para coletar, copiar, armazenar ou redistribuir" sem autorização prévia e expressa. A API dele não é documentada nem pública. Por isso o radar não lê o Meu Padrinho nem a api-vagas.
+- As contagens vêm da página pública de estatísticas do próprio site (`/api/estatisticas/vagas`, janela de 30 dias: 13.708 vagas, 1.333 júnior) e do total de cada filtro de plataforma da tela de vagas. O total por plataforma não tem filtro de data, então o número de 30 dias foi estimado na proporção (1.333 júnior em 30 dias de 1.933 no total).
+
+| Plataforma de origem | Vagas júnior em 30 dias (estimativa) | O radar já lê? | Caminho permitido para ler direto |
+| --- | --- | --- | --- |
+| LinkedIn (89% de tudo) | ~1.090 | Pelos alertas de vaga por e-mail e pelas Buscas rápidas | Não: o radar não acessa o LinkedIn por programa |
+| Gupy | ~125 | Busca rápida (só link); alerta por e-mail sem leitor | Não há API pública documentada; o portal é um app que chama uma API interna |
+| Sólides | ~60 | Não | Sem API documentada; o robots.txt libera as páginas, mas ler seria raspagem |
+| Indeed | ~45 | Alertas por e-mail e busca rápida | Não: o robots.txt fecha o RSS (`/*?rss`) e as APIs |
+| Inhire | ~5 | Não | Sem API documentada |
+| Quickin, Greenhouse, Trampos | ~1 a 2 cada | Não | O Greenhouse tem API pública documentada (Job Board API), mas por empresa; não há lista geral |
+

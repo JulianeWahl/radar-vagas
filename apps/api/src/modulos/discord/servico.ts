@@ -29,6 +29,26 @@ const DIA = 86_400_000;
 const AVISO_SEM_CONTEUDO =
   'As mensagens chegaram vazias: ligue o "Message Content Intent" do bot no Discord Developer Portal (Bot → Privileged Gateway Intents) e clique em Reler.';
 
+/** O padrão (DISCORD_LIGADO diferente de "sim"): não conecta ao Discord nem lê o banco. */
+export function criarServicoDiscordDesligado(): ServicoDiscord {
+  return {
+    situacao: () =>
+      Promise.resolve({
+        estado: 'desligado',
+        canalId: null,
+        canal: null,
+        lidoEm: null,
+        mensagensLidas: 0,
+        vagasEncontradas: 0,
+        mensagens30Dias: null,
+        ultimaMensagemEm: null,
+      }),
+    ler: () => Promise.resolve(null),
+    reler: () =>
+      Promise.reject(new ErroApi(409, 'DISCORD_DESLIGADO', 'O leitor do Discord está desligado. Para usar, ponha DISCORD_LIGADO=sim no .env.')),
+  };
+}
+
 export function criarServicoDiscord(
   configuracao: { canal: string } | null,
   cliente: ClienteDiscord | null,

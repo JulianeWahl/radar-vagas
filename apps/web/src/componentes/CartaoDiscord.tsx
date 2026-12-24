@@ -26,6 +26,9 @@ export function CartaoDiscord() {
     },
   });
 
+  // O leitor do Discord é opcional e vem desligado: aí o cartão nem aparece.
+  if (situacao.isSuccess && situacao.data.estado === 'desligado') return null;
+
   return (
     <Cartao como="section" aria-labelledby={titulo} className="mt-8">
       <h2 id={titulo} className="flex items-center gap-2 text-xl">

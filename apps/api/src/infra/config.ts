@@ -12,6 +12,8 @@ const esquemaConfig = z.object({
   COLETA_AUTOMATICA: z.preprocess((valor) => (valor === '' ? undefined : valor), z.enum(['sim', 'nao']).default('sim')),
   // Nomes separados por ponto e vírgula.
   TELEGRAM_GRUPOS_INICIAIS: z.string().max(2000).optional(),
+  // O leitor do Discord (fase 17) é opcional: só "sim" liga. Vazio ou ausente vale como desligado.
+  DISCORD_LIGADO: z.preprocess((valor) => (valor === '' ? undefined : valor), z.enum(['sim', 'nao']).default('nao')),
   // O token do bot do Discord e o id do canal que ele lê. Vazio vale como não informado.
   DISCORD_TOKEN: z.preprocess((valor) => (valor === '' ? undefined : valor), z.string().regex(/^[\w.-]{50,100}$/).optional()),
   DISCORD_CANAL: z.preprocess((valor) => (valor === '' ? undefined : valor), z.string().regex(/^\d{15,25}$/).optional()),
@@ -35,7 +37,9 @@ export type Config = {
   coletaAutomatica: boolean;
   /** Grupos do Telegram já escolhidos na primeira vez que a lista é buscada. */
   gruposIniciaisTelegram: string[];
-  /** O bot do Discord e o canal que ele lê. Null se falta um dos dois. O token nunca vai para a tela nem para o log. */
+  /** Desligado por padrão: o radar não lê o Discord nem mostra o cartão dele. */
+  discordLigado: boolean;
+  /** O bot do Discord e o canal que ele lê. Null se está desligado ou falta um dos dois. O token nunca vai para a tela nem para o log. */
   discord: { token: string; canal: string } | null;
   /** Currículos, tokens do Gmail, sessão do Telegram: tudo fora do Git. Padrão: dados/ na raiz do projeto. */
   pastaDados: string;
@@ -59,6 +63,7 @@ export function lerConfig(ambiente: Record<string, string | undefined>): Config 
     GMAIL_CONTA,
     COLETA_AUTOMATICA,
     TELEGRAM_GRUPOS_INICIAIS,
+    DISCORD_LIGADO,
     DISCORD_TOKEN,
     DISCORD_CANAL,
     PASTA_DADOS,
@@ -72,7 +77,8 @@ export function lerConfig(ambiente: Record<string, string | undefined>): Config 
     contaGmail: GMAIL_CONTA ?? null,
     coletaAutomatica: COLETA_AUTOMATICA === 'sim',
     gruposIniciaisTelegram: (TELEGRAM_GRUPOS_INICIAIS ?? '').split(';').map((nome) => nome.trim()).filter((nome) => nome !== ''),
-    discord: DISCORD_TOKEN && DISCORD_CANAL ? { token: DISCORD_TOKEN, canal: DISCORD_CANAL } : null,
+    discordLigado: DISCORD_LIGADO === 'sim',
+    discord: DISCORD_LIGADO === 'sim' && DISCORD_TOKEN && DISCORD_CANAL ? { token: DISCORD_TOKEN, canal: DISCORD_CANAL } : null,
     pastaDados: resolve(RAIZ, PASTA_DADOS ?? 'dados'),
     arquivoEmpresas: resolve(RAIZ, EMPRESAS_CURADAS ?? 'empresas.json'),
     pastaSincronizacao: PASTA_SINCRONIZACAO ? resolve(RAIZ, PASTA_SINCRONIZACAO) : null,

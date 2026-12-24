@@ -160,22 +160,6 @@ Viram vaga as mensagens com uma palavra de cargo e dois sinais de anúncio (requ
 
 A sessão do Telegram dá acesso total à sua conta. Ela fica só em `dados/telegram`, nunca no Git, e não deve ir para backup, nuvem nem para outro computador: em cada computador, rode `npm run telegram:entrar`. **Desconectar Telegram**, na tela Sistema, encerra a sessão no Telegram e apaga o arquivo.
 
-### Vagas do Discord
-
-O radar lê um canal de vagas de um servidor seu no Discord, como o canal em que o bot [Vaguinhas](https://vaguinhas-1.vercel.app/) posta as vagas júnior. A leitura é feita por um **bot seu**, nunca pela sua conta pessoal, e o bot só lê: nunca envia, apaga, edita, reage nem entra em servidor. Na primeira vez, volta 7 dias; depois, lê as mensagens novas junto com "Buscar vagas novas" e com a coleta automática. O link da vaga é a chave: a mesma vaga postada de novo não repete. Na tela **Sistema**, o cartão **Vagas do Discord** mostra o canal, as mensagens dos últimos 30 dias, a última leitura e o botão **Reler últimos 30 dias**.
-
-Para configurar (os cliques são seus, uma vez só):
-
-1. **Servidor e Vaguinhas.** No Discord, crie um servidor seu (o "+" na barra da esquerda → Criar o meu) e um canal de texto, por exemplo `#vagas-junior`. No site do Vaguinhas, clique em **Adicionar ao Discord**, escolha o servidor e autorize. No canal, digite `/junior #vagas-junior`.
-2. **Criar o bot.** Abra o [Discord Developer Portal](https://discord.com/developers/applications) → **New Application** → nome "Radar de Vagas" → aceite os termos → **Create**.
-3. **Instalação.** No menu **Installation**, em **Installation Contexts**, deixe só **Guild Install**; em **Install Link**, escolha **None** e salve.
-4. **Bot.** No menu **Bot**: desligue **Public Bot** (assim só você pode adicioná-lo); em **Privileged Gateway Intents**, ligue só **Message Content Intent** (as mensagens do Vaguinhas chegam vazias sem ele) e deixe Presence e Server Members desligados; clique em **Save Changes**. Depois, **Reset Token** → **Copy**. O token é uma senha: cole só no `.env`, em `DISCORD_TOKEN=`, e não mande para ninguém.
-5. **Convidar com o mínimo.** No menu **OAuth2** → **OAuth2 URL Generator**, marque só o escopo **bot** e, em **Bot Permissions**, só **View Channels** e **Read Message History**. Copie o link gerado (ele termina em `permissions=66560`), abra no navegador, escolha o seu servidor e autorize.
-6. **Id do canal.** No Discord, em Configurações do usuário → **Avançado**, ligue o **Modo desenvolvedor**. Clique com o botão direito no canal `#vagas-junior` → **Copiar ID do canal** e cole no `.env`, em `DISCORD_CANAL=`.
-7. Feche e abra o radar. Na tela **Sistema**, no cartão **Vagas do Discord**, clique em **Reler últimos 30 dias**.
-
-Se o cartão avisar que as mensagens chegaram vazias, falta o Message Content Intent (passo 4). Se disser que o bot não tem acesso, confira, nas permissões do canal, se o cargo do bot tem "Ver canal" e "Ler histórico de mensagens". Para trocar o token, use **Reset Token** de novo e atualize o `.env`: o antigo para de funcionar na hora.
-
 ### Analisar vaga
 
 Na tela **Analisar vaga**, cole o texto de uma ou mais vagas, ou um print (Ctrl+V, arrastar ou "Escolher imagem"). O print é lido no seu computador, com o Tesseract em português e inglês, e o texto aparece no campo para você corrigir antes de analisar; a imagem não é guardada. Cada vaga aparece com título, empresa, local, nível, link e "Combina X% com você", com os motivos, os avisos e o alerta de golpe. **Salvar na fila** guarda a vaga com a fonte "Analisada à mão", **Já me candidatei** guarda e registra a candidatura, e **Descartar** não salva nada. Se a vaga já está no radar, ela ganha só mais uma origem. O link é opcional: sem ele, a vaga aparece "Sem link", e o detalhe da vaga tem um campo para colar o link depois.
@@ -236,6 +220,27 @@ O painel lateral mostra o que foi preenchido, com borda verde na página, e o qu
 
 A extensão só age quando você clica no ícone, e só na aba aberta. Não clica em Enviar, Próximo nem Candidatar-se, não mexe em login, senha nem captcha e não troca o que você já escreveu. Só conversa com a API em `127.0.0.1`. Nunca funciona no LinkedIn. Na Gupy, funciona com as mesmas regras, e dá para desligar em **Configurações** da extensão ("Preencher também na Gupy"); desligada, a extensão não preenche nada lá.
 
+## Opcional
+
+Partes que vêm desligadas e só funcionam se você ligar no `.env`. Sem elas, o radar funciona igual.
+
+### Vagas do Discord
+
+Desligado por padrão: o radar não fala com o Discord, a coleta não o chama e o cartão não aparece na tela **Sistema**. Ligado, o radar lê um canal de vagas de um servidor seu no Discord, como o canal em que o bot [Vaguinhas](https://vaguinhas-1.vercel.app/) posta as vagas júnior. A leitura é feita por um **bot seu**, nunca pela sua conta pessoal, e o bot só lê: nunca envia, apaga, edita, reage nem entra em servidor. Na primeira vez, volta 7 dias; depois, lê as mensagens novas junto com "Buscar vagas novas" e com a coleta automática. O link da vaga é a chave: a mesma vaga postada de novo não repete. Na tela **Sistema**, o cartão **Vagas do Discord** mostra o canal, as mensagens dos últimos 30 dias, a última leitura e o botão **Reler últimos 30 dias**.
+
+Para configurar (os cliques são seus, uma vez só):
+
+1. **Ligar.** No `.env`, troque `DISCORD_LIGADO=nao` por `DISCORD_LIGADO=sim`.
+2. **Servidor e Vaguinhas.** No Discord, crie um servidor seu (o "+" na barra da esquerda → Criar o meu) e um canal de texto, por exemplo `#vagas-junior`. No site do Vaguinhas, clique em **Adicionar ao Discord**, escolha o servidor e autorize. No canal, digite `/junior #vagas-junior`.
+3. **Criar o bot.** Abra o [Discord Developer Portal](https://discord.com/developers/applications) → **New Application** → nome "Radar de Vagas" → aceite os termos → **Create**.
+4. **Instalação.** No menu **Installation**, em **Installation Contexts**, deixe só **Guild Install**; em **Install Link**, escolha **None** e salve.
+5. **Bot.** No menu **Bot**: desligue **Public Bot** (assim só você pode adicioná-lo); em **Privileged Gateway Intents**, ligue só **Message Content Intent** (as mensagens do Vaguinhas chegam vazias sem ele) e deixe Presence e Server Members desligados; clique em **Save Changes**. Depois, **Reset Token** → **Copy**. O token é uma senha: cole só no `.env`, em `DISCORD_TOKEN=`, e não mande para ninguém.
+6. **Convidar com o mínimo.** No menu **OAuth2** → **OAuth2 URL Generator**, marque só o escopo **bot** e, em **Bot Permissions**, só **View Channels** e **Read Message History**. Copie o link gerado (ele termina em `permissions=66560`), abra no navegador, escolha o seu servidor e autorize.
+7. **Id do canal.** No Discord, em Configurações do usuário → **Avançado**, ligue o **Modo desenvolvedor**. Clique com o botão direito no canal `#vagas-junior` → **Copiar ID do canal** e cole no `.env`, em `DISCORD_CANAL=`.
+8. Feche e abra o radar. Na tela **Sistema**, no cartão **Vagas do Discord**, clique em **Reler últimos 30 dias**.
+
+Se o cartão avisar que as mensagens chegaram vazias, falta o Message Content Intent (passo 5). Se disser que o bot não tem acesso, confira, nas permissões do canal, se o cargo do bot tem "Ver canal" e "Ler histórico de mensagens". Para trocar o token, use **Reset Token** de novo e atualize o `.env`: o antigo para de funcionar na hora.
+
 ## Demonstração pública
 
 A demonstração é o mesmo site, gerado com `npm run build:demo`. No lugar da API, um servidor na memória da página responde as mesmas rotas, com as mesmas regras de nota, leitura de vagas, Top 10 e "Quem me respondeu?". Os dados vêm de `apps/web/src/demo/fotografia.json`, uma foto tirada da API rodando no banco do `npm run demo`. O script da foto se recusa a rodar se o perfil não for o da Juliane Demo ou se aparecer um link fora dos domínios fictícios. A tela Empresas usa uma lista fictícia, `apps/api/demo/empresas.json`.
@@ -249,7 +254,7 @@ Antes de publicar, rode `npm run build:demo` e `npm run demo:conferir`. A public
 - A API ouve só em `127.0.0.1` e recusa pedidos vindos de outros sites ou de outros endereços, o que barra DNS rebinding. A única extensão aceita é a do radar, pelo ID fixo.
 - Perfil, currículos e candidaturas ficam no banco e na pasta `dados/` do seu computador. Nada disso entra no Git.
 - Toda entrada é validada com Zod. Descrições de vaga viram texto puro no servidor, e só links `http` e `https` são aceitos.
-- Não há raspagem de sites nem login automático: as fontes são APIs públicas do GitHub, os alertas do Gmail, a API oficial do Telegram, só para leitura, com o login feito por você no terminal, e a API do Discord, com um bot seu que só lê um canal. O LinkedIn nunca é acessado por programa: as Buscas rápidas só abrem links no seu navegador.
+- Não há raspagem de sites nem login automático: as fontes são APIs públicas do GitHub, os alertas do Gmail, a API oficial do Telegram, só para leitura, com o login feito por você no terminal, e, se você ligar, a API do Discord, com um bot seu que só lê um canal. O LinkedIn nunca é acessado por programa: as Buscas rápidas só abrem links no seu navegador.
 - O token do bot do Discord fica só no `.env`, que não entra no Git nem no pacote da sincronização, e nunca aparece na tela nem no log.
 - O OCR dos prints roda no seu computador, com os idiomas instalados pelo npm. Nada é enviado para fora, e a imagem não é guardada.
 - O pacote da sincronização é criptografado com AES-256-GCM, com a chave tirada da senha pelo scrypt. A sessão do Telegram, os tokens do Gmail e o `.env` nunca entram nele.
