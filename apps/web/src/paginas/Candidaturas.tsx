@@ -1,6 +1,6 @@
-import { esquemaStatus, type ResumoCandidatura } from '@radar/contratos';
+import { esquemaStatus, STATUS_FINALIZADOS, type ResumoCandidatura } from '@radar/contratos';
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
-import { useId } from 'react';
+import { useId, useState } from 'react';
 import { Link, useSearchParams } from 'react-router';
 import { listarCandidaturas } from '../api/candidaturas';
 import { AvisoDeCobranca, Etiqueta } from '../componentes/candidatura/Etiqueta';
@@ -9,7 +9,7 @@ import { formatarData, NOME_DO_STATUS, tempoDesde } from '../componentes/rotulos
 import { Botao } from '../componentes/ui/Botao';
 import { estiloDeEntrada } from '../componentes/ui/Campo';
 import { Select } from '../componentes/ui/Select';
-import { Send } from 'lucide-react';
+import { ChevronDown, Send } from 'lucide-react';
 import { Aviso } from '../componentes/ui/Aviso';
 import { CabecalhoPagina } from '../componentes/ui/CabecalhoPagina';
 import { Cartao } from '../componentes/ui/Cartao';
@@ -35,6 +35,8 @@ export function Candidaturas() {
 
   const dados = consulta.data;
   const total = dados ? Object.values(dados.totais).reduce((soma, n) => soma + n, 0) : 0;
+  const ativas = dados?.itens.filter((c) => !STATUS_FINALIZADOS.includes(c.status)) ?? [];
+  const finalizadas = dados?.itens.filter((c) => STATUS_FINALIZADOS.includes(c.status)) ?? [];
 
   return (
     <>
@@ -119,8 +121,9 @@ export function Candidaturas() {
         {dados && (dados.itens.length > 0 || filtrando) && (
           <p>
             {dados.itens.length === 0 && filtrando && 'Nenhuma candidatura com esses filtros.'}
-            {dados.itens.length === 1 && '1 candidatura, da novidade mais recente para a mais antiga.'}
-            {dados.itens.length > 1 && `${dados.itens.length} candidaturas, da novidade mais recente para a mais antiga.`}
+            {ativas.length === 1 && '1 candidatura ativa, da novidade mais recente para a mais antiga.'}
+            {ativas.length > 1 && `${ativas.length} candidaturas ativas, da novidade mais recente para a mais antiga.`}
+            {ativas.length === 0 && finalizadas.length > 0 && 'Nenhuma candidatura ativa.'}
           </p>
         )}
         {filtrando && (
@@ -130,16 +133,44 @@ export function Candidaturas() {
         )}
       </div>
 
-      {dados && dados.itens.length > 0 && (
-        <ul className="mt-4 grid gap-4">
-          {dados.itens.map((candidatura) => (
-            <li key={candidatura.id}>
-              <CartaoCandidatura candidatura={candidatura} />
-            </li>
-          ))}
-        </ul>
+      {ativas.length > 0 && <ListaDeCandidaturas itens={ativas} />}
+      {finalizadas.length > 0 && (
+        // Filtrando por Recusada ou Encerrada, a seção já vem aberta: é o que foi pedido.
+        <Finalizadas key={parametros.get('status') ?? ''} itens={finalizadas} abertaDeInicio={ativas.length === 0} />
       )}
     </>
+  );
+}
+
+function ListaDeCandidaturas({ itens }: { itens: ResumoCandidatura[] }) {
+  return (
+    <ul className="mt-4 grid gap-4">
+      {itens.map((candidatura) => (
+        <li key={candidatura.id}>
+          <CartaoCandidatura candidatura={candidatura} />
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+/** Recusadas e encerradas: ficam guardadas, mas recolhidas, para não disputar espaço com as que estão andando. */
+function Finalizadas({ itens, abertaDeInicio }: { itens: ResumoCandidatura[]; abertaDeInicio: boolean }) {
+  const id = useId();
+  const [aberta, setAberta] = useState(abertaDeInicio);
+  return (
+    <section aria-labelledby={`${id}-titulo`} className="mt-8 border-t border-borda pt-4">
+      <h2 id={`${id}-titulo`} className="text-lg font-semibold">
+        <Botao variante="fantasma" aria-expanded={aberta} aria-controls={`${id}-lista`} onClick={() => setAberta(!aberta)}>
+          <ChevronDown aria-hidden="true" className={`size-4 transition-transform ${aberta ? 'rotate-180' : ''}`} />
+          Finalizadas ({itens.length})
+        </Botao>
+      </h2>
+      <p className="text-sm text-texto-suave">Recusadas e encerradas, da novidade mais recente para a mais antiga.</p>
+      <div id={`${id}-lista`} hidden={!aberta}>
+        <ListaDeCandidaturas itens={itens} />
+      </div>
+    </section>
   );
 }
 

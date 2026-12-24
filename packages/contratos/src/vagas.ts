@@ -1,9 +1,11 @@
 import { z } from 'zod';
 import { esquemaAvaliacao } from './avaliacao';
+import { esquemaStatus } from './status';
 
 export const esquemaNivel = z.enum(['estagio', 'trainee', 'junior', 'inicial', 'pleno', 'senior', 'especialista']);
 export const esquemaModelo = z.enum(['remoto', 'hibrido', 'presencial']);
-export const esquemaSituacao = z.enum(['nova', 'pulada', 'autorizada']);
+/** "encerrada": você marcou que a vaga fechou. A coleta nunca muda a situação. */
+export const esquemaSituacao = z.enum(['nova', 'pulada', 'autorizada', 'encerrada']);
 
 export type Nivel = z.infer<typeof esquemaNivel>;
 export type Modelo = z.infer<typeof esquemaModelo>;
@@ -31,6 +33,7 @@ export const esquemaVaga = z.object({
   situacao: esquemaSituacao,
   /** Existe quando a vaga foi autorizada. */
   candidaturaId: z.number().int().nullable(),
+  candidaturaStatus: esquemaStatus.nullable(),
   motivoPulo: z.string().nullable(),
   salario: z.string().nullable(),
   pais: z.string().nullable(),
@@ -74,11 +77,14 @@ export const esquemaPulo = z.object({
   motivo: z.string().trim().min(1, 'Diga por que você pulou a vaga.').max(200, 'Use até 200 caracteres.'),
 });
 
-export const esquemaLista = z.enum(['fila', 'puladas', 'descartadas']);
+export const esquemaLista = z.enum(['fila', 'puladas', 'descartadas', 'encerradas']);
 export type Lista = z.infer<typeof esquemaLista>;
 
-/** A fila mostra só as vagas desta idade, em dias, até a usuária pedir todas. */
-export const IDADE_PADRAO = 90;
+/** A fila e o Top 10 mostram só as vagas desta idade, em dias, até a usuária pedir todas. */
+export const IDADE_PADRAO = 30;
+
+/** A coleta não grava vaga nova mais antiga que isso. Fica acima do padrão para o "Mostrar todas" ter o que mostrar. */
+export const IDADE_MAXIMA_DA_COLETA = 90;
 
 /** Valor do filtro de país para vagas em que ele não foi identificado. */
 export const PAIS_NAO_INFORMADO = 'nao_informado';
@@ -92,7 +98,7 @@ export const esquemaFiltroVagas = z.object({
   /** Publicadas nos últimos N dias. Sem data de publicação, vale a entrada no radar. Null mostra todas. */
   dias: z
     .enum(['7', '15', '30', '90', 'todas'])
-    .default('90')
+    .default('30')
     .transform((dias) => (dias === 'todas' ? null : Number(dias))),
   /** Mostra todas as vagas de um grupo, sem agrupar nem paginar. */
   grupo: z.string().min(1).max(250).optional(),
@@ -116,7 +122,12 @@ export const esquemaListaVagas = z.object({
   pagina: z.number().int(),
   paginas: z.number().int(),
   /** Quantas há em cada lista, só com o filtro de data. */
-  totais: z.object({ fila: z.number().int(), puladas: z.number().int(), descartadas: z.number().int() }),
+  totais: z.object({
+    fila: z.number().int(),
+    puladas: z.number().int(),
+    descartadas: z.number().int(),
+    encerradas: z.number().int(),
+  }),
   /** Valores que existem no banco, para montar os filtros. */
   opcoes: z.object({ fontes: z.array(z.string()), paises: z.array(z.string()) }),
 });

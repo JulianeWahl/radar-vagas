@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { acharLinkDeCandidatura } from './link';
-import { relacionarVagas, type VagaParaComparar } from './repetidas';
+import { normalizarTitulo, relacionarVagas, similaridade, type VagaParaComparar } from './repetidas';
 
 function relacionar(...vagas: Partial<VagaParaComparar>[]) {
   const completas = vagas.map((vaga, i) => ({
@@ -65,4 +65,38 @@ describe('acharLinkDeCandidatura', () => {
     ['ignora quem indicou', 'https://exemplo.inhire.app/vagas/1/dev?r=2', 'https://exemplo.inhire.app/vagas/1/dev'],
     ['não quebra com link inválido', 'https://[', null],
   ])('%s', (_nome, texto, esperado) => expect(acharLinkDeCandidatura(texto)).toBe(esperado));
+});
+
+describe('similaridade', () => {
+  const anuncio = [
+    'Vaga: Desenvolvedora Front-end Júnior',
+    'Remoto, CLT.',
+    'Requisitos: React, TypeScript e testes.',
+    'Benefícios: vale-refeição e plano de saúde.',
+    'Candidate-se: https://vagas.exemplo.test/jobs/7?utm_source=grupo-a',
+  ].join('\n');
+
+  it('o mesmo anúncio, com outro rastreio no link e outra pontuação, passa de 90%', () => {
+    const copia = anuncio.replace('grupo-a', 'grupo-b').replace('Vaga:', '📢 VAGA -').toUpperCase();
+    expect(similaridade(anuncio, copia)).toBeGreaterThan(0.9);
+  });
+
+  it('o mesmo cargo com requisitos e benefícios diferentes fica abaixo de 90%', () => {
+    const outra = [
+      'Vaga: Desenvolvedora Front-end Júnior',
+      'Híbrido em Recife, PJ.',
+      'Requisitos: Vue, JavaScript e Figma.',
+      'Benefícios: auxílio home office.',
+      'Candidate-se: https://outra.exemplo.test/jobs/9',
+    ].join('\n');
+    expect(similaridade(anuncio, outra)).toBeLessThan(0.9);
+  });
+
+  it('textos vazios não são parecidos', () => {
+    expect(similaridade('', '')).toBe(0);
+  });
+
+  it('normaliza o título', () => {
+    expect(normalizarTitulo('Desenvolvedor(a) Front-End Jr.')).toBe(normalizarTitulo('desenvolvedor front end jr'));
+  });
 });

@@ -1,7 +1,7 @@
-import { IDADE_PADRAO, PAIS_NAO_INFORMADO, type FiltroVagas, type Lista } from '@radar/contratos';
+import { IDADE_MAXIMA_DA_COLETA, PAIS_NAO_INFORMADO, type FiltroVagas, type Lista } from '@radar/contratos';
 import { inicioDoDia } from '../../dominio/idade';
 import type { Busca, VagaColetada } from '../../fontes/fonte';
-import { Prisma, type PrismaClient, type Situacao, type Vaga } from '../../gerado/prisma/client';
+import { Prisma, type PrismaClient, type Situacao, type StatusCandidatura, type Vaga } from '../../gerado/prisma/client';
 import { FONTE_MANUAL } from './fonte-manual';
 
 export type ResumoGravacao = { novas: number; atualizadas: number; semMudanca: number };
@@ -9,14 +9,14 @@ export type ResumoGravacao = { novas: number; atualizadas: number; semMudanca: n
 const REPETIDA = { select: { titulo: true, fonte: true, url: true, situacao: true } } as const;
 export const INCLUIR = {
   repetidaDe: REPETIDA,
-  candidatura: { select: { id: true } },
+  candidatura: { select: { id: true, status: true } },
   origens: { select: { fonte: true, url: true }, orderBy: { id: 'asc' } },
 } as const;
 
 /** A vaga com a que ela parece repetir. */
 export type VagaLida = Vaga & {
   repetidaDe: Pick<Vaga, 'titulo' | 'fonte' | 'url' | 'situacao'> | null;
-  candidatura: { id: number } | null;
+  candidatura: { id: number; status: StatusCandidatura } | null;
   origens: { fonte: string; url: string | null }[];
 };
 
@@ -24,7 +24,7 @@ export type RepositorioVagas = {
   /**
    * Marca como encerradas as vagas da fonte que sumiram de uma busca completa e não vazia,
    * a não ser que encerrarSumidas seja false.
-   * Vaga nova publicada há mais de IDADE_PADRAO dias não é gravada.
+   * Vaga nova publicada há mais de IDADE_MAXIMA_DA_COLETA dias não é gravada.
    */
   gravarColetadas(fonte: string, busca: Busca, encerrarSumidas?: boolean): Promise<ResumoGravacao>;
   buscarPorUrl(url: string): Promise<Vaga | null>;
@@ -53,6 +53,7 @@ const LISTAS: Record<Lista, Prisma.VagaWhereInput> = {
   fila: { situacao: 'nova', descarte: null },
   puladas: { situacao: 'pulada' },
   descartadas: { situacao: 'nova', descarte: { not: null } },
+  encerradas: { situacao: 'encerrada' },
 };
 
 export function criarRepositorioVagas(prisma: PrismaClient): RepositorioVagas {
@@ -65,7 +66,7 @@ export function criarRepositorioVagas(prisma: PrismaClient): RepositorioVagas {
       const porId = new Map(existentes.map((v) => [v.idExterno, v]));
       const resumo: ResumoGravacao = { novas: 0, atualizadas: 0, semMudanca: 0 };
       const vistaEm = new Date();
-      const limite = inicioDoDia(IDADE_PADRAO, vistaEm);
+      const limite = inicioDoDia(IDADE_MAXIMA_DA_COLETA, vistaEm);
       const gravaveis = coletadas.filter(
         (c) => porId.has(c.idExterno) || c.publicadaEm === null || c.publicadaEm >= limite,
       );
@@ -134,7 +135,7 @@ export function criarRepositorioVagas(prisma: PrismaClient): RepositorioVagas {
       const agrupar = lista === 'fila' && !grupo;
       // Sem transação: dentro dela, o include faria o Prisma buscar as relações em paralelo na mesma conexão,
       // e o pg avisa que isso vai deixar de funcionar. Fora dela, cada consulta usa uma conexão do pool.
-      const [itens, grupos, total, semFiltroDeIdade, fila, puladas, descartadas, fontes, paises] = await Promise.all([
+      const [itens, grupos, total, semFiltroDeIdade, fila, puladas, descartadas, encerradas, fontes, paises] = await Promise.all([
         prisma.vaga.findMany({
           where,
           omit: { descricao: true },
@@ -154,6 +155,7 @@ export function criarRepositorioVagas(prisma: PrismaClient): RepositorioVagas {
         prisma.vaga.count({ where: naLista('fila') }),
         prisma.vaga.count({ where: naLista('puladas') }),
         prisma.vaga.count({ where: naLista('descartadas') }),
+        prisma.vaga.count({ where: naLista('encerradas') }),
         prisma.vaga.findMany({ distinct: ['fonte'], select: { fonte: true }, orderBy: { fonte: 'asc' } }),
         prisma.vaga.findMany({ distinct: ['pais'], select: { pais: true }, orderBy: { pais: 'asc' } }),
       ]);
@@ -164,7 +166,7 @@ export function criarRepositorioVagas(prisma: PrismaClient): RepositorioVagas {
         total,
         antigas: semFiltroDeIdade - total,
         paginas: grupo ? 1 : Math.max(1, Math.ceil(linhas / POR_PAGINA)),
-        totais: { fila, puladas, descartadas },
+        totais: { fila, puladas, descartadas, encerradas },
         opcoes: { fontes: fontes.map((f) => f.fonte), paises: paises.map((p) => p.pais ?? PAIS_NAO_INFORMADO) },
       };
     },

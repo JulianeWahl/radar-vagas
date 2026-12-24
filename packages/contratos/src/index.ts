@@ -1,4 +1,5 @@
 export * from './candidaturas';
+export * from './status';
 export * from './avaliacao';
 export * from './coletas';
 export * from './curriculos';
@@ -16,3 +17,4 @@ export * from './fontes';
 export * from './telegram';
 export * from './analisar';
 export * from './sincronizacao';
+export * from './buscas';

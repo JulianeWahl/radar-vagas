@@ -121,6 +121,7 @@ Os dois computadores precisam estar na mesma versão: antes de sincronizar, rode
 | `npm run sincronizar:exportar` | Grava os seus dados num pacote criptografado em `PASTA_SINCRONIZACAO`, para levar ao outro computador |
 | `npm run sincronizar:importar` | Traz o pacote mais novo da pasta, ou um arquivo: `npm run sincronizar:importar -- CAMINHO`. Recusa trocar mudanças daqui sem `-- --substituir` |
 | `npm run telegram:entrar` | Conecta o radar à sua conta do Telegram, só para leitura (você digita o código no terminal) |
+| `npm run telegram:diagnostico` | Lê os últimos 30 dias dos grupos marcados e diz quantas mensagens viraram vaga e por que as outras não. Para testar um grupo público antes de marcá-lo: `npm run telegram:diagnostico -- t.me/nome` ou `-- @nome`; outro período: `-- --dias 60` |
 | `npm run lint` | Procura problemas no código |
 | `npm run typecheck` | Confere os tipos |
 | `npm test` | Roda os testes, sem precisar do banco |
@@ -135,15 +136,27 @@ O [CI](.github/workflows/ci.yml) roda lint, tipos, os dois grupos de testes e o 
 
 ### Coletar vagas
 
-Na tela **Fila**, clique em "Buscar vagas novas". As fontes são issues abertas de quatro repositórios: frontendbr/vagas, backend-br/vagas, pydevbr/vagas e velrino/jobs. Só o GitHub é consultado, nunca o site da vaga. Vagas do LinkedIn, da Gupy e de outros sites entram pela tela **Adicionar vaga**, colando o texto.
+Na tela **Fila**, clique em "Buscar vagas novas". As fontes são issues abertas de quatro repositórios: frontendbr/vagas, backend-br/vagas, pydevbr/vagas e velrino/jobs. Só o GitHub é consultado, nunca o site da vaga. Vagas do LinkedIn, da Gupy e de outros sites entram pelos alertas por e-mail, ou pela tela **Analisar vaga**, colando o texto ou o print.
 
-A tela inicial é o **Top 10 de hoje**: as vagas de nota 60 ou mais que você ainda não viu, de todas as fontes, com no máximo uma por empresa e quatro por fonte. A lista é escolhida na primeira abertura do dia e fica igual até a meia-noite. Se você descartar uma, a próxima entra no lugar.
+A tela inicial é o **Top 10 de hoje**: as vagas de nota 60 ou mais que você ainda não viu, de todas as fontes, com no máximo uma por empresa e quatro por fonte. A lista é escolhida na primeira abertura do dia e fica igual até a meia-noite. Se você descartar uma, ou marcar como **Vaga encerrada**, a próxima entra no lugar.
+
+A fila e o Top 10 mostram as vagas dos últimos 30 dias; o filtro **Publicação** tem "Mostrar todas". A coleta grava vagas de até 90 dias, para "Mostrar todas" ter o que mostrar.
+
+Quando souber que uma vaga fechou, clique em **Vaga encerrada** no cartão do Top 10, na fila ou no detalhe. Ela sai na hora, com Desfazer, e vai para a aba **Encerradas** da fila, onde **Reabrir** devolve. A coleta não traz de volta uma vaga que você encerrou. Se a vaga já tem candidatura autorizada ou enviada, a candidatura fica como **Encerrada**, com o registro na linha do tempo; em entrevista ou oferta, nada muda sozinho.
+
+### Buscas rápidas e LinkedIn
+
+No fim do **Top 10**, a seção **Buscas rápidas** tem botões que abrem, numa aba nova do seu navegador, buscas prontas: vagas júnior do LinkedIn das últimas 24 horas no Brasil (React, Node, TypeScript, full stack), posts do LinkedIn das últimas 24 horas com "vaga júnior" e a tecnologia, Gupy e Indeed. O radar só monta o endereço: nunca entra, lê ou raspa o LinkedIn, e não faz login em nada. O que você achar, cole em **Analisar vaga**. Os botões e os termos mudam no fim da tela **Perfil**; "Voltar às buscas padrão" desfaz.
+
+Os **alertas de vaga do LinkedIn** por e-mail são lidos com os outros alertas do Gmail (remetentes `jobalerts-noreply@linkedin.com` e `jobs-noreply@linkedin.com`): cada vaga do alerta entra na fila com nota parcial e fonte "linkedin", e o link vai sem o rastreio. Para criar um alerta, no LinkedIn, busque a vaga (por exemplo "desenvolvedor júnior", local Brasil), use os filtros que quiser e ligue **Criar alerta** (ou "Definir alerta") no alto dos resultados; em **Preferências → Alertas de vaga**, escolha receber por e-mail, todo dia. O e-mail vai para o endereço principal da conta do LinkedIn: se não for o do radar, adicione o do radar em **Configurações → Acesso → Endereços de e-mail** e marque-o como principal, ou crie no Gmail principal um encaminhamento automático com filtro `from:jobalerts-noreply@linkedin.com`.
 
 ### Grupos do Telegram
 
 O radar lê, com a sua conta, os grupos de vagas que você escolher, junto com "Buscar vagas novas" e com a coleta automática. Ele só lê: nunca envia, responde, entra nem sai de grupo, e não marca mensagens como lidas. Cada mensagem que parece vaga entra na fila com nota parcial e fonte "Telegram · nome do grupo"; o resto é ignorado. Mensagens que pedem contato no privado, fotos, Pix, taxa ou dados pessoais ganham o alerta de golpe.
 
-Para conectar, siga os passos do cartão **Grupos do Telegram** na tela **Sistema**: crie o api_id e o api_hash em [my.telegram.org](https://my.telegram.org), rode `npm run telegram:entrar` e digite o código que chega no app. As chaves e a sessão ficam em `dados/telegram`. Depois, clique em "Atualizar lista" e marque os grupos. Os nomes em `TELEGRAM_GRUPOS_INICIAIS` no `.env` já vêm marcados na primeira vez. Na primeira leitura, cada grupo volta 3 dias; depois, só as mensagens novas.
+Para conectar, siga os passos do cartão **Grupos do Telegram** na tela **Sistema**: crie o api_id e o api_hash em [my.telegram.org](https://my.telegram.org), rode `npm run telegram:entrar` e digite o código que chega no app. As chaves e a sessão ficam em `dados/telegram`. Depois, clique em "Atualizar lista" e marque os grupos. Os nomes em `TELEGRAM_GRUPOS_INICIAIS` no `.env` já vêm marcados na primeira vez. Na primeira leitura, cada grupo volta 30 dias, o mesmo período da fila; depois, só as mensagens novas. Ao lado de cada grupo marcado aparecem quantas mensagens ele teve nos últimos 30 dias e a data da última, com o selo "Parado" quando não teve nenhuma: é o sinal para desmarcar. O botão **Reler últimos 30 dias** lê o grupo de novo na hora, útil depois de uma mudança nas regras; o que já estava no radar não se repete.
+
+Viram vaga as mensagens com uma palavra de cargo e dois sinais de anúncio (requisitos, salário, modelo de trabalho, "candidate-se"...), ou com uma palavra de cargo e um link de vaga (Gupy, LinkedIn Jobs, Lever, um endereço com `/jobs` ou `/vagas`...). Mensagens encaminhadas valem como as outras. Imagens sem legenda ainda não são lidas.
 
 A sessão do Telegram dá acesso total à sua conta. Ela fica só em `dados/telegram`, nunca no Git, e não deve ir para backup, nuvem nem para outro computador: em cada computador, rode `npm run telegram:entrar`. **Desconectar Telegram**, na tela Sistema, encerra a sessão no Telegram e apaga o arquivo.
 
@@ -168,6 +181,8 @@ Abra uma vaga pela fila para ver a descrição, o currículo sugerido e as respo
 No fim das respostas, escolha o currículo e clique em **Autorizar e abrir** (também no cartão do Top 10). Nada é enviado: o radar guarda as cópias, abre o site da vaga em outra aba e mostra a página da candidatura, com um botão para copiar cada resposta. A candidatura fica em **Falta enviar**, listada no topo do Top 10, até você clicar em **Enviei**. Para vagas por e-mail, **Abrir e-mail** abre o seu programa de e-mail com destinatário, assunto e texto prontos; você anexa o currículo e envia.
 
 Cada mudança de status entra na linha do tempo com a data. Quando uma candidatura enviada, respondida, em teste ou em entrevista passa 7 dias sem novidade, a lista avisa que é hora de cobrar. Registrar a cobrança recomeça a contagem.
+
+Recusadas e encerradas saem de Falta enviar e dos avisos de cobrança. Na tela **Candidaturas**, as ativas ficam em cima, e as recusadas e encerradas vão para **Finalizadas**, que começa recolhida.
 
 ### Quem me respondeu?
 

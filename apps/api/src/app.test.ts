@@ -35,6 +35,8 @@ const candidaturasFalsas: Dependencias['candidaturas'] = {
   desfazerDireta: naoUsar,
   recentesNaEmpresa: naoUsar,
   registrarEnvioPelaExtensao: naoUsar,
+  encerrarVaga: naoUsar,
+  desfazerEncerramento: naoUsar,
 };
 
 let servidor: Server | undefined;
@@ -67,7 +69,7 @@ async function chamar(
     top: { hoje: naoUsar },
     extensao: { buscar: naoUsar },
     respostasSalvas: { listar: naoUsar, salvar: naoUsar, editar: naoUsar, apagar: naoUsar },
-    telegram: { situacao: naoUsar, atualizarGrupos: naoUsar, escolher: naoUsar, desconectar: naoUsar },
+    telegram: { situacao: naoUsar, atualizarGrupos: naoUsar, escolher: naoUsar, desconectar: naoUsar, reler: naoUsar },
     analise: { analisar: naoUsar, lerImagem: naoUsar, salvar: naoUsar },
     sincronizacao: { estado: naoUsar, exportar: naoUsar, importar: naoUsar },
     ...dependencias,

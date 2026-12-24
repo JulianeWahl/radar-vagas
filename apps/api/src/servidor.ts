@@ -74,6 +74,7 @@ const telegram = criarServicoTelegram(
   criarClienteTelegram(arquivosTelegram),
   criarRepositorioTelegram(prisma),
   config.gruposIniciaisTelegram,
+  avaliar,
 );
 
 const respostasSalvas = criarRepositorioRespostasSalvas(prisma);
@@ -93,7 +94,7 @@ const app = criarApp({
   empresas: criarServicoEmpresas(listasDeEmpresas, vagas, candidaturas),
   gmail,
   alertas,
-  top: criarServicoTop(criarRepositorioTop(prisma)),
+  top: criarServicoTop(criarRepositorioTop(prisma), perfis),
   extensao: criarServicoExtensao(criarRepositorioExtensao(prisma), perfis, respostasSalvas),
   respostasSalvas,
   telegram,

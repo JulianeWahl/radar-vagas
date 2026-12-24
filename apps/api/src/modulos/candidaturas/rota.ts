@@ -48,7 +48,7 @@ export function rotaLocalizador(servico: ServicoCandidaturas): Router {
   return rota;
 }
 
-/** Fica em /api/vagas: autorizar é uma ação sobre a vaga. */
+/** Fica em /api/vagas: autorizar e encerrar são ações sobre a vaga, mas mexem na candidatura dela. */
 export function rotaAutorizar(servico: ServicoCandidaturas): Router {
   const rota = Router();
   rota.post('/:id/autorizar', async (req, res) => {
@@ -59,6 +59,12 @@ export function rotaAutorizar(servico: ServicoCandidaturas): Router {
   });
   rota.get('/:id/candidaturas-recentes', async (req, res) => {
     res.json(await servico.recentesNaEmpresa(lerId(req)));
+  });
+  rota.post('/:id/encerrar', async (req, res) => {
+    res.json(await servico.encerrarVaga(lerId(req)));
+  });
+  rota.post('/:id/desfazer-encerramento', async (req, res) => {
+    res.json(await servico.desfazerEncerramento(lerId(req)));
   });
   return rota;
 }

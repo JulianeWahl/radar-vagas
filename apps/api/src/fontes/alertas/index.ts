@@ -3,14 +3,17 @@ import { detectarModelo, detectarNiveis } from '../../dominio/classificacao';
 import { chaveDoCargo } from '../../dominio/repetidas';
 import type { VagaColetada } from '../fonte';
 import { lerAlertaIndeed, type VagaDoAlerta } from './indeed';
+import { lerAlertaLinkedin } from './linkedin';
 import { lerEmail } from './mime';
 
 type Leitor = (texto: string, recebidoEm: Date) => VagaDoAlerta[] | null;
 
 // Para incluir uma fonte: escreva o leitor a partir de uma amostra real e troque o null aqui.
-const SITES: Record<string, { dominio: string; leitor: Leitor | null }> = {
+// remetentes: só estes endereços entram na busca do Gmail. O LinkedIn manda muitos outros e-mails (mensagens,
+// notificações), que apareceriam como "não reconhecidos".
+const SITES: Record<string, { dominio: string; leitor: Leitor | null; remetentes?: string[] }> = {
   indeed: { dominio: 'indeed.com', leitor: lerAlertaIndeed },
-  linkedin: { dominio: 'linkedin.com', leitor: null },
+  linkedin: { dominio: 'linkedin.com', leitor: lerAlertaLinkedin, remetentes: ['jobalerts-noreply@linkedin.com', 'jobs-noreply@linkedin.com'] },
   gupy: { dominio: 'gupy.io', leitor: null },
   programathor: { dominio: 'programathor.com.br', leitor: null },
   coodesh: { dominio: 'coodesh.com', leitor: null },
@@ -19,7 +22,7 @@ const SITES: Record<string, { dominio: string; leitor: Leitor | null }> = {
 
 /** Os alertas chegam por encaminhamento automático, que mantém o remetente original no From. */
 export const BUSCA_DE_ALERTAS = `from:(${Object.values(SITES)
-  .map(({ dominio }) => dominio)
+  .flatMap(({ dominio, remetentes }) => remetentes ?? [dominio])
   .join(' OR ')}) newer_than:30d`;
 
 export type AlertaLido = {

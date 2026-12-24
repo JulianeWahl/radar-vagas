@@ -1,0 +1,1 @@
+ALTER TABLE "Perfil" ADD COLUMN "priorizarBrasil" BOOLEAN NOT NULL DEFAULT false;

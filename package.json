@@ -17,6 +17,7 @@
     "demo": "npm run banco && npm run migrar -w @radar/api && npm run demo -w @radar/api",
     "perfil:demo": "npm run perfil:demo -w @radar/api",
     "telegram:entrar": "npm run telegram:entrar -w @radar/api",
+    "telegram:diagnostico": "npm run telegram:diagnostico -w @radar/api --",
     "lint": "eslint . --max-warnings 0",
     "typecheck": "tsc -p . && npm run typecheck --workspaces",
     "test": "vitest run --project unidade",

@@ -1,12 +1,14 @@
 import { IDADE_PADRAO } from '@radar/contratos';
 import { inicioDoDia } from '../../dominio/idade';
-import { escolherTop, NOTA_MINIMA_DO_TOP, TAMANHO_DO_TOP } from '../../dominio/top';
+import { escolherTop, NOTA_MINIMA_DO_TOP, ordenarParaTop, TAMANHO_DO_TOP } from '../../dominio/top';
 import { Prisma, type PrismaClient } from '../../gerado/prisma/client';
 import { INCLUIR, type VagaLida } from '../vagas/repositorio';
 
+export type PreferenciasDoTop = { priorizarBrasil: boolean };
+
 export type RepositorioTop = {
   /** A lista do dia, já com as reposições, na ordem em que as vagas entraram. */
-  doDia(dia: string, agora: Date): Promise<VagaLida[]>;
+  doDia(dia: string, agora: Date, preferencias?: PreferenciasDoTop): Promise<VagaLida[]>;
 };
 
 // Ainda decidível: na fila, sem descarte pela nota e sem sinal de encerrada.
@@ -21,7 +23,12 @@ const CAMPOS_DA_ESCOLHA = {
   descarte: true,
   encerradaEm: true,
   afirmativaParaVoce: true,
+  nota: true,
+  data: true,
+  pais: true,
 } satisfies Prisma.VagaSelect;
+
+const SEM_PREFERENCIAS: PreferenciasDoTop = { priorizarBrasil: false };
 
 const comoData = (dia: string) => new Date(`${dia}T00:00:00Z`);
 
@@ -31,18 +38,18 @@ function ehConflito(erro: unknown): boolean {
 }
 
 export function criarRepositorioTop(prisma: PrismaClient): RepositorioTop {
-  async function doDia(dia: string, agora: Date, tentativa = 1): Promise<VagaLida[]> {
+  async function doDia(dia: string, agora: Date, preferencias = SEM_PREFERENCIAS, tentativa = 1): Promise<VagaLida[]> {
     try {
-      return await escolher(dia, agora);
+      return await escolher(dia, agora, preferencias);
     } catch (erro) {
-      if (tentativa < 3 && ehConflito(erro)) return doDia(dia, agora, tentativa + 1);
+      if (tentativa < 3 && ehConflito(erro)) return doDia(dia, agora, preferencias, tentativa + 1);
       throw erro;
     }
   }
 
   // Dentro da transação, só consultas sem relações. Com include, o Prisma busca as relações em paralelo
   // na mesma conexão, e o pg avisa que isso vai deixar de funcionar. As vagas completas vêm depois.
-  const escolher = async (dia: string, agora: Date): Promise<VagaLida[]> => {
+  const escolher = async (dia: string, agora: Date, preferencias: PreferenciasDoTop): Promise<VagaLida[]> => {
     const ids = await prisma.$transaction(
       async (tx) => {
         const data = comoData(dia);
@@ -67,10 +74,9 @@ export function criarRepositorioTop(prisma: PrismaClient): RepositorioTop {
             id: { notIn: itens.map((item) => item.vagaId) },
           },
           select: CAMPOS_DA_ESCOLHA,
-          orderBy: [{ nota: 'desc' }, { data: 'desc' }, { id: 'asc' }],
         });
         // Afirmativa para um grupo do perfil vem antes, ainda pela nota e com os mesmos limites.
-        const emOrdem = [...candidatas.filter((v) => v.afirmativaParaVoce), ...candidatas.filter((v) => !v.afirmativaParaVoce)];
+        const emOrdem = ordenarParaTop(candidatas, preferencias);
         const novas = escolherTop(emOrdem, disponiveis, tamanho - disponiveis.length);
         if (!top) await tx.topDoDia.create({ data: { dia: data, tamanho: novas.length } });
         const ultima = itens.at(-1)?.posicao ?? 0;

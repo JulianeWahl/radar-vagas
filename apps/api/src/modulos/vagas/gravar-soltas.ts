@@ -1,6 +1,13 @@
-import { IDADE_PADRAO } from '@radar/contratos';
+import { IDADE_MAXIMA_DA_COLETA } from '@radar/contratos';
 import { inicioDoDia } from '../../dominio/idade';
-import { chaveDoCargo } from '../../dominio/repetidas';
+import { normalizarLink } from '../../dominio/link';
+import {
+  chaveDoCargo,
+  DIAS_PARA_COMPARAR_TEXTO,
+  normalizarTitulo,
+  SIMILARIDADE_MINIMA,
+  similaridade,
+} from '../../dominio/repetidas';
 import type { VagaColetada } from '../../fontes/fonte';
 import type { Prisma } from '../../gerado/prisma/client';
 import { dadosDoAnuncio, mudou } from './repositorio';
@@ -10,7 +17,9 @@ export type ResumoGravacao = { novas: number; atualizadas: number; semMudanca: n
 /**
  * Grava vagas que chegam soltas, uma mensagem por vez: alertas por e-mail e grupos do Telegram.
  * Diferente da coleta do GitHub, nunca marca vaga como encerrada, porque a fonte não traz a lista completa.
- * A mesma vaga já vista em outra fonte (mesmo link de candidatura, ou mesma empresa e título) vira só mais uma origem.
+ * A mesma vaga já vista em outra fonte vira só mais uma origem. É a mesma quando tem, nesta ordem:
+ * a mesma empresa e o mesmo título; o mesmo link, normalizado e sem rastreio; ou, se falta a empresa em um dos dois,
+ * o mesmo título e um texto mais de 90% parecido, postado até 7 dias antes ou depois.
  */
 export async function gravarVagasSoltas(
   tx: Prisma.TransactionClient,
@@ -32,7 +41,42 @@ export async function gravarVagasSoltas(
     const chave = chaveDoCargo(vaga.empresa, vaga.titulo);
     if (chave && !porCargo.has(chave)) porCargo.set(chave, vaga);
   }
-  const limite = inicioDoDia(IDADE_PADRAO, agora);
+  const limite = inicioDoDia(IDADE_MAXIMA_DA_COLETA, agora);
+
+  // Por link: o anúncio e o link de candidatura, normalizados, porque cada grupo cola o link com um rastreio diferente.
+  const porLink = new Map<string, { id: number; fonte: string }>();
+  const guardarLinks = (vaga: { id: number; fonte: string }, links: (string | null)[]) => {
+    for (const link of links) {
+      const chave = chaveDoLink(link);
+      if (chave && !porLink.has(chave)) porLink.set(chave, vaga);
+    }
+  };
+  for (const vaga of await tx.vaga.findMany({ select: { id: true, fonte: true, url: true, urlCandidatura: true }, orderBy: { id: 'asc' } })) {
+    guardarLinks(vaga, [vaga.url, vaga.urlCandidatura]);
+  }
+
+  // Por texto: só as vagas postadas perto das que chegaram agora.
+  const dataDe = (vaga: VagaColetada) => vaga.publicadaEm ?? agora;
+  const maisAntiga = Math.min(agora.getTime(), ...vagas.map((v) => dataDe(v).getTime()));
+  const janela = DIAS_PARA_COMPARAR_TEXTO * 86_400_000;
+  const recentes: Recente[] = (
+    await tx.vaga.findMany({
+      where: { data: { gte: new Date(maisAntiga - janela) } },
+      select: { id: true, fonte: true, empresa: true, titulo: true, descricao: true, data: true },
+      orderBy: { id: 'asc' },
+    })
+  ).map((v) => ({ ...v, tituloNormalizado: normalizarTitulo(v.titulo) }));
+  const parecida = (coletada: VagaColetada) => {
+    const titulo = normalizarTitulo(coletada.titulo);
+    const data = dataDe(coletada).getTime();
+    return recentes.find(
+      (v) =>
+        (v.empresa === null || coletada.empresa === null) &&
+        v.tituloNormalizado === titulo &&
+        Math.abs(v.data.getTime() - data) <= janela &&
+        similaridade(v.descricao, coletada.descricao) > SIMILARIDADE_MINIMA,
+    );
+  };
 
   for (const coletada of vagas) {
     const atual = existentes.get(coletada.idExterno);
@@ -44,7 +88,11 @@ export async function gravarVagasSoltas(
       continue;
     }
     const chave = chaveDoCargo(coletada.empresa, coletada.titulo);
-    const mesma = (chave ? porCargo.get(chave) : undefined) ?? (await mesmoLink(tx, coletada.urlCandidatura));
+    const mesma =
+      (chave ? porCargo.get(chave) : undefined) ??
+      // Só o link de candidatura: o do anúncio é o da mensagem, igual para as várias vagas de uma mensagem só.
+      porLink.get(chaveDoLink(coletada.urlCandidatura) ?? '') ??
+      parecida(coletada);
     if (mesma) {
       resumo.semMudanca++;
       // Mesma fonte com outro id (o local mudou, por exemplo): é a mesma vaga, só foi vista de novo.
@@ -70,8 +118,17 @@ export async function gravarVagasSoltas(
       },
     });
     if (chave) porCargo.set(chave, { id: criada.id, fonte });
+    guardarLinks(criada, [criada.url, criada.urlCandidatura]);
+    recentes.push({ ...criada, tituloNormalizado: normalizarTitulo(criada.titulo) });
   }
   return resumo;
+}
+
+type Recente = { id: number; fonte: string; empresa: string | null; titulo: string; descricao: string; data: Date; tituloNormalizado: string };
+
+function chaveDoLink(link: string | null): string | null {
+  if (!link || !URL.canParse(link)) return null;
+  return normalizarLink(link);
 }
 
 /** A vaga já no radar com este link, como anúncio ou como link de candidatura. */

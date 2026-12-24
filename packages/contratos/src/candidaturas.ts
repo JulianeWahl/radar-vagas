@@ -3,14 +3,8 @@ import { esquemaMotivo } from './avaliacao';
 import { esquemaCurriculo } from './curriculos';
 import { esquemaIdiomaTexto } from './perfil';
 import { esquemaResposta } from './respostas';
+import { esquemaStatus } from './status';
 import { esquemaModelo } from './vagas';
-
-export const esquemaStatus = z.enum(['autorizada', 'enviada', 'respondeu', 'teste', 'entrevista', 'oferta', 'recusada']);
-export type Status = z.infer<typeof esquemaStatus>;
-
-/** Nestes status, sete dias sem novidade pedem uma cobrança. */
-export const STATUS_QUE_ESPERAM_RETORNO: readonly Status[] = ['enviada', 'respondeu', 'teste', 'entrevista'];
-export const DIAS_PARA_COBRAR = 7;
 
 export const esquemaAutorizacao = z.object({
   idioma: esquemaIdiomaTexto,

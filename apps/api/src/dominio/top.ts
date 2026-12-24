@@ -4,6 +4,24 @@ export const MAXIMO_POR_FONTE = 4;
 
 export type VagaParaTop = { id: number; grupo: string; fonte: string };
 
+export type VagaParaOrdenar = { id: number; nota: number | null; data: Date | string | number; pais: string | null; afirmativaParaVoce: string | null };
+
+/**
+ * A ordem das candidatas ao Top 10: afirmativa para você antes, depois a maior nota, a mais nova.
+ * Com priorizarBrasil, entre vagas com a mesma nota, a do Brasil vem antes da mais nova. A nota não muda.
+ */
+export function ordenarParaTop<T extends VagaParaOrdenar>(vagas: T[], { priorizarBrasil }: { priorizarBrasil: boolean }): T[] {
+  const tempo = (v: T) => new Date(v.data).getTime();
+  return [...vagas].sort(
+    (a, b) =>
+      Number(b.afirmativaParaVoce !== null) - Number(a.afirmativaParaVoce !== null) ||
+      (b.nota ?? -1) - (a.nota ?? -1) ||
+      (priorizarBrasil ? Number(b.pais === 'Brasil') - Number(a.pais === 'Brasil') : 0) ||
+      tempo(b) - tempo(a) ||
+      a.id - b.id,
+  );
+}
+
 /**
  * Escolhe na ordem recebida (da maior nota para a menor), pulando a vaga de uma empresa que já entrou
  * e a de uma fonte que já tem o máximo. As já escolhidas contam para os dois limites.

@@ -13,23 +13,36 @@ export type GrupoDoTelegram = { id: string; nome: string };
 export type MensagemDoTelegram = {
   id: number;
   data: Date;
-  /** O texto, com os links escondidos em palavras escritos por extenso no fim. */
+  /** O texto, com os links escondidos em palavras escritos por extenso no fim. Vazio numa imagem sem legenda. */
   texto: string;
   /** O link da mensagem no Telegram. */
   link: string;
+  encaminhada: boolean;
+  /** "photo", "document"...: o tipo do anexo, ou null sem anexo. O anexo nunca é baixado. */
+  midia: string | null;
 };
 
 export type LeituraDoGrupo = {
-  /** Só mensagens com id maior que este. Null na primeira leitura. */
+  /** Só mensagens com id maior que este. Null na primeira leitura e ao reler. */
   depoisDe: number | null;
-  /** Na primeira leitura, não volta antes desta data. */
+  /** Sem depoisDe, não volta antes desta data. */
   desde: Date;
   limite: number;
 };
 
+/** Quantas mensagens o grupo teve desde a data, e quando foi a última: mostra quando um grupo morreu. */
+export type AtividadeDoGrupo = { mensagens: number; ultimaEm: Date | null };
+
 export type SessaoTelegram = {
   grupos(): Promise<GrupoDoTelegram[]>;
-  mensagens(grupoId: string, leitura: LeituraDoGrupo): Promise<MensagemDoTelegram[]>;
+  /**
+   * O grupo, pelo id ou por um endereço público (t.me/nome ou @nome). Só consulta: não entra no grupo.
+   * Serve ao diagnóstico de um grupo antes de marcá-lo.
+   */
+  grupo(alvo: string): Promise<GrupoDoTelegram>;
+  /** O grupo pode vir pelo id ou pelo nome público. */
+  mensagens(alvo: string, leitura: LeituraDoGrupo): Promise<MensagemDoTelegram[]>;
+  atividade(alvo: string, desde: Date, limite: number): Promise<AtividadeDoGrupo>;
   /** Encerra esta sessão no Telegram, como "Encerrar sessão" em Dispositivos. */
   sair(): Promise<void>;
 };
@@ -88,23 +101,56 @@ function sessao(tg: TelegramClient): SessaoTelegram {
       return grupos;
     },
 
-    async mensagens(grupoId, { depoisDe, desde, limite }) {
+    async grupo(alvo) {
+      const chat = await tg.getChat(par(alvo));
+      if (chat.type !== 'chat' || !TIPOS_DE_GRUPO.has(chat.chatType)) {
+        throw new ErroFonte('formato', 'Esse endereço não é de um grupo nem de um canal.');
+      }
+      return { id: String(chat.id), nome: chat.title };
+    },
+
+    async mensagens(alvo, { depoisDe, desde, limite }) {
       const lidas: MensagemDoTelegram[] = [];
-      // Do mais novo para o mais antigo. Na primeira leitura, para na data; nas outras, no id da última lida.
-      for await (const mensagem of tg.iterHistory(Number(grupoId), { minId: depoisDe ?? 0, limit: limite })) {
+      // Do mais novo para o mais antigo. Sem depoisDe, para na data; com ele, no id da última lida.
+      for await (const mensagem of tg.iterHistory(par(alvo), { minId: depoisDe ?? 0, limit: limite })) {
         if (depoisDe === null && mensagem.date < desde) break;
         if (mensagem.isService) continue;
-        const texto = textoCompleto(mensagem);
-        if (texto.trim() === '') continue;
-        lidas.push({ id: mensagem.id, data: mensagem.date, texto, link: mensagem.link });
+        lidas.push({
+          id: mensagem.id,
+          data: mensagem.date,
+          texto: textoCompleto(mensagem),
+          link: mensagem.link,
+          encaminhada: mensagem.forward !== null,
+          midia: mensagem.media?.type ?? null,
+        });
       }
       return lidas.reverse();
+    },
+
+    async atividade(alvo, desde, limite) {
+      let mensagens = 0;
+      let ultimaEm: Date | null = null;
+      for await (const mensagem of tg.iterHistory(par(alvo), { limit: limite })) {
+        if (mensagem.isService) continue;
+        ultimaEm ??= mensagem.date;
+        if (mensagem.date < desde) break;
+        mensagens++;
+      }
+      return { mensagens, ultimaEm };
     },
 
     async sair() {
       await tg.logOut();
     },
   };
+}
+
+/** O id gravado no banco vira número; "t.me/nome", "https://t.me/nome" e "@nome" viram o nome público. */
+export function par(alvo: string): number | string {
+  if (/^-?\d+$/.test(alvo)) return Number(alvo);
+  const nome = /^(?:https?:\/\/)?(?:t\.me|telegram\.me)\/(?:s\/)?([A-Za-z0-9_]{4,})\/?$/.exec(alvo.trim())?.[1] ?? /^@?([A-Za-z0-9_]{4,})$/.exec(alvo.trim())?.[1];
+  if (!nome) throw new ErroFonte('formato', 'Use um link t.me/nome ou um @nome. Link de convite (t.me/+...) não serve: ele só funciona para entrar.');
+  return nome;
 }
 
 // "Candidate-se aqui" com o link escondido na palavra: o link vai por extenso no fim, para o radar achar.

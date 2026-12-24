@@ -481,3 +481,96 @@ A Juliane escolheu, entre três propostas, o pacote criptografado. As outras era
 | O aviso no topo aparece com mudança sua e mais de 1 dia desde a última exportação ou importação | Contar só a exportação | Depois de importar no notebook, a referência é a importação: o que mudou desde ela não foi exportado. |
 | O nome do pacote leva data e hora até os segundos, sem o nome do computador | Nome do computador no arquivo | Duas exportações seguidas não gravam uma por cima da outra, e o nome do arquivo, visível no Drive, não diz nada sobre você. |
 | A sessão do Telegram nunca entra no pacote, como decidido na fase 13 | | Ela dá acesso total à conta. Cada computador faz o próprio `npm run telegram:entrar`. |
+
+## Fase 16: vagas encerradas, recusadas e mais vagas brasileiras
+
+### Etapa 1: vagas encerradas
+
+O levantamento de 24/12/2026 mostrou que nenhuma das 88 vagas da fila vindas do GitHub era de issue fechada: todas estavam abertas. As vagas "já fechadas" eram anúncios antigos cuja issue ninguém fechou. 47 das 102 vagas da fila tinham mais de 30 dias; no backend-br, 17 de 20.
+
+| Decisão | Alternativa | Motivo |
+| --- | --- | --- |
+| Não perguntar ao GitHub pelas issues fechadas desde a última coleta | Uma consulta extra por repositório, com `state=closed&since=` | A coleta já lê só issues abertas, e uma vaga que some de uma busca completa vira "possivelmente encerrada" na hora. A consulta extra só mudaria algo em dois casos que hoje não acontecem: busca incompleta, quando o repositório passa de 500 issues abertas (10 páginas de 50; a maior fonte devolveu 84), e coleta suspeita, com menos da metade das vagas da anterior. **Rever se alguma fonte passar de 500 issues abertas**: a tela Sistema mostra quantas vagas cada coleta recebeu. |
+| "Vaga encerrada" é uma situação nova da vaga, `encerrada`, ao lado de nova, pulada e autorizada | Usar o `encerradaEm` da coleta; pular com o motivo "Vaga encerrada" | A coleta apaga o `encerradaEm` quando a issue reaparece, e a issue de uma vaga antiga continua aberta: a vaga voltaria à fila. A situação é decisão sua e a coleta nunca muda. Pular misturaria "não quero" com "fechou". |
+| Aba "Encerradas" na fila, com "Reabrir" | Esconder sem volta | Dá para desfazer depois que o aviso some. |
+| Na vaga com candidatura, a vaga continua autorizada e a candidatura muda para o status novo `encerrada`, com evento "A vaga foi encerrada." | Mudar a situação da vaga | A candidatura é o que você acompanha. Só autorizada e enviada mudam sozinhas: em entrevista ou oferta o processo pode seguir mesmo com o anúncio fechado, e o botão nem aparece. |
+| Desfazer na candidatura é um evento novo, "Encerramento desfeito.", de volta ao status anterior, lido do próprio evento de encerramento | Apagar o evento | A linha do tempo só recebe inclusões. |
+| O botão fica no Top 10, na fila e no detalhe, e o aviso com Desfazer usa o aviso do canto da tela, com o foco no Desfazer | O aviso dentro de cada página | O cartão some na hora, e o aviso continua visível em qualquer tela. |
+| A vaga encerrada continua contando como "seus dados" na sincronização | | A impressão já cobre toda vaga com situação diferente de nova. |
+
+### Etapa 2: candidaturas recusadas
+
+| Decisão | Alternativa | Motivo |
+| --- | --- | --- |
+| Recusada e Encerrada são os status finalizados (`STATUS_FINALIZADOS`) | Só Recusada | As duas terminam sem seguir adiante. |
+| Falta enviar, cobrança e Top 10 não mudaram: já deixavam de fora qualquer status que não fosse o deles. Ganharam um teste para os dois status | Filtrar de novo em cada lugar | Falta enviar só lista autorizadas, a cobrança só os status que esperam retorno, e o Top 10 só vagas sem candidatura. O que fazia a recusada "subir" era a tela Candidaturas, ordenada pela novidade mais recente. |
+| Na tela Candidaturas, as finalizadas vão para "Finalizadas", recolhida, abaixo das ativas. Filtrando por Recusada ou Encerrada, ela já vem aberta | Esconder as finalizadas | Continuam a um clique, e o "Quem me respondeu?" continua achando todas. |
+
+### Etapa 3: padrão de 30 dias
+
+| Decisão | Alternativa | Motivo |
+| --- | --- | --- |
+| A fila e o Top 10 mostram 30 dias por padrão (`IDADE_PADRAO`), no lugar dos 90 decididos na fase 4. "Mostrar todas" continua | Manter 90 | O levantamento da etapa 1 mostrou que quase metade da fila tinha mais de 30 dias e era, na prática, vaga já preenchida. |
+| A coleta continua gravando vagas novas de até 90 dias (`IDADE_MAXIMA_DA_COLETA`) | Usar o mesmo número | Com 30 também na coleta, "Mostrar todas" perderia as vagas entre 31 e 90 dias. |
+| Idade na nota: +5 até 7 dias, 0 de 8 a 30, -9 depois de 30 | +5 até 7, +2 até 30, 0 até 60, -9 depois | Combina com o padrão da fila: o desconto começa onde a fila para de mostrar. |
+| A demonstração recalcula as notas ao carregar a foto | Tirar a foto de novo | A API já recalcula ao abrir. Assim, a foto não precisa ser refeita a cada mudança de regra. |
+
+### Etapa 4: mais vagas brasileiras
+
+| Decisão | Alternativa | Motivo |
+| --- | --- | --- |
+| "Priorizar vagas no Brasil", no Perfil, desligado por padrão. Ligado, no Top 10, entre vagas com a mesma nota, a do Brasil vem antes da mais nova | Somar pontos à nota | A nota mede a vaga contra o perfil; o país é uma preferência de ordem. A afirmativa para você continua vindo antes de tudo. |
+| "Do Brasil" é o país lido da vaga (`pais = 'Brasil'`): local no Brasil (cidade, estado, "Brasil") ou anúncio escrito em português | Uma lista de empresas brasileiras | O radar já lê o país de cada vaga para o filtro da fila. Uma lista de empresas teria de ser mantida à mão. |
+| A ordem do Top 10 virou uma função do domínio (`ordenarParaTop`), usada pela API e pela demonstração | Repetir a ordem nos dois | As duas listas não podem divergir. |
+
+Fontes brasileiras pesquisadas em 24/12/2026, sem adicionar nenhuma: cada uma foi conferida com uma requisição ao endereço público e ao `robots.txt`.
+
+| Fonte | Como receber | Situação |
+| --- | --- | --- |
+| ProgramaThor | Feed RSS público em `programathor.com.br/jobs.rss` (33 vagas, 4 júnior). O `robots.txt` só fecha áreas de usuário e empresa | Boa candidata: RSS é feito para ser lido |
+| Remotar | `api.remotar.com.br/jobs`, JSON paginado (5.092 vagas, 50 por página), sem documentação nem termos publicados; o site não tem `robots.txt` | Funciona, mas é a API interna do site: perguntar à Remotar antes |
+| Trampos | `trampos.co/api/v2/opportunities`, JSON; o `robots.txt` libera tudo. Muitas vagas fora de tecnologia | Possível, sem documentação oficial |
+| Coodesh | Sem RSS nem API pública; só o sitemap de vagas. Muitas vagas da Coodesh já chegam pelo backend-br e frontendbr | Sem acesso por programa; o alerta por e-mail já tem lugar no leitor, falta o formato |
+| GeekHunter | O `robots.txt` fecha `/jobs` e `/vagas-` para robôs | Não usar |
+| vagas.com.br | O `robots.txt` fecha `/api/` e `/vagas/pesquisas` | Não usar por programa |
+| Gupy | O portal libera o `robots.txt`, mas não há API pública documentada | Busca rápida (etapa 5) ou alerta por e-mail |
+| Repositórios do GitHub | Dos 15 da lista do backend-br, só frontendbr, backend-br e pydevbr (já lidos), datascience-br e react-brasil tiveram vagas novas em 30 dias; os outros estão parados | datascience-br e react-brasil são fáceis de somar, com pouco volume |
+
+### Etapa 5: buscas rápidas e LinkedIn
+
+| Decisão | Alternativa | Motivo |
+| --- | --- | --- |
+| O radar não acessa o LinkedIn por programa: nada de robô, raspagem ou login. As buscas rápidas são links comuns que abrem no seu navegador, com a sua sessão | Ler as páginas de resultado | Os termos de uso do LinkedIn proíbem a coleta automática, e a conta é sua. |
+| Endereços: vagas com `f_E=2` (nível de entrada), `f_TPR=r86400` (24 horas) e `geoId` do Brasil; posts com `datePosted="past-24h"`; Indeed com `fromage=1`; Gupy pela busca do portal | Só a palavra-chave | O filtro já vem aplicado. Se o site mudar os parâmetros, o botão abre a busca sem filtro, sem quebrar. |
+| As buscas ficam no Perfil (`buscasRapidas`, JSON). Null quer dizer "as padrão"; salvar o perfil sem mexer nelas mantém null | Gravar sempre a lista | Uma melhoria nas buscas padrão chega a quem nunca as mudou. |
+| A seção fica no fim do Top 10, com o lembrete de colar em Analisar vaga | Uma tela própria | É onde você decide o que fazer no dia. |
+| Alertas do LinkedIn por e-mail: leitor novo, pelo formato do texto do alerta (título, empresa, local, selos e "Ver vaga: link"). A busca do Gmail pede só `jobalerts-noreply@` e `jobs-noreply@linkedin.com` | Todo e-mail de `linkedin.com` | O LinkedIn manda mensagens e notificações que virariam "não reconhecido". |
+| O leitor foi escrito sem uma amostra real: neste computador o Gmail não está conectado. Os testes usam um alerta fictício com a estrutura pública dos alertas | Esperar a amostra | Se o formato real for outro, o leitor devolve "não reconhecido" (nada é inventado) e o e-mail aparece na tela Sistema; aí `npm run gmail:amostras -w @radar/api` guarda um exemplo para ajustar. |
+
+### Telegram
+
+O diagnóstico de 23/12/2026 leu 30 dias dos 5 grupos marcados: 3 estavam parados (nenhuma mensagem no período; a última de um deles era de 2024) e foram desmarcados. Os 2 ativos tiveram 27 e 18 mensagens; nenhuma era só imagem nem encaminhada. A maioria das vagas recusadas era sênior ou fora de desenvolvimento, e as regras de leitura estavam certas: o problema era volume.
+
+| Decisão | Alternativa | Motivo |
+| --- | --- | --- |
+| A primeira leitura de um grupo volta 30 dias (`IDADE_PADRAO`), e não 3. Até 1.500 mensagens por grupo e por leitura | Manter 3 dias | Com poucas dezenas de mensagens por mês, 3 dias quase sempre davam zero. 30 dias é o que a fila mostra. |
+| "Reler últimos 30 dias" por grupo marcado, que lê do começo do período e reavalia as notas se entrou vaga nova | Apagar a última mensagem lida e esperar a coleta | Serve depois de mudar uma regra. As repetidas são reconhecidas como na coleta. Os totais "até agora" do grupo não somam de novo as mensagens relidas, e a última mensagem lida nunca volta. |
+| Ao lado de cada grupo marcado: mensagens nos últimos 30 dias e a data da última, com o selo "Parado" quando é zero. Vem de uma contagem a cada leitura, gravada no grupo | Contar ao abrir a tela | A tela Sistema não conecta ao Telegram. A contagem para em 3.000 mensagens, o que já é um grupo bem vivo. Os campos novos não entram na impressão da sincronização. |
+| Mensagem curta com palavra de cargo e link de vaga (Gupy, LinkedIn Jobs, Lever, Greenhouse, Workable, InHire, Sólides, Recrutei, Kenoby, Breezy, BambooHR, ou endereço com `jobs`, `vagas`, `careers`, `apply`...) vira vaga sem os 2 sinais de anúncio | Exigir sempre 2 sinais | É o formato comum de "Dev Front Jr na Empresa X: link". Um link qualquer não basta, e pedido de vaga ("procuro...") continua recusado. |
+| Mensagem encaminhada é lida como as outras, e imagem sem legenda é ignorada sem erro | Ignorar encaminhadas | O texto encaminhado é o anúncio original. Ler a imagem (OCR) fica para depois: o diagnóstico não achou nenhuma. |
+| "Especialista" e "consultor(a)" contam como palavra de cargo | | Apareciam em anúncios de TI recusados por falta de cargo. A nota continua descartando sênior e o que não é desenvolvimento: dos 2 grupos, os consultores eram SAP sênior. |
+| Vaga só de estágio é descartada ("Vaga de estágio"). "Estágio ou júnior" conta como júnior. Estágio colado à mão fica com -30, sem descarte | Nota por estágio, com o desconto da matrícula | Você já concluiu o curso. A vaga colada é escolha sua: a nota mostra o motivo, mas não some. O motivo e o aviso da matrícula saíram; "Cita curso em andamento" continua. |
+| Pleno I, Pl 1, "pleno de entrada" e "pleno inicial" ganham -5, no lugar do -20 do pleno comum | Tratar como pleno comum | São vagas de entrada que pedem um pouco mais que júnior. |
+| `npm run telegram:diagnostico` pelo mesmo cliente do radar, aceitando um link t.me ou um @nome | O script com o mtcute direto | Só `cliente.ts` e o login falam com o Telegram, e só com métodos de leitura: o teste de limites continua valendo. Consultar um grupo público pelo endereço não entra nele. Link de convite (t.me/+...) é recusado, porque só serve para entrar. A saída mostra títulos e motivos, nunca o texto inteiro. |
+| A foto da demonstração trocou duas vagas de estágio por trainee | Aceitar um Top com 8 | Com o estágio descartado, a demonstração perderia duas vagas do Top 10. |
+
+### Vaga repetida entre grupos
+
+O diagnóstico do Telegram mostrou a mesma "Desenvolvedor Back-end Pleno" nos dois grupos marcados, sem empresa no anúncio: a regra de empresa + título não a reconhecia.
+
+| Decisão | Alternativa | Motivo |
+| --- | --- | --- |
+| Na gravação de Telegram e alertas por e-mail, a ordem é: empresa + título; mesmo link de candidatura, normalizado e sem rastreio (`utm_*`, `ref`, `gclid`...); e, se falta a empresa em um dos dois, mesmo título normalizado + texto mais de 90% parecido, postado até 7 dias antes ou depois | Só a regra de empresa + título | Grupos repostam o mesmo anúncio com outro rastreio no link, ou copiam o texto com emojis e caixa alta. |
+| A repetida não vira vaga: ganha uma origem a mais ("também apareceu em"), como já acontecia com o mesmo link de candidatura | Criar e marcar como repetida | A fila fica sem duplicatas, e a vaga mostra os dois grupos. |
+| Só o link de candidatura conta, não o do anúncio | Comparar os dois | No Telegram, o link do anúncio é o da mensagem: igual para as várias vagas de uma mensagem só. |
+| Similaridade pelo coeficiente de Dice sobre pares de palavras seguidas, sem acento, caixa, pontuação e links | Distância de edição | Barata para textos longos, e ignora emoji, caixa alta e o link com outro rastreio. A comparação só roda entre vagas com o mesmo título, então quase nunca. |

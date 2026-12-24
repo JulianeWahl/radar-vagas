@@ -53,6 +53,10 @@ export type RepositorioCandidaturas = {
   desfazerDireta(id: number, vagaId: number): Promise<boolean>;
   /** Autorizadas ou enviadas a partir da data. */
   desde(data: Date): Promise<Candidatura[]>;
+  /** "Vaga encerrada" numa vaga sem candidatura: sai da fila. Devolve false se ela não estava mais na fila. */
+  encerrarVaga(vagaId: number): Promise<boolean>;
+  /** Devolve a vaga encerrada à fila. Devolve false se ela não estava encerrada. */
+  reabrirVaga(vagaId: number): Promise<boolean>;
 };
 
 const INCLUIR = {
@@ -129,6 +133,16 @@ export function criarRepositorioCandidaturas(prisma: PrismaClient): RepositorioC
       }),
 
     buscar: (id) => prisma.candidatura.findUnique({ where: { id }, include: INCLUIR }),
+
+    async encerrarVaga(vagaId) {
+      const { count } = await prisma.vaga.updateMany({ where: { id: vagaId, situacao: 'nova' }, data: { situacao: 'encerrada' } });
+      return count === 1;
+    },
+
+    async reabrirVaga(vagaId) {
+      const { count } = await prisma.vaga.updateMany({ where: { id: vagaId, situacao: 'encerrada' }, data: { situacao: 'nova' } });
+      return count === 1;
+    },
 
     async listar({ status, cobrar, busca }, hoje) {
       const where: Prisma.CandidaturaWhereInput = {

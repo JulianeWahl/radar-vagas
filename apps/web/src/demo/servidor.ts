@@ -33,6 +33,7 @@ import {
   esquemaStatus,
   FONTE_ANALISADA,
   MINUTOS_PARA_DESFAZER,
+  STATUS_QUE_A_VAGA_ENCERRADA_FECHA,
   PAIS_NAO_INFORMADO,
   STATUS_QUE_ESPERAM_RETORNO,
   type Candidatura,
@@ -55,7 +56,7 @@ import { localizar } from '../../../api/src/dominio/localizador';
 import { avaliarVaga } from '../../../api/src/dominio/nota';
 import { chaveDoCargo } from '../../../api/src/dominio/repetidas';
 import { limparTexto } from '../../../api/src/dominio/texto';
-import { diaLocal, escolherTop, NOTA_MINIMA_DO_TOP, TAMANHO_DO_TOP } from '../../../api/src/dominio/top';
+import { diaLocal, escolherTop, NOTA_MINIMA_DO_TOP, ordenarParaTop, TAMANHO_DO_TOP } from '../../../api/src/dominio/top';
 import fotografiaBruta from './fotografia.json';
 
 /** O mesmo formato de erro da API: a tela mostra a mensagem como mostraria a de verdade. */
@@ -109,7 +110,9 @@ export function criarEstado(agora = new Date()): Estado {
   const foto = esquemaFotografia.parse(fotografiaBruta);
   // Em dias inteiros, para "hoje" e "ontem" não mudarem de lado à meia-noite.
   const deslocamento = Math.round((agora.getTime() - Date.parse(foto.tiradaEm)) / DIA) * DIA;
-  const estado = trazerParaHoje(foto, deslocamento);
+  const trazida = trazerParaHoje(foto, deslocamento);
+  // Como a API ao abrir: a nota segue as regras de agora, mesmo que a foto seja de antes de uma mudança nelas.
+  const estado = { ...trazida, vagas: reavaliar(trazida.vagas, trazida.perfil) };
   const maior = (ids: number[]) => Math.max(0, ...ids) + 1;
   return {
     ...estado,
@@ -134,6 +137,7 @@ const LISTAS: Record<Lista, (v: Vaga) => boolean> = {
   fila: (v) => v.situacao === 'nova' && v.descarte === null,
   puladas: (v) => v.situacao === 'pulada',
   descartadas: (v) => v.situacao === 'nova' && v.descarte !== null,
+  encerradas: (v) => v.situacao === 'encerrada',
 };
 
 const naoEncontrada = (oque: string) => new ErroDemo(404, 'NAO_ENCONTRADA', `${oque} não existe.`);
@@ -164,8 +168,13 @@ function resumo(vaga: Vaga, maisNoGrupo = 0): VagaResumo {
   return { ...esquemaVagaResumo.omit({ maisNoGrupo: true }).parse(vaga), maisNoGrupo };
 }
 
-const dataDaVaga = (v: Vaga) => Date.parse(v.publicadaEm ?? v.criadaEm);
-const colada = (v: Vaga) => v.fonte === 'manual' || v.fonte === FONTE_ANALISADA;
+// Declarações, e não constantes: criarEstado usa as duas antes desta linha, ao carregar o arquivo.
+function dataDaVaga(v: Vaga): number {
+  return Date.parse(v.publicadaEm ?? v.criadaEm);
+}
+function colada(v: Vaga): boolean {
+  return v.fonte === 'manual' || v.fonte === FONTE_ANALISADA;
+}
 
 /** A mesma ordem da fila da API: abertas antes, maior nota, mais nova. */
 function ordenar(a: Vaga, b: Vaga): number {
@@ -203,6 +212,7 @@ function listarVagas(parametros: URLSearchParams) {
       fila: contar('fila'),
       puladas: contar('puladas'),
       descartadas: contar('descartadas'),
+      encerradas: contar('encerradas'),
     },
     opcoes: {
       fontes: [...new Set(estado.vagas.map((v) => v.fonte))].sort(),
@@ -212,9 +222,12 @@ function listarVagas(parametros: URLSearchParams) {
 }
 
 function top() {
-  const candidatas = estado.vagas
-    .filter((v) => LISTAS.fila(v) && v.encerradaEm === null && (v.nota ?? 0) >= NOTA_MINIMA_DO_TOP)
-    .sort((a, b) => Number(b.afirmativaParaVoce !== null) - Number(a.afirmativaParaVoce !== null) || ordenar(a, b));
+  const candidatas = ordenarParaTop(
+    estado.vagas
+      .filter((v) => LISTAS.fila(v) && v.encerradaEm === null && (v.nota ?? 0) >= NOTA_MINIMA_DO_TOP)
+      .map((v) => ({ ...v, data: dataDaVaga(v) })),
+    { priorizarBrasil: estado.perfil.priorizarBrasil },
+  );
   return {
     dia: diaLocal(new Date()),
     notaMinima: NOTA_MINIMA_DO_TOP,
@@ -225,9 +238,21 @@ function top() {
 
 /** Recalcula a nota de todas as vagas com o perfil, como a API faz ao salvar o perfil. */
 function avaliarTodas(perfil: Perfil): number {
-  let mudadas = 0;
-  estado.vagas = estado.vagas.map((vaga) => {
-    const nova = avaliarVaga(
+  const antes = estado.vagas;
+  estado.vagas = reavaliar(antes, perfil);
+  return estado.vagas.filter((vaga, i) => {
+    const anterior = antes[i];
+    return (
+      JSON.stringify([vaga.nota, vaga.motivos, vaga.avisos, vaga.descarte]) !==
+      JSON.stringify([anterior?.nota, anterior?.motivos, anterior?.avisos, anterior?.descarte])
+    );
+  }).length;
+}
+
+function reavaliar(vagas: Vaga[], perfil: Perfil): Vaga[] {
+  return vagas.map((vaga) => ({
+    ...vaga,
+    ...avaliarVaga(
       {
         ...vaga,
         colada: colada(vaga),
@@ -240,15 +265,8 @@ function avaliarTodas(perfil: Perfil): number {
             },
       },
       perfil,
-    );
-    if (
-      JSON.stringify([nova.nota, nova.motivos, nova.avisos, nova.descarte]) !==
-      JSON.stringify([vaga.nota, vaga.motivos, vaga.avisos, vaga.descarte])
-    )
-      mudadas++;
-    return { ...vaga, ...nova };
-  });
-  return mudadas;
+    ),
+  }));
 }
 
 type NovaNaMemoria = Pick<Vaga, 'fonte' | 'url' | 'titulo' | 'empresa' | 'local' | 'descricao' | 'resumida'>;
@@ -268,6 +286,7 @@ function criarVaga(dados: NovaNaMemoria): Vaga {
     encerradaEm: null,
     situacao: 'nova',
     candidaturaId: null,
+    candidaturaStatus: null,
     motivoPulo: null,
     salario: lerSalario(dados.descricao),
     pais: lerPais(dados),
@@ -404,6 +423,7 @@ function novaCandidatura(
   estado.candidaturas.unshift(candidatura);
   vaga.situacao = 'autorizada';
   vaga.candidaturaId = candidatura.id;
+  vaga.candidaturaStatus = status;
   return detalhar(candidatura);
 }
 
@@ -413,6 +433,7 @@ function registrarEvento(c: Candidatura, evento: Omit<Evento, 'id' | 'ocorridoEm
   c.ultimoEventoEm = ocorridoEm;
   if (evento.paraStatus) {
     c.status = evento.paraStatus;
+    vagaPorId(c.vagaId).candidaturaStatus = evento.paraStatus;
     if (evento.paraStatus === 'enviada' && c.enviadaEm === null) c.enviadaEm = ocorridoEm;
   }
   return detalhar(c);
@@ -580,6 +601,59 @@ const ROTAS: Rota[] = [
       return vaga;
     },
   ],
+  [
+    'POST',
+    /^\/api\/vagas\/(\d+)\/encerrar$/,
+    (p) => {
+      const vaga = vagaPorId(id(p));
+      if (vaga.situacao === 'encerrada' || vaga.candidaturaStatus === 'encerrada') {
+        throw new ErroDemo(409, 'JA_ENCERRADA', 'Essa vaga já está marcada como encerrada.');
+      }
+      if (vaga.candidaturaId !== null) {
+        const c = candidaturaPorId(vaga.candidaturaId);
+        if (!STATUS_QUE_A_VAGA_ENCERRADA_FECHA.includes(c.status)) {
+          throw new ErroDemo(
+            409,
+            'CANDIDATURA_EM_ANDAMENTO',
+            `A candidatura está como "${c.status}" e não muda sozinha. Se o processo acabou, mude o status na página da candidatura.`,
+          );
+        }
+        registrarEvento(
+          c,
+          { tipo: 'mudanca_status', deStatus: c.status, paraStatus: 'encerrada', observacao: 'A vaga foi encerrada.' },
+          undefined,
+        );
+      } else if (vaga.situacao === 'pulada') {
+        throw new ErroDemo(409, 'VAGA_PULADA', 'Devolva a vaga à fila antes de marcar como encerrada.');
+      } else {
+        vaga.situacao = 'encerrada';
+      }
+      return vaga;
+    },
+  ],
+  [
+    'POST',
+    /^\/api\/vagas\/(\d+)\/desfazer-encerramento$/,
+    (p) => {
+      const vaga = vagaPorId(id(p));
+      const naoDa = new ErroDemo(409, 'VAGA_NAO_ENCERRADA', 'Essa vaga não está marcada como encerrada.');
+      if (vaga.candidaturaId !== null) {
+        const c = candidaturaPorId(vaga.candidaturaId);
+        const ultimo = c.eventos.at(-1);
+        if (c.status !== 'encerrada' || ultimo?.paraStatus !== 'encerrada' || !ultimo.deStatus) throw naoDa;
+        registrarEvento(
+          c,
+          { tipo: 'mudanca_status', deStatus: 'encerrada', paraStatus: ultimo.deStatus, observacao: 'Encerramento desfeito.' },
+          undefined,
+        );
+      } else if (vaga.situacao === 'encerrada') {
+        vaga.situacao = 'nova';
+      } else {
+        throw naoDa;
+      }
+      return vaga;
+    },
+  ],
   ['GET', /^\/api\/vagas\/(\d+)\/respostas$/, (p, _, parametros) => preparacao(id(p), parametros.get('idioma'))],
   [
     'PUT',
@@ -719,6 +793,7 @@ const ROTAS: Rota[] = [
       Object.assign(vagaPorId(c.vagaId), {
         situacao: 'nova',
         candidaturaId: null,
+        candidaturaStatus: null,
       });
       return {};
     },

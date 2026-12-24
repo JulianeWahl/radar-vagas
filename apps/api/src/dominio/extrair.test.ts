@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { extrairVagas, limparLinha, pareceVaga } from './extrair';
+import { extrairVagas, limparLinha, motivoDeNaoParecerVaga, pareceVaga } from './extrair';
 
 // Mensagens fictícias, no formato comum em grupos de vagas.
 const UMA = `🚀 VAGA: Desenvolvedora Front-end Júnior
@@ -27,6 +27,27 @@ describe('pareceVaga', () => {
     'Desenvolvedor aqui, alguém indica um bom teclado?',
   ])('recusa conversa: %s', (texto) => {
     expect(pareceVaga(texto)).toBe(false);
+  });
+
+  it.each([
+    'Dev React Jr: https://vagas.exemplo.test/jobs/123',
+    'Desenvolvedora Back-end Júnior https://loja-ficticia.gupy.io/job/456',
+    'Analista de Dados Jr\nhttps://exemplo.test/carreiras/apply?id=7',
+  ])('aceita mensagem curta com cargo e link de vaga: %s', (texto) => {
+    expect(pareceVaga(texto)).toBe(true);
+  });
+
+  it('link sem cara de vaga não basta numa mensagem curta', () => {
+    expect(motivoDeNaoParecerVaga('Dev React, olha isso: https://exemplo.test/blog/dicas')).toBe(
+      'só 0 sinal de anúncio (precisa de 2, ou de um link de vaga)',
+    );
+    expect(motivoDeNaoParecerVaga('Procuro vaga de dev https://exemplo.test/jobs/1')).toBe('parece pedido de vaga ou pergunta');
+  });
+
+  it('reconhece especialista e consultor como cargo', () => {
+    expect(pareceVaga('Especialista em TI Júnior, remoto, CLT')).toBe(true);
+    expect(pareceVaga('Consultora SAP, vaga híbrida em Recife')).toBe(true);
+    expect(motivoDeNaoParecerVaga('Bom dia, pessoal!')).toBe('sem palavra de cargo');
   });
 });
 

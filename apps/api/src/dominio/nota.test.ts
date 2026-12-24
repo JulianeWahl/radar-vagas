@@ -98,9 +98,9 @@ describe('descarte', () => {
 
   it.each([
     ['Programa Trainee', 'Usamos Python no dia a dia.', null],
-    ['Programa de Estágio - TI', 'Noções de React.', null],
+    ['Programa de Estágio - TI', 'Noções de React.', 'Vaga de estágio'],
     ['Programa Trainee', 'Rotação entre as áreas da empresa.', 'Fora de desenvolvimento'],
-    ['Estágio em Marketing', 'Site feito em WordPress.', 'Fora de desenvolvimento'],
+    ['Estágio em Marketing', 'Site feito em WordPress.', 'Vaga de estágio'],
     ['Analista de Dados Júnior', 'Usamos Python.', 'Fora de desenvolvimento'],
   ])('%s que diz "%s"', (titulo, descricao, esperado) => {
     expect(avaliar({ titulo, descricao, niveis: detectarNiveis(titulo) }).descarte).toBe(esperado);
@@ -242,40 +242,47 @@ describe('centro da vaga', () => {
   });
 });
 
-describe('estágio e curso', () => {
-  const descricao = 'Requisitos\n- Graduação em andamento em Computação.';
-  it('desconta estágio que exige matrícula de quem já concluiu', () => {
-    expect(pontos({ niveis: ['estagio'], descricao }, 'matrícula')).toBe(PESOS.estagioExigeMatricula);
-    expect(pontos({ niveis: ['estagio'], descricao }, 'matrícula', { ...juliane, cursoConcluido: false })).toBeUndefined();
+describe('estágio, pleno de entrada e curso', () => {
+  it('descarta a vaga só de estágio, mas "estágio ou júnior" vale pelo júnior', () => {
+    expect(avaliar({ titulo: 'Estágio em Desenvolvimento Web', niveis: ['estagio'] }).descarte).toBe('Vaga de estágio');
+    expect(pontos({ titulo: 'Estágio ou Dev Júnior', niveis: ['estagio', 'junior'] }, 'Nível')).toBe(PESOS.nivelInicial);
   });
+
+  it('na vaga de estágio que você colou, não descarta, mas desconta', () => {
+    const colada = avaliar({ titulo: 'Estágio em Desenvolvimento Web', niveis: ['estagio'], colada: true });
+    expect(colada.descarte).toBeNull();
+    expect(colada.motivos).toContainEqual({ texto: 'Estágio: fora do que você procura', pontos: PESOS.nivelEstagio });
+  });
+
   it.each([
-    ['Graduação em curso em Computação.', PESOS.estagioExigeMatricula],
-    ['Related degree in progress, basic SQL.', PESOS.estagioExigeMatricula],
-    ['Currently enrolled in IT or a related degree.', PESOS.estagioExigeMatricula],
-    ['Current related degree in its final two years.', PESOS.estagioExigeMatricula],
-    ['Related degree in progress or completed.', undefined],
-    ['No specific degree is required.', undefined],
-  ])('lê "%s"', (texto, esperado) => {
-    expect(pontos({ niveis: ['estagio'], descricao: texto }, 'matrícula')).toBe(esperado);
+    ['Desenvolvedor Pleno I', PESOS.nivelPlenoDeEntrada],
+    ['Dev Front-end Pl 1', PESOS.nivelPlenoDeEntrada],
+    ['Desenvolvedora Pleno', PESOS.nivelPleno],
+    ['Desenvolvedor Pleno II', PESOS.nivelPleno],
+  ])('%s', (titulo, esperado) => {
+    expect(avaliar({ titulo, niveis: ['pleno'] }).motivos.find((m) => /[Pp]leno/.test(m.texto))?.pontos).toBe(esperado);
+  });
+
+  it('pleno de entrada dito só na descrição também vale', () => {
+    expect(pontos({ niveis: ['pleno'], descricao: 'Vaga de pleno de entrada para quem tem 2 anos.' }, 'Pleno de entrada')).toBe(
+      PESOS.nivelPlenoDeEntrada,
+    );
+  });
+
+  it.each([
+    ['Graduação em curso em Computação.', true],
+    ['Related degree in progress, basic SQL.', true],
+    ['Currently enrolled in IT or a related degree.', true],
+    ['Current related degree in its final two years.', true],
+    ['Related degree in progress or completed.', false],
+    ['No specific degree is required.', false],
+  ])('lê curso em andamento em "%s"', (texto, avisa) => {
+    expect(avaliar({ niveis: ['junior'], descricao: texto }).avisos.includes('Cita curso em andamento: confira se aceita formados')).toBe(avisa);
   });
   it('no júnior só avisa', () => {
     const { motivos, avisos } = avaliar({ niveis: ['junior'], descricao: '- Cursando graduação em TI.' });
     expect(motivos.some((m) => m.texto.includes('matrícula'))).toBe(false);
     expect(avisos).toEqual(['Cita curso em andamento: confira se aceita formados']);
-  });
-  it('no estágio com nota parcial, avisa para conferir, porque o resumo não traz os requisitos', () => {
-    const { avisos } = avaliar({ niveis: ['estagio'], resumida: true });
-    expect(avisos).toContain('Confira se exige matrícula');
-  });
-  it('no estágio com nota parcial que já cita matrícula, desconta e não repete o aviso', () => {
-    const { motivos, avisos } = avaliar({ niveis: ['estagio'], resumida: true, descricao: 'Currently enrolled in IT or a related degree.' });
-    expect(motivos.some((m) => m.texto.includes('matrícula'))).toBe(true);
-    expect(avisos).not.toContain('Confira se exige matrícula');
-  });
-  it('o aviso não aparece no júnior com nota parcial, nem para quem ainda está no curso', () => {
-    expect(avaliar({ niveis: ['junior'], resumida: true }).avisos).not.toContain('Confira se exige matrícula');
-    const cursando = esquemaPerfil.parse({ ...juliane, cursoConcluido: false });
-    expect(avaliar({ niveis: ['estagio'], resumida: true }, cursando).avisos).not.toContain('Confira se exige matrícula');
   });
 });
 
@@ -316,11 +323,10 @@ describe('idade da vaga', () => {
   it.each([
     [0, true, 'Publicada hoje', 5],
     [7, true, 'Publicada há 7 dias', 5],
-    [8, true, 'Publicada há 8 dias', 2],
-    [30, false, 'No radar há 30 dias', 2],
-    [45, true, 'Publicada há 45 dias', 0],
-    [60, true, 'Publicada há 60 dias', 0],
-    [75, true, 'Publicada há 75 dias', PESOS.idade.acima60Dias],
+    [8, true, 'Publicada há 8 dias', 0],
+    [30, false, 'No radar há 30 dias', 0],
+    [31, true, 'Publicada há 31 dias', PESOS.idade.acima30Dias],
+    [75, true, 'Publicada há 75 dias', PESOS.idade.acima30Dias],
   ])('%i dias', (dias, publicada, texto, esperado) => {
     expect(avaliar({ idade: { dias, publicada } }).motivos.at(-1)).toEqual({ texto, pontos: esperado });
   });

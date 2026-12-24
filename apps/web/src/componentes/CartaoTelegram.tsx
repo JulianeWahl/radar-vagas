@@ -2,7 +2,7 @@ import type { GrupoTelegram, SituacaoTelegram } from '@radar/contratos';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { MessagesSquare } from 'lucide-react';
 import { useId, useState, type SyntheticEvent } from 'react';
-import { atualizarGruposTelegram, buscarSituacaoTelegram, desconectarTelegram, escolherGruposTelegram } from '../api/telegram';
+import { atualizarGruposTelegram, buscarSituacaoTelegram, desconectarTelegram, escolherGruposTelegram, relerGrupoTelegram } from '../api/telegram';
 import { mensagemDoErro } from './mensagemDoErro';
 import { formatarData } from './rotulos';
 import { Aviso } from './ui/Aviso';
@@ -31,8 +31,8 @@ export function CartaoTelegram() {
         Grupos do Telegram
       </h2>
       <p className="mt-1 text-sm text-texto-suave">
-        O radar lê, com a sua conta, só os grupos que você escolher, e só as mensagens novas. Ele nunca envia, responde, entra nem
-        sai de grupo. O que parece vaga entra na fila com nota parcial.
+        O radar lê, com a sua conta, só os grupos que você escolher: na primeira vez, os últimos 30 dias; depois, só as mensagens
+        novas. Ele nunca envia, responde, entra nem sai de grupo. O que parece vaga entra na fila com nota parcial.
       </p>
 
       <div aria-live="polite" className="mt-4 grid gap-3">
@@ -105,6 +105,7 @@ export function CartaoTelegram() {
               setSalvos(true);
             }}
             aoMudar={() => setSalvos(false)}
+            aoReler={guardar}
           />
         </>
       )}
@@ -139,9 +140,14 @@ function Passos({ semChaves }: { semChaves: boolean }) {
   );
 }
 
-type PropsDaEscolha = { grupos: GrupoTelegram[]; aoSalvar: (dados: SituacaoTelegram) => void; aoMudar: () => void };
+type PropsDaEscolha = {
+  grupos: GrupoTelegram[];
+  aoSalvar: (dados: SituacaoTelegram) => void;
+  aoMudar: () => void;
+  aoReler: (dados: SituacaoTelegram) => void;
+};
 
-function EscolhaDeGrupos({ grupos, aoSalvar, aoMudar }: PropsDaEscolha) {
+function EscolhaDeGrupos({ grupos, aoSalvar, aoMudar, aoReler }: PropsDaEscolha) {
   const id = useId();
   const [marcados, setMarcados] = useState(() => new Set(grupos.filter((g) => g.escolhido).map((g) => g.id)));
   const [busca, setBusca] = useState('');
@@ -202,6 +208,8 @@ function EscolhaDeGrupos({ grupos, aoSalvar, aoMudar }: PropsDaEscolha) {
                   )}
                 </span>
               </label>
+              {/* Fora do label: só para grupo já salvo como marcado, porque a releitura usa o que está salvo. */}
+              {grupo.escolhido && <AtividadeDoGrupo grupo={grupo} aoReler={aoReler} />}
             </li>
           ))}
         </ul>
@@ -213,5 +221,58 @@ function EscolhaDeGrupos({ grupos, aoSalvar, aoMudar }: PropsDaEscolha) {
         {salvar.isPending ? 'Salvando...' : 'Salvar grupos'}
       </Botao>
     </form>
+  );
+}
+
+/** Quantas mensagens o grupo teve nos últimos 30 dias: um grupo parado deixa de valer a leitura. E o botão de reler. */
+function AtividadeDoGrupo({ grupo, aoReler }: { grupo: GrupoTelegram; aoReler: (dados: SituacaoTelegram) => void }) {
+  const cliente = useQueryClient();
+  const reler = useMutation({
+    mutationFn: () => relerGrupoTelegram(grupo.id),
+    onSuccess: async (dados) => {
+      aoReler(dados.situacao);
+      // Vagas novas mudam a fila, o Top e os números das outras telas.
+      if (dados.novas > 0) await cliente.invalidateQueries({ predicate: (consulta) => consulta.queryKey[0] !== CHAVE[0] });
+    },
+  });
+  const { mensagens30Dias: quantas, ultimaMensagemEm: ultima } = grupo;
+
+  return (
+    <div className="ml-9 grid gap-2 pb-2">
+      <div className="flex flex-wrap items-center gap-2 text-sm text-texto-suave">
+        {quantas === null ? (
+          <span>A atividade aparece depois da próxima leitura.</span>
+        ) : (
+          <>
+            {quantas === 0 && <Badge tom="alerta">Parado</Badge>}
+            <span>
+              {quantas} {quantas === 1 ? 'mensagem' : 'mensagens'} nos últimos 30 dias
+              {ultima ? ` · última em ${formatarData(ultima)}` : ' · nenhuma mensagem encontrada'}
+            </span>
+          </>
+        )}
+        <Botao
+          type="button"
+          variante="fantasma"
+          tamanho="pequeno"
+          aria-disabled={reler.isPending}
+          aria-label={reler.isPending ? undefined : `Reler últimos 30 dias de ${grupo.nome}`}
+          onClick={() => {
+            if (!reler.isPending) reler.mutate();
+          }}
+        >
+          {reler.isPending ? 'Relendo...' : 'Reler últimos 30 dias'}
+        </Botao>
+      </div>
+      <div aria-live="polite">
+        {reler.isError && <Aviso tom="perigo">{mensagemDoErro(reler.error)}</Aviso>}
+        {reler.isSuccess && (
+          <Aviso tom="sucesso">
+            Reli {reler.data.mensagens} {reler.data.mensagens === 1 ? 'mensagem' : 'mensagens'}: {reler.data.vagas}{' '}
+            {reler.data.vagas === 1 ? 'vaga' : 'vagas'}, {reler.data.novas} {reler.data.novas === 1 ? 'nova' : 'novas'} na fila.
+          </Aviso>
+        )}
+      </div>
+    </div>
   );
 }

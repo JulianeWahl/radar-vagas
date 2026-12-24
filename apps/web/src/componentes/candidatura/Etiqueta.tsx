@@ -12,6 +12,7 @@ const TOM: Record<Status, TomDoBadge> = {
   entrevista: 'destaque',
   oferta: 'sucesso',
   recusada: 'perigo',
+  encerrada: 'neutro',
 };
 
 export function Etiqueta({ status }: { status: Status }) {

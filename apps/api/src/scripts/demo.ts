@@ -75,10 +75,10 @@ try {
     }));
     await repositorioVagas.gravarColetadas('demo', { vagas: coletadas, completa: true });
     await vagas.adicionar({
-      url: 'https://example.com/colada/estagio-acessibilidade',
-      titulo: 'Estágio em Acessibilidade Digital',
+      url: 'https://example.com/colada/trainee-acessibilidade',
+      titulo: 'Trainee em Acessibilidade Digital',
       empresa: 'Instituto Exemplo',
-      descricao: 'Vaga fictícia colada pela tela "Adicionar vaga".\n\nEstágio remoto para revisar a acessibilidade de sites em React, com HTML semântico e testes com leitor de tela.',
+      descricao: 'Vaga fictícia colada pela tela "Adicionar vaga".\n\nPrograma de trainee remoto para revisar a acessibilidade de sites em React, com HTML semântico e testes com leitor de tela.',
     });
     await avaliar();
 

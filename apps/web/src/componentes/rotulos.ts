@@ -10,6 +10,7 @@ export const NOME_DO_STATUS: Record<Status, string> = {
   entrevista: 'Entrevista',
   oferta: 'Oferta',
   recusada: 'Recusada',
+  encerrada: 'Encerrada',
 };
 
 export const NOME_DO_MODELO: Record<Modelo, string> = {

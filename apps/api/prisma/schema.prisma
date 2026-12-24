@@ -27,6 +27,8 @@ enum Situacao {
   nova
   pulada
   autorizada
+  // Marcada por você como encerrada. A coleta nunca muda a situação.
+  encerrada
 }
 
 model Vaga {
@@ -143,6 +145,9 @@ model GrupoTelegram {
   lidoEm             DateTime? @db.Timestamptz(3)
   mensagensLidas     Int       @default(0)
   vagasEncontradas   Int       @default(0)
+  // Contados a cada leitura, para a tela Sistema mostrar quando um grupo para de publicar.
+  mensagens30Dias    Int?
+  ultimaMensagemEm   DateTime? @db.Timestamptz(3)
   atualizadoEm       DateTime  @default(now()) @updatedAt @db.Timestamptz(3)
 }
 
@@ -187,6 +192,10 @@ model Perfil {
   nome              String
   anosExperiencia   Int?
   cursoConcluido    Boolean  @default(false)
+  // No desempate do Top 10, a vaga no Brasil vem antes. A nota não muda.
+  priorizarBrasil   Boolean  @default(false)
+  // Os botões de Buscas rápidas: [{ nome, site, termos }]. Null: valem as buscas padrão.
+  buscasRapidas     Json?
   cidadesProximas   String[]
   // Grupos de vaga afirmativa em que a usuária se encaixa.
   gruposAfirmativos String[] @default([])
@@ -307,6 +316,8 @@ enum StatusCandidatura {
   entrevista
   oferta
   recusada
+  // A vaga foi encerrada antes de uma resposta da empresa.
+  encerrada
 }
 
 enum TipoEvento {

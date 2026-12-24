@@ -73,6 +73,7 @@ const VAGA_DEMO: VagaResumo = {
   encerradaEm: null,
   situacao: 'nova',
   candidaturaId: null,
+  candidaturaStatus: null,
   motivoPulo: null,
   salario: 'R$ 4.000 a R$ 5.000',
   pais: 'Brasil',

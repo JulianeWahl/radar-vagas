@@ -18,11 +18,13 @@ const LISTAS: { lista: Lista; nome: string }[] = [
   { lista: 'fila', nome: 'Para decidir' },
   { lista: 'puladas', nome: 'Puladas' },
   { lista: 'descartadas', nome: 'Descartadas' },
+  { lista: 'encerradas', nome: 'Encerradas' },
 ];
 const VAZIO: Record<Lista, string> = {
   fila: 'A fila está vazia. Busque vagas novas ou adicione uma.',
   puladas: 'Você ainda não pulou nenhuma vaga.',
   descartadas: 'Nenhuma vaga foi descartada.',
+  encerradas: 'Nenhuma vaga marcada como encerrada. Use o botão Vaga encerrada quando souber que uma fechou.',
 };
 
 type Decisao = { id: number; titulo: string; motivo: string | null };

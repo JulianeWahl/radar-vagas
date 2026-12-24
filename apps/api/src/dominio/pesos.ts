@@ -6,9 +6,12 @@ export const PESOS = {
 
   nivelInicial: 26,
   nivelPleno: -13,
+  // "Pleno I", "Pleno de entrada": desconto pequeno, porque é o degrau logo acima do júnior.
+  nivelPlenoDeEntrada: -5,
   nivelSenior: -30,
   nivelNaoInformado: -9,
-  estagioExigeMatricula: -35,
+  // Só na vaga de estágio que você colou: as coletadas são descartadas.
+  nivelEstagio: -30,
 
   tecnologiaPrincipal: { cada: 7, maximo: 21 },
   tecnologiaComplementar: { cada: 2, maximo: 4 },
@@ -20,8 +23,8 @@ export const PESOS = {
   vistoRecusado: -35,
   vistoNaoInformado: -17,
 
-  // Pela idade do anúncio. Entre 31 e 60 dias, nada muda.
-  idade: { ate7Dias: 5, ate30Dias: 2, acima60Dias: -9 },
+  // Pela idade do anúncio. Entre 8 e 30 dias, nada muda. Combina com a fila, que mostra 30 dias.
+  idade: { ate7Dias: 5, acima30Dias: -9 },
 
   anosAcima: { cada: -4, maximo: -22 },
   inglesAvancado: -13,
@@ -42,6 +45,6 @@ export function somaDosBonusMaximos(pesos: Pesos = PESOS): number {
     tecnologiaComplementar.maximo +
     Math.max(...Object.values(centradaEm)) +
     remotoAceitaBrasil +
-    Math.max(idade.ate7Dias, idade.ate30Dias)
+    idade.ate7Dias
   );
 }

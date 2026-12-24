@@ -33,7 +33,11 @@ export type VagaParaNota = {
   conferirGolpe?: boolean;
 };
 
-const INICIAIS: Nivel[] = ['estagio', 'trainee', 'junior', 'inicial'];
+// Estágio fica de fora: a vaga só de estágio é descartada. "Estágio ou júnior" vale pelo júnior.
+const INICIAIS: Nivel[] = ['trainee', 'junior', 'inicial'];
+// "Pleno I", "Pl 1", "Pleno de entrada": o primeiro degrau do pleno, com desconto menor que o do pleno.
+// "Júnior/Pleno" nem chega aqui: vale pelo júnior.
+const PLENO_DE_ENTRADA = /\b(?:pleno\s*(?:i|1)|pl\s*(?:i|1)|pleno de entrada|pleno inicial)(?![\p{L}\p{N}])/iu;
 const NOME_DO_NIVEL: Record<Nivel, string> = {
   estagio: 'estágio',
   trainee: 'trainee',
@@ -51,7 +55,7 @@ export function avaliarVaga(vaga: VagaParaNota, perfil: Perfil, pesos: Pesos = P
   const frases = separarFrases(vaga.descricao);
   const motivos = [
     { texto: 'Ponto de partida', pontos: pesos.pontoDePartida },
-    ...avaliarNivel(vaga, frases, perfil, pesos),
+    ...avaliarNivel(vaga, pesos),
     ...avaliarTecnologias(vaga, perfil, pesos),
     ...avaliarLugar(vaga, frases, pesos),
     ...avaliarExperiencia(frases, perfil, pesos),
@@ -77,10 +81,6 @@ function listarAvisos(vaga: VagaParaNota, frases: Frase[], perfil: Perfil, grupo
   if (vaga.resumida) avisos.push('Confira inglês e anos de experiência no site');
   if (grupo) avisos.push(`Vaga afirmativa para ${NOME_DO_GRUPO_AFIRMATIVO[grupo]}`);
   if (!vaga.niveis.includes('estagio') && pedeMatricula(frases)) avisos.push('Cita curso em andamento: confira se aceita formados');
-  // O resumo nem sempre traz os requisitos. Se não citou matrícula, o desconto não pegou: fica o aviso para conferir.
-  if (vaga.resumida && vaga.niveis.includes('estagio') && perfil.cursoConcluido && !pedeMatricula(frases)) {
-    avisos.push('Confira se exige matrícula');
-  }
 
   const local = vaga.local?.toLowerCase();
   const perto = perfil.cidadesProximas.some((cidade) => local?.includes(cidade.toLowerCase()));
@@ -104,6 +104,7 @@ const ANALISTA_DE_SISTEMAS = /\banalista\s+(?:(?:j[uú]nior|jr)\.?\s+)?(?:de\s+)
 
 function motivoDeDescarte(vaga: VagaParaNota): string | null {
   const { titulo, niveis, descricao } = vaga;
+  if (niveis.includes('estagio') && !niveis.some((n) => INICIAIS.includes(n))) return 'Vaga de estágio';
   // "Júnior/Pleno/Sênior" continua valendo.
   const cargo = CARGO_ALTO.exec(titulo)?.[0];
   if (cargo && !niveis.some((n) => INICIAIS.includes(n))) return `Título de cargo alto: "${cargo}"`;
@@ -125,16 +126,16 @@ function motivoDeDescarte(vaga: VagaParaNota): string | null {
 }
 
 // Com vários níveis, vale o mais baixo: "Júnior/Pleno" aceita júnior.
-function avaliarNivel({ niveis }: VagaParaNota, frases: Frase[], perfil: Perfil, pesos: Pesos): Motivo[] {
+function avaliarNivel({ niveis, titulo, descricao }: VagaParaNota, pesos: Pesos): Motivo[] {
   const inicial = INICIAIS.find((n) => niveis.includes(n));
-  if (inicial) {
-    const motivos = [{ texto: `Nível ${NOME_DO_NIVEL[inicial]}`, pontos: pesos.nivelInicial }];
-    if (inicial === 'estagio' && perfil.cursoConcluido && pedeMatricula(frases)) {
-      motivos.push({ texto: 'Exige matrícula, e você já concluiu o curso', pontos: pesos.estagioExigeMatricula });
-    }
-    return motivos;
+  if (inicial) return [{ texto: `Nível ${NOME_DO_NIVEL[inicial]}`, pontos: pesos.nivelInicial }];
+  // Só chega aqui a vaga de estágio que você colou: as coletadas são descartadas antes.
+  if (niveis.includes('estagio')) return [{ texto: 'Estágio: fora do que você procura', pontos: pesos.nivelEstagio }];
+  if (niveis.includes('pleno')) {
+    return PLENO_DE_ENTRADA.test(`${titulo}\n${descricao}`)
+      ? [{ texto: 'Pleno de entrada', pontos: pesos.nivelPlenoDeEntrada }]
+      : [{ texto: 'Pede nível pleno', pontos: pesos.nivelPleno }];
   }
-  if (niveis.includes('pleno')) return [{ texto: 'Pede nível pleno', pontos: pesos.nivelPleno }];
   const alto = niveis[0];
   if (alto) return [{ texto: `Marcada como ${NOME_DO_NIVEL[alto]}`, pontos: pesos.nivelSenior }];
   return [{ texto: 'Nível não informado', pontos: pesos.nivelNaoInformado }];
@@ -267,8 +268,8 @@ function avaliarIdade({ idade }: VagaParaNota, pesos: Pesos): Motivo[] {
   const { dias, publicada } = idade;
   const quando = dias === 0 ? 'hoje' : dias === 1 ? 'ontem' : `há ${dias} dias`;
   const texto = `${publicada ? 'Publicada' : 'No radar desde'} ${quando}`.replace('desde há', 'há');
-  const { ate7Dias, ate30Dias, acima60Dias } = pesos.idade;
-  const pontos = dias <= 7 ? ate7Dias : dias <= 30 ? ate30Dias : dias > 60 ? acima60Dias : 0;
+  const { ate7Dias, acima30Dias } = pesos.idade;
+  const pontos = dias <= 7 ? ate7Dias : dias <= 30 ? 0 : acima30Dias;
   return [{ texto, pontos }];
 }
 
