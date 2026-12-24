@@ -664,3 +664,13 @@ Estado conferido em `GET /api/gmail`: `credencial: false` (não existe `dados/gm
 | --- | --- | --- |
 | O passo a passo da primeira conexão do Gmail entrou no README ("Alertas por e-mail (Gmail)"), com só `gmail.readonly` | Deixar só os avisos do cartão | O README só explicava como levar a credencial para um segundo computador. |
 | Os alertas do LinkedIn sugeridos são quatro buscas (desenvolvedor, react, node e full stack júnior), local Brasil, diários, por e-mail | Uma busca só | Foi o pedido; cada alerta do LinkedIn traz poucas vagas. |
+
+## Alertas da Gupy por e-mail
+
+| Decisão | Alternativa | Motivo |
+| --- | --- | --- |
+| Leitor `lerAlertaGupy` escrito sem amostra real, a partir do formato comum dos alertas (título, empresa, local e o link da vaga), com e-mail fictício nos testes | Esperar uma amostra | Foi o pedido. O radar não acessa a Gupy, então não dá para conferir o formato; quando chegar um alerta real, `npm run gmail:amostras` guarda a amostra para ajustar. |
+| A vaga só existe com o link de uma vaga da Gupy (`*.gupy.io/jobs/...`, `/job/`, `/vagas/`); sem bloco com título e empresa, o e-mail volta null e aparece como "não reconhecido" | Aceitar o primeiro link do e-mail | Mais seguro: e-mail de candidatura, de status ou de novidades não vira vaga. |
+| O mesmo link no título e no botão conta uma vez; o link vai sem `utm_*` e `jobBoardSource` | — | O alerta repete o link; o rastreio muda de um e-mail para o outro. |
+| A busca do Gmail continua por domínio (`gupy.io`), sem remetente fixo | Fixar um endereço | Não se sabe o remetente exato; um e-mail da Gupy que não seja alerta fica como "não reconhecido", sem efeito na fila. |
+| As recomendações da Gupy são assinadas no portal, depois de uma busca com filtros; segundo o blog da Gupy (2022), chegam a cada duas semanas | — | Fonte: gupy.io/blog-do-emprego/recomendacoes-de-vagas. Pode ter mudado. |

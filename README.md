@@ -165,6 +165,8 @@ Para conectar (uma vez em cada computador):
 
 Para conferir: clique em "Buscar vagas novas" na Fila. A coleta de "Alertas por e-mail" mostra quantos e-mails foram lidos e de quais sites.
 
+Os **alertas de vaga da Gupy** por e-mail (remetente do domínio `gupy.io`) também são lidos: cada vaga com link `empresa.gupy.io/jobs/...` entra na fila com nota parcial e fonte "gupy", sem o rastreio do link. O leitor foi escrito sem um e-mail real, porque o radar não acessa a Gupy; se o formato for outro, o e-mail aparece como "não reconhecido" e nada é inventado. Para assinar, abra [portal.gupy.io](https://portal.gupy.io) no navegador, busque o cargo (por exemplo "desenvolvedor júnior"), aplique os filtros, como o local ou "Remoto", e preencha o campo de e-mail para receber as recomendações de vagas que aparece depois da busca, com o e-mail que o radar lê. Repita com "react", "node" e "full stack". Segundo a Gupy, as recomendações chegam a cada duas semanas.
+
 ### Grupos do Telegram
 
 O radar lê, com a sua conta, os grupos de vagas que você escolher, junto com "Buscar vagas novas" e com a coleta automática. Ele só lê: nunca envia, responde, entra nem sai de grupo, e não marca mensagens como lidas. Cada mensagem que parece vaga entra na fila com nota parcial e fonte "Telegram · nome do grupo"; o resto é ignorado. Mensagens que pedem contato no privado, fotos, Pix, taxa ou dados pessoais ganham o alerta de golpe.

@@ -68,6 +68,34 @@ export const TEXTO_LINKEDIN = [
   'Você está recebendo alertas de vaga. Cancelar: https://www.linkedin.com/comm/jobs/alerts',
 ].join('\r\n');
 
+// Formato provável do alerta de vagas da Gupy, montado sem amostra real: empresas, números e links são inventados.
+export const TEXTO_GUPY = [
+  'Olá, Ana!',
+  'Encontramos novas vagas que combinam com você.',
+  '',
+  'Desenvolvedora Front-end Júnior',
+  'Empresa Exemplo',
+  'Recife - PE',
+  'Remoto',
+  'Efetivo',
+  'Ver vaga: https://empresaexemplo.gupy.io/jobs/9000001?jobBoardSource=gupy_email&utm_source=alerta',
+  '',
+  '----------------------------------------',
+  '',
+  'Pessoa Desenvolvedora Node.js Jr',
+  'Agência Modelo',
+  'São Paulo - SP',
+  'Híbrido',
+  'https://agenciamodelo.gupy.io/jobs/9000002?utm_campaign=alerta',
+  'Candidatar-se',
+  'https://agenciamodelo.gupy.io/jobs/9000002?utm_campaign=alerta',
+  '',
+  '----------------------------------------',
+  '',
+  'Ver mais vagas: https://portal.gupy.io/job-search/term=desenvolvedor',
+  'Para deixar de receber, ajuste suas preferências na Gupy.',
+].join('\r\n');
+
 function quotedPrintable(texto: string): string {
   return [...Buffer.from(texto, 'utf8')]
     .map((byte) => (byte > 126 || byte === 61 ? `=${byte.toString(16).toUpperCase().padStart(2, '0')}` : String.fromCharCode(byte)))
