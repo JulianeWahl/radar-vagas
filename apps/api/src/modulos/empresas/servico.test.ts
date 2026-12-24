@@ -113,3 +113,60 @@ describe('lista curada e lista acompanhada pelo botão', () => {
     expect(minhas.acrescentar).toHaveBeenCalledWith(expect.objectContaining({ empresa: 'Acme Fictícia' }));
   });
 });
+
+describe('Me avisar e vagas em destaque', () => {
+  const AGORA = new Date('2026-12-24T12:00:00.000Z');
+  const curada: Empresa[] = [
+    { cidade: 'Cidade Fictícia', empresa: 'Papelaria Fictícia', ondePublica: 'Gupy', soTecnologia: true, meAvisar: true },
+    { cidade: 'Cidade Fictícia', empresa: 'Beta Exemplo', ondePublica: 'Gupy' },
+  ];
+  const aberta = (id: number, empresa: string, titulo: string, criadaEm: string) => ({
+    id,
+    empresa,
+    titulo,
+    descricao: 'Descrição fictícia.',
+    nota: 40,
+    vistaEm: criadaEm,
+    criadaEm,
+  });
+  const abertas = [
+    aberta(3, 'Papelaria Fictícia', 'Analista de TI', '2026-12-23T12:00:00.000Z'),
+    aberta(2, 'Papelaria Fictícia', 'Desenvolvedor Júnior', '2026-12-01T12:00:00.000Z'),
+    aberta(1, 'Beta Exemplo', 'Desenvolvedora React', '2026-12-23T12:00:00.000Z'),
+  ];
+  function montar(escolhidos: Record<string, boolean> = {}) {
+    const gravar = vi.fn(() => Promise.resolve());
+    const servico = criarServicoEmpresas(
+      { curada: { ler: () => Promise.resolve(curada) }, acompanhadas: vazia() },
+      { detalhar: () => Promise.resolve(vaga) },
+      semCandidaturas,
+      { abertas: () => Promise.resolve(abertas) },
+      { ler: () => Promise.resolve(escolhidos), gravar },
+      () => AGORA,
+    );
+    return { servico, gravar };
+  }
+
+  it('começa com o meAvisar do empresas.json e destaca só a vaga de tecnologia dos últimos dias', async () => {
+    const lista = await montar().servico.listar();
+    expect(lista.map((e) => [e.empresa, e.meAvisar, e.vagas.map((v) => [v.id, v.destaque])])).toEqual([
+      ['Papelaria Fictícia', true, [[3, true], [2, false]]],
+      ['Beta Exemplo', false, [[1, false]]],
+    ]);
+  });
+
+  it('a escolha guardada vale mais que o empresas.json', async () => {
+    const lista = await montar({ 'papelaria ficticia': false, 'beta exemplo': true }).servico.listar();
+    expect(lista.map((e) => [e.meAvisar, e.vagas.some((v) => v.destaque)])).toEqual([
+      [false, false],
+      [true, true],
+    ]);
+  });
+
+  it('avisar grava pela chave do nome e recusa empresa fora da lista', async () => {
+    const { servico, gravar } = montar();
+    expect(await servico.avisar('PAPELARIA FICTICIA', false)).toEqual({ empresa: 'Papelaria Fictícia', meAvisar: false });
+    expect(gravar).toHaveBeenCalledWith('papelaria ficticia', false);
+    await expect(servico.avisar('Desconhecida', true)).rejects.toMatchObject({ status: 404, codigo: 'EMPRESA_DESCONHECIDA' });
+  });
+});

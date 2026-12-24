@@ -775,3 +775,14 @@ Pesquisa feita só em páginas públicas:
 | Campos opcionais `outrosNomes` e `soTecnologia` no `empresas.json` | Regras fixas no código para as duas empresas | Serve para qualquer empresa e fica visível na lista editada à mão. |
 | Filtro de tecnologia: no título, termos amplos (TI, sistemas, dev, dados, suporte com outro sinal…); na descrição, só termos claros (desenvolvedor, tecnologia da informação, linguagens) | Termos amplos também na descrição | "Dados" e "sistemas" aparecem em descrição de vaga de fábrica. |
 | Link da Mili: a busca "mili" no portal da Gupy | Inventar o endereço `mili.gupy.io` | O endereço não foi conferido; a busca leva às vagas dela de qualquer forma. |
+
+## Aviso quando abrir vaga (24/12/2026)
+
+| Decisão | Alternativa | Motivo |
+| --- | --- | --- |
+| O aviso é a Notification API do navegador, disparada pelo site aberto | Service worker com push; e-mail ou mensagem | Push exigiria servidor de push externo; e-mail ou mensagem é proibido ("o radar nunca manda e-mail nem mensagens por você"). Com a coleta automática e o site aberto, o aviso chega em até um minuto depois da coleta. |
+| "Vaga nova" = vaga de tecnologia que entrou no radar nos últimos 7 dias, em empresa com "Me avisar" | Desde a última visita | Simples de explicar e igual em todas as telas; o destaque some sozinho. |
+| O navegador guarda os ids já avisados (`radar:vagas-avisadas`, até 500); na primeira vez, guarda os atuais sem avisar | Avisar tudo na primeira vez | Ligar o radar não dispara uma enxurrada de avisos do que já existia; essas ficam em destaque. Sem armazenamento (navegação privada), não avisa, para não repetir a cada recarga. |
+| A permissão é pedida no clique que liga o "Me avisar" ou no botão "Permitir avisos" | Pedir ao abrir o site | Os navegadores só deixam pedir num clique, e pedir sem contexto costuma ser negado. |
+| O filtro de tecnologia vale para o aviso de qualquer empresa marcada, não só as com `soTecnologia` | Avisar qualquer vaga | Foi pedido "vaga nova de tecnologia". |
+| `meAvisar` no `empresas.json` é o começo; a escolha da tela vai para `dados/empresas-avisos.json` | Gravar no `empresas.json` | O `empresas.json` é versionado e editado à mão; a escolha é pessoal, como a lista acompanhada. |

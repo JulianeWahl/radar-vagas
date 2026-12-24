@@ -229,6 +229,8 @@ Cada empresa tem a seção **Vagas abertas**: as vagas da empresa que já estão
 
 **Mili** (Três Barras e Canoinhas, SC) e **Smurfit Westrock** (antiga WestRock, Três Barras, SC) estão na lista, com `soTecnologia`. As duas publicam as vagas na Gupy, que não tem RSS nem API pública e não pode ser lida por programa, então o radar não as busca sozinho. As vagas delas entram pelos alertas da Gupy por e-mail: no [portal da Gupy](https://portal.gupy.io), busque "Mili" e "Westrock" (ou "TI" com o local Três Barras ou Canoinhas) e ative o aviso por e-mail das vagas, com o e-mail que o radar lê.
 
+**Me avisar**: cada empresa tem o botão **Me avisar**. Ligado, uma vaga nova de tecnologia da empresa (que entrou no radar nos últimos 7 dias) ganha a etiqueta **Nova** na tela **Empresas** e aparece no quadro "Vagas novas nas empresas que você marcou", no alto das telas **Empresas** e **Top 10**. Quando ela chega com o radar aberto no navegador, o navegador mostra um aviso; clicar nele abre a vaga. Na primeira vez que você liga um "Me avisar", o navegador pede permissão; se a permissão ainda não foi dada, a tela **Empresas** mostra o botão **Permitir avisos**. As vagas que já estavam lá quando o radar começou a avisar ficam só em destaque. Mili e Smurfit Westrock começam com "Me avisar" ligado (`"meAvisar": true` no `empresas.json`); o que você escolhe no botão fica em `dados/empresas-avisos.json`, fora do Git. O radar nunca manda e-mail nem mensagem por você: o aviso é só do navegador.
+
 ### Notebook e PC
 
 O radar roda em cada computador, com o próprio banco. Para levar os seus dados de um para o outro, use o cartão **Sincronização** da tela Sistema, ou os comandos `npm run sincronizar:exportar` e `npm run sincronizar:importar`.

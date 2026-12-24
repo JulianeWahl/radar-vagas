@@ -14,6 +14,8 @@ export const esquemaEmpresa = z.strictObject({
   outrosNomes: z.array(texto).max(10).optional(),
   // Empresa de outra área (indústria, por exemplo): na tela, só as vagas de tecnologia.
   soTecnologia: z.boolean().optional(),
+  // Começa com "Me avisar" ligado. O botão da tela muda isso, gravando em dados/, fora do Git.
+  meAvisar: z.boolean().optional(),
 });
 
 export const esquemaEmpresas = z.array(esquemaEmpresa).max(500);
@@ -29,6 +31,8 @@ export const esquemaVagaDaEmpresa = z.object({
   vistaEm: z.iso.datetime(),
   /** Quando entrou no radar. */
   criadaEm: z.iso.datetime(),
+  /** Vaga de tecnologia nova (dos últimos dias) em empresa com "Me avisar": destaque na tela e aviso do navegador. */
+  destaque: z.boolean().default(false),
 });
 export type VagaDaEmpresa = z.infer<typeof esquemaVagaDaEmpresa>;
 
@@ -42,9 +46,15 @@ export const esquemaEmpresaNaLista = esquemaEmpresa.extend({
   totalDeVagas: z.number().int().min(0).default(0),
   /** Quando uma vaga da empresa foi vista pela última vez numa coleta. */
   ultimaVagaVistaEm: z.iso.datetime().nullable().default(null),
+  /** "Me avisar" ligado: o do empresas.json, ou o que você escolheu na tela. */
+  meAvisar: z.boolean().default(false),
 });
 export const esquemaListaEmpresas = z.array(esquemaEmpresaNaLista);
 export type EmpresaNaLista = z.infer<typeof esquemaEmpresaNaLista>;
+
+export const esquemaAvisarEmpresa = z.strictObject({ empresa: texto, ligado: z.boolean() });
+export const esquemaResultadoAvisar = z.object({ empresa: z.string(), meAvisar: z.boolean() });
+export type ResultadoAvisar = z.infer<typeof esquemaResultadoAvisar>;
 
 export const esquemaAcompanhar = z.strictObject({ vagaId: z.number().int().positive() });
 
@@ -95,7 +105,10 @@ export function vagaDeTecnologia(titulo: string, descricao = ''): boolean {
 }
 
 /** Uma vaga aberta do radar, com a descrição para o filtro de tecnologia. */
-export type VagaAberta = VagaDaEmpresa & { empresa: string; descricao: string };
+export type VagaAberta = Omit<VagaDaEmpresa, 'destaque'> & { empresa: string; descricao: string };
+
+/** Por quantos dias uma vaga nova de empresa com "Me avisar" fica em destaque. */
+export const DIAS_DE_DESTAQUE = 7;
 
 /** Até quantas vagas a tela mostra por empresa. */
 export const VAGAS_POR_EMPRESA = 10;
@@ -107,6 +120,7 @@ export const VAGAS_POR_EMPRESA = 10;
 export function vagasAbertasDaEmpresa(
   empresa: Empresa,
   abertas: VagaAberta[],
+  { meAvisar = false, agora = new Date() }: { meAvisar?: boolean; agora?: Date } = {},
 ): { vagas: VagaDaEmpresa[]; totalDeVagas: number; ultimaVagaVistaEm: string | null } {
   const nomes = [empresa.empresa, ...(empresa.outrosNomes ?? [])];
   const daEmpresa = abertas.filter(
@@ -116,10 +130,16 @@ export function vagasAbertasDaEmpresa(
     (maior, v) => (maior === null || Date.parse(v.vistaEm) > Date.parse(maior) ? v.vistaEm : maior),
     null,
   );
+  const desde = agora.getTime() - DIAS_DE_DESTAQUE * 24 * 60 * 60 * 1000;
   return {
-    vagas: daEmpresa
-      .slice(0, VAGAS_POR_EMPRESA)
-      .map(({ id, titulo, nota, vistaEm, criadaEm }) => ({ id, titulo, nota, vistaEm, criadaEm })),
+    vagas: daEmpresa.slice(0, VAGAS_POR_EMPRESA).map(({ id, titulo, nota, vistaEm, criadaEm, descricao }) => ({
+      id,
+      titulo,
+      nota,
+      vistaEm,
+      criadaEm,
+      destaque: meAvisar && Date.parse(criadaEm) >= desde && vagaDeTecnologia(titulo, descricao),
+    })),
     totalDeVagas: daEmpresa.length,
     ultimaVagaVistaEm: ultima,
   };

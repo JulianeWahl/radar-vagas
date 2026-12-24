@@ -57,8 +57,8 @@ describe('vagasAbertasDaEmpresa', () => {
   it('junta pelos nomes, mantém a ordem e diz quando a última vaga foi vista', () => {
     expect(vagasAbertasDaEmpresa(empresa, abertas)).toEqual({
       vagas: [
-        { id: 3, titulo: 'Analista de TI', nota: 50, vistaEm: '2026-12-20T10:00:00.000Z', criadaEm: '2026-12-20T10:00:00.000Z' },
-        { id: 2, titulo: 'Auxiliar de Produção', nota: 50, vistaEm: '2026-12-23T10:00:00.000Z', criadaEm: '2026-12-23T10:00:00.000Z' },
+        { id: 3, titulo: 'Analista de TI', nota: 50, vistaEm: '2026-12-20T10:00:00.000Z', criadaEm: '2026-12-20T10:00:00.000Z', destaque: false },
+        { id: 2, titulo: 'Auxiliar de Produção', nota: 50, vistaEm: '2026-12-23T10:00:00.000Z', criadaEm: '2026-12-23T10:00:00.000Z', destaque: false },
       ],
       totalDeVagas: 2,
       ultimaVagaVistaEm: '2026-12-23T10:00:00.000Z',

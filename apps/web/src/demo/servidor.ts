@@ -875,6 +875,7 @@ const ROTAS: Rota[] = [
         vagas: [],
         totalDeVagas: 0,
         ultimaVagaVistaEm: null,
+        meAvisar: false,
       });
       return { empresa, nova: true };
     },

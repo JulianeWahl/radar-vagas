@@ -5,6 +5,7 @@ import { ProvedorDeAvisos } from './AvisoGlobal';
 import { AvisoDeSincronizacao } from './AvisoDeSincronizacao';
 import { FaixaDaDemo } from './ForaDaDemo';
 import { ProvedorDeColetas } from './ResultadoDaColeta';
+import { AvisosDoNavegador } from './AvisosDoNavegador';
 
 const PAGINAS = [
   { para: '/', nome: 'Top 10' },
@@ -47,6 +48,7 @@ export function Layout() {
           </div>
         </header>
         {!DEMO && <AvisoDeSincronizacao />}
+        {!DEMO && <AvisosDoNavegador />}
         <main id="conteudo" tabIndex={-1} className="mx-auto max-w-5xl px-4 py-8">
           <Outlet />
         </main>

@@ -62,7 +62,7 @@ async function chamar(
     perfil: { ler: naoUsar, salvar: naoUsar },
     respostas: { preparar: naoUsar, salvar: naoUsar },
     curriculos: curriculosFalsos,
-    empresas: { listar: () => Promise.resolve([]), acompanhar: naoUsar },
+    empresas: { listar: () => Promise.resolve([]), acompanhar: naoUsar, avisar: naoUsar },
     candidaturas: candidaturasFalsas,
     gmail: { situacao: naoUsar, iniciar: naoUsar, concluir: naoUsar, desconectar: naoUsar, tokenDeAcesso: naoUsar },
     alertas: { resumo: naoUsar },
@@ -240,12 +240,21 @@ describe('acompanhar empresa', () => {
     [true, 201],
     [false, 200],
   ])('nova=%s responde %s', async (nova, status) => {
-    const empresas = { listar: () => Promise.resolve([]), acompanhar: () => Promise.resolve({ empresa, nova }) };
+    const empresas = { listar: () => Promise.resolve([]), acompanhar: () => Promise.resolve({ empresa, nova }), avisar: naoUsar };
     expect((await chamar('/api/empresas/acompanhar', json, { empresas }, JSON.stringify({ vagaId: 7 }))).status).toBe(status);
   });
 
   it.each(['{}', '{"vagaId":"7"}', '{"vagaId":7,"empresa":"x"}'])('recusa o corpo %s', async (corpo) => {
     expect((await chamar('/api/empresas/acompanhar', json, {}, corpo)).status).toBe(400);
+  });
+
+  it('Me avisar: grava a escolha e recusa corpo errado', async () => {
+    const avisar = vi.fn((nome: string, ligado: boolean) => Promise.resolve({ empresa: nome, meAvisar: ligado }));
+    const empresas = { listar: () => Promise.resolve([]), acompanhar: naoUsar, avisar };
+    const resposta = await chamar('/api/empresas/avisar', json, { empresas }, JSON.stringify({ empresa: 'Papelaria Fictícia', ligado: true }), 'PUT');
+    expect(resposta).toMatchObject({ status: 200, corpo: { empresa: 'Papelaria Fictícia', meAvisar: true } });
+    expect(avisar).toHaveBeenCalledWith('Papelaria Fictícia', true);
+    expect((await chamar('/api/empresas/avisar', json, { empresas }, '{"empresa":"x","ligado":"sim"}', 'PUT')).status).toBe(400);
   });
 });
 
